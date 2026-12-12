@@ -25,80 +25,12 @@ export function MaroonHero() {
   const bn = lang === 'bn';
   return (
     <section className="container-app mt-3">
-      <div className="relative overflow-hidden rounded-[22px] shadow-[0_24px_50px_-24px_rgba(7,64,44,.55)] ring-1 ring-emerald-900/10"
-        style={{ background: 'linear-gradient(100deg,#fbf8ee 0%,#f3ecd4 38%,#e9eecf 62%,#dfe8c8 100%)' }}>
-        {/* soft leaves / glow decor */}
-        <span aria-hidden className="pointer-events-none absolute -left-10 -top-16 h-48 w-48 rounded-full bg-amber-200/50 blur-3xl" />
-        <span aria-hidden className="pointer-events-none absolute -right-8 top-0 h-56 w-56 rounded-full bg-[#07402c]/15 blur-3xl" />
-        <span aria-hidden className="pointer-events-none absolute left-[46%] top-3 hidden text-[54px] leading-none opacity-25 lg:block">🌿</span>
-
-        <div className="relative grid items-center gap-2 md:grid-cols-[1.05fr_.95fr]">
-          {/* left copy */}
-          <div className="px-5 pb-2 pt-6 sm:px-9 sm:py-9">
-            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-[10.5px] font-extrabold text-amber-800 ring-1 ring-amber-200">⭐ {bn ? 'বেশি কেনাকাটা, বেশি ক্যাশব্যাক' : 'More Shopping. More Cashback.'}</span>
-            <p className="mt-2 text-[34px] font-black leading-none tracking-tight text-[#0a5a3c] sm:text-[58px]">RibhLife<span aria-hidden className="text-[26px] align-top">🍃</span></p>
-            <h1 className="mt-1 text-[29px] font-black leading-[1.04] tracking-tight text-[#0a2e22] sm:text-[52px]">
-              {bn ? <>স্মার্ট কেনাকাটা,<br />ভালো জীবন</> : <>Shop Smart,<br />Live Better</>}
-              <Heart aria-hidden className="mb-5 ml-2 inline text-[#a9822e]" size={30} strokeWidth={2.4} />
-            </h1>
-            <p className="mt-2 max-w-md text-[13px] font-medium leading-relaxed text-[#3d5a4c] sm:text-[15px]">
-              {bn
-                ? 'প্রিমিয়াম পণ্য, দারুণ ডিল আর আসল ক্যাশব্যাক % — সব এক জায়গায়!'
-                : 'Premium Products, Amazing Deals and Real Cashback % — All in One Place!'}
-            </p>
-            <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-3">
-              <Link to="/store"
-                className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-[13.5px] font-extrabold text-white shadow-[0_14px_28px_-12px_rgba(7,64,44,.8)] transition hover:brightness-125 active:scale-95"
-                style={{ background: `linear-gradient(90deg,${GREEN},#0d6b47)` }}>
-                {bn ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'} <ArrowRight size={16} />
-              </Link>
-              <Link to="/partner-deals" className="inline-flex items-center gap-2 rounded-full border-2 border-[#0a5a3c]/50 bg-white/60 px-5 py-[10px] text-[13px] font-extrabold text-[#0a5a3c] transition hover:bg-white active:scale-95">
-                {bn ? 'ডিল দেখুন' : 'Explore Deals'} <ArrowRight size={15} />
-              </Link>
-              {[
-                { icon: ShoppingCart, en: 'Shop Direct', bn: 'সরাসরি কিনুন', to: '/store' },
-                { icon: Gift, en: 'Get Cashback', bn: 'ক্যাশব্যাক নিন', to: '/cashback' },
-                { icon: HandCoins, en: 'Save More', bn: 'বেশি সাশ্রয়', to: '/vouchers' },
-              ].map((it, i) => (
-                <Link key={it.en} to={it.to} className={`group flex flex-col items-center gap-1 text-center ${i > 0 ? 'border-l border-emerald-900/15 pl-5' : ''}`}>
-                  <it.icon size={24} strokeWidth={1.9} className="text-[#0a5a3c] transition group-hover:-translate-y-0.5" />
-                  <span className="text-[10.5px] font-bold leading-tight text-[#3d5a4c]">{bn ? it.bn : it.en}</span>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-6 hidden items-center gap-1.5 md:flex" aria-hidden>
-              <span className="h-2 w-2 rounded-full bg-[#0a5a3c]" />
-              <span className="h-2 w-2 rounded-full bg-white/80 ring-1 ring-emerald-900/10" />
-              <span className="h-2 w-2 rounded-full bg-white/80 ring-1 ring-emerald-900/10" />
-            </div>
-          </div>
-
-          {/* right: faceless product composition + bag (no face/hand) */}
-          <div className="relative mx-auto h-[205px] w-full max-w-[520px] sm:h-[320px] md:h-[360px]">
-            <span aria-hidden className="absolute bottom-6 left-1/2 h-[78%] w-[68%] -translate-x-1/2 rounded-t-[999px] bg-gradient-to-b from-[#a9822e]/25 via-amber-200/60 to-transparent" />
-            <img src="/products/ladies-hoodie.jpg" alt={bn ? 'লেডিস হুডি' : 'Ladies hoodie'}
-              className="absolute bottom-0 left-[4%] h-[86%] w-[46%] rounded-t-[120px] object-cover shadow-[0_24px_44px_-20px_rgba(7,64,44,.65)] ring-4 ring-white/70" />
-            <img src="/products/padding-jacket.jpg" alt={bn ? 'প্যাডিং জ্যাকেট' : 'Padding jacket'}
-              className="absolute bottom-0 right-[3%] h-[72%] w-[40%] rounded-t-[110px] object-cover shadow-[0_24px_44px_-20px_rgba(7,64,44,.6)] ring-4 ring-white/70" />
-            {/* shopping bag */}
-            <div className="absolute bottom-3 left-1/2 w-[34%] -translate-x-1/2 rounded-b-2xl rounded-t-md bg-[#f3ecd4] px-2 pb-4 pt-6 text-center shadow-[0_20px_36px_-16px_rgba(7,64,44,.7)] ring-1 ring-emerald-900/10">
-              <span aria-hidden className="absolute -top-4 left-1/2 h-8 w-14 -translate-x-1/2 rounded-t-full border-[5px] border-b-0 border-[#a9822e]" />
-              <ShoppingBag aria-hidden className="mx-auto text-[#0a5a3c]" size={22} />
-              <p className="mt-1 text-[13px] font-black tracking-tight text-[#07402c] sm:text-[16px]">RibhLife</p>
-            </div>
-            <span className="absolute right-2 top-2 rounded-[18px] rounded-br-sm bg-[#fff3d6] px-3 py-2 text-center shadow-lg ring-1 ring-amber-200 sm:right-4">
-              <span className="block text-[10px] font-extrabold leading-tight text-[#3d5a4c]">{bn ? 'ক্যাশব্যাক' : 'Cashback'}</span>
-              <span className="block text-[16px] font-black leading-tight text-[#0a5a3c]">{bn ? 'সর্বোচ্চ %' : 'Up to %'} 🎁</span>
-            </span>
-            <p className="brand-script absolute right-2 top-[74px] max-w-[140px] text-right text-[17px] leading-[1.15] text-[#07402c] drop-shadow-[0_1px_0_rgba(255,255,255,.8)] sm:right-4 sm:top-[86px] sm:text-[22px]">
-              Smart Choice<br />for a Better Life ♡
-            </p>
-            <span className="absolute left-2 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-extrabold text-[#0a5a3c] shadow ring-1 ring-amber-100">
-              {bn ? 'ক্যাশব্যাক %' : 'Cashback %'}
-            </span>
-          </div>
-        </div>
-      </div>
+      <Link to="/store" aria-label={bn ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'}
+        className="block overflow-hidden rounded-[22px] shadow-[0_24px_50px_-24px_rgba(7,64,44,.55)] ring-1 ring-emerald-900/10">
+        <img src="/banners/hero-banner.jpg"
+          alt={bn ? 'RibhLife — স্মার্ট কেনাকাটা, ভালো জীবন, ক্যাশব্যাক %' : 'RibhLife — Shop Smart, Live Better, Cashback %'}
+          className="block aspect-[16/9] w-full object-cover sm:aspect-[21/9]" loading="eager" />
+      </Link>
     </section>
   );
 }

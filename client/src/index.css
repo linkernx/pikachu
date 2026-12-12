@@ -231,3 +231,29 @@ button:active{transform:scale(.97)}
  .dz-card,.dz-card img{transition:none}.dz-card:hover,.dz-card:active{transform:none}.dz-card:hover img{transform:none}
  .dz-card .dz-shine::after,.dz-add::after{display:none}
 }
+
+/* ==== Daraz SYSTEM v5 (reference video 2026-12-12) ====
+   Exact app system: grey canvas, white dense sections, orange (#f85606)
+   price/CTA, flash-sale orange header + black countdown boxes + rail,
+   trust strip, category tiles, sticky Buy/Add bar, orange bottom nav. */
+:root{--dz-orange:#f85606;--dz-orange2:#ff7a1a}
+body{background:#eff0f5}
+.dz-section{background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.dz-trust{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border-radius:6px;padding:7px 10px;font-size:10.5px;font-weight:700;color:#374151;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+.dz-trust span{display:flex;align-items:center;gap:4px;white-space:nowrap}
+.dz-flash-head{background:linear-gradient(90deg,#f85606,#ff7a1a 55%,#ffb25e);color:#fff}
+.dz-count{background:#212121;color:#fff;border-radius:3px;padding:1px 5px;font-family:ui-monospace,monospace;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.dz-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px;-webkit-overflow-scrolling:touch}
+.dz-rail>*{scroll-snap-align:start}
+.dz-stockbar{height:14px;border-radius:999px;background:#ffd9c7;position:relative;overflow:hidden}
+.dz-stockbar>i{position:absolute;inset:0;right:auto;background:linear-gradient(90deg,#f85606,#ff9a3d);border-radius:999px}
+.dz-stockbar>b{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-weight:800;color:#7c2d12;letter-spacing:.02em}
+.dz-price{color:var(--dz-orange)}
+.dz-buy{background:var(--dz-orange);color:#fff}
+.dz-buy:hover{background:#e04e05}
+.dz-addcart{background:#ffe9dd;color:#d94806;border:1px solid #ffc9a8}
+.dz-stickybar{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));z-index:41;display:flex;gap:8px;background:#fff;padding:8px 10px;box-shadow:0 -4px 18px rgba(0,0,0,.14)}
+@media(min-width:640px){.dz-stickybar{display:none}}
+.dz-nav-active{color:var(--dz-orange)!important}
+.dz-cat-tile{background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
+@media(max-width:639px){.dz-card{border-radius:6px!important}.container-app{padding-left:8px;padding-right:8px}}

@@ -1,8 +1,8 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { BookOpen, Heart, Home, Store, User } from 'lucide-react';
+import { Heart, Home, ShoppingCart, Store, User } from 'lucide-react';
 import { useLang } from '../i18n';
-import { useAuth, useWishlist } from '../lib/store';
+import { useAuth, useCart, useWishlist } from '../lib/store';
 
 /* Mobile-only sticky bottom navigation (Home | Store | Books | Wishlist |
    Account). Rendered on small screens only — desktop keeps the header nav.
@@ -12,11 +12,12 @@ export default function BottomNav() {
   const { t } = useLang();
   const { user } = useAuth();
   const wish = useWishlist();
+  const cart = useCart();
 
   const tabs = [
     { to: '/', label: t('nav.home'), icon: Home, end: true },
     { to: '/store', label: t('nav.store'), icon: Store },
-    { to: '/books', label: t('nav.books'), icon: BookOpen },
+    { to: '/cart', label: t('nav.cart'), icon: ShoppingCart, badge: cart.count },
     { to: '/wishlist', label: t('nav.wishlist'), icon: Heart, badge: wish.ids.length },
     { to: user ? '/dashboard' : '/login', label: t('nav.account'), icon: User }
   ];
@@ -34,7 +35,7 @@ export default function BottomNav() {
             end={end}
             className={({ isActive }) =>
               `relative flex flex-col items-center gap-0.5 py-2 text-[10px] font-bold transition ${
-                isActive ? 'text-forest-900' : 'text-slate-400 hover:text-slate-600'
+                isActive ? 'dz-nav-active' : 'text-slate-400 hover:text-slate-600'
               }`
             }
           >

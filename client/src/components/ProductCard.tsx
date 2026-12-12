@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, Heart, ShoppingCart, Store } from 'lucide-react';
+import { ExternalLink, Heart, ShoppingCart, Star, Store } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useCart, useToast, useWishlist } from '../lib/store';
 import { CashbackChip, ImageWithFallback, Price, TypeBadge } from './ui';
@@ -68,6 +68,13 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
         <Link to={`/product/${p.slug}`} className="line-2 min-h-[38px] text-[13px] font-semibold leading-snug text-slate-800 hover:text-brand-700">
           {pick(p, 'name')}
         </Link>
+        {(p.sold ?? 0) > 0 && (
+          <p className="flex items-center gap-1 text-[11px] text-slate-500">
+            <Star size={11} className="fill-amber-400 text-amber-400" />
+            <b className="text-slate-700">{p.rating?.toFixed(1)}</b>
+            <span>· {p.sold} {lang === 'bn' ? 'বিক্রি' : 'sold'}</span>
+          </p>
+        )}
         {isDirect && !out && (
           <p className="text-[11px] text-slate-400">
             {(p.stock ?? 0) <= 5 ? t('c.onlyLeft', { n: p.stock ?? 0 }) : t('c.inStock')}
@@ -102,7 +109,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           <button
             onClick={addCart}
             disabled={out}
-            className="dz-add mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-forest-900 py-2 text-[12px] font-bold text-white transition hover:bg-forest-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+            className="dz-add mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-md dz-buy py-2 text-[12px] font-bold transition disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
           >
             <ShoppingCart size={13} /> {out ? t('c.outStock') : t('c.addToCart')}
           </button>

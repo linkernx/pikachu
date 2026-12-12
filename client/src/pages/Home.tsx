@@ -195,25 +195,17 @@ function CashbackStrip({ max = 16 }: { max?: number }) {
 }
 
 function TrustStrip() {
-  const { t } = useLang();
-  const items = [
-    { icon: BadgeCheck, t: 'home.trust1.t', d: 'home.trust1.d', to: '/cashback' },
-    { icon: ShieldCheck, t: 'home.trust2.t', d: 'home.trust2.d', to: '/help' },
-    { icon: HandCoins, t: 'home.trust3.t', d: 'home.trust3.d', to: '/dashboard/wallet' },
-    { icon: MapPin, t: 'home.trust4.t', d: 'home.trust4.d', to: '/about' }
-  ];
+  const { lang } = useLang();
+  const items = lang === 'bn'
+    ? ['নিরাপদ পেমেন্ট', 'দ্রুত ডেলিভারি', 'সহজ রিটার্ন']
+    : ['Safe Payment', 'Fast Delivery', 'Free Return'];
+  const icons = [ShieldCheck, Clock, BadgeCheck];
   return (
-    <section className="container-app mt-4">
-      <div className="glass grid grid-cols-2 gap-2 rounded-2xl p-3 sm:grid-cols-4 sm:gap-3">
-        {items.map(({ icon: Icon, t: tk, d: dk, to }) => (
-          <Link key={tk} to={to} className="flex items-start gap-2.5 rounded-xl border border-white/60 bg-white/55 p-2.5 backdrop-blur-md transition duration-500 hover:-translate-y-0.5 hover:bg-white/85 hover:shadow-sm active:scale-[0.98]">
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-forest-900 text-white"><Icon size={16} /></span>
-            <div className="min-w-0">
-              <p className="text-[12px] font-bold text-forest-900">{t(tk)}</p>
-              <p className="text-[11px] leading-snug text-slate-500">{t(dk)}</p>
-            </div>
-          </Link>
-        ))}
+    <section className="container-app mt-2">
+      <div className="dz-trust">
+        {items.map((label, i) => { const Icon = icons[i]; return (
+          <span key={label}><Icon size={13} className="text-[#f85606]" />{label}</span>
+        ); })}
       </div>
     </section>
   );
@@ -281,67 +273,65 @@ function FlashSale({ items, settings }: { items: Product[]; settings: any }) {
   const { t, lang } = useLang();
   const [left, setLeft] = useState({ d: 0, h: 0, m: 0, s: 0 });
   useEffect(() => {
-    // Countdown target: the explicit end date from settings (the server
-    // normalises it to tonight 23:59:59 Dhaka time), otherwise end of today.
     const explicit = settings?.flash_sale?.end_at
-      ? new Date(settings.flash_sale.end_at.replace(' ', 'T') + 'Z').getTime()
-      : null;
-    const endOfToday = () => {
-      const d = new Date();
-      d.setHours(23, 59, 59, 999);
-      return d.getTime();
-    };
+      ? new Date(settings.flash_sale.end_at.replace(' ', 'T') + 'Z').getTime() : null;
     const tick = () => {
+      const endOfToday = () => { const d = new Date(); d.setHours(23, 59, 59, 999); return d.getTime(); };
       const end = explicit && explicit > Date.now() ? explicit : endOfToday();
       const ms = Math.max(0, end - Date.now());
-      // BUG FIX: the old code capped the countdown at 86,399,999 ms
-      // (23:59:59). Whenever the stored end was more than 24h away the
-      // capped value never changed, so the timer looked frozen at 23:59:59.
-      // Show real days instead of capping.
-      setLeft({
-        d: Math.floor(ms / 864e5),
-        h: Math.floor((ms % 864e5) / 36e5),
-        m: Math.floor((ms % 36e5) / 6e4),
-        s: Math.floor((ms % 6e4) / 1000)
-      });
+      setLeft({ d: Math.floor(ms / 864e5), h: Math.floor((ms % 864e5) / 36e5),
+        m: Math.floor((ms % 36e5) / 6e4), s: Math.floor((ms % 6e4) / 1000) });
     };
-    tick();
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
+    tick(); const id = setInterval(tick, 1000); return () => clearInterval(id);
   }, [settings]);
   if (!items.length) return null;
   const pad = (n: number) => String(n).padStart(2, '0');
+  const money = (n: number) => '৳' + n.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
   return (
-    <section className="mt-8">
-      <div className="container-app">
-        <div className="overflow-hidden rounded-2xl border border-rose-200 bg-rose-50">
-          <div className="flex items-center justify-between gap-2 px-4 py-3">
-            <div className="flex items-center gap-2 text-rose-700">
-              <Flame size={19} className="animate-pulse" />
-              <h2 className="text-base font-extrabold sm:text-lg">{t('home.flashSale')}</h2>
-            </div>
-            <div className="flex items-center gap-1 text-rose-700">
-              <Clock size={13} />
-              <span className="mr-1 hidden text-[11px] font-semibold sm:block">{t('home.endsIn')}</span>
-              {left.d > 0 && <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[12px] font-bold tabular-nums ring-1 ring-rose-200">{left.d}d</span>}
-              {[left.h, left.m, left.s].map((n, i) => (
-                <span key={i} className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[12px] font-bold tabular-nums ring-1 ring-rose-200"><span key={n} className="dz-tick">{pad(n)}</span></span>
-              ))}
-            </div>
+    <section className="container-app mt-3">
+      <div className="dz-section overflow-hidden">
+        <div className="dz-flash-head flex items-center justify-between gap-2 px-3 py-2.5">
+          <div className="flex items-center gap-1.5">
+            <Flame size={18} className="animate-pulse" />
+            <h2 className="text-[15px] font-extrabold italic tracking-tight sm:text-lg">{t('home.flashSale')}</h2>
+            <span className="ml-1 hidden text-[11px] font-bold opacity-90 sm:block">{t('home.endsIn')}</span>
           </div>
-          <div className="grid grid-cols-3 gap-px bg-white px-0 sm:grid-cols-6">
-            {items.map((p, i) => (
-              <Reveal key={p.id} delay={(i % 6) * 60} className="h-full">
-              <Link to={`/product/${p.slug}`} className="group block h-full bg-white p-2.5 transition hover:bg-rose-50/50">
-                <div className="relative mb-1.5 aspect-square overflow-hidden rounded-lg bg-slate-50">
-                  <ImageWithFallback src={p.images?.[0]} alt={lang === 'bn' ? p.name_bn : p.name_en} className="h-full w-full object-cover transition group-hover:scale-105" />
-                </div>
-                <p className="line-2 text-[11px] font-semibold leading-tight text-slate-700">{lang === 'bn' ? p.name_bn : p.name_en}</p>
-                <p className="mt-1 text-[12px] font-extrabold text-rose-600">৳{p.price.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}</p>
-              </Link>
-              </Reveal>
+          <div className="flex items-center gap-1">
+            {left.d > 0 && <span className="dz-count">{left.d}d</span>}
+            {[left.h, left.m, left.s].map((n, i) => (
+              <span key={i} className="flex items-center gap-1">
+                {i > 0 && <b className="text-white">:</b>}
+                <span className="dz-count"><span key={n} className="dz-tick">{pad(n)}</span></span>
+              </span>
             ))}
+            <Link to="/products?sort=popular" className="ml-2 rounded border border-white/70 px-2 py-0.5 text-[11px] font-extrabold text-white">
+              {lang === 'bn' ? 'সব দেখুন' : 'SHOP ALL'}
+            </Link>
           </div>
+        </div>
+        <div className="dz-rail no-scrollbar">
+          {items.map(p => {
+            const off = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
+            const stock = p.stock ?? 0;
+            const pct = stock > 0 ? Math.max(12, Math.min(92, 100 - stock * 2)) : 100;
+            return (
+              <Link key={p.id} to={`/product/${p.slug}`} className="group w-[118px] shrink-0 sm:w-[150px]">
+                <div className="relative aspect-square overflow-hidden rounded-md bg-slate-50">
+                  <ImageWithFallback src={p.images?.[0]} alt={lang === 'bn' ? p.name_bn : p.name_en}
+                    className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+                  {off > 0 && <span className="absolute left-0 top-0 rounded-br-md bg-[#f85606] px-1.5 py-0.5 text-[10px] font-extrabold text-white">-{off}%</span>}
+                </div>
+                <p className="dz-price mt-1.5 text-[14px] font-extrabold leading-none">{money(p.price)}</p>
+                {p.old_price && p.old_price > p.price && (
+                  <p className="mt-0.5 text-[10.5px] font-semibold text-slate-400 line-through">{money(p.old_price)}</p>
+                )}
+                {stock > 0 && stock <= 30 && (
+                  <div className="dz-stockbar mt-1.5"><i style={{ width: pct + '%' }} />
+                    <b>{lang === 'bn' ? `মাত্র ${stock}টি বাকি` : `Only ${stock} left`}</b></div>
+                )}
+              </Link>
+            );
+          })}
         </div>
       </div>
     </section>

@@ -254,10 +254,15 @@ export default function ProductPage() {
               )}
             </div>
 
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <span className="rounded-sm bg-emerald-600 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-white">{lang === 'bn' ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery'}</span>
+              <span className="rounded-sm bg-amber-400 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-amber-950">{lang === 'bn' ? 'ক্যাশব্যাক' : 'Cashback'}</span>
+              <span className="rounded-sm bg-slate-100 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-slate-600">{lang === 'bn' ? '৭ দিনের রিটার্ন' : '7-day return'}</span>
+            </div>
             {/* Price + signature cashback reward band */}
             <div className="mt-5 overflow-hidden rounded-2xl ring-1 ring-emerald-100">
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 bg-white px-4 pt-4 sm:px-5">
-                <span className="text-[32px] font-extrabold leading-none tracking-tight text-forest-950 sm:text-4xl">{fmt(p.price)}</span>
+                <span className="dz-price text-[32px] font-extrabold leading-none tracking-tight sm:text-4xl">{fmt(p.price)}</span>
                 {p.old_price && p.old_price > p.price && (
                   <>
                     <span className="font-baloo text-base font-semibold text-slate-400 line-through decoration-1">{fmt(p.old_price)}</span>
@@ -626,11 +631,11 @@ export default function ProductPage() {
             {/* Buttons never wrap: each takes half the row, one line, no wrap. */}
             <div className="mt-3.5 flex gap-2.5">
               <button onClick={() => addToCart(false)} disabled={out}
-                className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl border-2 border-forest-900 bg-white px-2 py-3 text-[13px] font-extrabold text-forest-900 shadow-sm transition hover:bg-forest-50 disabled:opacity-40 sm:text-sm">
+                className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap dz-addcart rounded-md px-2 py-3 text-[13px] font-extrabold transition disabled:opacity-40 sm:text-sm">
                 <ShoppingCart size={15} className="shrink-0" /> {t('c.addToCart')}
               </button>
               <button onClick={() => addToCart(true)} disabled={out}
-                className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-2xl bg-forest-900 px-2 py-3 text-[13px] font-extrabold text-white shadow-lift transition hover:bg-forest-800 disabled:opacity-40 sm:text-sm">
+                className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap dz-buy rounded-md px-2 py-3 text-[13px] font-extrabold transition disabled:opacity-40 sm:text-sm">
                 {t('c.buyNow')}
               </button>
             </div>
@@ -639,6 +644,19 @@ export default function ProductPage() {
               {lang === 'bn' ? 'ক্যাশ অন ডেলিভারি উপলব্ধ — আগে কিছুই দিতে হবে না' : 'Cash on Delivery available — pay nothing in advance'}
             </p>
           </div>
+        </div>
+      )}
+
+      {isDirect && (
+        <div className="dz-stickybar">
+          <button onClick={() => addToCart(false)} disabled={out}
+            className="dz-addcart flex-1 rounded-md py-3 text-[13px] font-extrabold disabled:opacity-40">
+            {t('c.addToCart')}
+          </button>
+          <button onClick={() => addToCart(true)} disabled={out}
+            className="dz-buy flex-1 rounded-md py-3 text-[13px] font-extrabold disabled:opacity-40">
+            {out ? t('c.outStock') : t('c.buyNow')}
+          </button>
         </div>
       )}
 

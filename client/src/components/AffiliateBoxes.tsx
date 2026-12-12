@@ -3,13 +3,20 @@ import { useLang } from '../i18n';
 import { Reveal } from './motion';
 
 /* Affiliate boxes — Daraz-style dense cards. Cashback shown as % only,
-   never taka. Links are official program/home pages until affiliate
-   tracking codes arrive; no invented affiliate links. */
+   never taka. Only real affiliate links are linked; programs still
+   pending approval/KYC show as "Coming Soon" with no invented link. */
 const BOXES = [
-  { name: 'FabriLife', name_bn: 'ফ্যাব্রিলাইফ', cat: 'Fashion', cat_bn: 'ফ্যাশন', pct: 5, url: 'https://fabrilife.com', coupon: 'LINKERNX10', color: 'from-violet-600 to-purple-700' },
-  { name: 'eB2b', name_bn: 'ইবিটুবি', cat: 'Reseller Platform', cat_bn: 'রিসেলার প্ল্যাটফর্ম', pct: null, url: 'https://eb2b.ltd/', coupon: null, color: 'from-emerald-600 to-teal-700' },
-  { name: 'Star Tech', name_bn: 'স্টার টেক', cat: 'Electronics & Gadgets', cat_bn: 'ইলেকট্রনিক্স ও গ্যাজেট', pct: 5, url: 'https://www.startech.com.bd/affiliate-program', coupon: null, color: 'from-sky-600 to-blue-700' },
-  { name: 'EbookSheba', name_bn: 'ইবুকসেবা', cat: 'Ebooks & Audiobooks', cat_bn: 'ইবুক ও অডিওবুক', pct: 10, url: 'https://www.ebooksheba.com/r/GVJNGYYF', coupon: null, color: 'from-amber-500 to-orange-600' },
+  { name: 'FabriLife', name_bn: 'ফ্যাব্রিলাইফ', cat: 'Fashion', cat_bn: 'ফ্যাশন', pct: '5%', pct_bn: null, url: 'https://fabrilife.com', coupon: 'LINKERNX10', color: 'from-violet-600 to-purple-700' },
+  { name: 'eB2b', name_bn: 'ইবিটুবি', cat: 'Reseller Platform', cat_bn: 'রিসেলার প্ল্যাটফর্ম', pct: null, pct_bn: null, url: 'https://eb2b.ltd/', coupon: null, color: 'from-emerald-600 to-teal-700' },
+  { name: 'Star Tech', name_bn: 'স্টার টেক', cat: 'Electronics & Gadgets', cat_bn: 'ইলেকট্রনিক্স ও গ্যাজেট', pct: '5%', pct_bn: null, url: 'https://www.startech.com.bd/affiliate-program', coupon: null, color: 'from-sky-600 to-blue-700' },
+  { name: 'EbookSheba', name_bn: 'ইবুকসেবা', cat: 'Ebooks & Audiobooks', cat_bn: 'ইবুক ও অডিওবুক', pct: '10%', pct_bn: null, url: 'https://www.ebooksheba.com/r/GVJNGYYF', coupon: null, color: 'from-amber-500 to-orange-600' },
+  { name: 'W3Space', name_bn: 'ডব্লিউথ্রিস্পেস', cat: 'Domain & Hosting', cat_bn: 'ডোমেইন ও হোস্টিং', pct: 'Up to 25%', pct_bn: 'সর্বোচ্চ 25%', url: 'https://eportal.w3space.net/aff.php?aff=199', coupon: null, color: 'from-indigo-600 to-blue-800' },
+  { name: 'Brrikkho', name_bn: 'বৃক্ষ', cat: 'Garden & Plants', cat_bn: 'বাগান ও গাছ', pct: '6–12%', pct_bn: null, url: null, coupon: null, color: 'from-green-600 to-emerald-800' },
+  { name: 'CareerKor', name_bn: 'ক্যারিয়ারকর', cat: 'Jobs & Career', cat_bn: 'চাকরি ও ক্যারিয়ার', pct: '35%', pct_bn: null, url: null, coupon: null, color: 'from-cyan-600 to-sky-800' },
+  { name: 'inLantern', name_bn: 'ইনল্যান্টার্ন', cat: 'Fashion', cat_bn: 'ফ্যাশন', pct: '40%', pct_bn: null, url: null, coupon: null, color: 'from-rose-500 to-pink-700' },
+  { name: 'Axxis BD', name_bn: 'অ্যাক্সিস বিডি', cat: 'Gadgets', cat_bn: 'গ্যাজেট', pct: '2–6%', pct_bn: null, url: null, coupon: null, color: 'from-slate-600 to-slate-800' },
+  { name: 'Shohor', name_bn: 'শহর', cat: 'Grocery & Bazaar', cat_bn: 'বাজার ও গ্রোসারি', pct: '2–10%', pct_bn: null, url: null, coupon: null, color: 'from-lime-600 to-green-700' },
+  { name: 'Instructory', name_bn: 'ইনস্ট্রাক্টরি', cat: 'Online Courses', cat_bn: 'অনলাইন কোর্স', pct: '50%', pct_bn: null, url: null, coupon: null, color: 'from-fuchsia-600 to-purple-800' },
 ] as const;
 
 export default function AffiliateBoxes() {
@@ -21,7 +28,7 @@ export default function AffiliateBoxes() {
     setCopied(true); setTimeout(() => setCopied(false), 1600);
   };
   return (
-    <section className="container-app mt-10">
+    <section className="container-app mt-4">
       <div className="dz-section overflow-hidden">
         <div className="dz-flash-head flex items-center justify-between gap-2 px-3 py-2.5">
           <h2 className="text-[15px] font-extrabold italic tracking-tight sm:text-lg">
@@ -39,17 +46,23 @@ export default function AffiliateBoxes() {
                 <span className="mt-3 text-[15px] font-extrabold text-forest-900">{bn ? b.name_bn : b.name}</span>
                 <span className="mt-0.5 text-[11px] text-slate-500">{bn ? b.cat_bn : b.cat}</span>
                 <span className="dz-price mt-2 text-[18px] font-extrabold leading-none">
-                  {b.pct ? `${b.pct}% ${bn ? 'ক্যাশব্যাক' : 'Cashback'}` : (bn ? 'নিজের দামে লাভ' : 'Set your own price')}
+                  {b.pct ? `${bn && b.pct_bn ? b.pct_bn : b.pct} ${bn ? 'ক্যাশব্যাক' : 'Cashback'}` : (bn ? 'নিজের দামে লাভ' : 'Set your own price')}
                 </span>
                 {b.coupon && (
                   <button onClick={() => copy(b.coupon!)} className="mt-2 rounded border border-dashed border-orange-300 bg-orange-50 px-2.5 py-1 text-[11px] font-extrabold tracking-wide text-[#f85606]">
                     {copied ? (bn ? 'কপি হয়েছে' : 'Copied') : b.coupon}
                   </button>
                 )}
-                <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
-                  className="mt-3 w-full rounded bg-[#f85606] px-4 py-2 text-[13px] font-bold text-white transition hover:bg-[#d94a05] active:scale-[.97]">
-                  <span className="block pt-0">{bn ? 'কেনাকাটা করুন' : 'Shop Now'}</span>
-                </a>
+                {b.url ? (
+                  <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
+                    className="mt-3 w-full rounded bg-[#f85606] px-4 py-2 text-[13px] font-bold text-white transition hover:bg-[#d94a05] active:scale-[.97]">
+                    <span className="block pt-0">{bn ? 'কেনাকাটা করুন' : 'Shop Now'}</span>
+                  </a>
+                ) : (
+                  <span className="mt-3 w-full cursor-not-allowed rounded bg-slate-200 px-4 py-2 text-[13px] font-bold text-slate-500">
+                    {bn ? 'শীঘ্রই আসছে' : 'Coming Soon'}
+                  </span>
+                )}
               </div>
             </Reveal>
           ))}

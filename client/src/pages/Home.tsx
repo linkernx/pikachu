@@ -597,6 +597,7 @@ export default function Home() {
             : 'Cashback on every purchase — shop our store and earn on partner deals too'}
         </p>
       </section>
+      <AffiliateBoxes />
       {hero && <HeroCarousel banners={hero.items as Banner[]} />}
       <Reveal><CashbackStrip max={data?.maxCashbackPct || 16} /></Reveal>
       {byKey['trust'] && <Reveal blur><TrustStrip /></Reveal>}
@@ -648,7 +649,6 @@ export default function Home() {
       )}
 
       <Reveal blur><PartnerBoxes /></Reveal>
-      <AffiliateBoxes />
 
       <SmartCollections />
 

@@ -30,22 +30,25 @@ export function MaroonHero() {
   const { lang } = useLang();
   const bn = lang === 'bn';
   const [idx, setIdx] = useState(0);
+  /* Auto-rotate every 4.5s. Do NOT gate on prefers-reduced-motion:
+     many phones report it (animations off / battery saver) and the
+     carousel then looked stuck on banner 1 — Huzaif explicitly wants
+     the 3 banners rotating. Timer resets on manual dot tap. */
   useEffect(() => {
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-    const t = setInterval(() => setIdx(i => (i + 1) % BANNERS.length), 4500);
-    return () => clearInterval(t);
-  }, []);
+    const t = setTimeout(() => setIdx(i => (i + 1) % BANNERS.length), 4500);
+    return () => clearTimeout(t);
+  }, [idx]);
   return (
     <section className="container-app mt-3">
-      <div className="relative overflow-hidden rounded-[22px] shadow-[0_24px_50px_-24px_rgba(7,64,44,.55)] ring-1 ring-emerald-900/10">
+      <div className="relative overflow-hidden rounded-[22px] shadow-[0_24px_50px_-24px_rgba(7,64,44,.55)] ring-1 ring-emerald-900/10" data-banner-idx={idx}>
         <Link to="/store" aria-label={bn ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'} className="relative block aspect-[16/9] sm:aspect-[21/9]">
           {BANNERS.map((b, i) => (
-            <img key={b.src} src={b.src} alt={bn ? b.bn : b.en}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${i === idx ? 'opacity-100' : 'opacity-0'}`}
-              loading={i === 0 ? 'eager' : 'lazy'} />
+            <img key={b.src} src={b.src} alt={bn ? b.bn : b.en} aria-hidden={i !== idx}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${i === idx ? 'z-10 opacity-100' : 'z-0 opacity-0'}`}
+              loading="eager" decoding="async" fetchPriority={i === 0 ? 'high' : 'low'} />
           ))}
         </Link>
-        <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 gap-1.5">
+        <div className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
           {BANNERS.map((b, i) => (
             <button key={b.src} type="button" aria-label={`Banner ${i + 1}`} onClick={() => setIdx(i)}
               className={`h-2 rounded-full transition-all ${i === idx ? 'w-6 bg-[#c9a24b]' : 'w-2 bg-white/70'}`} />
@@ -63,22 +66,35 @@ export function MaroonCategories() {
   const cats = (site?.categories || []).slice(0, 8);
   if (!cats.length) return null;
   return (
-    <section className="container-app mt-3">
-      <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-9 sm:px-0">
+    <section className="container-app mt-4">
+      {/* Unique arch/dome category boxes below the banner */}
+      <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 pb-2 pt-1 sm:mx-0 sm:grid sm:grid-cols-9 sm:px-0">
         {cats.map((c: any, i: number) => {
           const Icon = CAT_ICONS[i % CAT_ICONS.length];
+          const gold = i % 2 === 1;
           return (
             <Link key={c.slug} to={`/category/${c.slug}`}
-              className="group flex w-[82px] shrink-0 flex-col items-center gap-1.5 rounded-2xl bg-[#eef6f0] px-2 py-3.5 ring-1 ring-amber-100 transition duration-300 hover:-translate-y-1 hover:bg-[#e6f0e4] hover:shadow-[0_14px_28px_-16px_rgba(7,64,44,.55)] sm:w-auto">
-              <Icon size={26} strokeWidth={1.7} className="text-[#0a5a3c] transition group-hover:scale-110" />
-              <span className="line-2 text-center text-[10px] font-bold leading-tight text-[#3d5a4c]">{pick(c, 'name')}</span>
+              className="group relative flex w-[84px] shrink-0 flex-col items-center gap-1.5 overflow-hidden rounded-b-[18px] rounded-t-[44px] px-2 pb-3 pt-4 ring-1 ring-[#c9a24b]/50 transition duration-300 hover:-translate-y-1.5 active:scale-95 sm:w-auto"
+              style={{ background: gold ? 'linear-gradient(180deg,#fbf3d9,#fffdf4 70%)' : 'linear-gradient(180deg,#e7f3ea,#ffffff 70%)', boxShadow: '0 14px 28px -18px rgba(7,64,44,.55), inset 0 0 0 3px #fff' }}>
+              <span aria-hidden className="absolute inset-x-3 top-1.5 h-8 rounded-t-[36px] border border-b-0 border-[#c9a24b]/40" />
+              <span className="relative grid h-11 w-11 place-items-center rounded-full text-white ring-2 ring-white transition duration-300 group-hover:scale-110"
+                style={{ background: gold ? 'linear-gradient(140deg,#d9b45c,#a9822e)' : 'linear-gradient(140deg,#0d6b47,#07402c)', boxShadow: '0 10px 18px -10px rgba(7,64,44,.8)' }}>
+                <Icon size={21} strokeWidth={1.8} />
+              </span>
+              <span className="line-2 relative min-h-[24px] text-center text-[10px] font-extrabold leading-tight text-[#07402c]">{pick(c, 'name')}</span>
+              <span aria-hidden className="relative h-1 w-6 rounded-full bg-gradient-to-r from-[#c9a24b] to-[#e7cf8a]" />
             </Link>
           );
         })}
         <Link to="/products"
-          className="group flex w-[82px] shrink-0 flex-col items-center gap-1.5 rounded-2xl bg-[#eef6f0] px-2 py-3.5 ring-1 ring-amber-100 transition duration-300 hover:-translate-y-1 hover:bg-[#e6f0e4] sm:w-auto">
-          <LayoutGrid size={26} strokeWidth={1.7} className="text-[#0a5a3c] transition group-hover:scale-110" />
-          <span className="text-center text-[10px] font-bold leading-tight text-[#3d5a4c]">{lang === 'bn' ? 'সব দেখুন' : 'View All'} →</span>
+          className="group relative flex w-[84px] shrink-0 flex-col items-center gap-1.5 overflow-hidden rounded-b-[18px] rounded-t-[44px] px-2 pb-3 pt-4 ring-1 ring-[#c9a24b]/70 transition duration-300 hover:-translate-y-1.5 active:scale-95 sm:w-auto"
+          style={{ background: 'linear-gradient(180deg,#0d6b47,#07402c)', boxShadow: '0 16px 30px -18px rgba(7,64,44,.85), inset 0 0 0 3px rgba(255,255,255,.12)' }}>
+          <span aria-hidden className="absolute inset-x-3 top-1.5 h-8 rounded-t-[36px] border border-b-0 border-[#e7cf8a]/50" />
+          <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-[#e7cf8a] to-[#a9822e] text-[#07402c] ring-2 ring-white/80 transition duration-300 group-hover:scale-110">
+            <LayoutGrid size={21} strokeWidth={1.9} />
+          </span>
+          <span className="relative min-h-[24px] text-center text-[10px] font-extrabold leading-tight text-white">{lang === 'bn' ? 'সব দেখুন' : 'View All'} →</span>
+          <span aria-hidden className="relative h-1 w-6 rounded-full bg-gradient-to-r from-[#e7cf8a] to-white" />
         </Link>
       </div>
     </section>
@@ -87,8 +103,10 @@ export function MaroonCategories() {
 
 function PanelHead({ dark, icon: Icon, title, sub, link, viewAll }: any) {
   return (
-    <div className="flex items-center gap-2.5 px-4 py-3" style={{ background: dark }}>
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/15 text-white ring-1 ring-inset ring-white/25"><Icon size={18} /></span>
+    <div className="relative flex items-center gap-2.5 overflow-hidden px-4 py-3" style={{ background: dark, borderBottom: '3px solid #c9a24b' }}>
+      <span aria-hidden className="absolute -right-6 -top-10 h-24 w-24 rounded-full border-[10px] border-white/10" />
+      <span aria-hidden className="absolute right-16 top-5 h-2 w-2 rounded-full bg-[#e7cf8a]" />
+      <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#e7cf8a] to-[#a9822e] text-[#07402c] ring-2 ring-white/70"><Icon size={19} /></span>
       <div className="min-w-0 flex-1">
         <h2 className="truncate text-[16px] font-extrabold leading-tight text-white sm:text-[19px]">{title}</h2>
         <p className="truncate text-[10.5px] font-medium text-white/75">{sub}</p>
@@ -115,7 +133,7 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
     <section className="container-app mt-4">
       <div className="grid gap-3 lg:grid-cols-2">
         {/* Our Products — green panel */}
-        <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_18px_40px_-22px_rgba(7,64,44,.55)] ring-1 ring-emerald-900/10">
+        <div className="overflow-hidden rounded-[26px] bg-white shadow-[0_20px_44px_-22px_rgba(7,64,44,.6)] ring-1 ring-[#c9a24b]/50">
           <PanelHead dark={`linear-gradient(90deg,${GREEN},#0d6b47)`} icon={Store}
             title={bn ? 'আমাদের স্টোর' : 'Our Store'}
             sub={bn ? 'RibhLife-এর প্রিমিয়াম মানের পণ্য' : 'Premium quality products from RibhLife'}
@@ -124,8 +142,8 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
             {items.map(p => {
               const off = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
               return (
-                <Link key={p.id} to={`/product/${p.slug}`} className="group flex flex-col overflow-hidden rounded-2xl bg-white ring-1 ring-amber-100 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(7,64,44,.6)]">
-                  <span className="relative block aspect-square overflow-hidden bg-emerald-50">
+                <Link key={p.id} to={`/product/${p.slug}`} className="group flex flex-col overflow-hidden rounded-b-[18px] rounded-t-[40px] bg-gradient-to-b from-[#fbf3d9] to-white ring-1 ring-[#c9a24b]/50 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_-18px_rgba(7,64,44,.65)]" style={{ boxShadow: 'inset 0 0 0 3px #fff' }}>
+                  <span className="relative m-1.5 mb-0 block aspect-square overflow-hidden rounded-b-[14px] rounded-t-[34px] bg-emerald-50 ring-1 ring-[#c9a24b]/40">
                     <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                     {off > 0 && <span className="absolute left-1.5 top-1.5 rounded-md bg-[#b8912f] px-1.5 py-0.5 text-[9.5px] font-extrabold text-white">-{off}%</span>}
                     <Heart aria-hidden size={15} className="absolute right-1.5 top-1.5 text-[#0a5a3c]/70" />
@@ -137,7 +155,7 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
                       {p.old_price && p.old_price > p.price && <s className="text-[10px] font-semibold text-slate-400">{money(p.old_price)}</s>}
                     </span>
                     <span className="mt-auto pt-2">
-                      <span className="flex items-center justify-center gap-1 rounded-lg py-1.5 text-[10.5px] font-extrabold text-white" style={{ background: `linear-gradient(90deg,${GREEN},#0d6b47)` }}>
+                      <span className="flex items-center justify-center gap-1 rounded-full py-1.5 text-[10.5px] font-extrabold text-white ring-1 ring-[#c9a24b]/60" style={{ background: `linear-gradient(90deg,${GREEN},#0d6b47)` }}>
                         <ShoppingCart size={12} /> {bn ? 'কার্টে যোগ করুন' : 'Add to Cart'}
                       </span>
                     </span>
@@ -150,25 +168,26 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
         </div>
 
         {/* Affiliate Deals — deep green panel like reference */}
-        <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_18px_40px_-22px_rgba(2,44,34,.55)] ring-1 ring-emerald-900/10">
+        <div className="overflow-hidden rounded-[26px] bg-white shadow-[0_20px_44px_-22px_rgba(2,44,34,.6)] ring-1 ring-[#c9a24b]/50">
           <PanelHead dark="linear-gradient(90deg,#07402c,#a9822e)" icon={Percent}
             title={bn ? 'অ্যাফিলিয়েট ডিল' : 'Affiliate Deals'}
             sub={bn ? 'পার্টনার স্টোরের সেরা ডিল ও ক্যাশব্যাক %' : 'Best deals from partner stores & cashback %'}
             link="/partner-deals" viewAll={bn ? 'সব দেখুন' : 'View All'} />
           <div className="grid grid-cols-3 gap-2 p-2.5 sm:gap-3 sm:p-3">
             {AFF_TOP.map(b => (
-              <div key={b.name} className="flex flex-col items-center rounded-2xl bg-[#f7f3e3] p-2.5 text-center ring-1 ring-amber-100 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(169,130,46,.55)]">
-                <span className="grid h-10 w-full place-items-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-emerald-50">
-                  <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full w-auto max-w-full object-contain" />
+              <div key={b.name} className="relative flex flex-col items-center overflow-hidden rounded-b-[18px] rounded-t-[40px] bg-gradient-to-b from-[#e7f3ea] via-white to-[#fbf3d9] p-2.5 pt-3.5 text-center ring-1 ring-[#c9a24b]/50 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_-18px_rgba(169,130,46,.6)]" style={{ boxShadow: 'inset 0 0 0 3px #fff' }}>
+                <span aria-hidden className="absolute inset-x-4 top-1.5 h-8 rounded-t-[32px] border border-b-0 border-[#c9a24b]/40" />
+                <span className="relative grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-white p-1.5 ring-2 ring-[#c9a24b]/70" style={{ boxShadow: '0 10px 20px -12px rgba(7,64,44,.7)' }}>
+                  <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full w-auto max-w-full rounded-full object-contain" />
                 </span>
                 <b className="mt-2 text-[12px] font-black leading-tight text-[#07402c]">{b.name}</b>
-                <span className="mt-1 text-[13px] font-black leading-none text-[#065f46] sm:text-[16px]">
+                <span className="mt-1.5 rounded-full bg-gradient-to-r from-[#e7cf8a] to-[#c9a24b] px-2 py-1 text-[11px] font-black leading-none text-[#07402c] sm:text-[13px]">
                   {b.pct ? `${bn ? 'সর্বোচ্চ' : 'Up to'} ${b.pct}` : (bn ? 'নিজের দামে' : 'Your Price')}
                 </span>
                 <span className="mt-0.5 text-[9.5px] font-semibold text-slate-500">{b.pct ? (bn ? 'ক্যাশব্যাক %' : 'Cashback %') : (bn ? 'লাভ আপনার' : 'Profit is yours')}</span>
                 {b.coupon && <span className="mt-1.5 rounded-full border border-dashed border-emerald-300 bg-white px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-emerald-700">{b.coupon}</span>}
                 <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
-                  className="mt-auto w-full rounded-lg bg-[#a9822e] px-2 py-1.5 text-[10.5px] font-extrabold text-white transition hover:bg-[#07402c] active:scale-95 [margin-top:auto]">
+                  className="mt-auto w-full rounded-full bg-[#07402c] px-2 py-1.5 text-[10.5px] font-extrabold text-white ring-1 ring-[#c9a24b]/60 transition hover:bg-[#a9822e] active:scale-95 [margin-top:auto]">
                   <span className="block pt-0">{bn ? `${b.name}-এ কিনুন` : `Shop on ${b.name}`} ↗</span>
                 </a>
               </div>
@@ -231,7 +250,7 @@ export function BooksCashback({ max = 16 }: { max?: number }) {
   return (
     <section className="container-app mt-4">
       <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr]">
-        <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_18px_40px_-22px_rgba(7,64,44,.55)] ring-1 ring-emerald-900/10">
+        <div className="overflow-hidden rounded-[26px] bg-white shadow-[0_20px_44px_-22px_rgba(7,64,44,.6)] ring-1 ring-[#c9a24b]/50">
           <PanelHead dark={`linear-gradient(90deg,${GREEN},#0d6b47)`} icon={BookOpen}
             title={bn ? 'বইয়ের বিভাগ' : 'Books Section'}
             sub={bn ? 'পড়ুন। শিখুন। বড় হোন।' : 'Read. Learn. Grow.'}

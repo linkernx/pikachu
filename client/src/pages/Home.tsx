@@ -11,6 +11,7 @@ import { useFetch } from '../lib/useFetch';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import HowCashbackWorks from '../components/HowCashbackWorks';
 import PartnerBoxes from '../components/PartnerBoxes';
+import AffiliateBoxes from '../components/AffiliateBoxes';
 import TrustSupport from '../components/TrustSupport';
 import LimitedDrops from '../components/LimitedDrops';
 import ReviewsSection, { CustomerReview } from '../components/ReviewsSection';
@@ -647,6 +648,7 @@ export default function Home() {
       )}
 
       <Reveal blur><PartnerBoxes /></Reveal>
+      <AffiliateBoxes />
 
       <SmartCollections />
 

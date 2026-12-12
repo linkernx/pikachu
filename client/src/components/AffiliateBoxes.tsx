@@ -23,6 +23,7 @@ export default function AffiliateBoxes() {
   const { lang } = useLang();
   const bn = lang === 'bn';
   const [copied, setCopied] = useState(false);
+  const [open, setOpen] = useState(false);
   const copy = async (code: string) => {
     try { await navigator.clipboard.writeText(code); } catch { /* ignore */ }
     setCopied(true); setTimeout(() => setCopied(false), 1600);
@@ -30,23 +31,40 @@ export default function AffiliateBoxes() {
   return (
     <section className="container-app mt-2">
       <div className="dz-section overflow-hidden">
-        <div className="aff-head flex items-center justify-between gap-2 px-2.5 py-1.5">
-          <h2 className="text-[13px] font-extrabold italic tracking-tight sm:text-base">
-            {bn ? 'অ্যাফিলিয়েট অফার' : 'Affiliate Offers'}
-          </h2>
-          <span className="text-[10px] font-bold opacity-90">{bn ? 'ক্যাশব্যাকসহ কেনাকাটা' : 'Shop with cashback'}</span>
-        </div>
+        <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
+          className="aff-head group flex w-full items-center gap-3 px-3 py-3 text-left transition active:scale-[.99]">
+          <span className="aff-icon grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20 text-xl shadow-inner backdrop-blur">🎁</span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-[16px] font-extrabold italic leading-tight tracking-tight sm:text-lg">
+              {bn ? 'পার্টনার ডিল' : 'Partner Deal'}
+            </span>
+            <span className="block text-[11px] font-bold opacity-90">
+              {bn ? '১১টি পার্টনার স্টোরে ক্যাশব্যাক — দেখতে ট্যাপ করুন' : 'Cashback at 11 partner stores — tap to view'}
+            </span>
+            <span className="mt-1.5 flex -space-x-1.5">
+              {BOXES.slice(0, 6).map(b => (
+                <img key={b.name} src={b.logo} alt="" loading="lazy" className="h-5 w-5 rounded-full border border-white/70 bg-white object-contain p-[1px]" />
+              ))}
+            </span>
+          </span>
+          <span className="shrink-0 rounded-full bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#f85606] shadow">
+            {bn ? 'সর্বোচ্চ 50%' : 'Up to 50%'}
+          </span>
+          <span className={`shrink-0 text-lg font-extrabold transition-transform duration-300 ${open ? 'rotate-180' : ''}`}>⌄</span>
+        </button>
+        <div className="grid transition-[grid-template-rows] duration-500 ease-out" style={{ gridTemplateRows: open ? '1fr' : '0fr' }}>
+          <div className="min-h-0 overflow-hidden">
         <div className="grid grid-cols-2 gap-2 p-2 sm:grid-cols-4 lg:grid-cols-6">
           {BOXES.map((b, i) => (
             <Reveal key={b.name} delay={i * 70} className="h-full">
-              <div className="aff-card group flex h-full min-h-[112px] flex-col items-center justify-center rounded-2xl border border-white/60 p-2.5 text-center shadow-sm" style={{ background: `linear-gradient(150deg, ${b.tint})` }}>
-                <span className="aff-icon grid h-11 w-16 place-items-center overflow-hidden rounded-xl bg-white p-1 shadow-md transition duration-300 group-hover:scale-110" style={{ animationDelay: `${i * 0.25}s` }}>
+              <div className="aff-card group flex h-full min-h-[96px] flex-col items-center justify-center rounded-2xl border border-white/60 p-2 text-center shadow-sm" style={{ background: `linear-gradient(150deg, ${b.tint})` }}>
+                <span className="aff-icon grid h-9 w-14 place-items-center overflow-hidden rounded-xl bg-white p-1 shadow-md transition duration-300 group-hover:scale-110" style={{ animationDelay: `${i * 0.25}s` }}>
                   <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
                 </span>
                 <div className="flex min-w-0 flex-col items-center">
-                <span className="mt-1.5 text-[12px] leading-tight font-extrabold text-forest-900">{bn ? b.name_bn : b.name}</span>
+                <span className="mt-1 text-[11px] leading-tight font-extrabold text-forest-900">{bn ? b.name_bn : b.name}</span>
                 <span className="mt-0.5 text-[9px] leading-tight text-slate-500">{bn ? b.cat_bn : b.cat}</span>
-                <span className="dz-price aff-pct mt-1 text-[12px] font-extrabold leading-none">
+                <span className="dz-price aff-pct mt-0.5 text-[11px] font-extrabold leading-none">
                   {b.pct ? `${bn && b.pct_bn ? b.pct_bn : b.pct} ${bn ? 'ক্যাশব্যাক' : 'Cashback'}` : (bn ? 'নিজের দামে লাভ' : 'Set your own price')}
                 </span>
                 {b.coupon && (
@@ -68,6 +86,8 @@ export default function AffiliateBoxes() {
               </div>
             </Reveal>
           ))}
+        </div>
+          </div>
         </div>
       </div>
     </section>

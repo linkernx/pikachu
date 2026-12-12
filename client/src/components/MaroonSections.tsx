@@ -20,17 +20,38 @@ import { isBookProduct } from '../pages/Books';
 
 const GREEN = '#07402c';
 
+const BANNERS = [
+  { src: '/banners/hero-banner.jpg', bn: 'RibhLife — স্মার্ট কেনাকাটা, ভালো জীবন, ক্যাশব্যাক %', en: 'RibhLife — Shop Smart, Live Better, Cashback %' },
+  { src: '/banners/banner-winter.jpg', bn: 'শীতের কালেকশন — হুডি, জ্যাকেট, কমফোর্টারে ক্যাশব্যাক %', en: 'Winter Collection — cashback % on hoodies, jackets & comforters' },
+  { src: '/banners/banner-gadget.jpg', bn: 'স্মার্ট গ্যাজেট — স্মার্ট ওয়াচ, নেকব্যান্ডে ক্যাশব্যাক %', en: 'Smart Gadgets — cashback % on smart watch & neckband' },
+];
+
 export function MaroonHero() {
   const { lang } = useLang();
   const bn = lang === 'bn';
+  const [idx, setIdx] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const t = setInterval(() => setIdx(i => (i + 1) % BANNERS.length), 4500);
+    return () => clearInterval(t);
+  }, []);
   return (
     <section className="container-app mt-3">
-      <Link to="/store" aria-label={bn ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'}
-        className="block overflow-hidden rounded-[22px] shadow-[0_24px_50px_-24px_rgba(7,64,44,.55)] ring-1 ring-emerald-900/10">
-        <img src="/banners/hero-banner.jpg"
-          alt={bn ? 'RibhLife — স্মার্ট কেনাকাটা, ভালো জীবন, ক্যাশব্যাক %' : 'RibhLife — Shop Smart, Live Better, Cashback %'}
-          className="block aspect-[16/9] w-full object-cover sm:aspect-[21/9]" loading="eager" />
-      </Link>
+      <div className="relative overflow-hidden rounded-[22px] shadow-[0_24px_50px_-24px_rgba(7,64,44,.55)] ring-1 ring-emerald-900/10">
+        <Link to="/store" aria-label={bn ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'} className="relative block aspect-[16/9] sm:aspect-[21/9]">
+          {BANNERS.map((b, i) => (
+            <img key={b.src} src={b.src} alt={bn ? b.bn : b.en}
+              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${i === idx ? 'opacity-100' : 'opacity-0'}`}
+              loading={i === 0 ? 'eager' : 'lazy'} />
+          ))}
+        </Link>
+        <div className="absolute bottom-2.5 left-1/2 flex -translate-x-1/2 gap-1.5">
+          {BANNERS.map((b, i) => (
+            <button key={b.src} type="button" aria-label={`Banner ${i + 1}`} onClick={() => setIdx(i)}
+              className={`h-2 rounded-full transition-all ${i === idx ? 'w-6 bg-[#c9a24b]' : 'w-2 bg-white/70'}`} />
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

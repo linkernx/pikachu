@@ -10,7 +10,7 @@ import { api, voucherValue } from '../lib/api';
 import { useFetch } from '../lib/useFetch';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import HowCashbackWorks from '../components/HowCashbackWorks';
-import { MaroonHero, MaroonCategories, OurAndAffiliate, CashbackBanner, NewsletterUmmah, MaroonTrust } from '../components/MaroonSections';
+import { MaroonHero, MaroonCategories, OurAndAffiliate, CashbackBanner, EmailUpdate, MaroonTrust } from '../components/MaroonSections';
 import ReviewsSection, { CustomerReview } from '../components/ReviewsSection';
 import FaqSection from '../components/FaqSection';
 import { EmptyState, SectionHead, Spinner, ImageWithFallback } from '../components/ui';
@@ -650,10 +650,10 @@ export default function Home() {
       <Reveal><section className="container-app mt-4"><CashbackBanner max={data?.maxCashbackPct || 16} /></section></Reveal>
       <Reveal><MaroonTrust /></Reveal>
       <Reveal blur><ReviewsSection reviews={reviewsData?.reviews || []} /></Reveal>
-      <Reveal><NewsletterUmmah /></Reveal>
       <AllProducts />
       {byKey['howitworks'] && <Reveal blur><HowCashbackWorks /></Reveal>}
       <Reveal><FaqSection /></Reveal>
+      <Reveal><EmailUpdate /></Reveal>
     </div>
   );
 }

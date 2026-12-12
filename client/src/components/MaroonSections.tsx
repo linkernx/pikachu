@@ -312,29 +312,10 @@ export function BooksCashback({ max = 16 }: { max?: number }) {
   );
 }
 
-export function NewsletterUmmah() {
-  const { lang } = useLang();
-  const bn = lang === 'bn';
+export function EmailUpdate() {
   return (
     <section className="container-app mt-4">
-      <div className="grid gap-3 lg:grid-cols-2">
-        <StayUpdated />
-        <div className="relative overflow-hidden rounded-[20px] px-6 py-6 shadow-[0_18px_40px_-22px_rgba(7,64,44,.55)] ring-1 ring-amber-100"
-          style={{ background: 'linear-gradient(120deg,#fbf6e3,#f3ecd4 60%,#e6efdf)' }}>
-          <span aria-hidden className="absolute -bottom-4 left-2 text-[92px] leading-none opacity-90">🕌</span>
-          <span aria-hidden className="absolute left-[38%] top-3 text-[20px]">🌙</span>
-          <div className="relative ml-auto max-w-[240px] text-right">
-            <h2 className="text-[22px] font-black leading-tight tracking-tight text-[#0a2e22] sm:text-[26px]">
-              {bn ? <>একসাথে গড়ি<br />ভালো উম্মাহ</> : <>Let&rsquo;s Build<br />a Better Ummah<br />Together</>}
-              <Heart aria-hidden className="mb-1 ml-1.5 inline text-[#b8912f]" size={20} fill="currentColor" />
-            </h2>
-            <Link to="/register" className="mt-4 inline-flex items-center gap-2 rounded-full px-5 py-2.5 text-[12px] font-extrabold text-white shadow transition hover:brightness-125 active:scale-95"
-              style={{ background: `linear-gradient(90deg,${GREEN},#0d6b47)` }}>
-              {bn ? 'RibhLife কমিউনিটিতে যোগ দিন' : 'Join RibhLife Community'} <ArrowRight size={14} />
-            </Link>
-          </div>
-        </div>
-      </div>
+      <StayUpdated />
     </section>
   );
 }
@@ -397,6 +378,3 @@ export function MaroonTrust() {
   );
 }
 
-export function BooksAndUmmah({ max = 16 }: { max?: number }) {
-  return (<><BooksCashback max={max} /><NewsletterUmmah /></>);
-}

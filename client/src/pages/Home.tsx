@@ -8,7 +8,7 @@ import { useLang } from '../i18n';
 import { useSite } from '../lib/site';
 import { api, voucherValue } from '../lib/api';
 import { useFetch } from '../lib/useFetch';
-import ProductCard, { Product } from '../components/ProductCard';
+import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import HowCashbackWorks from '../components/HowCashbackWorks';
 import PartnerBoxes from '../components/PartnerBoxes';
 import TrustSupport from '../components/TrustSupport';
@@ -37,14 +37,14 @@ function HomeSkeleton() {
   return (
     <div className="pb-4" aria-busy="true">
       <section className="container-app mt-4">
-        <div className="-mx-3 h-[180px] animate-pulse bg-slate-100 sm:mx-0 sm:h-[280px] sm:rounded-3xl" />
+        <div className="-mx-3 h-[180px] skeleton sm:mx-0 sm:h-[280px] sm:rounded-3xl" />
       </section>
       <section className="container-app mt-8">
         <div className="mb-4 h-6 w-44 animate-pulse rounded-lg bg-slate-100" />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {Array.from({ length: 8 }).map((_, i) => (
             <div key={i} className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
-              <div className="aspect-square animate-pulse bg-slate-100" />
+              <div className="aspect-square skeleton" />
               <div className="space-y-2 p-3">
                 <div className="h-3 w-3/4 animate-pulse rounded bg-slate-100" />
                 <div className="h-3 w-1/3 animate-pulse rounded bg-slate-100" />
@@ -462,7 +462,13 @@ function AllProducts() {
       .finally(() => setLoaded(true));
   }, []);
 
-  if (!loaded || !items.length) return null;
+  if (!loaded) return (
+    <section className="container-app mt-10">
+      <SectionHead title={t('home.allProducts')} sub={t('home.allProductsSub')} link="/products?sort=newest" />
+      <ProductSkeletonGrid n={8} />
+    </section>
+  );
+  if (!items.length) return null;
 
   const more = async () => {
     setLoadingMore(true);

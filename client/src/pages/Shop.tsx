@@ -5,7 +5,7 @@ import { api, qs } from '../lib/api';
 import { useLang } from '../i18n';
 import { useSite } from '../lib/site';
 import HowCashbackWorks from '../components/HowCashbackWorks';
-import ProductCard, { Product } from '../components/ProductCard';
+import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import { EmptyState, Spinner, TypeBadge } from '../components/ui';
 
 type Mode = 'direct' | 'affiliate' | 'all';
@@ -207,7 +207,7 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
             </div>
           </div>
 
-          {products === null ? <Spinner /> : products.length === 0 ? (
+          {products === null ? <ProductSkeletonGrid n={12} /> : products.length === 0 ? (
             <EmptyState title={t('shop.noResults')} sub={searchMode ? q : undefined} action={
               <div className="flex flex-col items-center gap-2">
                 <button onClick={reset} className="rounded-xl bg-forest-900 px-4 py-2 text-[13px] font-bold text-white">{t('c.reset')}</button>

@@ -583,7 +583,7 @@ app.get('/api/search', (req, res) => {
   const products = listProducts({ q, limit: '30' });
   const cats = db.prepare('SELECT slug,name_en,name_bn FROM categories WHERE (name_en LIKE ? OR name_bn LIKE ?) AND visible=1 LIMIT 5')
     .all(`%${q}%`, `%${q}%`);
-  const suggestions = [...products.slice(0, 6).map(p => ({ type: 'product', label: p.name_en, label_bn: p.name_bn, slug: p.slug, product_type: p.product_type })),
+  const suggestions = [...products.slice(0, 6).map(p => ({ type: 'product', label: p.name_en, label_bn: p.name_bn, slug: p.slug, product_type: p.product_type, image: (p.images || [])[0] || '', price: p.price })),
     ...cats.map(c => ({ type: 'category', label: c.name_en, label_bn: c.name_bn, slug: c.slug }))];
   res.json({ products, suggestions });
 });

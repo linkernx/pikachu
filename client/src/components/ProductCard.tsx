@@ -4,6 +4,7 @@ import { ExternalLink, Heart, ShoppingCart, Store } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useCart, useToast, useWishlist } from '../lib/store';
 import { CashbackChip, ImageWithFallback, Price, TypeBadge } from './ui';
+import { flyToCart } from '../lib/flyToCart';
 
 export interface Product {
   id: number; slug: string; product_type: 'direct' | 'affiliate';
@@ -29,6 +30,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   const addCart = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
     if (!isDirect || out) return;
+    flyToCart((e.currentTarget as HTMLElement).closest('.dz-card')?.querySelector('img') || e.currentTarget, img);
     cart.add({
       productId: p.id, slug: p.slug, name_en: p.name_en, name_bn: p.name_bn,
       price: p.price, image: img, stock: p.stock || 0, cashback: p.cashback || 0,
@@ -123,6 +125,25 @@ export function ProductGrid({ products, cols = 4 }: { products: Product[]; cols?
   return (
     <div className={cls}>
       {products.map(p => <ProductCard key={p.id} p={p} />)}
+    </div>
+  );
+}
+
+/* Daraz-style shimmer skeleton while product grids load */
+export function ProductSkeletonGrid({ n = 8 }: { n?: number }) {
+  return (
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true" aria-label="Loading products">
+      {Array.from({ length: n }).map((_, i) => (
+        <div key={i} className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
+          <div className="skeleton aspect-square" />
+          <div className="space-y-2 p-3">
+            <div className="skeleton h-3 w-4/5 rounded" />
+            <div className="skeleton h-3 w-3/5 rounded" />
+            <div className="skeleton h-4 w-2/5 rounded" />
+            <div className="skeleton h-8 w-full rounded-xl" />
+          </div>
+        </div>
+      ))}
     </div>
   );
 }

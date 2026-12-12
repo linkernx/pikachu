@@ -6,6 +6,7 @@ import {
 import { api, ApiError } from '../lib/api';
 import { useLang } from '../i18n';
 import { useAuth, useCart, useToast, useWishlist, pushRecent } from '../lib/store';
+import { flyToCart } from '../lib/flyToCart';
 import { ImageWithFallback, Price, Spinner, StatusChip, TypeBadge } from '../components/ui';
 import ProductCard, { Product } from '../components/ProductCard';
 import { useSite } from '../lib/site';
@@ -125,6 +126,7 @@ export default function ProductPage() {
     }
     // Never send an unchosen (empty) variant value to the cart/order.
     const cleanVariant = Object.fromEntries(Object.entries(variants).filter(([, v]) => v));
+    if (!buyNow) flyToCart(document.querySelector('.gallery-in') || document.querySelector('main img'), images[0]);
     cart.add({
       productId: p.id, slug: p.slug, name_en: p.name_en, name_bn: p.name_bn,
       price: p.price, image: images[0], stock: p.stock || 0, cashback: p.cashback || 0,

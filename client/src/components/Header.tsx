@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  ChevronDown, Heart, LayoutGrid, LogOut, Menu, Search, ShoppingCart, User, X
+  ChevronDown, Clock, Flame, Heart, LayoutGrid, LogOut, Menu, Search, ShoppingCart, TrendingUp, User, X
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth, useCart, useWishlist } from '../lib/store';
@@ -9,7 +9,7 @@ import { useSite } from '../lib/site';
 import { api } from '../lib/api';
 import { Logo, TypeBadge } from './ui';
 
-interface Sug { type: string; label: string; label_bn: string; slug: string; product_type?: string }
+interface Sug { type: string; label: string; label_bn: string; slug: string; product_type?: string; image?: string; price?: number }
 
 export default function Header() {
   const { t, pick, lang, setLang } = useLang();
@@ -25,6 +25,8 @@ export default function Header() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
+  const [activeSug, setActiveSug] = useState(-1);
+  const [recent, setRecent] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('lnx_recent_search') || '[]'); } catch { return []; } });
   const searchRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const debounce = useRef<any>(null);
@@ -36,7 +38,7 @@ export default function Header() {
     debounce.current = setTimeout(async () => {
       try {
         const r = await api.get<{ suggestions: Sug[] }>(`/api/search?q=${encodeURIComponent(q)}`);
-        setSugs(r.suggestions.slice(0, 7));
+        setSugs(r.suggestions.slice(0, 8)); setActiveSug(-1);
       } catch { setSugs([]); }
     }, 220);
     return () => clearTimeout(debounce.current);
@@ -52,11 +54,34 @@ export default function Header() {
     return () => document.removeEventListener('mousedown', handler);
   }, []);
 
-  const submitSearch = (e?: React.FormEvent) => {
+  const submitSearch = (e?: React.FormEvent, term?: string) => {
     e?.preventDefault();
-    if (!q.trim()) return;
+    const value = (term ?? q).trim();
+    if (!value) return;
+    setRecent(prev => {
+      const next = [value, ...prev.filter(r => r.toLowerCase() !== value.toLowerCase())].slice(0, 6);
+      try { localStorage.setItem('lnx_recent_search', JSON.stringify(next)); } catch {}
+      return next;
+    });
     setSearchOpen(false);
-    nav(`/search?q=${encodeURIComponent(q.trim())}`);
+    nav(`/search?q=${encodeURIComponent(value)}`);
+  };
+  const onSearchKey = (e: React.KeyboardEvent) => {
+    if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+      e.preventDefault();
+      if (!sugs.length) return;
+      setActiveSug(i => e.key === 'ArrowDown' ? Math.min(sugs.length - 1, i + 1) : Math.max(-1, i - 1));
+    } else if (e.key === 'Enter' && activeSug >= 0 && sugs[activeSug]) {
+      e.preventDefault();
+      const s = sugs[activeSug];
+      setSearchOpen(false);
+      nav(s.type === 'product' ? `/product/${s.slug}` : `/category/${s.slug}`);
+    } else if (e.key === 'Escape') setSearchOpen(false);
+  };
+  const highlight = (label: string) => {
+    const i = label.toLowerCase().indexOf(q.trim().toLowerCase());
+    if (!q.trim() || i < 0) return label;
+    return <>{label.slice(0, i)}<mark className="bg-amber-100 text-inherit">{label.slice(i, i + q.trim().length)}</mark>{label.slice(i + q.trim().length)}</>;
   };
 
   const searchBar = (
@@ -67,6 +92,8 @@ export default function Header() {
           value={q}
           onChange={e => { setQ(e.target.value); setSearchOpen(true); }}
           onFocus={() => setSearchOpen(true)}
+          onKeyDown={onSearchKey}
+          role="combobox" aria-expanded={searchOpen} aria-controls="search-suggestions"
           placeholder={t('nav.searchPlaceholder')}
           aria-label={t('nav.searchPlaceholder')}
           className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-20 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100"
@@ -80,22 +107,52 @@ export default function Header() {
           {t('c.search')}
         </button>
       </form>
-      {searchOpen && (sugs.length > 0 || q.trim()) && (
-        <div className="absolute inset-x-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-lift dz-drop">
-          {sugs.length === 0 ? (
-            <p className="px-4 py-3 text-[13px] text-slate-400">{t('c.loading')}</p>
+      {searchOpen && (
+        <div id="search-suggestions" role="listbox" className="absolute inset-x-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-lift dz-drop">
+          {!q.trim() ? (
+            <div className="py-2">
+              {recent.length > 0 && (
+                <>
+                  <p className="flex items-center gap-1.5 px-4 pb-1 pt-2 text-[11px] font-extrabold uppercase tracking-wide text-slate-400"><Clock size={12} /> {lang === 'bn' ? 'সাম্প্রতিক সার্চ' : 'Recent searches'}</p>
+                  {recent.map(r => (
+                    <button key={r} onClick={() => submitSearch(undefined, r)} className="flex w-full items-center gap-2 px-4 py-2 text-left text-[13px] font-medium text-slate-700 hover:bg-slate-50">
+                      <Search size={13} className="text-slate-300" /> {r}
+                    </button>
+                  ))}
+                </>
+              )}
+              <p className="flex items-center gap-1.5 px-4 pb-1.5 pt-2.5 text-[11px] font-extrabold uppercase tracking-wide text-slate-400"><TrendingUp size={12} /> {lang === 'bn' ? 'জনপ্রিয় ক্যাটাগরি' : 'Trending categories'}</p>
+              <div className="flex flex-wrap gap-1.5 px-4 pb-3">
+                {(site?.categories || []).slice(0, 8).map(c => (
+                  <Link key={c.slug} to={`/category/${c.slug}`} onClick={() => setSearchOpen(false)} className="rounded-full border border-slate-200 px-2.5 py-1 text-[12px] font-semibold text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800">
+                    {c.icon} {pick(c, 'name')}
+                  </Link>
+                ))}
+              </div>
+            </div>
+          ) : sugs.length === 0 ? (
+            <div className="space-y-2 px-4 py-3" aria-busy="true">
+              {[0, 1, 2].map(i => <div key={i} className="flex items-center gap-3"><div className="skeleton h-10 w-10 rounded-lg" /><div className="skeleton h-3 flex-1 rounded" /></div>)}
+            </div>
           ) : (
-            <ul className="max-h-80 overflow-y-auto py-1">
+            <ul className="max-h-96 overflow-y-auto py-1">
               {sugs.map((s, i) => (
-                <li key={i}>
+                <li key={i} role="option" aria-selected={i === activeSug}>
                   {s.type === 'product' ? (
-                    <Link to={`/product/${s.slug}`} onClick={() => setSearchOpen(false)} className="flex items-center justify-between gap-2 px-4 py-2.5 hover:bg-slate-50">
-                      <span className="line-2 flex-1 text-[13px] font-medium text-slate-700">{pick(s, 'label')}</span>
+                    <Link to={`/product/${s.slug}`} onClick={() => setSearchOpen(false)} onMouseEnter={() => setActiveSug(i)}
+                      className={`flex items-center gap-3 px-3 py-2 ${i === activeSug ? 'bg-brand-50' : 'hover:bg-slate-50'}`}>
+                      {s.image
+                        ? <img src={s.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" loading="lazy" />
+                        : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-400"><Search size={15} /></span>}
+                      <span className="line-2 flex-1 text-[13px] font-medium text-slate-700">{highlight(pick(s, 'label'))}</span>
+                      {s.price != null && <span className="shrink-0 text-[12px] font-extrabold text-forest-900">৳{Number(s.price).toLocaleString('en-IN')}</span>}
                       {s.product_type && <TypeBadge type={s.product_type} />}
                     </Link>
                   ) : (
-                    <Link to={`/category/${s.slug}`} onClick={() => setSearchOpen(false)} className="flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium text-slate-700 hover:bg-slate-50">
-                      <LayoutGrid size={13} className="text-brand-600" /> {pick(s, 'label')}
+                    <Link to={`/category/${s.slug}`} onClick={() => setSearchOpen(false)} onMouseEnter={() => setActiveSug(i)}
+                      className={`flex items-center gap-2 px-4 py-2.5 text-[13px] font-medium text-slate-700 ${i === activeSug ? 'bg-brand-50' : 'hover:bg-slate-50'}`}>
+                      <LayoutGrid size={13} className="text-brand-600" /> {highlight(pick(s, 'label'))}
+                      <span className="text-[11px] text-slate-400">{lang === 'bn' ? 'ক্যাটাগরি' : 'Category'}</span>
                     </Link>
                   )}
                 </li>
@@ -185,7 +242,7 @@ export default function Header() {
               <Heart size={20} />
               {wish.ids.length > 0 && <span key={wish.ids.length} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-red-500 px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
-            <Link to="/cart" className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100" aria-label={t('nav.cart')}>
+            <Link to="/cart" data-cart-target className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100" aria-label={t('nav.cart')}>
               <ShoppingCart size={20} />
               {cart.count > 0 && <span key={cart.count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-accent-500 px-1 text-[9px] font-bold text-white">{cart.count}</span>}
             </Link>
@@ -197,22 +254,35 @@ export default function Header() {
         {/* desktop category nav */}
         <nav className="hidden border-t border-slate-100 lg:block" aria-label="Primary">
           <div className="container-app flex items-center gap-1">
-            <div className="relative">
+            <div className="relative" onMouseEnter={() => setCatsOpen(true)} onMouseLeave={() => setCatsOpen(false)}>
               <button
                 onClick={() => setCatsOpen(o => !o)}
-                onBlur={() => setTimeout(() => setCatsOpen(false), 150)}
                 className="flex items-center gap-1.5 rounded-b-lg px-3 py-2.5 text-[13px] font-bold text-forest-900 hover:bg-slate-50"
                 aria-expanded={catsOpen}
               >
                 <LayoutGrid size={15} className="text-brand-600" /> {t('nav.categories')} <ChevronDown size={13} className={catsOpen ? 'rotate-180' : ''} />
               </button>
               {catsOpen && (
-                <div className="absolute left-0 top-full z-50 grid w-[560px] grid-cols-3 gap-0.5 rounded-xl border border-slate-100 bg-white p-2 shadow-lift dz-drop">
-                  {(site?.categories || []).map(c => (
-                    <Link key={c.slug} to={`/category/${c.slug}`} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-800">
-                      <span className="text-base">{c.icon}</span> {pick(c, 'name')}
-                    </Link>
-                  ))}
+                <div className="absolute left-0 top-full z-50 flex w-[720px] max-w-[92vw] overflow-hidden rounded-xl border border-slate-100 bg-white shadow-lift dz-drop">
+                  <div className="grid flex-1 grid-cols-3 content-start gap-0.5 p-2">
+                    {(site?.categories || []).map(c => (
+                      <Link key={c.slug} to={`/category/${c.slug}`} onClick={() => setCatsOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-800">
+                        <span className="text-base">{c.icon}</span> {pick(c, 'name')}
+                      </Link>
+                    ))}
+                  </div>
+                  <div className="w-52 shrink-0 space-y-1 bg-gradient-to-b from-forest-900 to-forest-800 p-3 text-white">
+                    <p className="flex items-center gap-1.5 px-1 pb-1 text-[11px] font-extrabold uppercase tracking-wide text-amber-300"><Flame size={12} /> {lang === 'bn' ? 'আজকের অফার' : "Today's offers"}</p>
+                    {[
+                      { to: '/products?sort=popular', label: lang === 'bn' ? 'সবচেয়ে জনপ্রিয়' : 'Most popular' },
+                      { to: '/products?sort=newest', label: lang === 'bn' ? 'নতুন এসেছে' : 'New arrivals' },
+                      { to: '/vouchers', label: t('nav.vouchers') },
+                      { to: '/cashback', label: t('nav.cashback') },
+                      { to: '/partner-deals', label: t('nav.partner') }
+                    ].map(l => (
+                      <Link key={l.to} to={l.to} onClick={() => setCatsOpen(false)} className="block rounded-lg px-2.5 py-2 text-[13px] font-semibold text-white/90 hover:bg-white/10 hover:text-white">{l.label} →</Link>
+                    ))}
+                  </div>
                 </div>
               )}
             </div>

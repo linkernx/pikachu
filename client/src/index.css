@@ -176,3 +176,8 @@ button:active{transform:scale(.97)}
  .hero-reveal,.rise-in,.rise-in-late,.page-in,.chip,.dz-badge,.dz-drawer,.dz-drop,.dz-tick{animation:none}
  .dz-card,.dz-card img{transition:none}.dz-card:hover{transform:none}.dz-card:hover img{transform:none}
 }
+
+/* Fly-to-cart landing bump on header cart icon */
+@keyframes dzCartBump{0%{transform:scale(1)}40%{transform:scale(1.28) rotate(-6deg)}100%{transform:scale(1)}}
+.dz-cart-bump{animation:dzCartBump .45s var(--dz-ease) both}
+@media(prefers-reduced-motion:reduce){.dz-cart-bump,.skeleton{animation:none}}

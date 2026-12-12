@@ -181,3 +181,53 @@ button:active{transform:scale(.97)}
 @keyframes dzCartBump{0%{transform:scale(1)}40%{transform:scale(1.28) rotate(-6deg)}100%{transform:scale(1)}}
 .dz-cart-bump{animation:dzCartBump .45s var(--dz-ease) both}
 @media(prefers-reduced-motion:reduce){.dz-cart-bump,.skeleton{animation:none}}
+
+/* ==== VISIBLE motion v4 (2026-12-12) — user: "kuno animation e hoi na"
+   Previous 18px/3px moves were invisible on phone. Now clearly visible:
+   44px scroll rise, big card lift+zoom+shine, pulsing badges, bouncing
+   toast, heart pop, add-button shine. Transform/opacity only. ==== */
+.reveal{opacity:0;transform:translate3d(0,44px,0) scale(.96);transition:opacity .65s cubic-bezier(.22,1.2,.36,1),transform .65s cubic-bezier(.22,1.2,.36,1)}
+.reveal.is-visible{opacity:1;transform:none}
+.dz-card{transition:transform .3s cubic-bezier(.22,1.2,.36,1),box-shadow .3s ease}
+@media(hover:hover){
+ .dz-card:hover{transform:translateY(-8px) scale(1.02);box-shadow:0 24px 44px -16px rgba(6,60,42,.45)}
+ .dz-card:hover img{transform:scale(1.14) rotate(.5deg)}
+}
+.dz-card img{transition:transform .5s cubic-bezier(.22,1,.36,1)}
+.dz-card:active{transform:scale(.96)}
+/* shine sweep across card image on hover/tap */
+.dz-card .dz-shine{position:relative}
+.dz-card .dz-shine::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.45) 50%,transparent 70%);transform:translateX(-120%);pointer-events:none}
+@media(hover:hover){.dz-card:hover .dz-shine::after{transform:translateX(120%);transition:transform .7s ease}}
+.dz-card:active .dz-shine::after{transform:translateX(120%);transition:transform .5s ease}
+/* badges: strong pop + soft pulse ring so discount/cashback catches eye */
+@keyframes dzBadgePop{0%{transform:scale(.4) rotate(-8deg);opacity:0}60%{transform:scale(1.35) rotate(3deg)}100%{transform:scale(1);opacity:1}}
+.chip{animation:dzBadgePop .5s cubic-bezier(.22,1.4,.36,1) both}
+@keyframes dzCountPop{0%{transform:scale(.3)}55%{transform:scale(1.7)}100%{transform:scale(1)}}
+.dz-badge{animation:dzCountPop .55s cubic-bezier(.22,1.4,.36,1) both;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 4px 10px rgba(220,38,38,.45)}
+@keyframes dzPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.dz-pulse{animation:dzBadgePop .5s both,dzPulse 1.6s ease-in-out .6s infinite}
+/* toast: drops from top with bounce + icon pop + progress bar */
+@keyframes dzToast{0%{opacity:0;transform:translateY(-70px) scale(.9)}60%{opacity:1;transform:translateY(8px) scale(1.03)}100%{opacity:1;transform:none}}
+.dz-toast{animation:dzToast .55s cubic-bezier(.22,1.3,.36,1) both}
+@keyframes dzToastIcon{0%{transform:scale(0) rotate(-30deg)}70%{transform:scale(1.5)}100%{transform:scale(1)}}
+.dz-toast-icon{display:inline-grid;place-items:center;width:22px;height:22px;border-radius:9999px;background:#059669;color:#fff;font-weight:900;animation:dzToastIcon .5s .15s cubic-bezier(.22,1.4,.36,1) both}
+@keyframes dzToastBar{from{transform:scaleX(1)}to{transform:scaleX(0)}}
+.dz-toast-bar{position:absolute;left:0;bottom:0;height:3px;width:100%;background:#059669;transform-origin:left;animation:dzToastBar 4.2s linear both}
+/* wishlist heart pop */
+@keyframes dzHeart{0%{transform:scale(.5)}55%{transform:scale(1.6)}100%{transform:scale(1)}}
+.dz-heart{animation:dzHeart .45s cubic-bezier(.22,1.4,.36,1) both}
+/* add-to-cart button: shine + press */
+.dz-add{position:relative;overflow:hidden}
+.dz-add::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);transform:translateX(-130%)}
+@media(hover:hover){.dz-add:hover::after{transform:translateX(130%);transition:transform .6s ease}}
+.dz-add:active{transform:scale(.94)}
+/* cart bump bigger */
+@keyframes dzCartBump{0%{transform:scale(1)}35%{transform:scale(1.45) rotate(-10deg)}65%{transform:scale(1.15) rotate(6deg)}100%{transform:scale(1)}}
+.dz-cart-bump{animation:dzCartBump .6s cubic-bezier(.22,1.4,.36,1) both}
+@media(prefers-reduced-motion:reduce){
+ .reveal{opacity:1;transform:none;transition:none}
+ .chip,.dz-badge,.dz-pulse,.dz-toast,.dz-toast-icon,.dz-toast-bar,.dz-heart,.dz-cart-bump{animation:none}
+ .dz-card,.dz-card img{transition:none}.dz-card:hover,.dz-card:active{transform:none}.dz-card:hover img{transform:none}
+ .dz-card .dz-shine::after,.dz-add::after{display:none}
+}

@@ -7,6 +7,7 @@ import { useSite } from '../lib/site';
 import HowCashbackWorks from '../components/HowCashbackWorks';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import { EmptyState, Spinner, TypeBadge } from '../components/ui';
+import { Reveal } from '../components/motion';
 
 type Mode = 'direct' | 'affiliate' | 'all';
 
@@ -219,7 +220,7 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
           ) : (
             <>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-                {products.map(p => <ProductCard key={p.id} p={p} compact />)}
+                {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 90} className="h-full"><ProductCard p={p} compact /></Reveal>)}
               </div>
               {hasMore && (
                 <div className="mt-6 text-center">

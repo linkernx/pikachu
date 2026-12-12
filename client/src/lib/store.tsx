@@ -21,11 +21,12 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       <div className="pointer-events-none fixed inset-x-0 top-3 z-[100] flex flex-col items-center gap-2 px-3">
         {toasts.map(t => (
           <div key={t.id}
-            className={`pointer-events-auto flex w-full max-w-sm items-start gap-2 rounded-xl px-4 py-3 text-sm font-semibold shadow-lift anim-in ${
+            className={`dz-toast pointer-events-auto relative flex w-full max-w-sm items-start gap-2 overflow-hidden rounded-xl px-4 py-3 text-sm font-semibold shadow-lift ${
               t.type === 'success' ? 'bg-white text-forest-900 ring-1 ring-emerald-200' : t.type === 'error' ? 'bg-white text-red-700 ring-1 ring-red-200' : 'bg-white text-slate-800 ring-1 ring-slate-200'
             }`}>
-            <span className="mt-0.5">{t.type === 'success' ? '✓' : t.type === 'error' ? '!' : 'i'}</span>
+            <span className="dz-toast-icon mt-0.5 shrink-0">{t.type === 'success' ? '✓' : t.type === 'error' ? '!' : 'i'}</span>
             <span className="flex-1">{t.msg}</span>
+            <span className="dz-toast-bar" />
           </div>
         ))}
       </div>

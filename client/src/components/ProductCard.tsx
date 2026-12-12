@@ -5,6 +5,7 @@ import { useLang } from '../i18n';
 import { useCart, useToast, useWishlist } from '../lib/store';
 import { CashbackChip, ImageWithFallback, Price, TypeBadge } from './ui';
 import { flyToCart } from '../lib/flyToCart';
+import { Reveal } from './motion';
 
 export interface Product {
   id: number; slug: string; product_type: 'direct' | 'affiliate';
@@ -46,11 +47,11 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
 
   return (
     <div className="dz-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-card">
-      <Link to={`/product/${p.slug}`} className="relative block aspect-square overflow-hidden bg-slate-50">
+      <Link to={`/product/${p.slug}`} className="dz-shine relative block aspect-square overflow-hidden bg-slate-50">
         <ImageWithFallback src={img} alt={pick(p, 'name')} className="h-full w-full object-cover" />
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           <TypeBadge type={p.product_type} />
-          {off > 0 && <span className="chip w-fit bg-accent-500 text-white">-{off}% {t('c.off')}</span>}
+          {off > 0 && <span className="chip dz-pulse w-fit bg-accent-500 text-white">-{off}% {t('c.off')}</span>}
           {out && <span className="chip w-fit bg-slate-800 text-white">{t('c.outStock')}</span>}
         </div>
         <button
@@ -60,7 +61,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
             wish.has(p.id) ? 'text-red-500' : 'text-slate-400'
           }`}
         >
-          <Heart size={15} fill={wish.has(p.id) ? 'currentColor' : 'none'} />
+          <span key={String(wish.has(p.id))} className="dz-heart grid place-items-center"><Heart size={15} fill={wish.has(p.id) ? 'currentColor' : 'none'} /></span>
         </button>
       </Link>
       <div className="flex flex-1 flex-col gap-1.5 p-3">
@@ -101,7 +102,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           <button
             onClick={addCart}
             disabled={out}
-            className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-forest-900 py-2 text-[12px] font-bold text-white transition hover:bg-forest-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+            className="dz-add mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-forest-900 py-2 text-[12px] font-bold text-white transition hover:bg-forest-800 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
           >
             <ShoppingCart size={13} /> {out ? t('c.outStock') : t('c.addToCart')}
           </button>
@@ -124,7 +125,7 @@ export function ProductGrid({ products, cols = 4 }: { products: Product[]; cols?
     : 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4';
   return (
     <div className={cls}>
-      {products.map(p => <ProductCard key={p.id} p={p} />)}
+      {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 90} className="h-full"><ProductCard p={p} /></Reveal>)}
     </div>
   );
 }

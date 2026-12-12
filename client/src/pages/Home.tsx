@@ -122,7 +122,10 @@ function HeroCarousel({ banners }: { banners: Banner[] }) {
         {/* Premium inset on phones like other cashback sites (Munafaz /
             Rokomari): the banner escapes the page padding, so it reads
             as a big banner. Wide 2.5:1 artwork on every screen. */}
-        <div className="relative overflow-hidden rounded-[24px] shadow-[0_22px_48px_-20px_rgba(2,44,34,.5)] ring-1 ring-emerald-900/10">
+        <div className="relative overflow-hidden rounded-[28px] bg-[#ece7d9] p-2 shadow-[0_22px_48px_-20px_rgba(2,44,34,.45)] ring-1 ring-emerald-900/10 sm:p-3">
+          <span className="absolute right-4 top-4 z-20 rounded-b-xl bg-[#064e3b] px-3 py-2 text-center text-[10px] font-extrabold uppercase leading-tight text-white shadow-lg sm:right-6 sm:top-5 sm:text-[11px]">
+            {lang === 'bn' ? 'ক্যাশব্যাক' : 'Cashback'}<span className="block text-[15px] sm:text-lg">%</span>
+          </span>
           {/* The campaign banner is clickable — it goes to its link (/store). */}
           <Link to={b.link || '/store'} className="block overflow-hidden" aria-label={pick(b, 'title') || 'RibhLife offer'}>
             <div key={`${b.id}-${idx}`} className="hero-reveal">
@@ -131,7 +134,7 @@ function HeroCarousel({ banners }: { banners: Banner[] }) {
                   ref={el => { mediaRef.current = el; }}
                   src={b.image}
                   alt={pick(b, 'title') || 'RibhLife offer'}
-                  className="hero-parallax block h-auto w-full object-cover"
+                  className="hero-parallax block h-auto w-full rounded-[20px] object-cover"
                   fetchPriority="high"
                 />
               </div>
@@ -238,6 +241,54 @@ function Shortcuts() {
             className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-[20px] bg-white px-2 py-3 shadow-[0_10px_28px_-18px_rgba(2,44,34,.5)] ring-1 ring-slate-900/5 transition duration-500 hover:-translate-y-1 hover:shadow-lift sm:w-auto">
             <span className={`grid h-11 w-11 place-items-center rounded-full ${it.bg} shadow-inner ring-1 ring-white transition duration-500 group-hover:scale-110`}><it.icon size={19} /></span>
             <span className="text-center text-[10.5px] font-bold leading-tight text-slate-600">{it.label}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+
+const CAT_TINTS = ['bg-sky-50','bg-rose-50','bg-amber-50','bg-violet-50','bg-emerald-50','bg-orange-50','bg-teal-50','bg-pink-50'];
+function CategoryCircles() {
+  const { pick, lang } = useLang();
+  const site = useSite();
+  const cats = (site?.categories || []).slice(0, 8);
+  if (!cats.length) return null;
+  return (
+    <section className="container-app mt-5">
+      <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-8 sm:px-0">
+        {cats.map((c: any, i: number) => (
+          <Link key={c.slug} to={`/category/${c.slug}`} className="group flex w-[68px] shrink-0 flex-col items-center gap-1.5 sm:w-auto">
+            <span className={`grid h-14 w-14 place-items-center rounded-full text-[22px] ring-1 ring-emerald-900/5 transition duration-500 group-hover:-translate-y-1 group-hover:shadow-lift sm:h-16 sm:w-16 ${CAT_TINTS[i % CAT_TINTS.length]}`}>{c.icon || '🛍️'}</span>
+            <span className="line-2 text-center text-[10.5px] font-bold leading-tight text-slate-600">{pick(c, 'name')}</span>
+          </Link>
+        ))}
+        <Link to="/products" className="group flex w-[68px] shrink-0 flex-col items-center gap-1.5 sm:w-auto">
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-white text-[18px] font-extrabold text-forest-900 ring-1 ring-emerald-900/10 transition duration-500 group-hover:-translate-y-1 sm:h-16 sm:w-16">•••</span>
+          <span className="text-center text-[10.5px] font-bold text-slate-600">{lang === 'bn' ? 'সব দেখুন' : 'View All'}</span>
+        </Link>
+      </div>
+    </section>
+  );
+}
+
+function PromoTiles() {
+  const { lang } = useLang();
+  const tiles = [
+    { to: '/store', bg: 'bg-[#e6f0e4]', icon: '👗', k: lang === 'bn' ? 'নতুন এসেছে' : 'New Arrivals', t: lang === 'bn' ? 'ফ্রেশ স্টাইল' : 'Fresh Styles Just In' },
+    { to: '/partner-deals', bg: 'bg-[#f3ead9]', icon: '🛋️', k: lang === 'bn' ? 'পার্টনার ডিল' : 'Partner Deals', t: lang === 'bn' ? 'ক্যাশব্যাক % অফার' : 'Cashback % Offers' },
+    { to: '/vouchers', bg: 'bg-[#e2eef5]', icon: '⌚', k: lang === 'bn' ? 'ভাউচার' : 'Vouchers', t: lang === 'bn' ? 'আরও সাশ্রয় করুন' : 'Save Even More' },
+  ];
+  return (
+    <section className="container-app mt-8">
+      <div className="grid gap-3 sm:grid-cols-3">
+        {tiles.map(tl => (
+          <Link key={tl.to} to={tl.to} className={`group relative overflow-hidden rounded-[20px] ${tl.bg} p-5 transition duration-500 hover:-translate-y-1 hover:shadow-lift`}>
+            <p className="text-[11px] font-bold text-slate-500">{tl.k}</p>
+            <p className="viva-serif mt-1 max-w-[70%] text-[19px] font-bold leading-snug text-[#022c22]">{tl.t}</p>
+            <span className="mt-3 inline-flex items-center gap-1 text-[12px] font-extrabold text-[#064e3b]">{lang === 'bn' ? 'কেনাকাটা করুন' : 'Shop Now'} <ArrowRight size={13} className="transition group-hover:translate-x-1" /></span>
+            <span className="absolute -right-2 bottom-1 text-[64px] leading-none opacity-90 transition duration-500 group-hover:scale-110 group-hover:-rotate-6">{tl.icon}</span>
           </Link>
         ))}
       </div>
@@ -505,10 +556,10 @@ function Newsletter() {
   };
   return (
     <section className="container-app mt-10">
-      <div className="flex flex-col items-center justify-between gap-4 rounded-2xl border border-brand-100 bg-gradient-to-r from-brand-50 via-emerald-50 to-teal-50 p-6 sm:flex-row sm:p-8">
+      <div className="flex flex-col items-center justify-between gap-4 rounded-[24px] bg-[#064e3b] p-6 shadow-[0_24px_48px_-20px_rgba(2,44,34,.6)] sm:flex-row sm:p-8">
         <div>
-          <h2 className="text-lg font-extrabold text-forest-900 sm:text-xl">{t('home.newsletter')}</h2>
-          <p className="mt-1 text-[13px] text-slate-600">{t('home.newsletterSub')}</p>
+          <h2 className="viva-serif text-lg font-bold text-white sm:text-[22px]">{t('home.newsletter')}</h2>
+          <p className="mt-1 text-[13px] text-emerald-50/70">{t('home.newsletterSub')}</p>
         </div>
         {done ? (
           <p className="rounded-xl bg-white px-4 py-3 text-[13px] font-bold text-emerald-700 shadow-card">✓ {t('home.subscribed')}</p>
@@ -516,7 +567,7 @@ function Newsletter() {
           <form onSubmit={submit} className="flex w-full max-w-md gap-2">
             <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" aria-label={t('c.email')}
               className="input flex-1 bg-white" />
-            <button className="shrink-0 rounded-xl bg-forest-900 px-4 py-2.5 text-[13px] font-bold text-white transition hover:bg-forest-800">{t('home.subscribe')}</button>
+            <button className="shrink-0 rounded-full bg-[#cfe3c8] px-5 py-2.5 text-[13px] font-extrabold text-[#022c22] transition hover:bg-white">{t('home.subscribe')}</button>
           </form>
         )}
       </div>
@@ -595,27 +646,14 @@ export default function Home() {
 
   return (
     <div className="pb-4">
-      {/* Brand promise — the visible hero headline. */}
-      <section className="container-app mt-4 text-center">
-        <div aria-hidden className="mx-auto mb-2 flex max-w-[180px] items-center gap-2">
-          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-400/80" />
-          <span className="h-1.5 w-1.5 rotate-45 bg-amber-500" />
-          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-400/80" />
-        </div>
-        <h1 className="rise-in text-[23px] font-extrabold leading-tight tracking-tight text-forest-950 sm:text-[30px]">Profit in Every <span className="bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 bg-clip-text text-transparent">Step</span></h1>
-        <p className="rise-in-late mt-1 text-[13px] font-medium text-slate-500">
-          {lang === 'bn'
-            ? 'প্রতিটি কেনাকাটায় ক্যাশব্যাক — স্টোর থেকে কিনুন, পার্টনার ডিলেও ক্যাশব্যাক পান'
-            : 'Cashback on every purchase — shop our store and earn on partner deals too'}
-        </p>
-      </section>
       {hero && <HeroCarousel banners={hero.items as Banner[]} />}
       <AffiliateBoxes />
       <Reveal><CashbackStrip max={data?.maxCashbackPct || 16} /></Reveal>
       {byKey['trust'] && <Reveal blur><TrustStrip /></Reveal>}
-      {byKey['shortcuts'] && <Reveal delay={80}><Shortcuts /></Reveal>}
+      <Reveal delay={80}><CategoryCircles /></Reveal>
       {byKey['vouchers'] && <Reveal><VoucherRow vouchers={(byKey['vouchers']?.items || []) as unknown as Voucher[]} /></Reveal>}
 
+      <Reveal><PromoTiles /></Reveal>
       {dailyRail.length > 0 && (
         <section className="container-app mt-8">
           <SectionHead title={t('home.dailyDeals')} sub={lang === 'bn' ? 'আজকের সবচেয়ে জনপ্রিয় পণ্য' : 'Today’s most popular products'} link="/products?sort=popular" />

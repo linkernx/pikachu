@@ -46,12 +46,12 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   };
 
   return (
-    <div className="dz-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-card">
+    <div className="dz-card group relative flex h-full flex-col overflow-hidden rounded-[18px] border border-emerald-900/5 bg-white shadow-[0_10px_30px_-18px_rgba(2,44,34,.35)]">
       <Link to={`/product/${p.slug}`} className="dz-shine relative block aspect-square overflow-hidden bg-slate-50">
         <ImageWithFallback src={img} alt={pick(p, 'name')} className="h-full w-full object-cover" />
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           <TypeBadge type={p.product_type} />
-          {off > 0 && <span className="chip dz-pulse w-fit bg-accent-500 text-white">-{off}% {t('c.off')}</span>}
+          {off > 0 && <span className="chip dz-pulse w-fit rounded-full bg-[#ff6b5e] px-2 text-white">-{off}% {t('c.off')}</span>}
           {out && <span className="chip w-fit bg-slate-800 text-white">{t('c.outStock')}</span>}
         </div>
         <button
@@ -109,7 +109,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           <button
             onClick={addCart}
             disabled={out}
-            className="dz-add mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-md dz-buy py-2 text-[12px] font-bold transition disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+            className="dz-add mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-full dz-buy py-2 text-[12px] font-bold transition disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
           >
             <ShoppingCart size={13} /> {out ? t('c.outStock') : t('c.addToCart')}
           </button>

@@ -96,14 +96,14 @@ export default function Header() {
           role="combobox" aria-expanded={searchOpen} aria-controls="search-suggestions"
           placeholder={t('nav.searchPlaceholder')}
           aria-label={t('nav.searchPlaceholder')}
-          className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50/80 pl-10 pr-20 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100"
+          className="h-11 w-full rounded-full border border-slate-200 bg-white pl-10 pr-20 shadow-inner text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100"
         />
         {q && (
           <button type="button" onClick={() => { setQ(''); setSugs([]); }} className="absolute right-14 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100" aria-label={t('c.close')}>
             <X size={14} />
           </button>
         )}
-        <button type="submit" className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded-lg bg-forest-900 px-3 py-1.5 text-[12px] font-bold text-white hover:bg-forest-800">
+        <button type="submit" className="absolute right-1 top-1/2 grid h-9 w-12 -translate-y-1/2 place-items-center rounded-full bg-[#064e3b] text-[12px] font-bold text-white hover:bg-[#022c22]">
           {t('c.search')}
         </button>
       </form>
@@ -182,7 +182,14 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-slate-100 bg-white/95 backdrop-blur">
+      <div className="bg-[#022c22] text-white">
+        <div className="container-app flex items-center justify-center gap-4 py-1.5 text-[10.5px] font-semibold sm:justify-between sm:text-[11.5px]">
+          <span>{lang === 'bn' ? '🚚 সারাদেশে ক্যাশ অন ডেলিভারি' : '🚚 Cash on Delivery nationwide'}</span>
+          <span className="hidden sm:block">{lang === 'bn' ? '↩ সহজ রিটার্ন' : '↩ Easy Returns'}</span>
+          <span className="hidden md:block">{lang === 'bn' ? '🔒 নিরাপদ পেমেন্ট · ক্যাশব্যাক %' : '🔒 Secure Payments · Cashback %'}</span>
+        </div>
+      </div>
+      <header className="sticky top-0 z-40 border-b border-emerald-900/5 bg-[#fdfcf8]/95 backdrop-blur">
         <div className="container-app flex h-16 items-center gap-2 sm:gap-4">
           <button className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMobileMenu(true)} aria-label={t('nav.menu')}>
             <Menu size={20} />
@@ -257,10 +264,10 @@ export default function Header() {
             <div className="relative" onMouseEnter={() => setCatsOpen(true)} onMouseLeave={() => setCatsOpen(false)}>
               <button
                 onClick={() => setCatsOpen(o => !o)}
-                className="flex items-center gap-1.5 rounded-b-lg px-3 py-2.5 text-[13px] font-bold text-forest-900 hover:bg-slate-50"
+                className="my-1.5 flex items-center gap-1.5 rounded-full bg-[#064e3b] px-4 py-2 text-[13px] font-bold text-white hover:bg-[#022c22]"
                 aria-expanded={catsOpen}
               >
-                <LayoutGrid size={15} className="text-brand-600" /> {t('nav.categories')} <ChevronDown size={13} className={catsOpen ? 'rotate-180' : ''} />
+                <LayoutGrid size={15} /> {t('nav.categories')} <ChevronDown size={13} className={catsOpen ? 'rotate-180' : ''} />
               </button>
               {catsOpen && (
                 <div className="absolute left-0 top-full z-50 flex w-[720px] max-w-[92vw] overflow-hidden rounded-xl border border-slate-100 bg-white shadow-lift dz-drop">

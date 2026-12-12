@@ -43,7 +43,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   };
 
   return (
-    <div className="group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-card">
+    <div className="dz-card group relative flex h-full flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white shadow-card">
       <Link to={`/product/${p.slug}`} className="relative block aspect-square overflow-hidden bg-slate-50">
         <ImageWithFallback src={img} alt={pick(p, 'name')} className="h-full w-full object-cover" />
         <div className="absolute left-2 top-2 flex flex-col gap-1">

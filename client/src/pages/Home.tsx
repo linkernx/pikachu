@@ -64,7 +64,7 @@ function HeroCarousel({ banners }: { banners: Banner[] }) {
   const mediaRef = useRef<HTMLElement | null>(null);
   useEffect(() => {
     if (banners.length < 2) return;
-    const t = setInterval(() => setIdx(i => (i + 1) % banners.length), 7000);
+    const t = setInterval(() => setIdx(i => (i + 1) % banners.length), 4500);
     return () => clearInterval(t);
   }, [banners.length]);
   /* Scroll parallax: the hero media drifts a little slower than the page,
@@ -325,7 +325,7 @@ function FlashSale({ items, settings }: { items: Product[]; settings: any }) {
               <span className="mr-1 hidden text-[11px] font-semibold sm:block">{t('home.endsIn')}</span>
               {left.d > 0 && <span className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[12px] font-bold tabular-nums ring-1 ring-rose-200">{left.d}d</span>}
               {[left.h, left.m, left.s].map((n, i) => (
-                <span key={i} className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[12px] font-bold tabular-nums ring-1 ring-rose-200">{pad(n)}</span>
+                <span key={i} className="rounded-md bg-white px-1.5 py-0.5 font-mono text-[12px] font-bold tabular-nums ring-1 ring-rose-200"><span key={n} className="dz-tick">{pad(n)}</span></span>
               ))}
             </div>
           </div>

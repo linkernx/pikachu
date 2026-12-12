@@ -133,3 +133,46 @@ details[open]>*:not(summary){animation:fadeUp .45s cubic-bezier(.22,1,.36,1) bot
 @keyframes headlineShift{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 .rise-in{background:linear-gradient(90deg,#064e3b,#0d9488,#d97706,#064e3b);background-size:250% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:riseIn 1s cubic-bezier(.22,1,.36,1) both,headlineShift 5s linear infinite}
 .page-in{animation:pageIn .7s cubic-bezier(.22,1,.36,1) both}
+
+/* ==== Daraz-like commerce motion (2026-12-12) ====
+   Daraz system analysed: dense marketplace, FAST snappy motion (150-450ms),
+   slide carousel (no slow zoom/parallax), card hover lift+shadow, image
+   slight zoom, discount/cart badge pop, drawer slide-in, dropdown
+   fade-slide, flash-sale countdown tick, skeleton shimmer, quick page fade.
+   RibhLife branding/colours unchanged — only motion + interaction feel. */
+:root{--dz-ease:cubic-bezier(.25,.8,.35,1)}
+/* Product reveal: light, smooth, not excessive (user rule) — 18px rise */
+.reveal{opacity:0;transform:translate3d(0,18px,0);transition:opacity .45s var(--dz-ease),transform .45s var(--dz-ease)}
+.reveal.is-visible{opacity:1;transform:none}
+/* Hero: Daraz slide-in, no infinite zoom/parallax drift */
+.hero-zoom{animation:none}
+.hero-parallax{transform:none}
+@keyframes dzSlide{from{opacity:.4;transform:translateX(28px)}to{opacity:1;transform:none}}
+.hero-reveal{animation:dzSlide .45s var(--dz-ease) both}
+.rise-in{background:none;-webkit-background-clip:initial;background-clip:initial;color:inherit;animation:riseIn .5s var(--dz-ease) both}
+.rise-in-late{animation:riseIn .5s var(--dz-ease) .08s both}
+.page-in{animation:pageIn .28s var(--dz-ease) both}
+/* Product card: Daraz hover lift, shadow, image zoom */
+.dz-card{transition:transform .22s var(--dz-ease),box-shadow .22s ease}
+@media(hover:hover){.dz-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px -12px rgba(15,23,42,.28)}
+.dz-card:hover img{transform:scale(1.06)}}
+.dz-card img{transition:transform .35s var(--dz-ease)}
+.dz-card:active{transform:scale(.985)}
+/* Badges pop in; cart/wishlist count bounce on change (keyed in Header) */
+.chip{animation:badgePop .35s var(--dz-ease) both}
+.dz-badge{animation:badgePop .4s var(--dz-ease) both}
+/* Drawer + dropdowns */
+@keyframes dzDrawer{from{transform:translateX(-100%)}to{transform:none}}
+.dz-drawer{animation:dzDrawer .28s var(--dz-ease) both}
+@keyframes dzDrop{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:none}}
+.dz-drop{animation:dzDrop .2s var(--dz-ease) both}
+/* Flash-sale countdown tick each second (keyed span) */
+@keyframes dzTick{0%{transform:translateY(-3px);opacity:.5}100%{transform:none;opacity:1}}
+.dz-tick{display:inline-block;animation:dzTick .3s var(--dz-ease) both}
+/* Category/shortcut tiles + buttons: quick press */
+button:active{transform:scale(.97)}
+@media(prefers-reduced-motion:reduce){
+ .reveal{opacity:1;transform:none;transition:none}
+ .hero-reveal,.rise-in,.rise-in-late,.page-in,.chip,.dz-badge,.dz-drawer,.dz-drop,.dz-tick{animation:none}
+ .dz-card,.dz-card img{transition:none}.dz-card:hover{transform:none}.dz-card:hover img{transform:none}
+}

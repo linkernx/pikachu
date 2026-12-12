@@ -81,7 +81,7 @@ export default function Header() {
         </button>
       </form>
       {searchOpen && (sugs.length > 0 || q.trim()) && (
-        <div className="absolute inset-x-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-lift">
+        <div className="absolute inset-x-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-xl border border-slate-100 bg-white shadow-lift dz-drop">
           {sugs.length === 0 ? (
             <p className="px-4 py-3 text-[13px] text-slate-400">{t('c.loading')}</p>
           ) : (
@@ -156,7 +156,7 @@ export default function Header() {
                 <ChevronDown size={13} className={`hidden transition sm:block ${accountOpen ? 'rotate-180' : ''}`} />
               </button>
               {accountOpen && (
-                <div className="absolute right-0 top-[calc(100%+8px)] z-[60] w-56 overflow-hidden rounded-xl border border-slate-100 bg-white py-1.5 shadow-lift anim-in">
+                <div className="absolute right-0 top-[calc(100%+8px)] z-[60] w-56 overflow-hidden rounded-xl border border-slate-100 bg-white py-1.5 shadow-lift dz-drop">
                   {user ? (
                     <>
                       <div className="border-b border-slate-100 px-4 py-2.5">
@@ -183,11 +183,11 @@ export default function Header() {
             </div>
             <Link to="/wishlist" className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100" aria-label={t('nav.wishlist')}>
               <Heart size={20} />
-              {wish.ids.length > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-red-500 px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
+              {wish.ids.length > 0 && <span key={wish.ids.length} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-red-500 px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
             <Link to="/cart" className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100" aria-label={t('nav.cart')}>
               <ShoppingCart size={20} />
-              {cart.count > 0 && <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-accent-500 px-1 text-[9px] font-bold text-white">{cart.count}</span>}
+              {cart.count > 0 && <span key={cart.count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-accent-500 px-1 text-[9px] font-bold text-white">{cart.count}</span>}
             </Link>
           </div>
         </div>
@@ -207,7 +207,7 @@ export default function Header() {
                 <LayoutGrid size={15} className="text-brand-600" /> {t('nav.categories')} <ChevronDown size={13} className={catsOpen ? 'rotate-180' : ''} />
               </button>
               {catsOpen && (
-                <div className="absolute left-0 top-full z-50 grid w-[560px] grid-cols-3 gap-0.5 rounded-xl border border-slate-100 bg-white p-2 shadow-lift anim-in">
+                <div className="absolute left-0 top-full z-50 grid w-[560px] grid-cols-3 gap-0.5 rounded-xl border border-slate-100 bg-white p-2 shadow-lift dz-drop">
                   {(site?.categories || []).map(c => (
                     <Link key={c.slug} to={`/category/${c.slug}`} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-800">
                       <span className="text-base">{c.icon}</span> {pick(c, 'name')}
@@ -237,7 +237,7 @@ export default function Header() {
       {mobileMenu && (
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-slate-900/50" onClick={() => setMobileMenu(false)} />
-          <div className="absolute inset-y-0 left-0 w-[84%] max-w-xs overflow-y-auto bg-white p-4 anim-in">
+          <div className="absolute inset-y-0 left-0 w-[84%] max-w-xs overflow-y-auto bg-white p-4 dz-drawer">
             <div className="mb-4 flex items-center justify-between">
               <Logo size="sm" />
               <button onClick={() => setMobileMenu(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label={t('c.close')}><X size={18} /></button>

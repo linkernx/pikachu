@@ -36,15 +36,16 @@ export default function AffiliateBoxes() {
           </h2>
           <span className="text-[10px] font-bold opacity-90">{bn ? 'ক্যাশব্যাকসহ কেনাকাটা' : 'Shop with cashback'}</span>
         </div>
-        <div className="grid grid-cols-3 gap-1.5 p-2 sm:grid-cols-4 lg:grid-cols-6">
+        <div className="aff-scroll flex snap-x snap-mandatory gap-2 overflow-x-auto p-2 sm:grid sm:grid-cols-4 sm:overflow-visible lg:grid-cols-6">
           {BOXES.map((b, i) => (
-            <Reveal key={b.name} delay={i * 70} className="h-full">
-              <div className="aff-card group flex h-full flex-col items-center rounded-lg border border-white/60 p-2 text-center shadow-sm" style={{ background: `linear-gradient(150deg, ${b.tint})` }}>
+            <Reveal key={b.name} delay={i * 70} className="h-full w-[80%] shrink-0 snap-start sm:w-auto">
+              <div className="aff-card group flex h-[104px] items-center gap-2.5 rounded-xl border border-white/60 p-2.5 text-left shadow-sm sm:h-full sm:min-h-[118px] sm:flex-col sm:justify-center sm:gap-0 sm:text-center" style={{ background: `linear-gradient(150deg, ${b.tint})` }}>
                 <span className={`aff-icon grid h-9 w-9 place-items-center rounded-xl bg-gradient-to-br ${b.color} text-base font-extrabold text-white shadow-md transition duration-300 group-hover:scale-110`} style={{ animationDelay: `${i * 0.25}s` }}>
                   {b.name[0]}
                 </span>
-                <span className="mt-1.5 text-[12px] leading-tight font-extrabold text-forest-900">{bn ? b.name_bn : b.name}</span>
-                <span className="mt-0.5 text-[9px] leading-tight text-slate-500">{bn ? b.cat_bn : b.cat}</span>
+                <div className="flex min-w-0 flex-1 flex-col items-start sm:items-center">
+                <span className="mt-0 text-[13px] leading-tight font-extrabold text-forest-900 sm:mt-1.5 sm:text-[12px]">{bn ? b.name_bn : b.name}</span>
+                <span className="mt-0.5 hidden text-[9px] leading-tight text-slate-500 sm:block">{bn ? b.cat_bn : b.cat}</span>
                 <span className="dz-price aff-pct mt-1 text-[12px] font-extrabold leading-none">
                   {b.pct ? `${bn && b.pct_bn ? b.pct_bn : b.pct} ${bn ? 'ক্যাশব্যাক' : 'Cashback'}` : (bn ? 'নিজের দামে লাভ' : 'Set your own price')}
                 </span>
@@ -55,14 +56,15 @@ export default function AffiliateBoxes() {
                 )}
                 {b.url ? (
                   <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
-                    className="mt-1.5 w-full rounded bg-[#f85606] px-2 py-1 text-[11px] font-bold text-white transition hover:bg-[#d94a05] active:scale-[.97]">
+                    className="mt-1.5 rounded bg-[#f85606] sm:w-full px-2 py-1 text-[11px] font-bold text-white transition hover:bg-[#d94a05] active:scale-[.97]">
                     <span className="block pt-0">{bn ? 'কেনাকাটা করুন' : 'Shop Now'}</span>
                   </a>
                 ) : (
-                  <span className="mt-1.5 w-full cursor-not-allowed rounded bg-slate-200 px-2 py-1 text-[11px] font-bold text-slate-500">
+                  <span className="mt-1.5 cursor-not-allowed rounded bg-slate-200 sm:w-full px-2 py-1 text-[11px] font-bold text-slate-500">
                     {bn ? 'শীঘ্রই আসছে' : 'Coming Soon'}
                   </span>
                 )}
+                </div>
               </div>
             </Reveal>
           ))}

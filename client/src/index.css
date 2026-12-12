@@ -268,5 +268,6 @@ body{background:#eff0f5}
 .aff-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}
 .aff-card:hover::after{transform:translateX(120%)}
 .aff-icon{animation:affFloat 3.2s ease-in-out infinite}
+.aff-scroll{scrollbar-width:none}.aff-scroll::-webkit-scrollbar{display:none}
 .aff-pct{display:inline-block;animation:dzPulse 2.2s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.aff-head,.aff-icon,.aff-pct,.aff-card:hover{animation:none}.aff-card::after{display:none}}

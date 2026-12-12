@@ -306,3 +306,22 @@ body{background:#f7f5ef}
 .dz-stockbar>b{color:#064e3b}
 .dz-nav-active{color:#065f46!important}
 .section-title{font-family:Georgia,'Hind Siliguri',serif;font-weight:700;color:#022c22}
+
+/* ==== Maroon reference v8 (2026-12-13) — hubhuo reference design ====
+   Deep maroon #6d0f2b + rose/cream, script accents. Faceless hero. */
+body{background:#fff9f6}
+.maroon-script{font-family:'Segoe Script','Brush Script MT','Snell Roundhand',cursive;font-weight:700}
+.dz-price{color:#8a1236}
+.dz-buy{background:linear-gradient(90deg,#6d0f2b,#9d174d);color:#fff}
+.dz-buy:hover{background:#8a1236}
+.dz-addcart{background:#fbe3e6;color:#8a1236;border:1px solid #f3c2cb}
+.dz-flash-head{background:linear-gradient(90deg,#5c0a24,#8a1236 55%,#c21847);color:#fff}
+.dz-stockbar{background:#f9d3dc}.dz-stockbar>i{background:linear-gradient(90deg,#8a1236,#e75480)}
+.dz-stockbar>b{color:#6d0f2b}
+.dz-nav-active{color:#a4133c!important}
+.section-title{font-family:inherit;font-weight:800;color:#2b0a14;letter-spacing:-.02em}
+.aff-head{background:radial-gradient(120% 160% at 85% -20%,rgba(245,158,11,.30),transparent 55%),radial-gradient(90% 140% at 0% 110%,rgba(231,84,128,.35),transparent 55%),linear-gradient(115deg,#45071b 0%,#6d0f2b 45%,#8a1236 75%,#a4133c 100%);background-size:200% 200%;animation:affHead 9s ease-in-out infinite;color:#fff}
+.dz-section{border-radius:20px;box-shadow:0 16px 38px -22px rgba(109,15,43,.5)}
+:focus-visible{outline-color:#a4133c}
+::selection{background:#f9d3dc}
+@media(prefers-reduced-motion:reduce){.aff-head{animation:none}}

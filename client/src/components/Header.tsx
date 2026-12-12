@@ -103,7 +103,7 @@ export default function Header() {
             <X size={14} />
           </button>
         )}
-        <button type="submit" className="absolute right-1 top-1/2 grid h-9 w-12 -translate-y-1/2 place-items-center rounded-full bg-[#064e3b] text-[12px] font-bold text-white hover:bg-[#022c22]">
+        <button type="submit" className="absolute right-1 top-1/2 grid h-9 w-12 -translate-y-1/2 place-items-center rounded-full bg-[#6d0f2b] text-[12px] font-bold text-white hover:bg-[#8a1236]">
           {t('c.search')}
         </button>
       </form>
@@ -170,26 +170,30 @@ export default function Header() {
   );
 
   const navLinks = [
-    { to: '/store', label: t('nav.store') },
-    { to: '/stores', label: lang === 'bn' ? 'স্টোরসমূহ' : 'Stores' },
-    { to: '/partner-deals', label: t('nav.partner') },
-    { to: '/products', label: t('nav.all') },
-    { to: '/cashback', label: t('nav.cashback') },
-    { to: '/help', label: t('nav.faq') },
-    { to: '/vouchers', label: t('nav.vouchers') },
-    { to: '/referral', label: t('nav.referral') }
+    { to: '/', label: lang === 'bn' ? 'হোম' : 'Home' },
+    { to: '/store', label: lang === 'bn' ? 'আমাদের স্টোর' : 'Our Store' },
+    { to: '/partner-deals', label: lang === 'bn' ? 'অ্যাফিলিয়েট ডিল' : 'Affiliate Deals' },
+    { to: '/books', label: lang === 'bn' ? 'বই' : 'Books' },
+    { to: '/cashback', label: lang === 'bn' ? 'ক্যাশব্যাক' : 'Cashback' },
+    { to: '/about', label: lang === 'bn' ? 'আমাদের সম্পর্কে' : 'About' },
+    { to: '/help', label: lang === 'bn' ? 'সাহায্য' : 'Help' }
   ];
 
   return (
     <>
-      <div className="bg-[#022c22] text-white">
-        <div className="container-app flex items-center justify-center gap-4 py-1.5 text-[10.5px] font-semibold sm:justify-between sm:text-[11.5px]">
-          <span>{lang === 'bn' ? '🚚 সারাদেশে ক্যাশ অন ডেলিভারি' : '🚚 Cash on Delivery nationwide'}</span>
-          <span className="hidden sm:block">{lang === 'bn' ? '↩ সহজ রিটার্ন' : '↩ Easy Returns'}</span>
-          <span className="hidden md:block">{lang === 'bn' ? '🔒 নিরাপদ পেমেন্ট · ক্যাশব্যাক %' : '🔒 Secure Payments · Cashback %'}</span>
+      <div className="bg-[#5c0a24] text-white">
+        <div className="container-app flex items-center justify-between gap-4 py-1.5 text-[10.5px] font-semibold sm:text-[11.5px]">
+          <span className="truncate">🎁 {lang === 'bn' ? 'RibhLife-এ স্বাগতম!' : 'Welcome to RibhLife!'} <span className="hidden text-rose-200/80 sm:inline">|&nbsp; Shop Smart, Live Better ❤️</span></span>
+          <span className="hidden shrink-0 items-center gap-3 sm:flex">
+            <Link to="/dashboard/orders" className="hover:text-rose-200">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</Link>
+            <span className="text-white/40">|</span>
+            <Link to="/help" className="hover:text-rose-200">{lang === 'bn' ? 'সাহায্য' : 'Help'}</Link>
+            <span className="text-white/40">|</span>
+            <Link to="/about" className="hover:text-rose-200">{lang === 'bn' ? 'যোগাযোগ' : 'Contact'}</Link>
+          </span>
         </div>
       </div>
-      <header className="sticky top-0 z-40 border-b border-emerald-900/5 bg-[#fdfcf8]/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-rose-900/10 bg-white/95 backdrop-blur">
         <div className="container-app flex h-16 items-center gap-2 sm:gap-4">
           <button className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMobileMenu(true)} aria-label={t('nav.menu')}>
             <Menu size={20} />
@@ -264,7 +268,7 @@ export default function Header() {
             <div className="relative" onMouseEnter={() => setCatsOpen(true)} onMouseLeave={() => setCatsOpen(false)}>
               <button
                 onClick={() => setCatsOpen(o => !o)}
-                className="my-1.5 flex items-center gap-1.5 rounded-full bg-[#064e3b] px-4 py-2 text-[13px] font-bold text-white hover:bg-[#022c22]"
+                className="my-1.5 flex items-center gap-1.5 rounded-xl bg-[#6d0f2b] px-4 py-2 text-[13px] font-bold text-white hover:bg-[#8a1236]"
                 aria-expanded={catsOpen}
               >
                 <LayoutGrid size={15} /> {t('nav.categories')} <ChevronDown size={13} className={catsOpen ? 'rotate-180' : ''} />
@@ -278,7 +282,7 @@ export default function Header() {
                       </Link>
                     ))}
                   </div>
-                  <div className="w-52 shrink-0 space-y-1 bg-gradient-to-b from-forest-900 to-forest-800 p-3 text-white">
+                  <div className="w-52 shrink-0 space-y-1 bg-gradient-to-b from-[#6d0f2b] to-[#9d174d] p-3 text-white">
                     <p className="flex items-center gap-1.5 px-1 pb-1 text-[11px] font-extrabold uppercase tracking-wide text-amber-300"><Flame size={12} /> {lang === 'bn' ? 'আজকের অফার' : "Today's offers"}</p>
                     {[
                       { to: '/products?sort=popular', label: lang === 'bn' ? 'সবচেয়ে জনপ্রিয়' : 'Most popular' },
@@ -296,16 +300,15 @@ export default function Header() {
             {navLinks.map(l => (
               <NavLink key={l.to} to={l.to} className={({ isActive }) =>
                 `rounded-b-lg border-b-2 px-3 py-2.5 text-[13px] font-semibold transition ${
-                  isActive ? 'border-brand-600 text-brand-700' : 'border-transparent text-slate-600 hover:text-forest-900'
+                  isActive ? 'border-[#a4133c] text-[#8a1236]' : 'border-transparent text-slate-600 hover:text-[#8a1236]'
                 }`}>
                 {l.label}
                 {l.to === '/partner-deals' && <span className="ml-1 rounded bg-accent-100 px-1 py-0.5 text-[9px] font-extrabold text-accent-700">HOT</span>}
               </NavLink>
             ))}
-            <div className="ml-auto flex items-center gap-1.5 py-1.5 text-[12px] font-semibold text-emerald-700">
-              <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-              {lang === 'bn' ? 'ক্যাশব্যাক ওয়ালেট লাইভ' : 'Cashback wallet live'}
-            </div>
+            <Link to={user ? '/dashboard' : '/register'} className="ml-auto shrink-0 rounded-full bg-gradient-to-r from-[#6d0f2b] to-[#9d174d] px-5 py-2 text-[13px] font-extrabold text-white shadow-[0_12px_24px_-12px_rgba(109,15,43,.8)] transition hover:brightness-125 active:scale-95">
+              {user ? (lang === 'bn' ? 'ড্যাশবোর্ড' : 'Dashboard') : (lang === 'bn' ? 'যোগ দিন' : 'Join Now')} 🎁
+            </Link>
           </div>
         </nav>
       </header>

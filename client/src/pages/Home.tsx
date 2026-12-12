@@ -11,6 +11,7 @@ import { useFetch } from '../lib/useFetch';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import HowCashbackWorks from '../components/HowCashbackWorks';
 import PartnerBoxes from '../components/PartnerBoxes';
+import { MaroonHero, MaroonCategories, OurAndAffiliate, CashbackBanner, BooksAndUmmah, MaroonTrust } from '../components/MaroonSections';
 import AffiliateBoxes from '../components/AffiliateBoxes';
 import TrustSupport from '../components/TrustSupport';
 import LimitedDrops from '../components/LimitedDrops';
@@ -646,14 +647,15 @@ export default function Home() {
 
   return (
     <div className="pb-4">
-      {hero && <HeroCarousel banners={hero.items as Banner[]} />}
+      <MaroonHero />
+      <Reveal delay={60}><MaroonCategories /></Reveal>
+      <Reveal><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
       <AffiliateBoxes />
-      <Reveal><CashbackStrip max={data?.maxCashbackPct || 16} /></Reveal>
-      {byKey['trust'] && <Reveal blur><TrustStrip /></Reveal>}
-      <Reveal delay={80}><CategoryCircles /></Reveal>
+      <Reveal><CashbackBanner max={data?.maxCashbackPct || 16} /></Reveal>
+      <Reveal><BooksAndUmmah /></Reveal>
+      <Reveal><MaroonTrust /></Reveal>
+      {hero && <HeroCarousel banners={hero.items as Banner[]} />}
       {byKey['vouchers'] && <Reveal><VoucherRow vouchers={(byKey['vouchers']?.items || []) as unknown as Voucher[]} /></Reveal>}
-
-      <Reveal><PromoTiles /></Reveal>
       {dailyRail.length > 0 && (
         <section className="container-app mt-8">
           <SectionHead title={t('home.dailyDeals')} sub={lang === 'bn' ? 'আজকের সবচেয়ে জনপ্রিয় পণ্য' : 'Today’s most popular products'} link="/products?sort=popular" />

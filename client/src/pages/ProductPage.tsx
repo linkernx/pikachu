@@ -262,7 +262,7 @@ export default function ProductPage() {
             {/* Price + signature cashback reward band */}
             <div className="mt-5 overflow-hidden rounded-2xl ring-1 ring-emerald-100">
               <div className="flex flex-wrap items-baseline gap-x-2.5 gap-y-1 bg-white px-4 pt-4 sm:px-5">
-                <span className="dz-price text-[32px] font-extrabold leading-none tracking-tight sm:text-4xl">{fmt(p.price)}</span>
+                <span className="dz-price text-[32px] font-extrabold leading-none tracking-tight sm:text-4xl">{p.price > 0 ? fmt(p.price) : (lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner')}</span>
                 {p.old_price && p.old_price > p.price && (
                   <>
                     <span className="font-baloo text-base font-semibold text-slate-400 line-through decoration-1">{fmt(p.old_price)}</span>
@@ -357,7 +357,7 @@ export default function ProductPage() {
                   <div className="mt-1.5 space-y-1 text-slate-700">
                     <p>
                       <span className="font-semibold">{lang === 'bn' ? 'চেক করা দাম:' : 'Checked price:'}</span>{' '}
-                      {fmt(p.checked_price_bdt || p.price)}
+                      {(p.checked_price_bdt || p.price) > 0 ? fmt(p.checked_price_bdt || p.price) : (lang === 'bn' ? 'পার্টনার সাইটে' : 'at partner')}
                       {p.checked_date ? ` (${p.checked_date})` : ''}
                     </p>
                     {p.deal_note && (

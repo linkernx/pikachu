@@ -145,6 +145,8 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
           <select value={filters.merchant} onChange={e => set('merchant', e.target.value)} className="input py-1.5 text-[13px]">
             <option value="">{t('c.all')}</option>
             <option value="FabriLife">FabriLife</option>
+            <option value="EbookSheba">EbookSheba</option>
+            <option value="W3Space">W3Space</option>
           </select>
         </div>
       )}

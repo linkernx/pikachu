@@ -63,39 +63,36 @@ const CAT_ICONS = [Shirt, Laptop, Home, Sparkles, BookOpen, Trophy, UtensilsCros
 export function MaroonCategories() {
   const { pick, lang } = useLang();
   const site = useSite();
-  const cats = (site?.categories || []).slice(0, 8);
+  const cats = (site?.categories || []).slice(0, 9);
   if (!cats.length) return null;
   return (
-    <section className="container-app mt-4">
-      {/* Unique arch/dome category boxes below the banner */}
-      <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 pb-2 pt-1 sm:mx-0 sm:grid sm:grid-cols-9 sm:px-0">
-        {cats.map((c: any, i: number) => {
-          const Icon = CAT_ICONS[i % CAT_ICONS.length];
-          const gold = i % 2 === 1;
-          return (
-            <Link key={c.slug} to={`/category/${c.slug}`}
-              className="group relative flex w-[84px] shrink-0 flex-col items-center gap-1.5 overflow-hidden rounded-b-[18px] rounded-t-[44px] px-2 pb-3 pt-4 ring-1 ring-[#c9a24b]/50 transition duration-300 hover:-translate-y-1.5 active:scale-95 sm:w-auto"
-              style={{ background: gold ? 'linear-gradient(180deg,#fbf3d9,#fffdf4 70%)' : 'linear-gradient(180deg,#e7f3ea,#ffffff 70%)', boxShadow: '0 14px 28px -18px rgba(7,64,44,.55), inset 0 0 0 3px #fff' }}>
-              <span aria-hidden className="absolute inset-x-3 top-1.5 h-8 rounded-t-[36px] border border-b-0 border-[#c9a24b]/40" />
-              <span className="relative grid h-11 w-11 place-items-center rounded-full text-white ring-2 ring-white transition duration-300 group-hover:scale-110"
-                style={{ background: gold ? 'linear-gradient(140deg,#d9b45c,#a9822e)' : 'linear-gradient(140deg,#0d6b47,#07402c)', boxShadow: '0 10px 18px -10px rgba(7,64,44,.8)' }}>
-                <Icon size={21} strokeWidth={1.8} />
-              </span>
-              <span className="line-2 relative min-h-[24px] text-center text-[10px] font-extrabold leading-tight text-[#07402c]">{pick(c, 'name')}</span>
-              <span aria-hidden className="relative h-1 w-6 rounded-full bg-gradient-to-r from-[#c9a24b] to-[#e7cf8a]" />
-            </Link>
-          );
-        })}
-        <Link to="/products"
-          className="group relative flex w-[84px] shrink-0 flex-col items-center gap-1.5 overflow-hidden rounded-b-[18px] rounded-t-[44px] px-2 pb-3 pt-4 ring-1 ring-[#c9a24b]/70 transition duration-300 hover:-translate-y-1.5 active:scale-95 sm:w-auto"
-          style={{ background: 'linear-gradient(180deg,#0d6b47,#07402c)', boxShadow: '0 16px 30px -18px rgba(7,64,44,.85), inset 0 0 0 3px rgba(255,255,255,.12)' }}>
-          <span aria-hidden className="absolute inset-x-3 top-1.5 h-8 rounded-t-[36px] border border-b-0 border-[#e7cf8a]/50" />
-          <span className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-[#e7cf8a] to-[#a9822e] text-[#07402c] ring-2 ring-white/80 transition duration-300 group-hover:scale-110">
-            <LayoutGrid size={21} strokeWidth={1.9} />
-          </span>
-          <span className="relative min-h-[24px] text-center text-[10px] font-extrabold leading-tight text-white">{lang === 'bn' ? 'সব দেখুন' : 'View All'} →</span>
-          <span aria-hidden className="relative h-1 w-6 rounded-full bg-gradient-to-r from-[#e7cf8a] to-white" />
-        </Link>
+    <section className="container-app mt-3">
+      {/* Daraz-style category box below the banner: one white card,
+          compact icon grid, small labels — RibhLife green/gold colours. */}
+      <div className="rounded-2xl bg-white px-2 py-3 shadow-[0_10px_28px_-18px_rgba(7,64,44,.45)] ring-1 ring-emerald-900/5">
+        <div className="grid grid-cols-5 gap-x-1 gap-y-3 sm:grid-cols-10">
+          {cats.map((c: any, i: number) => {
+            const Icon = CAT_ICONS[i % CAT_ICONS.length];
+            const gold = i % 2 === 1;
+            return (
+              <Link key={c.slug} to={`/category/${c.slug}`}
+                className="group flex flex-col items-center gap-1.5 transition active:scale-95">
+                <span className="grid h-12 w-12 place-items-center rounded-2xl transition duration-300 group-hover:-translate-y-0.5 sm:h-14 sm:w-14"
+                  style={{ background: gold ? 'linear-gradient(160deg,#fbf3d9,#f3e3b3)' : 'linear-gradient(160deg,#e7f3ea,#cfe8d8)', color: gold ? '#a9822e' : '#07402c' }}>
+                  <Icon size={24} strokeWidth={1.7} />
+                </span>
+                <span className="line-2 min-h-[22px] text-center text-[10px] font-semibold leading-tight text-slate-700">{pick(c, 'name')}</span>
+              </Link>
+            );
+          })}
+          <Link to="/products" className="group flex flex-col items-center gap-1.5 transition active:scale-95">
+            <span className="grid h-12 w-12 place-items-center rounded-2xl text-white transition duration-300 group-hover:-translate-y-0.5 sm:h-14 sm:w-14"
+              style={{ background: 'linear-gradient(160deg,#0d6b47,#07402c)' }}>
+              <LayoutGrid size={24} strokeWidth={1.7} />
+            </span>
+            <span className="line-2 min-h-[22px] text-center text-[10px] font-semibold leading-tight text-slate-700">{lang === 'bn' ? 'সব দেখুন' : 'View All'}</span>
+          </Link>
+        </div>
       </div>
     </section>
   );
@@ -118,10 +115,20 @@ function PanelHead({ dark, icon: Icon, title, sub, link, viewAll }: any) {
   );
 }
 
+/* All opened affiliate programs. url only where a REAL approved link
+   exists; pending programs have url:null and show "coming soon" —
+   never an invented link. */
 const AFF_TOP = [
-  { name: 'FabriLife', logo: '/logos/fabrilife.png', pct: '5%', url: 'https://fabrilife.com', coupon: 'LINKERNX10' },
+  { name: 'FabriLife', logo: '/logos/fabrilife.png', pct: '5%', url: 'https://fabrilife.com/r/LINKERNX10', coupon: 'LINKERNX10' },
   { name: 'eB2b', logo: '/logos/eb2b.png', pct: null, url: 'https://eb2b.ltd/', coupon: null },
   { name: 'EbookSheba', logo: '/logos/ebooksheba.png', pct: '10%', url: 'https://www.ebooksheba.com/r/GVJNGYYF', coupon: null },
+  { name: 'W3Space', logo: '/logos/w3space.png', pct: '25%', url: 'https://eportal.w3space.net/aff.php?aff=199', coupon: null },
+  { name: 'Brrikkho', logo: '/logos/brrikkho.png', pct: '6–12%', url: null, coupon: null },
+  { name: 'CareerKor', logo: '/logos/careerkor.png', pct: '35%', url: null, coupon: null },
+  { name: 'inLantern', logo: '/logos/inlantern.png', pct: '40%', url: null, coupon: null },
+  { name: 'Axxis', logo: '/logos/axxis.png', pct: '2–6%', url: null, coupon: null },
+  { name: 'Shohor', logo: '/logos/shohor.png', pct: '2–10%', url: null, coupon: null },
+  { name: 'Instructory', logo: '/logos/instructory.png', pct: '50%', url: null, coupon: null },
 ] as const;
 
 export function OurAndAffiliate({ products }: { products: Product[] }) {
@@ -173,7 +180,7 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
             title={bn ? 'অ্যাফিলিয়েট ডিল' : 'Affiliate Deals'}
             sub={bn ? 'পার্টনার স্টোরের সেরা ডিল ও ক্যাশব্যাক %' : 'Best deals from partner stores & cashback %'}
             link="/partner-deals" viewAll={bn ? 'সব দেখুন' : 'View All'} />
-          <div className="grid grid-cols-3 gap-2 p-2.5 sm:gap-3 sm:p-3">
+          <div className="grid grid-cols-3 gap-2 p-2.5 sm:grid-cols-5 sm:gap-2.5 sm:p-3">
             {AFF_TOP.map(b => (
               <div key={b.name} className="relative flex flex-col items-center overflow-hidden rounded-b-[18px] rounded-t-[40px] bg-gradient-to-b from-[#e7f3ea] via-white to-[#fbf3d9] p-2.5 pt-3.5 text-center ring-1 ring-[#c9a24b]/50 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_-18px_rgba(169,130,46,.6)]" style={{ boxShadow: 'inset 0 0 0 3px #fff' }}>
                 <span aria-hidden className="absolute inset-x-4 top-1.5 h-8 rounded-t-[32px] border border-b-0 border-[#c9a24b]/40" />
@@ -186,10 +193,16 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
                 </span>
                 <span className="mt-0.5 text-[9.5px] font-semibold text-slate-500">{b.pct ? (bn ? 'ক্যাশব্যাক %' : 'Cashback %') : (bn ? 'লাভ আপনার' : 'Profit is yours')}</span>
                 {b.coupon && <span className="mt-1.5 rounded-full border border-dashed border-emerald-300 bg-white px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-emerald-700">{b.coupon}</span>}
+                {b.url ? (
                 <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
                   className="mt-auto w-full rounded-full bg-[#07402c] px-2 py-1.5 text-[10.5px] font-extrabold text-white ring-1 ring-[#c9a24b]/60 transition hover:bg-[#a9822e] active:scale-95 [margin-top:auto]">
                   <span className="block pt-0">{bn ? `${b.name}-এ কিনুন` : `Shop on ${b.name}`} ↗</span>
                 </a>
+                ) : (
+                <span className="mt-auto w-full rounded-full bg-slate-100 px-2 py-1.5 text-[10.5px] font-extrabold text-slate-400 ring-1 ring-slate-200 [margin-top:auto]">
+                  {bn ? 'শীঘ্রই আসছে' : 'Coming soon'}
+                </span>
+                )}
               </div>
             ))}
           </div>

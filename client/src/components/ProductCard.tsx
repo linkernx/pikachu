@@ -81,7 +81,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           </p>
         )}
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
-          <Price value={p.price} old={p.old_price} size={compact ? 'sm' : 'md'} />
+          {p.price > 0 ? <Price value={p.price} old={p.old_price} size={compact ? 'sm' : 'md'} /> : <span className="text-[12px] font-extrabold text-[#0a5a3c]">{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
           {p.old_price && p.old_price > p.price && (
             <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-extrabold text-red-600 ring-1 ring-inset ring-red-200">
               {Math.round((1 - p.price / p.old_price) * 100)}% {t('c.off')}

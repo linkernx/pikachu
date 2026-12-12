@@ -998,7 +998,7 @@ export function seed() {
   return { seeded: true };
 }
 
-export const bootstrapDb = () => { seed(); migrateBrand(); migrateFabriLife(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); };
+export const bootstrapDb = () => { seed(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); };
 
 /* ------------------------------------------------------------------ */
 /* RENAME SUPPLIER (2026-12-08, Huzaif) — the seed supplier was named */
@@ -1201,6 +1201,81 @@ export function migrateFabriLife() {
         p.url, p.url + '?ref=LINKERNX10', p.slug);
     }
   } catch (e) { console.error('migrateFabriLife error', e.message); }
+}
+
+/* ------------------------------------------------------------------ */
+/* AFFILIATE PROGRAMS (2026-12-13, Huzaif) — products from the other  */
+/* opened affiliate programs, FabriLife-style, ONLY where a real      */
+/* approved link exists: EbookSheba referral link + W3Space affiliate */
+/* link. Pending programs (Brrikkho, CareerKor, inLantern, Axxis,     */
+/* Shohor, Instructory) get NO products and NO invented links — they  */
+/* show as "coming soon" on the homepage only. eB2b has no public     */
+/* catalog/referral link, so no eB2b products either. Cashback % only.*/
+/* Idempotent, runs on EVERY boot.                                    */
+/* ------------------------------------------------------------------ */
+const AFFILIATE_PROGRAM_PRODUCTS = [
+  { slug: 'ebooksheba-one-person-business-with-ai', merchant: 'EbookSheba', cat: 'books', est: 10,
+    name_en: 'ONE-PERSON BUSINESS WITH AI (English Version) — Ebook', name_bn: 'ওয়ান-পারসন বিজনেস উইথ এআই (ইংরেজি) — ইবুক',
+    price: 72, old: 80, img: 'https://www.ebooksheba.com/storage/covers/g9eFb8z9JTLKLBW7nUbmjq7zBfecSKVVLV13rnfK.webp',
+    url: 'https://www.ebooksheba.com/ebooks/one-person-business-with-ai-2ycqpf', track: 'https://www.ebooksheba.com/r/GVJNGYYF' },
+  { slug: 'ebooksheba-ai-revolution-2030', merchant: 'EbookSheba', cat: 'books', est: 10,
+    name_en: 'AI Revolution 2030: How Bangladesh Can Win — Ebook', name_bn: 'এআই রেভোলিউশন ২০৩০ — ইবুক',
+    price: 156, old: 260, img: 'https://www.ebooksheba.com/storage/covers/h9vPgtY19Oi7rOx0ld4j0oybnIc6HIvEUUkwoNLk.webp',
+    url: 'https://www.ebooksheba.com/ebooks/ai-revolution-2030-how-bangladesh-can-win-the-global-ai-economy-um78jd', track: 'https://www.ebooksheba.com/r/GVJNGYYF' },
+  { slug: 'ebooksheba-ai-ebook-master-guide', merchant: 'EbookSheba', cat: 'books', est: 10,
+    name_en: 'এআই দিয়ে ই-বুক লেখার মাস্টার গাইড (Bangla) — Ebook', name_bn: 'এআই দিয়ে ই-বুক লেখার মাস্টার গাইড — ইবুক',
+    price: 80, old: 100, img: 'https://www.ebooksheba.com/storage/covers/ShKYZgWGp6PCDdhR8MXd0K92fGZq1q2vdnQqyplI.webp',
+    url: 'https://www.ebooksheba.com/ebooks/eai-dize-i-buk-lekhar-mastar-gaid-j8azil', track: 'https://www.ebooksheba.com/r/GVJNGYYF' },
+  { slug: 'ebooksheba-ai-ekjoner-bebsa', merchant: 'EbookSheba', cat: 'books', est: 10,
+    name_en: 'এআই দিয়ে একজনের ব্যবসা (Bangla) — Ebook', name_bn: 'এআই দিয়ে একজনের ব্যবসা — ইবুক',
+    price: 81, old: 90, img: '/logos/ebooksheba.png',
+    url: 'https://www.ebooksheba.com/ebooks/eai-dize-ekjner-bzbsa-qddl2s', track: 'https://www.ebooksheba.com/r/GVJNGYYF' },
+  { slug: 'ebooksheba-ai-skills-for-the-future', merchant: 'EbookSheba', cat: 'books', est: 10,
+    name_en: 'AI Skills for the Future (English Version) — Ebook', name_bn: 'এআই স্কিলস ফর দ্য ফিউচার (ইংরেজি) — ইবুক',
+    price: 102, old: 120, img: '/logos/ebooksheba.png',
+    url: 'https://www.ebooksheba.com/ebooks/ai-skills-for-the-future-english-version', track: 'https://www.ebooksheba.com/r/GVJNGYYF' },
+  /* W3Space prices are USD on their site — price 0 = "see price at
+     W3Space", never an invented taka conversion. */
+  { slug: 'w3space-cloud-hosting', merchant: 'W3Space', cat: 'electronics', est: 25,
+    name_en: 'W3Space Cloud Hosting — from $1/mo', name_bn: 'W3Space ক্লাউড হোস্টিং — $1/মাস থেকে',
+    price: 0, old: null, img: '/logos/w3space.png',
+    url: 'https://www.w3space.net/hosting/bangladesh-hosting', track: 'https://eportal.w3space.net/aff.php?aff=199' },
+  { slug: 'w3space-bdix-vps-nvme1', merchant: 'W3Space', cat: 'electronics', est: 25,
+    name_en: 'W3Space BDIX VPS NVMe1 — 2GB RAM, $8/mo', name_bn: 'W3Space BDIX VPS NVMe1 — 2GB RAM, $8/মাস',
+    price: 0, old: null, img: '/logos/w3space.png',
+    url: 'https://www.w3space.net/server/bangladesh-vps', track: 'https://eportal.w3space.net/aff.php?aff=199' },
+  { slug: 'w3space-reseller-starter', merchant: 'W3Space', cat: 'electronics', est: 25,
+    name_en: 'W3Space Reseller Starter Hosting — $10/mo', name_bn: 'W3Space রিসেলার স্টার্টার হোস্টিং — $10/মাস',
+    price: 0, old: null, img: '/logos/w3space.png',
+    url: 'https://www.w3space.net/reseller/reseller-hosting', track: 'https://eportal.w3space.net/aff.php?aff=199' },
+];
+export function migrateAffiliatePrograms() {
+  try {
+    const catBySlug = slug => db.prepare('SELECT id FROM categories WHERE slug=?').get(slug);
+    const merchants = [
+      ['EbookSheba', 'ebooksheba', 'https://www.ebooksheba.com/r/GVJNGYYF', 'Affiliate registered 2026-12-12, code GVJNGYYF, up to 10% within 30 days.'],
+      ['W3Space', 'w3space', 'https://eportal.w3space.net/aff.php?aff=199', 'Affiliate active, ID 199, up to 25% recurring.'],
+      ['eB2b', 'eb2b', 'https://eb2b.ltd/', 'Reseller account approved; no public catalog or referral link, so no products listed.'],
+    ];
+    for (const m of merchants) {
+      db.prepare(`INSERT INTO affiliate_merchants(name,slug,website,notes) SELECT ?,?,?,?
+        WHERE NOT EXISTS (SELECT 1 FROM affiliate_merchants WHERE slug=?)`).run(m[0], m[1], m[2], m[3], m[1]);
+    }
+    const ins = db.prepare(`INSERT INTO products(slug,product_type,name_en,name_bn,desc_en,desc_bn,category_id,images,price,old_price,stock,variants,delivery_info_en,delivery_info_bn,status,merchant,original_url,tracking_url,subid_param,est_commission,cashback_eligible,rating,sold,featured)
+      SELECT ?, 'affiliate', ?, ?, ?, ?, ?, ?, ?, ?, 0, '[]', ?, ?, 'active', ?, ?, ?, NULL, ?, 'manual_verification', 0, 0, 0
+      WHERE NOT EXISTS (SELECT 1 FROM products WHERE slug = ?)`);
+    for (const p of AFFILIATE_PROGRAM_PRODUCTS) {
+      const cat = catBySlug(p.cat) || catBySlug('special');
+      if (!cat) continue;
+      ins.run(p.slug, p.name_en, p.name_bn,
+        `Partner deal from ${p.merchant}. Buy on ${p.merchant} through our link — cashback % on confirmed orders.`,
+        `${p.merchant}-এর পার্টনার ডিল। আমাদের লিংকে ${p.merchant}-এ কিনুন — নিশ্চিত অর্ডারে ক্যাশব্যাক %।`,
+        cat.id, JSON.stringify([p.img]), p.price, p.old,
+        `Delivery and support are handled by ${p.merchant}.`,
+        `ডেলিভারি ও সাপোর্ট ${p.merchant} পরিচালনা করে।`,
+        p.merchant, p.url, p.track, p.est, p.slug);
+    }
+  } catch (e) { console.error('migrateAffiliatePrograms error', e.message); }
 }
 
 /* ------------------------------------------------------------------ */

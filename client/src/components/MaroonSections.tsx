@@ -36,8 +36,8 @@ export function MaroonHero() {
           {/* left copy */}
           <div className="px-5 pb-2 pt-6 sm:px-9 sm:py-9">
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-[10.5px] font-extrabold text-amber-800 ring-1 ring-amber-200">⭐ {bn ? 'বেশি কেনাকাটা, বেশি ক্যাশব্যাক' : 'More Shopping. More Cashback.'}</span>
-            <p className="mt-2 text-[40px] font-black leading-none tracking-tight text-[#8a1236] sm:text-[58px]">RibhLife<span aria-hidden className="text-[26px] align-top">🍃</span></p>
-            <h1 className="mt-1 text-[34px] font-black leading-[1.04] tracking-tight text-[#2b0a14] sm:text-[52px]">
+            <p className="mt-2 text-[34px] font-black leading-none tracking-tight text-[#8a1236] sm:text-[58px]">RibhLife<span aria-hidden className="text-[26px] align-top">🍃</span></p>
+            <h1 className="mt-1 text-[29px] font-black leading-[1.04] tracking-tight text-[#2b0a14] sm:text-[52px]">
               {bn ? <>স্মার্ট কেনাকাটা,<br />ভালো জীবন</> : <>Shop Smart,<br />Live Better</>}
               <Heart aria-hidden className="mb-5 ml-2 inline text-[#a4133c]" size={30} strokeWidth={2.4} />
             </h1>
@@ -74,7 +74,7 @@ export function MaroonHero() {
           </div>
 
           {/* right: faceless product composition + bag (no face/hand) */}
-          <div className="relative mx-auto h-[240px] w-full max-w-[520px] sm:h-[320px] md:h-[360px]">
+          <div className="relative mx-auto h-[205px] w-full max-w-[520px] sm:h-[320px] md:h-[360px]">
             <span aria-hidden className="absolute bottom-6 left-1/2 h-[78%] w-[68%] -translate-x-1/2 rounded-t-[999px] bg-gradient-to-b from-[#a4133c]/25 via-rose-200/60 to-transparent" />
             <img src="/products/ladies-hoodie.jpg" alt={bn ? 'লেডিস হুডি' : 'Ladies hoodie'}
               className="absolute bottom-0 left-[4%] h-[86%] w-[46%] rounded-t-[120px] object-cover shadow-[0_24px_44px_-20px_rgba(109,15,43,.65)] ring-4 ring-white/70" />
@@ -205,11 +205,11 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
           <div className="grid grid-cols-3 gap-2 p-2.5 sm:gap-3 sm:p-3">
             {AFF_TOP.map(b => (
               <div key={b.name} className="flex flex-col items-center rounded-2xl bg-[#eef5ff] p-2.5 text-center ring-1 ring-blue-100 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(11,61,145,.55)]">
-                <span className="grid h-14 w-full place-items-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-emerald-50">
+                <span className="grid h-10 w-full place-items-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-emerald-50">
                   <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full w-auto max-w-full object-contain" />
                 </span>
                 <b className="mt-2 text-[12px] font-black leading-tight text-[#0b3d91]">{b.name}</b>
-                <span className="mt-1 text-[15px] font-black leading-none text-[#065f46] sm:text-[18px]">
+                <span className="mt-1 text-[13px] font-black leading-none text-[#065f46] sm:text-[16px]">
                   {b.pct ? `${bn ? 'সর্বোচ্চ' : 'Up to'} ${b.pct}` : (bn ? 'নিজের দামে' : 'Your Price')}
                 </span>
                 <span className="mt-0.5 text-[9.5px] font-semibold text-slate-500">{b.pct ? (bn ? 'ক্যাশব্যাক %' : 'Cashback %') : (bn ? 'লাভ আপনার' : 'Profit is yours')}</span>
@@ -271,8 +271,8 @@ export function BooksAndUmmah({ max = 16 }: { max?: number }) {
   const bn = lang === 'bn';
   const [books, setBooks] = useState<Product[]>([]);
   useEffect(() => {
-    api.get('/api/products?limit=200')
-      .then(d => setBooks(((d.products || d || []) as Product[]).filter(isBookProduct).slice(0, 5)))
+    api.get('/api/products?category=books&limit=10')
+      .then(d => setBooks(((d.products || d || []) as Product[]).slice(0, 5)))
       .catch(() => setBooks([]));
   }, []);
   return (

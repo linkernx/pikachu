@@ -7,9 +7,9 @@ import { telHref, waHref, supportDisplay } from '../lib/phone';
 import { Logo } from './ui';
 
 /*
- * Footer: one consistent light theme — white panel, dark text, brand green
- * headings. Same content as before (links, support, copyright); only colours changed.
- * Long-form legal copy lives on the /legal/* pages instead of here.
+ * Footer: deep maroon sampled from the reference design (#570416 → #42020f,
+ * bottom bar #32000a) with a white logo. Same content as before (links,
+ * support, copyright); long-form legal copy lives on the /legal/* pages.
  */
 export default function Footer() {
   const { t, pick, lang } = useLang();
@@ -42,7 +42,7 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="mt-14 bg-[#5c0a24] text-rose-50/80">
+    <footer className="mt-14 text-rose-50/80" style={{ background: 'linear-gradient(180deg,#570416 0%,#4a0313 55%,#42020f 100%)' }}>
       {/* ---- main footer: four airy columns ---- */}
       <div className="container-app grid grid-cols-1 gap-x-10 gap-y-10 py-8 sm:grid-cols-2 lg:grid-cols-5 lg:py-14">
         <div>
@@ -122,7 +122,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-rose-50/60 ring-1 ring-slate-200 transition hover:bg-rose-50 hover:text-[#8a1236]"
+                className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-rose-50/60 ring-1 ring-slate-200 transition hover:bg-rose-50 hover:text-[#570416]"
               >
                 <Icon size={15} />
               </a>
@@ -174,7 +174,7 @@ export default function Footer() {
       <div className="container-app border-t border-white/10">
         <div className="flex flex-col items-start gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex items-center gap-3">
-            <Logo size="sm" />
+            <Logo size="sm" light />
             <p className="max-w-md text-[11.5px] leading-relaxed text-rose-50/60">
               {lang === 'bn'
                 ? 'Profit in Every Step — বাংলাদেশের হাইব্রিড শপিং প্ল্যাটফর্ম, সরাসরি কিনুন ও ট্র্যাকড ক্যাশব্যাক নিন।'
@@ -191,7 +191,7 @@ export default function Footer() {
       </div>
 
       {/* ---- bottom bar: white, hairline divider ---- */}
-      <div className="border-t border-white/10 bg-[#45071b]">
+      <div className="border-t border-white/10 bg-[#32000a]">
         <div className="container-app flex flex-col items-center justify-between gap-3 py-4 sm:flex-row">
           <p className="text-[11.5px] font-semibold text-rose-50/60">
             {`© RibhLife ${new Date().getFullYear()}`}
@@ -204,7 +204,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid h-7 w-7 place-items-center rounded-full text-rose-50/50 transition hover:bg-slate-100 hover:text-forest-800"
+                className="grid h-7 w-7 place-items-center rounded-full text-rose-50/50 transition hover:bg-white/10 hover:text-white"
               >
                 <Icon size={13} />
               </a>

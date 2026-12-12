@@ -34,13 +34,13 @@ export default function AffiliateBoxes() {
     <section className="container-app mt-3">
       <div className="aff-panel overflow-hidden rounded-[24px] bg-white shadow-[0_18px_44px_-18px_rgba(2,44,34,.45)] ring-1 ring-emerald-900/10">
         <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
-          className="aff-head group relative flex w-full items-center gap-3 overflow-hidden px-4 py-4 text-left transition active:scale-[.995] sm:px-5">
+          className="aff-head group relative flex w-full items-center gap-2.5 overflow-hidden px-3.5 py-2.5 text-left transition active:scale-[.995] sm:px-5 sm:py-3">
           {/* decorative premium orbs + gold hairline */}
           <span aria-hidden className="aff-orb pointer-events-none absolute -right-10 -top-14 h-36 w-36 rounded-full bg-amber-300/25 blur-2xl" />
           <span aria-hidden className="aff-orb2 pointer-events-none absolute -bottom-16 left-1/3 h-32 w-32 rounded-full bg-teal-300/20 blur-2xl" />
           <span aria-hidden className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-amber-200/80 to-transparent" />
-          <span className="aff-icon relative grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 text-forest-950 shadow-[0_10px_24px_-8px_rgba(245,158,11,.9)] ring-2 ring-white/50">
-            <Gift size={22} strokeWidth={2.2} />
+          <span className="aff-icon relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-200 via-amber-400 to-yellow-600 text-forest-950 shadow-[0_10px_24px_-8px_rgba(245,158,11,.9)] ring-2 ring-white/50">
+            <Gift size={19} strokeWidth={2.2} />
           </span>
           <span className="relative min-w-0 flex-1">
             <span className="flex flex-wrap items-center gap-2">
@@ -54,14 +54,14 @@ export default function AffiliateBoxes() {
             <span className="mt-0.5 block text-[11.5px] font-medium leading-snug text-emerald-50/85">
               {bn ? 'পার্টনার স্টোরে কিনলেই ক্যাশব্যাক — সব ডিল দেখতে ট্যাপ করুন' : 'Earn cashback at partner stores — tap to view all deals'}
             </span>
-            <span className="mt-2 flex items-center">
+            <span className="mt-1.5 flex items-center">
               <span className="flex -space-x-2">
                 {BOXES.slice(0, 6).map(b => (
                   <img key={b.name} src={b.logo} alt="" loading="lazy"
-                    className="h-7 w-7 rounded-full bg-white object-contain p-[3px] shadow ring-2 ring-emerald-900/60 transition duration-300 group-hover:-translate-y-0.5" />
+                    className="h-6 w-6 rounded-full bg-white object-contain p-[2px] shadow ring-2 ring-emerald-900/60 transition duration-300 group-hover:-translate-y-0.5" />
                 ))}
               </span>
-              <span className="ml-2 grid h-7 w-7 place-items-center rounded-full bg-white/15 text-[10px] font-extrabold text-white ring-1 ring-inset ring-white/30 backdrop-blur">+5</span>
+              <span className="ml-2 grid h-6 w-6 place-items-center rounded-full bg-white/15 text-[10px] font-extrabold text-white ring-1 ring-inset ring-white/30 backdrop-blur">+5</span>
             </span>
           </span>
           <span className="relative flex shrink-0 flex-col items-end gap-2">
@@ -76,33 +76,33 @@ export default function AffiliateBoxes() {
 
         <div className="grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(.22,1,.36,1)]" style={{ gridTemplateRows: open ? '1fr' : '0fr' }}>
           <div className="min-h-0 overflow-hidden">
-            <div className="grid grid-cols-3 gap-2 bg-gradient-to-b from-emerald-50/80 via-white to-white p-2.5 sm:grid-cols-4 sm:gap-2.5 sm:p-3 lg:grid-cols-6">
+            <div className="grid grid-cols-3 gap-1.5 bg-gradient-to-b from-emerald-50/80 via-white to-white p-2 sm:grid-cols-4 sm:gap-2 sm:p-2.5 lg:grid-cols-6">
               {BOXES.map((b, i) => (
                 <Reveal key={b.name} delay={i * 55} className="h-full">
-                  <div className="aff-card group flex h-full min-h-[132px] flex-col items-center rounded-[18px] border border-white p-2.5 text-center shadow-[0_8px_24px_-14px_rgba(2,44,34,.45)] ring-1 ring-slate-900/5"
+                  <div className="aff-card group flex h-full min-h-[104px] flex-col items-center rounded-[16px] border border-white p-2 text-center shadow-[0_8px_24px_-14px_rgba(2,44,34,.45)] ring-1 ring-slate-900/5"
                     style={{ background: `linear-gradient(165deg, #ffffff 0%, ${b.tint.split(',')[0]} 55%, ${b.tint.split(',')[1]} 130%)` }}>
-                    <span className="aff-icon grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-1.5 shadow-[0_10px_22px_-10px_rgba(2,44,34,.55)] ring-2 ring-white transition duration-300 group-hover:scale-110"
+                    <span className="aff-icon grid h-8 w-8 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-1 shadow-[0_10px_22px_-10px_rgba(2,44,34,.55)] ring-2 ring-white transition duration-300 group-hover:scale-110"
                       style={{ animationDelay: `${i * 0.28}s` }}>
                       <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="h-full w-full rounded-full object-contain" />
                     </span>
-                    <span className="mt-1.5 w-full truncate text-[11.5px] font-extrabold leading-tight text-forest-950">{bn ? b.name_bn : b.name}</span>
-                    <span className="mt-0.5 w-full truncate text-[9px] font-medium leading-tight text-slate-500">{bn ? b.cat_bn : b.cat}</span>
-                    <span className="mt-1 rounded-full bg-white/85 px-2 py-0.5 text-[10px] font-extrabold leading-none text-[#e04e05] shadow-sm ring-1 ring-orange-100">
+                    <span className="mt-1 w-full truncate text-[11px] font-extrabold leading-tight text-forest-950">{bn ? b.name_bn : b.name}</span>
+                    <span className="mt-0 w-full truncate text-[8.5px] font-medium leading-tight text-slate-500">{bn ? b.cat_bn : b.cat}</span>
+                    <span className="mt-0.5 rounded-full bg-white/85 px-1.5 py-0.5 text-[9.5px] font-extrabold leading-none text-[#e04e05] shadow-sm ring-1 ring-orange-100">
                       {b.pct ? `${bn && b.pct_bn ? b.pct_bn : b.pct} ${bn ? 'ক্যাশব্যাক' : 'Cashback'}` : (bn ? 'নিজের দামে লাভ' : 'Set your own price')}
                     </span>
                     {b.coupon && (
-                      <button onClick={() => copy(b.coupon!)} className="mt-1.5 rounded-full border border-dashed border-orange-300 bg-orange-50 px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-[#e04e05] transition active:scale-95">
+                      <button onClick={() => copy(b.coupon!)} className="mt-1 rounded-full border border-dashed border-orange-300 bg-orange-50 px-1.5 py-0 text-[8.5px] leading-4 font-extrabold tracking-wide text-[#e04e05] transition active:scale-95">
                         {copied ? (bn ? 'কপি হয়েছে' : 'Copied') : b.coupon}
                       </button>
                     )}
-                    <span className="mt-auto w-full pt-2">
+                    <span className="mt-auto w-full pt-1.5">
                       {b.url ? (
                         <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
-                          className={`block w-full rounded-full bg-gradient-to-r ${b.color} px-2 py-1.5 text-[10.5px] font-extrabold text-white shadow-[0_10px_20px_-10px_rgba(2,44,34,.8)] transition hover:brightness-110 active:scale-[.97]`}>
+                          className={`block w-full rounded-full bg-gradient-to-r ${b.color} px-2 py-1 text-[10px] font-extrabold text-white shadow-[0_10px_20px_-10px_rgba(2,44,34,.8)] transition hover:brightness-110 active:scale-[.97]`}>
                           {bn ? 'কেনাকাটা করুন' : 'Shop Now'}
                         </a>
                       ) : (
-                        <span className="block w-full cursor-not-allowed rounded-full bg-slate-100 px-2 py-1.5 text-[10.5px] font-bold text-slate-400 ring-1 ring-inset ring-slate-200/70">
+                        <span className="block w-full cursor-not-allowed rounded-full bg-slate-100 px-2 py-1 text-[10px] font-bold text-slate-400 ring-1 ring-inset ring-slate-200/70">
                           {bn ? 'শীঘ্রই আসছে' : 'Coming Soon'}
                         </span>
                       )}

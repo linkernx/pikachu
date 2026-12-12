@@ -9,15 +9,17 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
   const h = size === 'lg' ? 'h-12' : size === 'sm' ? 'h-8' : 'h-10';
   const text = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-xl';
   if (light) {
-    // Dark backgrounds (admin sidebar only): transparent RL mark + wordmark text.
+    // Dark maroon/green backgrounds: white RL mark + white wordmark,
+    // matching the maroon reference footer (green/gold mark has poor
+    // contrast on maroon).
     return (
       <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="RibhLife home">
-        <img src="/ribhlife-mark.webp" alt="" className={`${h} w-auto`} aria-hidden="true" />
+        <img src="/ribhlife-mark.webp" alt="" className={`${h} w-auto [filter:brightness(0)_invert(1)]`} aria-hidden="true" />
         <span className="leading-none">
           <span className={`${text} font-extrabold tracking-tight text-white`}>
-            Ribh<span className="text-amber-300">Life</span>
+            RibhLife
           </span>
-          <span className="mt-0.5 block text-[9px] font-semibold tracking-wide text-emerald-100/60">Profit in Every Step</span>
+          <span className="mt-0.5 block text-[9px] font-semibold tracking-wide text-rose-100/70">Profit in Every Step</span>
         </span>
       </Link>
     );

@@ -11,7 +11,7 @@ import { useFetch } from '../lib/useFetch';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import HowCashbackWorks from '../components/HowCashbackWorks';
 import PartnerBoxes from '../components/PartnerBoxes';
-import { MaroonHero, MaroonCategories, OurAndAffiliate, CashbackBanner, BooksAndUmmah, MaroonTrust } from '../components/MaroonSections';
+import { MaroonHero, MaroonCategories, OurAndAffiliate, BooksAndUmmah, MaroonTrust } from '../components/MaroonSections';
 import AffiliateBoxes from '../components/AffiliateBoxes';
 import TrustSupport from '../components/TrustSupport';
 import LimitedDrops from '../components/LimitedDrops';
@@ -651,8 +651,7 @@ export default function Home() {
       <Reveal delay={60}><MaroonCategories /></Reveal>
       <Reveal><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
       <AffiliateBoxes />
-      <Reveal><CashbackBanner max={data?.maxCashbackPct || 16} /></Reveal>
-      <Reveal><BooksAndUmmah /></Reveal>
+      <Reveal><BooksAndUmmah max={data?.maxCashbackPct || 16} /></Reveal>
       <Reveal><MaroonTrust /></Reveal>
       {hero && <HeroCarousel banners={hero.items as Banner[]} />}
       {byKey['vouchers'] && <Reveal><VoucherRow vouchers={(byKey['vouchers']?.items || []) as unknown as Voucher[]} /></Reveal>}

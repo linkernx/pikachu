@@ -35,7 +35,8 @@ export function MaroonHero() {
         <div className="relative grid items-center gap-2 md:grid-cols-[1.05fr_.95fr]">
           {/* left copy */}
           <div className="px-5 pb-2 pt-6 sm:px-9 sm:py-9">
-            <p className="maroon-script text-[26px] leading-none text-[#8a1236] sm:text-[34px]">RibhLife</p>
+            <span className="inline-flex items-center gap-1 rounded-full bg-amber-100 px-3 py-1 text-[10.5px] font-extrabold text-amber-800 ring-1 ring-amber-200">⭐ {bn ? 'বেশি কেনাকাটা, বেশি ক্যাশব্যাক' : 'More Shopping. More Cashback.'}</span>
+            <p className="mt-2 text-[40px] font-black leading-none tracking-tight text-[#8a1236] sm:text-[58px]">RibhLife<span aria-hidden className="text-[26px] align-top">🍃</span></p>
             <h1 className="mt-1 text-[34px] font-black leading-[1.04] tracking-tight text-[#2b0a14] sm:text-[52px]">
               {bn ? <>স্মার্ট কেনাকাটা,<br />ভালো জীবন</> : <>Shop Smart,<br />Live Better</>}
               <Heart aria-hidden className="mb-5 ml-2 inline text-[#a4133c]" size={30} strokeWidth={2.4} />
@@ -49,7 +50,10 @@ export function MaroonHero() {
               <Link to="/store"
                 className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-[13.5px] font-extrabold text-white shadow-[0_14px_28px_-12px_rgba(109,15,43,.8)] transition hover:brightness-125 active:scale-95"
                 style={{ background: `linear-gradient(90deg,${MAROON},#9d174d)` }}>
-                {bn ? 'কেনাকাটা করুন' : 'Shop Now'} <ArrowRight size={16} />
+                {bn ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'} <ArrowRight size={16} />
+              </Link>
+              <Link to="/partner-deals" className="inline-flex items-center gap-2 rounded-full border-2 border-[#8a1236]/50 bg-white/60 px-5 py-[10px] text-[13px] font-extrabold text-[#8a1236] transition hover:bg-white active:scale-95">
+                {bn ? 'ডিল দেখুন' : 'Explore Deals'} <ArrowRight size={15} />
               </Link>
               {[
                 { icon: ShoppingCart, en: 'Shop Direct', bn: 'সরাসরি কিনুন', to: '/store' },
@@ -82,8 +86,12 @@ export function MaroonHero() {
               <ShoppingBag aria-hidden className="mx-auto text-[#8a1236]" size={22} />
               <p className="mt-1 text-[13px] font-black tracking-tight text-[#6d0f2b] sm:text-[16px]">RibhLife</p>
             </div>
-            <p className="maroon-script absolute right-1 top-1 max-w-[130px] text-right text-[19px] leading-[1.15] text-white drop-shadow-[0_2px_10px_rgba(109,15,43,.65)] sm:right-3 sm:text-[25px]">
-              Better Choices<br />Brighter Life
+            <span className="absolute right-2 top-2 rounded-[18px] rounded-br-sm bg-[#fff3d6] px-3 py-2 text-center shadow-lg ring-1 ring-amber-200 sm:right-4">
+              <span className="block text-[10px] font-extrabold leading-tight text-[#5b2432]">{bn ? 'ক্যাশব্যাক' : 'Cashback'}</span>
+              <span className="block text-[16px] font-black leading-tight text-[#8a1236]">{bn ? 'সর্বোচ্চ %' : 'Up to %'} 🎁</span>
+            </span>
+            <p className="maroon-script absolute right-2 top-[74px] max-w-[140px] text-right text-[17px] leading-[1.15] text-[#6d0f2b] drop-shadow-[0_1px_0_rgba(255,255,255,.8)] sm:right-4 sm:top-[86px] sm:text-[22px]">
+              Smart Choice<br />for a Better Life ♡
             </p>
             <span className="absolute left-2 top-3 rounded-full bg-white/90 px-2.5 py-1 text-[10px] font-extrabold text-[#8a1236] shadow ring-1 ring-rose-100">
               {bn ? 'ক্যাশব্যাক %' : 'Cashback %'}
@@ -156,7 +164,7 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
         {/* Our Products — maroon panel */}
         <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_18px_40px_-22px_rgba(109,15,43,.55)] ring-1 ring-rose-900/10">
           <PanelHead dark={`linear-gradient(90deg,${MAROON},#9d174d)`} icon={Store}
-            title={bn ? 'আমাদের পণ্য' : 'Our Products'}
+            title={bn ? 'আমাদের স্টোর' : 'Our Store'}
             sub={bn ? 'RibhLife-এর প্রিমিয়াম মানের পণ্য' : 'Premium quality products from RibhLife'}
             link="/store" viewAll={bn ? 'সব দেখুন' : 'View All'} />
           <div className="grid grid-cols-3 gap-2 p-2.5 sm:gap-3 sm:p-3">
@@ -190,24 +198,24 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
 
         {/* Affiliate Deals — deep green panel like reference */}
         <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_18px_40px_-22px_rgba(2,44,34,.55)] ring-1 ring-emerald-900/10">
-          <PanelHead dark="linear-gradient(90deg,#04352a,#065f46)" icon={Percent}
+          <PanelHead dark="linear-gradient(90deg,#0b3d91,#1565d8)" icon={Percent}
             title={bn ? 'অ্যাফিলিয়েট ডিল' : 'Affiliate Deals'}
             sub={bn ? 'পার্টনার স্টোরের সেরা ডিল ও ক্যাশব্যাক %' : 'Best deals from partner stores & cashback %'}
             link="/partner-deals" viewAll={bn ? 'সব দেখুন' : 'View All'} />
           <div className="grid grid-cols-3 gap-2 p-2.5 sm:gap-3 sm:p-3">
             {AFF_TOP.map(b => (
-              <div key={b.name} className="flex flex-col items-center rounded-2xl bg-[#f2f8f4] p-2.5 text-center ring-1 ring-emerald-100 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(2,44,34,.55)]">
+              <div key={b.name} className="flex flex-col items-center rounded-2xl bg-[#eef5ff] p-2.5 text-center ring-1 ring-blue-100 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(11,61,145,.55)]">
                 <span className="grid h-14 w-full place-items-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-emerald-50">
                   <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full w-auto max-w-full object-contain" />
                 </span>
-                <b className="mt-2 text-[12px] font-black leading-tight text-[#04352a]">{b.name}</b>
+                <b className="mt-2 text-[12px] font-black leading-tight text-[#0b3d91]">{b.name}</b>
                 <span className="mt-1 text-[15px] font-black leading-none text-[#065f46] sm:text-[18px]">
                   {b.pct ? `${bn ? 'সর্বোচ্চ' : 'Up to'} ${b.pct}` : (bn ? 'নিজের দামে' : 'Your Price')}
                 </span>
                 <span className="mt-0.5 text-[9.5px] font-semibold text-slate-500">{b.pct ? (bn ? 'ক্যাশব্যাক %' : 'Cashback %') : (bn ? 'লাভ আপনার' : 'Profit is yours')}</span>
                 {b.coupon && <span className="mt-1.5 rounded-full border border-dashed border-emerald-300 bg-white px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-emerald-700">{b.coupon}</span>}
                 <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
-                  className="mt-auto w-full rounded-lg bg-[#065f46] px-2 py-1.5 text-[10.5px] font-extrabold text-white transition hover:bg-[#04352a] active:scale-95 [margin-top:auto]">
+                  className="mt-auto w-full rounded-lg bg-[#1565d8] px-2 py-1.5 text-[10.5px] font-extrabold text-white transition hover:bg-[#0b3d91] active:scale-95 [margin-top:auto]">
                   <span className="block pt-0">{bn ? `${b.name}-এ কিনুন` : `Shop on ${b.name}`} ↗</span>
                 </a>
               </div>
@@ -227,37 +235,38 @@ export function CashbackBanner({ max = 16 }: { max?: number }) {
     ? ['কিনুন ও ক্যাশব্যাক নিন', 'রিওয়ার্ড ট্র্যাক করুন', 'সহজে তুলুন']
     : ['Shop & Earn Cashback', 'Track Your Rewards', 'Withdraw Easily'];
   return (
-    <section className="container-app mt-4">
-      <div className="relative flex flex-wrap items-center gap-x-6 gap-y-3 overflow-hidden rounded-[20px] px-5 py-5 shadow-[0_18px_40px_-22px_rgba(109,15,43,.5)] ring-1 ring-rose-100 sm:px-8"
-        style={{ background: 'linear-gradient(95deg,#fdeee9,#fdf3e7 55%,#fbe9e4)' }}>
+      <div className="relative flex h-full flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden rounded-[20px] px-5 py-5 shadow-[0_18px_40px_-22px_rgba(2,44,34,.6)] ring-1 ring-emerald-900/20 sm:px-6"
+        style={{ background: 'linear-gradient(120deg,#04352a,#065f46 60%,#0a7a4b)' }}>
         <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-white shadow-[0_16px_30px_-14px_rgba(109,15,43,.8)]" style={{ background: `linear-gradient(140deg,#9d174d,${MAROON})` }}>
           <Wallet size={30} strokeWidth={1.8} />
           <span className="absolute -bottom-2 -right-2 grid h-7 w-7 place-items-center rounded-full bg-[#c21847] text-[13px] font-black text-white ring-2 ring-white">%</span>
           <span aria-hidden className="absolute -left-2 -top-2 text-[16px]">🪙</span>
         </span>
-        <div className="min-w-[200px] flex-1">
-          <h2 className="text-[22px] font-black leading-tight tracking-tight text-[#2b0a14] sm:text-[30px]">
+        <div className="min-w-[180px] flex-1">
+          <h2 className="text-[22px] font-black leading-tight tracking-tight text-white sm:text-[28px]">
             {bn ? <>প্রতিটি যোগ্য অর্ডারে<br />ক্যাশব্যাক % নিন!</> : <>Get Cashback %<br />on Every Eligible Order!</>}
           </h2>
-          <p className="mt-1 text-[11.5px] font-bold text-[#8a1236]">{bn ? `সর্বোচ্চ ${pct}% পর্যন্ত ক্যাশব্যাক` : `Up to ${pct}% cashback`}</p>
+          <p className="mt-1 text-[11.5px] font-bold text-amber-300">{bn ? `সর্বোচ্চ ${pct}% পর্যন্ত ক্যাশব্যাক` : `Up to ${pct}% cashback`}</p>
         </div>
-        <Link to="/cashback" className="inline-flex shrink-0 items-center gap-2 rounded-full px-5 py-2.5 text-[12.5px] font-extrabold text-white shadow transition hover:brightness-125 active:scale-95"
-          style={{ background: `linear-gradient(90deg,${MAROON},#9d174d)` }}>
+        <Link to="/cashback" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 px-5 py-2.5 text-[12.5px] font-extrabold text-[#04352a] shadow transition hover:brightness-110 active:scale-95">
           {bn ? 'আরও জানুন' : 'Learn More'} <ArrowRight size={14} />
         </Link>
-        <ul className="shrink-0 space-y-1.5 border-l border-rose-900/10 pl-5">
+        <ul className="shrink-0 space-y-1.5 border-l border-white/15 pl-5">
           {checks.map(c => (
-            <li key={c} className="flex items-center gap-1.5 text-[11.5px] font-bold text-[#5b2432]">
-              <CheckCircle2 size={15} className="shrink-0 text-emerald-600" /> {c}
+            <li key={c} className="flex items-center gap-1.5 text-[11.5px] font-bold text-emerald-50">
+              <CheckCircle2 size={15} className="shrink-0 text-amber-300" /> {c}
             </li>
           ))}
         </ul>
+        <span className="absolute right-4 top-4 grid h-16 w-16 place-items-center rounded-full bg-[#fff3d6] text-center shadow-lg ring-4 ring-white/25">
+          <span><span className="block text-[9px] font-extrabold leading-none text-[#5b2432]">{bn ? 'সর্বোচ্চ' : 'Up to'}</span>
+          <span className="block text-[19px] font-black leading-tight text-[#8a1236]">{pct}%</span></span>
+        </span>
       </div>
-    </section>
   );
 }
 
-export function BooksAndUmmah() {
+export function BooksAndUmmah({ max = 16 }: { max?: number }) {
   const { lang, pick } = useLang();
   const bn = lang === 'bn';
   const [books, setBooks] = useState<Product[]>([]);
@@ -268,7 +277,7 @@ export function BooksAndUmmah() {
   }, []);
   return (
     <section className="container-app mt-4">
-      <div className="grid gap-3 lg:grid-cols-[1.65fr_1fr]">
+      <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr]">
         <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_18px_40px_-22px_rgba(109,15,43,.55)] ring-1 ring-rose-900/10">
           <PanelHead dark={`linear-gradient(90deg,${MAROON},#9d174d)`} icon={BookOpen}
             title={bn ? 'বইয়ের বিভাগ' : 'Books Section'}
@@ -291,6 +300,10 @@ export function BooksAndUmmah() {
           </div>
         </div>
 
+        <CashbackBanner max={max} />
+      </div>
+      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+        <StayUpdated />
         <div className="relative overflow-hidden rounded-[20px] px-6 py-6 shadow-[0_18px_40px_-22px_rgba(109,15,43,.55)] ring-1 ring-rose-100"
           style={{ background: 'linear-gradient(120deg,#fdf3e7,#f9e3d8 60%,#f3d3c8)' }}>
           <span aria-hidden className="absolute -bottom-4 left-2 text-[92px] leading-none opacity-90">🕌</span>
@@ -308,6 +321,40 @@ export function BooksAndUmmah() {
         </div>
       </div>
     </section>
+  );
+}
+
+function StayUpdated() {
+  const { lang } = useLang();
+  const bn = lang === 'bn';
+  const [email, setEmail] = useState('');
+  const [done, setDone] = useState(false);
+  const submit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try { await api.post('/api/newsletter', { email }); } catch { /* still confirm */ }
+    setDone(true);
+  };
+  return (
+    <div className="relative overflow-hidden rounded-[20px] px-6 py-6 shadow-[0_18px_40px_-22px_rgba(109,15,43,.6)] ring-1 ring-rose-900/20"
+      style={{ background: 'linear-gradient(120deg,#45071b,#6d0f2b 60%,#8a1236)' }}>
+      <h2 className="flex items-center gap-2 text-[19px] font-black text-white">✈️ {bn ? 'RibhLife-এর আপডেট পান' : 'Stay Updated with RibhLife'}</h2>
+      <p className="mt-1 max-w-sm text-[12px] font-medium leading-relaxed text-rose-100/85">
+        {bn ? 'সর্বশেষ ডিল, ক্যাশব্যাক অফার আর কেনাকাটার টিপস ইনবক্সে পান।' : 'Get the latest deals, cashback offers and shopping tips in your inbox.'}
+      </p>
+      {done ? (
+        <p className="mt-4 rounded-full bg-white px-4 py-2.5 text-[12.5px] font-extrabold text-[#8a1236]">✓ {bn ? 'সাবস্ক্রাইব হয়েছে!' : 'Subscribed!'}</p>
+      ) : (
+        <form onSubmit={submit} className="mt-4 flex max-w-md overflow-hidden rounded-full bg-white p-1 shadow">
+          <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
+            placeholder={bn ? 'ইমেইল ঠিকানা দিন' : 'Enter your email address'} aria-label="Email"
+            className="min-w-0 flex-1 bg-transparent px-4 text-[12.5px] font-medium text-slate-700 outline-none placeholder:text-slate-400" />
+          <button className="shrink-0 rounded-full px-5 py-2.5 text-[12.5px] font-extrabold text-white transition hover:brightness-125 active:scale-95"
+            style={{ background: 'linear-gradient(90deg,#6d0f2b,#9d174d)' }}>
+            {bn ? 'সাবস্ক্রাইব' : 'Subscribe'} →
+          </button>
+        </form>
+      )}
+    </div>
   );
 }
 

@@ -51,6 +51,10 @@ export default function Footer() {
             {lang === 'bn' ? 'Shop Smart, Live Better — প্রিমিয়াম পণ্য, দারুণ ডিল আর ক্যাশব্যাক % এক জায়গায়।' : 'Shop Smart, Live Better — premium products, amazing deals and cashback % in one place.'}
           </p>
           <p className="maroon-script mt-4 text-[22px] text-rose-200">Shop Smart, Live Better.</p>
+          <p className="mt-3 flex items-center gap-2 text-[12px] font-bold text-white">
+            <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#006a4e] text-[13px] ring-2 ring-white/30">🔴</span>
+            {lang === 'bn' ? 'বাংলাদেশের বিশ্বস্ত শপিং প্ল্যাটফর্ম' : "Bangladesh's Trusted Shopping Platform"}
+          </p>
         </div>
         {/* Customer Service */}
         <div>

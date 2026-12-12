@@ -10,7 +10,6 @@ import { api, voucherValue } from '../lib/api';
 import { useFetch } from '../lib/useFetch';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import HowCashbackWorks from '../components/HowCashbackWorks';
-import PartnerBoxes from '../components/PartnerBoxes';
 import { MaroonHero, MaroonCategories, OurAndAffiliate, BooksAndUmmah, MaroonTrust } from '../components/MaroonSections';
 import AffiliateBoxes from '../components/AffiliateBoxes';
 import TrustSupport from '../components/TrustSupport';
@@ -698,8 +697,6 @@ export default function Home() {
           <HomeGrid items={partnerRail} />
         </section>
       )}
-
-      <Reveal blur><PartnerBoxes /></Reveal>
 
       <SmartCollections />
 

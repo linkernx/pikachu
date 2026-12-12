@@ -9,7 +9,7 @@ const BOXES = [
   { name: 'FabriLife', name_bn: 'ফ্যাব্রিলাইফ', cat: 'Fashion', cat_bn: 'ফ্যাশন', pct: 5, url: 'https://fabrilife.com', coupon: 'LINKERNX10', color: 'from-violet-600 to-purple-700' },
   { name: 'eB2b', name_bn: 'ইবিটুবি', cat: 'Reseller Platform', cat_bn: 'রিসেলার প্ল্যাটফর্ম', pct: null, url: 'https://eb2b.ltd/', coupon: null, color: 'from-emerald-600 to-teal-700' },
   { name: 'Star Tech', name_bn: 'স্টার টেক', cat: 'Electronics & Gadgets', cat_bn: 'ইলেকট্রনিক্স ও গ্যাজেট', pct: 5, url: 'https://www.startech.com.bd/affiliate-program', coupon: null, color: 'from-sky-600 to-blue-700' },
-  { name: 'EbookSheba', name_bn: 'ইবুকসেবা', cat: 'Ebooks & Audiobooks', cat_bn: 'ইবুক ও অডিওবুক', pct: 10, url: 'https://www.ebooksheba.com/affiliate', coupon: null, color: 'from-amber-500 to-orange-600' },
+  { name: 'EbookSheba', name_bn: 'ইবুকসেবা', cat: 'Ebooks & Audiobooks', cat_bn: 'ইবুক ও অডিওবুক', pct: 10, url: 'https://www.ebooksheba.com/r/GVJNGYYF', coupon: null, color: 'from-amber-500 to-orange-600' },
 ] as const;
 
 export default function AffiliateBoxes() {

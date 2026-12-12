@@ -283,17 +283,23 @@ export function BooksAndUmmah({ max = 16 }: { max?: number }) {
             title={bn ? 'বইয়ের বিভাগ' : 'Books Section'}
             sub={bn ? 'পড়ুন। শিখুন। বড় হোন।' : 'Read. Learn. Grow.'}
             link="/books" viewAll={bn ? 'সব দেখুন' : 'View All'} />
-          <div className="grid grid-cols-5 gap-2 p-2.5 sm:gap-3 sm:p-3">
+          <div className="flex gap-3 overflow-x-auto p-3">
             {(books.length ? books : []).map(p => (
-              <Link key={p.id} to={`/product/${p.slug}`} className="group">
+              <Link key={p.id} to={`/product/${p.slug}`} className="group w-[104px] shrink-0 sm:w-[128px]">
                 <span className="block aspect-[3/4] overflow-hidden rounded-lg bg-rose-50 ring-1 ring-rose-100">
                   <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
                 </span>
                 <span className="line-2 mt-1.5 block text-[10px] font-bold leading-tight text-[#2b0a14]">{pick(p, 'name')}</span>
               </Link>
             ))}
+            {books.length > 0 && (
+              <Link to="/books" className="flex w-[104px] shrink-0 flex-col items-center justify-center gap-2 rounded-lg bg-[#fdf1f2] px-2 text-center ring-1 ring-rose-100 transition hover:bg-[#fbe3e6] sm:w-[128px]">
+                <BookOpen size={26} className="text-[#8a1236]" />
+                <span className="text-[11px] font-extrabold leading-tight text-[#8a1236]">{bn ? 'সব বই দেখুন' : 'Browse all books'} →</span>
+              </Link>
+            )}
             {!books.length && (
-              <Link to="/books" className="col-span-5 flex items-center justify-center gap-2 py-8 text-[13px] font-extrabold text-[#8a1236]">
+              <Link to="/books" className="flex flex-1 items-center justify-center gap-2 py-8 text-[13px] font-extrabold text-[#8a1236]">
                 <BookOpen size={18} /> {bn ? 'সব বই দেখুন' : 'Browse all books'} →
               </Link>
             )}

@@ -325,3 +325,17 @@ body{background:#fff9f6}
 :focus-visible{outline-color:#a4133c}
 ::selection{background:#f9d3dc}
 @media(prefers-reduced-motion:reduce){.aff-head{animation:none}}
+
+/* ==== Reference design v9 (2026-12-13) — ager design ektao na ====
+   Whole site: cream-rose canvas, maroon accents, floating pill bottom
+   nav. Old green/orange theme fully overridden. */
+body{background:linear-gradient(180deg,#fff7f2 0,#fff9f6 320px,#fdf3ef 100%)}
+.card{border-color:#fbe3e6;box-shadow:0 14px 34px -22px rgba(109,15,43,.45)}
+.input{border-color:#f3c2cb}
+.input:focus{border-color:#a4133c;box-shadow:0 10px 24px -14px rgba(164,19,60,.55)}
+.dz-card{border-radius:18px!important;box-shadow:0 12px 30px -18px rgba(109,15,43,.4)}
+@media(hover:hover){.dz-card:hover{box-shadow:0 24px 44px -16px rgba(109,15,43,.5)}}
+.dz-stickybar{bottom:calc(84px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -10px 30px -12px rgba(109,15,43,.45)}
+.dz-nav-active{color:#8a1236!important}
+.section-title{color:#2b0a14}
+.skeleton{background:linear-gradient(90deg,#f9e3e6 25%,#fdf1f2 50%,#f9e3e6 75%);background-size:800px 100%}

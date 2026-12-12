@@ -10,10 +10,8 @@ import { api, voucherValue } from '../lib/api';
 import { useFetch } from '../lib/useFetch';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import HowCashbackWorks from '../components/HowCashbackWorks';
-import { MaroonHero, MaroonCategories, OurAndAffiliate, BooksAndUmmah, MaroonTrust } from '../components/MaroonSections';
+import { MaroonHero, MaroonCategories, OurAndAffiliate, BooksCashback, NewsletterUmmah, MaroonTrust } from '../components/MaroonSections';
 import AffiliateBoxes from '../components/AffiliateBoxes';
-import TrustSupport from '../components/TrustSupport';
-import LimitedDrops from '../components/LimitedDrops';
 import ReviewsSection, { CustomerReview } from '../components/ReviewsSection';
 import FaqSection from '../components/FaqSection';
 import { EmptyState, SectionHead, Spinner, ImageWithFallback } from '../components/ui';
@@ -651,11 +649,12 @@ export default function Home() {
       <Reveal delay={60}><MaroonCategories /></Reveal>
       <Reveal><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
       <AffiliateBoxes />
-      <Reveal><BooksAndUmmah max={data?.maxCashbackPct || 16} /></Reveal>
+      <Reveal><BooksCashback max={data?.maxCashbackPct || 16} /></Reveal>
       <Reveal><MaroonTrust /></Reveal>
+      <Reveal blur><ReviewsSection reviews={reviewsData?.reviews || []} /></Reveal>
+      <Reveal><NewsletterUmmah /></Reveal>
       <AllProducts />
       {byKey['howitworks'] && <Reveal blur><HowCashbackWorks /></Reveal>}
-      <Reveal blur><ReviewsSection reviews={reviewsData?.reviews || []} /></Reveal>
       <Reveal><FaqSection /></Reveal>
     </div>
   );

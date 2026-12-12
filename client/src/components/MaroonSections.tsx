@@ -266,7 +266,7 @@ export function CashbackBanner({ max = 16 }: { max?: number }) {
   );
 }
 
-export function BooksAndUmmah({ max = 16 }: { max?: number }) {
+export function BooksCashback({ max = 16 }: { max?: number }) {
   const { lang, pick } = useLang();
   const bn = lang === 'bn';
   const [books, setBooks] = useState<Product[]>([]);
@@ -308,7 +308,16 @@ export function BooksAndUmmah({ max = 16 }: { max?: number }) {
 
         <CashbackBanner max={max} />
       </div>
-      <div className="mt-3 grid gap-3 lg:grid-cols-2">
+    </section>
+  );
+}
+
+export function NewsletterUmmah() {
+  const { lang } = useLang();
+  const bn = lang === 'bn';
+  return (
+    <section className="container-app mt-4">
+      <div className="grid gap-3 lg:grid-cols-2">
         <StayUpdated />
         <div className="relative overflow-hidden rounded-[20px] px-6 py-6 shadow-[0_18px_40px_-22px_rgba(109,15,43,.55)] ring-1 ring-rose-100"
           style={{ background: 'linear-gradient(120deg,#fdf3e7,#f9e3d8 60%,#f3d3c8)' }}>
@@ -386,4 +395,8 @@ export function MaroonTrust() {
       </div>
     </section>
   );
+}
+
+export function BooksAndUmmah({ max = 16 }: { max?: number }) {
+  return (<><BooksCashback max={max} /><NewsletterUmmah /></>);
 }

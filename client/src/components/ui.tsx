@@ -67,10 +67,10 @@ export function CashbackChip({ amount, price, pctOnly }: { amount: number; price
   const pct = price && price > 0 ? Math.round((amount / price) * 100) : null;
   const pctNum = pct === null ? '' : pct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
   if (pctOnly && pct !== null) {
-    return <span className="chip bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/10">💰 {pctNum}% {t('c.cashback')}</span>;
+    return <span className="chip bg-[#fdf1f2] text-[#8a1236] ring-1 ring-inset ring-rose-200">💰 {pctNum}% {t('c.cashback')}</span>;
   }
   const pctStr = pct === null ? '' : ` (${pctNum}%)`;
-  return <span className="chip bg-emerald-50 text-emerald-700 ring-1 ring-inset ring-emerald-600/10">💰 {fmt(amount)}{pctStr}</span>;
+  return <span className="chip bg-[#fdf1f2] text-[#8a1236] ring-1 ring-inset ring-rose-200">💰 {fmt(amount)}{pctStr}</span>;
 }
 
 const STATUS_STYLES: Record<string, string> = {

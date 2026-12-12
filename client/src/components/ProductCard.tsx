@@ -46,7 +46,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   };
 
   return (
-    <div className="dz-card group relative flex h-full flex-col overflow-hidden rounded-[18px] border border-emerald-900/5 bg-white shadow-[0_10px_30px_-18px_rgba(2,44,34,.35)]">
+    <div className="dz-card group relative flex h-full flex-col overflow-hidden rounded-[18px] border border-rose-900/5 bg-white shadow-[0_10px_30px_-18px_rgba(109,15,43,.35)]">
       <Link to={`/product/${p.slug}`} className="dz-shine relative block aspect-square overflow-hidden bg-slate-50">
         <ImageWithFallback src={img} alt={pick(p, 'name')} className="h-full w-full object-cover" />
         <div className="absolute left-2 top-2 flex flex-col gap-1">
@@ -89,7 +89,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           )}
         </div>
         {p.old_price && p.old_price > p.price && (
-          <p className="text-[10.5px] font-semibold text-emerald-600">
+          <p className="text-[10.5px] font-semibold text-[#8a1236]">
             {lang === 'bn' ? 'সেভ' : 'You save'} {fmt(p.old_price - p.price)}
           </p>
         )}

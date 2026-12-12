@@ -4,15 +4,17 @@ export default {
   theme: {
     extend: {
       colors: {
+        /* Maroon reference palette (2026-12-13): whole-site theme.
+           brand/forest names kept so every page recolors at once. */
         brand: {
-          50: '#f0fdfa', 100: '#ccfbf1', 200: '#99f6e4', 300: '#5eead4', 400: '#2dd4bf',
-          500: '#14b8a6', 600: '#0d9488', 700: '#0f766e', 800: '#115e59', 900: '#134e4a'
+          50: '#fdf1f2', 100: '#fbe3e6', 200: '#f3c2cb', 300: '#e75480', 400: '#d6336c',
+          500: '#c21847', 600: '#a4133c', 700: '#8a1236', 800: '#6d0f2b', 900: '#45071b'
         },
         forest: {
-          50: '#ecfdf5', 100: '#d1fae5', 600: '#059669', 700: '#047857', 800: '#065f46', 900: '#064e3b', 950: '#022c22'
+          50: '#fdf1f2', 100: '#fbe3e6', 600: '#a4133c', 700: '#8a1236', 800: '#6d0f2b', 900: '#570416', 950: '#2b0a14'
         },
         accent: {
-          50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 400: '#fb923c', 500: '#f97316', 600: '#ea580c', 700: '#c2410c'
+          50: '#fff7ed', 100: '#ffedd5', 200: '#fed7aa', 400: '#e75480', 500: '#c21847', 600: '#a4133c', 700: '#8a1236'
         }
       },
       fontFamily: {
@@ -22,7 +24,7 @@ export default {
       borderRadius: { xl2: '1.25rem' },
       boxShadow: {
         card: '0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.1)',
-        lift: '0 10px 30px -12px rgba(6,78,59,.25)'
+        lift: '0 10px 30px -12px rgba(109,15,43,.35)'
       }
     }
   },

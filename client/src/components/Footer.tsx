@@ -18,7 +18,6 @@ export default function Footer() {
 
   const serviceLinks = [
     { to: '/about', label: t('ft.about') },
-    { to: '/cashback', label: t('ft.howItWorks') },
     { to: '/cashback', label: t('nav.cashback') },
     { to: '/help', label: t('nav.faq') },
     { to: '/referral', label: t('nav.referral') },
@@ -48,7 +47,7 @@ export default function Footer() {
         <div>
           <Logo light />
           <p className="mt-3 max-w-[220px] text-[12px] leading-relaxed text-emerald-50/60">
-            {lang === 'bn' ? 'Shop Smart, Live Better — প্রিমিয়াম পণ্য, দারুণ ডিল আর ক্যাশব্যাক % এক জায়গায়।' : 'Shop Smart, Live Better — premium products, amazing deals and cashback % in one place.'}
+            {lang === 'bn' ? 'প্রিমিয়াম পণ্য, দারুণ ডিল আর ক্যাশব্যাক % এক জায়গায়।' : 'Premium products, amazing deals and cashback % in one place.'}
           </p>
           <p className="brand-script mt-4 text-[22px] text-amber-200">Shop Smart, Live Better.</p>
           <p className="mt-3 flex items-center gap-2 text-[12px] font-bold text-white">
@@ -165,28 +164,6 @@ export default function Footer() {
               ? (site?.settings?.contact?.hours_bn || 'শনি–বৃহস্পতি, সকাল ১০টা – রাত ৮টা')
               : (site?.settings?.contact?.hours_en || 'Sat–Thu, 10:00 AM – 8:00 PM')}
           </span>
-          <Link to="/legal/terms" className="hover:text-white">{lang === 'bn' ? 'শর্তাবলী' : 'Terms'}</Link>
-          <Link to="/legal/privacy" className="hover:text-white">{lang === 'bn' ? 'গোপনীয়তা' : 'Privacy'}</Link>
-        </div>
-      </div>
-
-      {/* ---- one-line brand line (replaces the long About paragraph) ---- */}
-      <div className="container-app border-t border-white/10">
-        <div className="flex flex-col items-start gap-3 py-5 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
-            <Logo size="sm" light />
-            <p className="max-w-md text-[11.5px] leading-relaxed text-emerald-50/60">
-              {lang === 'bn'
-                ? 'Profit in Every Step — বাংলাদেশের হাইব্রিড শপিং প্ল্যাটফর্ম, সরাসরি কিনুন ও ট্র্যাকড ক্যাশব্যাক নিন।'
-                : 'Profit in Every Step — Bangladesh\u2019s hybrid shopping platform \u2014 buy direct, earn tracked cashback.'}
-            </p>
-          </div>
-          <Link
-            to="/legal/privacy"
-            className="text-[11.5px] font-semibold text-emerald-50/60 transition hover:text-white"
-          >
-            {t('ft.privacy')}
-          </Link>
         </div>
       </div>
 

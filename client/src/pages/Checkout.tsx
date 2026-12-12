@@ -155,7 +155,7 @@ export default function Checkout() {
             <div className="grid gap-2 sm:grid-cols-3">
               {([
                 ['cod', t('co.cod'), 'border-emerald-600 bg-emerald-600 text-white', 'border-emerald-200 text-emerald-700'],
-                ['bkash', t('co.bkash'), 'border-[#e2136e] bg-[#e2136e] text-white', 'border-pink-200 text-[#e2136e]'],
+                ['bkash', t('co.bkash'), 'border-[#e2136e] bg-[#e2136e] text-white', 'border-amber-200 text-[#e2136e]'],
                 ['rocket', t('co.rocket'), 'border-[#8c3494] bg-[#8c3494] text-white', 'border-purple-200 text-[#8c3494]']
               ] as const).map(([v, l, on, off]) => (
                 <button key={v} onClick={() => setPayMethod(v)}

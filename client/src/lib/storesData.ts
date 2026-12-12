@@ -24,7 +24,7 @@ export const PARTNER_STORES: PartnerStore[] = [
     category_bn: 'ফ্যাশন',
     url: 'https://fabrilife.com/r/LINKERNX10',
     logo: '/partners/fabrilife.png',
-    color: 'from-violet-600 to-purple-700',
+    color: 'from-[#07402c] to-[#0d6b47]',
     short: "Men's premium hoodies, sweatshirts and fashion from a Bangladeshi brand.",
     short_bn: 'বাংলাদেশি ব্র্যান্ডের পুরুষদের প্রিমিয়াম হুডি, সোয়েটশার্ট ও ফ্যাশন।',
     steps_en: [
@@ -99,7 +99,7 @@ export const PARTNER_STORES: PartnerStore[] = [
     category_bn: 'খাবার ও ডেলিভারি',
     url: 'https://www.foodpanda.com.bd',
     logo: '/partners/foodpanda.png',
-    color: 'from-pink-600 to-rose-700',
+    color: 'from-[#07402c] to-[#0d6b47]',
     short: 'Restaurant food delivery, pandamart and daily groceries.',
     short_bn: 'রেস্টুরেন্ট খাবার ডেলিভারি, পান্ডামার্ট ও গ্রোসারি।',
     steps_en: [

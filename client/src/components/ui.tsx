@@ -9,9 +9,9 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
   const h = size === 'lg' ? 'h-12' : size === 'sm' ? 'h-8' : 'h-10';
   const text = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-xl';
   if (light) {
-    // Dark maroon/green backgrounds: white RL mark + white wordmark,
-    // matching the maroon reference footer (green/gold mark has poor
-    // contrast on maroon).
+    // Dark green backgrounds: white RL mark + white wordmark,
+    // matching the green footer (green/gold mark has poor
+    // contrast on green).
     return (
       <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="RibhLife home">
         <img src="/ribhlife-mark.webp" alt="" className={`${h} w-auto [filter:brightness(0)_invert(1)]`} aria-hidden="true" />
@@ -19,7 +19,7 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
           <span className={`${text} font-extrabold tracking-tight text-white`}>
             RibhLife
           </span>
-          <span className="mt-0.5 block text-[9px] font-semibold tracking-wide text-rose-100/70">Profit in Every Step</span>
+          <span className="mt-0.5 block text-[9px] font-semibold tracking-wide text-amber-100/70">Profit in Every Step</span>
         </span>
       </Link>
     );
@@ -67,10 +67,10 @@ export function CashbackChip({ amount, price, pctOnly }: { amount: number; price
   const pct = price && price > 0 ? Math.round((amount / price) * 100) : null;
   const pctNum = pct === null ? '' : pct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
   if (pctOnly && pct !== null) {
-    return <span className="chip bg-[#fdf1f2] text-[#8a1236] ring-1 ring-inset ring-rose-200">💰 {pctNum}% {t('c.cashback')}</span>;
+    return <span className="chip bg-[#eef6f0] text-[#0a5a3c] ring-1 ring-inset ring-amber-200">💰 {pctNum}% {t('c.cashback')}</span>;
   }
   const pctStr = pct === null ? '' : ` (${pctNum}%)`;
-  return <span className="chip bg-[#fdf1f2] text-[#8a1236] ring-1 ring-inset ring-rose-200">💰 {fmt(amount)}{pctStr}</span>;
+  return <span className="chip bg-[#eef6f0] text-[#0a5a3c] ring-1 ring-inset ring-amber-200">💰 {fmt(amount)}{pctStr}</span>;
 }
 
 const STATUS_STYLES: Record<string, string> = {

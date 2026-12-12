@@ -38,7 +38,7 @@ export default function Overview() {
   const cards = [
     { label: t('dash.available'), value: fmt(user?.wallet?.available ?? 0), icon: Wallet, cls: 'from-emerald-500 to-teal-600', to: '/dashboard/wallet' },
     { label: t('dash.pendingCashback'), value: fmt(user?.wallet?.pending ?? 0), icon: Wallet, cls: 'from-amber-400 to-orange-500', to: '/dashboard/wallet' },
-    { label: t('dash.orders'), value: String(orders?.length ?? '—'), icon: Package, cls: 'from-sky-500 to-blue-600', to: '/dashboard/orders' }
+    { label: t('dash.orders'), value: String(orders?.length ?? '—'), icon: Package, cls: 'from-[#8a6d1f] to-[#a9822e]', to: '/dashboard/orders' }
   ];
 
   return (

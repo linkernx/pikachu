@@ -212,7 +212,7 @@ function TrustStrip() {
       <div className="grid grid-cols-3 divide-x divide-slate-100 rounded-[18px] bg-white py-2.5 shadow-[0_10px_28px_-18px_rgba(2,44,34,.45)] ring-1 ring-slate-900/5">
         {items.map((label, i) => { const Icon = icons[i]; return (
           <span key={label} className="flex items-center justify-center gap-1.5 px-1 text-center text-[10.5px] font-bold text-slate-600 sm:text-[12px]">
-            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-orange-50 text-[#e04e05] ring-1 ring-orange-100"><Icon size={13} /></span>{label}
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-amber-50 text-[#a9822e] ring-1 ring-amber-100"><Icon size={13} /></span>{label}
           </span>
         ); })}
       </div>
@@ -226,7 +226,7 @@ function Shortcuts() {
     { to: '/store', icon: Store, label: t('nav.store'), bg: 'bg-forest-50 text-forest-800' },
     { to: '/partner-deals', icon: Flame, label: t('nav.partner'), bg: 'bg-accent-50 text-accent-700' },
     { to: '/dashboard/wallet', icon: HandCoins, label: t('nav.cashback'), bg: 'bg-emerald-50 text-emerald-700' },
-    { to: '/products?sort=popular', icon: Percent, label: t('nav.hot'), bg: 'bg-rose-50 text-rose-600' },
+    { to: '/products?sort=popular', icon: Percent, label: t('nav.hot'), bg: 'bg-emerald-50 text-[#a9822e]' },
     { to: '/vouchers', icon: TicketPercent, label: t('nav.vouchers'), bg: 'bg-violet-50 text-violet-700' },
     { to: '/referral', icon: Users, label: t('nav.referral'), bg: 'bg-sky-50 text-sky-700' },
     { to: '/products', icon: LayoutGrid, label: t('nav.categories'), bg: 'bg-amber-50 text-amber-700' }
@@ -247,7 +247,7 @@ function Shortcuts() {
 }
 
 
-const CAT_TINTS = ['bg-sky-50','bg-rose-50','bg-amber-50','bg-violet-50','bg-emerald-50','bg-orange-50','bg-teal-50','bg-pink-50'];
+const CAT_TINTS = ['bg-emerald-50','bg-amber-50','bg-emerald-50','bg-amber-50','bg-emerald-50','bg-amber-50','bg-emerald-50','bg-amber-50'];
 function CategoryCircles() {
   const { pick, lang } = useLang();
   const site = useSite();
@@ -376,7 +376,7 @@ function FlashSale({ items, settings }: { items: Product[]; settings: any }) {
                 <div className="relative aspect-square overflow-hidden rounded-md bg-slate-50">
                   <ImageWithFallback src={p.images?.[0]} alt={lang === 'bn' ? p.name_bn : p.name_en}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-                  {off > 0 && <span className="absolute left-0 top-0 rounded-br-md bg-[#f85606] px-1.5 py-0.5 text-[10px] font-extrabold text-white">-{off}%</span>}
+                  {off > 0 && <span className="absolute left-0 top-0 rounded-br-md bg-[#a9822e] px-1.5 py-0.5 text-[10px] font-extrabold text-white">-{off}%</span>}
                 </div>
                 <p className="dz-price mt-1.5 text-[14px] font-extrabold leading-none">{money(p.price)}</p>
                 {p.old_price && p.old_price > p.price && (

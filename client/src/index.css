@@ -307,35 +307,35 @@ body{background:#f7f5ef}
 .dz-nav-active{color:#065f46!important}
 .section-title{font-family:Georgia,'Hind Siliguri',serif;font-weight:700;color:#022c22}
 
-/* ==== Maroon reference v8 (2026-12-13) — hubhuo reference design ====
-   Deep maroon #6d0f2b + rose/cream, script accents. Faceless hero. */
-body{background:#fff9f6}
-.maroon-script{font-family:'Segoe Script','Brush Script MT','Snell Roundhand',cursive;font-weight:700}
-.dz-price{color:#8a1236}
-.dz-buy{background:linear-gradient(90deg,#6d0f2b,#9d174d);color:#fff}
-.dz-buy:hover{background:#8a1236}
-.dz-addcart{background:#fbe3e6;color:#8a1236;border:1px solid #f3c2cb}
-.dz-flash-head{background:linear-gradient(90deg,#5c0a24,#8a1236 55%,#c21847);color:#fff}
-.dz-stockbar{background:#f9d3dc}.dz-stockbar>i{background:linear-gradient(90deg,#8a1236,#e75480)}
-.dz-stockbar>b{color:#6d0f2b}
-.dz-nav-active{color:#a4133c!important}
-.section-title{font-family:inherit;font-weight:800;color:#2b0a14;letter-spacing:-.02em}
-.aff-head{background:radial-gradient(120% 160% at 85% -20%,rgba(245,158,11,.30),transparent 55%),radial-gradient(90% 140% at 0% 110%,rgba(231,84,128,.35),transparent 55%),linear-gradient(115deg,#45071b 0%,#6d0f2b 45%,#8a1236 75%,#a4133c 100%);background-size:200% 200%;animation:affHead 9s ease-in-out infinite;color:#fff}
-.dz-section{border-radius:20px;box-shadow:0 16px 38px -22px rgba(109,15,43,.5)}
-:focus-visible{outline-color:#a4133c}
-::selection{background:#f9d3dc}
+/* ==== Logo green+gold v10 (2026-12-13) — hubhuo reference design ====
+   Dark green #07402c + gold #c9a24b, script accents. Faceless hero. */
+body{background:#fdfcf6}
+.brand-script{font-family:'Segoe Script','Brush Script MT','Snell Roundhand',cursive;font-weight:700}
+.dz-price{color:#0a5a3c}
+.dz-buy{background:linear-gradient(90deg,#07402c,#0d6b47);color:#fff}
+.dz-buy:hover{background:#0a5a3c}
+.dz-addcart{background:#e6f0e4;color:#0a5a3c;border:1px solid #d8e6cf}
+.dz-flash-head{background:linear-gradient(90deg,#063626,#0a5a3c 55%,#b8912f);color:#fff}
+.dz-stockbar{background:#eee3c2}.dz-stockbar>i{background:linear-gradient(90deg,#0a5a3c,#c9a24b)}
+.dz-stockbar>b{color:#07402c}
+.dz-nav-active{color:#a9822e!important}
+.section-title{font-family:inherit;font-weight:800;color:#0a2e22;letter-spacing:-.02em}
+.aff-head{background:radial-gradient(120% 160% at 85% -20%,rgba(245,158,11,.30),transparent 55%),radial-gradient(90% 140% at 0% 110%,rgba(201,162,75,.35),transparent 55%),linear-gradient(115deg,#04281c 0%,#07402c 45%,#0a5a3c 75%,#a9822e 100%);background-size:200% 200%;animation:affHead 9s ease-in-out infinite;color:#fff}
+.dz-section{border-radius:20px;box-shadow:0 16px 38px -22px rgba(7,64,44,.5)}
+:focus-visible{outline-color:#a9822e}
+::selection{background:#eee3c2}
 @media(prefers-reduced-motion:reduce){.aff-head{animation:none}}
 
 /* ==== Reference design v9 (2026-12-13) — ager design ektao na ====
-   Whole site: cream-rose canvas, maroon accents, floating pill bottom
-   nav. Old green/orange theme fully overridden. */
-body{background:linear-gradient(180deg,#fff7f2 0,#fff9f6 320px,#fdf3ef 100%)}
-.card{border-color:#fbe3e6;box-shadow:0 14px 34px -22px rgba(109,15,43,.45)}
-.input{border-color:#f3c2cb}
-.input:focus{border-color:#a4133c;box-shadow:0 10px 24px -14px rgba(164,19,60,.55)}
-.dz-card{border-radius:18px!important;box-shadow:0 12px 30px -18px rgba(109,15,43,.4)}
-@media(hover:hover){.dz-card:hover{box-shadow:0 24px 44px -16px rgba(109,15,43,.5)}}
-.dz-stickybar{bottom:calc(84px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -10px 30px -12px rgba(109,15,43,.45)}
-.dz-nav-active{color:#8a1236!important}
-.section-title{color:#2b0a14}
-.skeleton{background:linear-gradient(90deg,#f9e3e6 25%,#fdf1f2 50%,#f9e3e6 75%);background-size:800px 100%}
+   Whole site: cream canvas, green/gold accents, floating pill bottom
+   nav. Maroon theme fully overridden by logo colors. */
+body{background:linear-gradient(180deg,#fbf8ee 0,#fdfcf6 320px,#f7f4e8 100%)}
+.card{border-color:#e6f0e4;box-shadow:0 14px 34px -22px rgba(7,64,44,.45)}
+.input{border-color:#d8e6cf}
+.input:focus{border-color:#a9822e;box-shadow:0 10px 24px -14px rgba(201,162,75,.55)}
+.dz-card{border-radius:18px!important;box-shadow:0 12px 30px -18px rgba(7,64,44,.4)}
+@media(hover:hover){.dz-card:hover{box-shadow:0 24px 44px -16px rgba(7,64,44,.5)}}
+.dz-stickybar{bottom:calc(84px + env(safe-area-inset-bottom));border-radius:20px 20px 0 0;box-shadow:0 -10px 30px -12px rgba(7,64,44,.45)}
+.dz-nav-active{color:#0a5a3c!important}
+.section-title{color:#0a2e22}
+.skeleton{background:linear-gradient(90deg,#f0ead2 25%,#eef6f0 50%,#f0ead2 75%);background-size:800px 100%}

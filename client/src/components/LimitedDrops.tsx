@@ -93,7 +93,7 @@ function DropCard({ d }: { d: DropItem }) {
             {lang === 'bn' ? d.badge_bn : d.badge_en}
           </span>
           <span className="inline-flex items-center gap-1 rounded-lg bg-slate-100 px-2 py-1 font-mono text-[11px] font-bold text-slate-700">
-            <Clock size={12} className="text-rose-500" /> {timer}
+            <Clock size={12} className="text-emerald-500" /> {timer}
           </span>
         </div>
         <h3 className="mt-3 text-[15px] font-extrabold text-forest-900">
@@ -129,7 +129,7 @@ export default function LimitedDrops() {
     <section className="container-app py-8">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <Flame size={20} className="text-rose-500" />
+          <Flame size={20} className="text-emerald-500" />
           <h2 className="text-xl font-extrabold text-forest-900 sm:text-2xl">
             {lang === 'bn' ? 'সীমিত সময়ের ড্রপস' : 'Limited-Time Drops'}
           </h2>

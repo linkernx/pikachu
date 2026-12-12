@@ -259,12 +259,12 @@ body{background:#eff0f5}
 @media(max-width:639px){.dz-card{border-radius:6px!important}.container-app{padding-left:8px;padding-right:8px}}
 
 /* Affiliate boxes — colorful smooth animation */
-@keyframes affFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-5px) rotate(2deg)}}
+@keyframes affFloat{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-3px) rotate(2deg)}}
 @keyframes affHead{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes affGlow{0%,100%{box-shadow:0 4px 14px rgba(248,86,6,.18)}50%{box-shadow:0 8px 24px rgba(168,85,247,.28)}}
 .aff-head{background:linear-gradient(90deg,#f85606,#ec4899,#8b5cf6,#0ea5e9,#f85606);background-size:300% 100%;animation:affHead 7s ease-in-out infinite;color:#fff}
 .aff-card{position:relative;overflow:hidden;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
-.aff-card:hover{transform:translateY(-5px) scale(1.02);animation:affGlow 1.6s ease-in-out infinite}
+.aff-card:hover{transform:translateY(-3px) scale(1.02);animation:affGlow 1.6s ease-in-out infinite}
 .aff-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}
 .aff-card:hover::after{transform:translateX(120%)}
 .aff-icon{animation:affFloat 3.2s ease-in-out infinite}

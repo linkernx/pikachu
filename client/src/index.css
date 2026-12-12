@@ -272,3 +272,25 @@ body{background:#eff0f5}
 .aff-scroll{scrollbar-width:none}.aff-scroll::-webkit-scrollbar{display:none}
 .aff-pct{display:inline-block;animation:dzPulse 2.2s ease-in-out infinite}
 @media (prefers-reduced-motion: reduce){.aff-head,.aff-icon,.aff-pct,.aff-card,.aff-card:hover{animation:none}.aff-card::after{display:none}}
+
+/* ==== Premium homepage UI v6 (2026-12-12) — deep green + gold, elegant.
+   Replaces the loud orange/pink Partner Deal header from the screenshot. */
+body{background:linear-gradient(180deg,#eef6f1 0,#f5f7f5 340px,#eff0f5 100%)}
+.dz-section{border-radius:20px;box-shadow:0 14px 36px -20px rgba(2,44,34,.4)}
+.aff-head{
+  background:
+    radial-gradient(120% 160% at 85% -20%, rgba(245,158,11,.35), transparent 55%),
+    radial-gradient(90% 140% at 0% 110%, rgba(20,184,166,.35), transparent 55%),
+    linear-gradient(115deg,#022c22 0%,#064e3b 45%,#065f46 75%,#0f766e 100%);
+  background-size:200% 200%;
+  animation:affHead 9s ease-in-out infinite;
+  color:#fff;
+}
+@keyframes affOrb{0%,100%{transform:translate(0,0) scale(1)}50%{transform:translate(-14px,10px) scale(1.12)}}
+.aff-orb{animation:affOrb 7s ease-in-out infinite}
+.aff-orb2{animation:affOrb 9s ease-in-out infinite reverse}
+.aff-card{transition:transform .4s cubic-bezier(.22,1,.36,1),box-shadow .4s ease}
+@media(hover:hover){.aff-card:hover{transform:translateY(-5px) scale(1.025);box-shadow:0 22px 40px -18px rgba(2,44,34,.5)}}
+.aff-card:active{transform:scale(.97)}
+.section-title{letter-spacing:-.02em}
+@media (prefers-reduced-motion: reduce){.aff-orb,.aff-orb2{animation:none}.aff-card:hover,.aff-card:active{transform:none}}

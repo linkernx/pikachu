@@ -118,11 +118,11 @@ function HeroCarousel({ banners }: { banners: Banner[] }) {
 
   if (imageOnly) {
     return (
-      <section className="container-app mt-4" aria-roledescription="carousel">
-        {/* Full-bleed on phones like other cashback sites (Munafaz /
+      <section className="container-app mt-3" aria-roledescription="carousel">
+        {/* Premium inset on phones like other cashback sites (Munafaz /
             Rokomari): the banner escapes the page padding, so it reads
             as a big banner. Wide 2.5:1 artwork on every screen. */}
-        <div className="relative -mx-3 overflow-hidden shadow-lift sm:mx-0 sm:rounded-3xl">
+        <div className="relative overflow-hidden rounded-[24px] shadow-[0_22px_48px_-20px_rgba(2,44,34,.5)] ring-1 ring-emerald-900/10">
           {/* The campaign banner is clickable — it goes to its link (/store). */}
           <Link to={b.link || '/store'} className="block overflow-hidden" aria-label={pick(b, 'title') || 'RibhLife offer'}>
             <div key={`${b.id}-${idx}`} className="hero-reveal">
@@ -186,11 +186,16 @@ function CashbackStrip({ max = 16 }: { max?: number }) {
   const pct = lang === 'bn' ? String(max).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[Number(d)]) : String(max);
   return (
     <section className="container-app mt-3">
-      <p className="glass rounded-xl px-4 py-2.5 text-center text-[12px] font-bold leading-snug text-forest-900 sm:text-[13px]">
-        {lang === 'bn'
-          ? `💰 ${pct}% পর্যন্ত ক্যাশব্যাক — ডেলিভারি ও ৭ দিনের রিটার্ন সময় শেষে ওয়ালেটে`
-          : `💰 Up to ${pct}% cashback — credited to your wallet after delivery and the 7-day return window`}
-      </p>
+      <div className="flex items-center gap-3 rounded-[20px] bg-gradient-to-r from-emerald-50 via-white to-amber-50 px-4 py-3 shadow-[0_12px_32px_-18px_rgba(2,44,34,.5)] ring-1 ring-emerald-900/10">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-600 to-forest-900 text-white shadow-md"><Banknote size={19} /></span>
+        <p className="min-w-0 flex-1 text-[12px] font-bold leading-snug text-forest-950 sm:text-[13px]">
+          {lang === 'bn' ? `${pct}% পর্যন্ত ক্যাশব্যাক` : `Up to ${pct}% cashback`}
+          <span className="block text-[11px] font-medium text-slate-500">
+            {lang === 'bn' ? 'ডেলিভারি ও ৭ দিনের রিটার্ন সময় শেষে ওয়ালেটে যোগ হবে' : 'Credited to your wallet after delivery and the 7-day return window'}
+          </span>
+        </p>
+        <span className="shrink-0 rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 px-2.5 py-1 text-[11px] font-extrabold text-forest-950 shadow-sm">{pct}%</span>
+      </div>
     </section>
   );
 }
@@ -202,10 +207,12 @@ function TrustStrip() {
     : ['Safe Payment', 'Fast Delivery', 'Free Return'];
   const icons = [ShieldCheck, Clock, BadgeCheck];
   return (
-    <section className="container-app mt-2">
-      <div className="dz-trust">
+    <section className="container-app mt-2.5">
+      <div className="grid grid-cols-3 divide-x divide-slate-100 rounded-[18px] bg-white py-2.5 shadow-[0_10px_28px_-18px_rgba(2,44,34,.45)] ring-1 ring-slate-900/5">
         {items.map((label, i) => { const Icon = icons[i]; return (
-          <span key={label}><Icon size={13} className="text-[#f85606]" />{label}</span>
+          <span key={label} className="flex items-center justify-center gap-1.5 px-1 text-center text-[10.5px] font-bold text-slate-600 sm:text-[12px]">
+            <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-orange-50 text-[#e04e05] ring-1 ring-orange-100"><Icon size={13} /></span>{label}
+          </span>
         ); })}
       </div>
     </section>
@@ -228,9 +235,9 @@ function Shortcuts() {
       <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-7 sm:px-0">
         {items.map(it => (
           <Link key={it.to + it.label} to={it.to}
-            className="glass group flex w-[86px] shrink-0 flex-col items-center gap-2 rounded-2xl p-3 transition duration-500 hover:-translate-y-1 hover:shadow-lift sm:w-auto">
-            <span className={`grid h-10 w-10 place-items-center rounded-xl ${it.bg} transition duration-500 group-hover:scale-110`}><it.icon size={18} /></span>
-            <span className="text-center text-[11px] font-bold leading-tight text-slate-600">{it.label}</span>
+            className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-[20px] bg-white px-2 py-3 shadow-[0_10px_28px_-18px_rgba(2,44,34,.5)] ring-1 ring-slate-900/5 transition duration-500 hover:-translate-y-1 hover:shadow-lift sm:w-auto">
+            <span className={`grid h-11 w-11 place-items-center rounded-full ${it.bg} shadow-inner ring-1 ring-white transition duration-500 group-hover:scale-110`}><it.icon size={19} /></span>
+            <span className="text-center text-[10.5px] font-bold leading-tight text-slate-600">{it.label}</span>
           </Link>
         ))}
       </div>
@@ -590,7 +597,12 @@ export default function Home() {
     <div className="pb-4">
       {/* Brand promise — the visible hero headline. */}
       <section className="container-app mt-4 text-center">
-        <h1 className="rise-in text-[22px] font-extrabold leading-tight tracking-tight text-forest-900 sm:text-[28px]">Profit in Every Step</h1>
+        <div aria-hidden className="mx-auto mb-2 flex max-w-[180px] items-center gap-2">
+          <span className="h-px flex-1 bg-gradient-to-r from-transparent to-amber-400/80" />
+          <span className="h-1.5 w-1.5 rotate-45 bg-amber-500" />
+          <span className="h-px flex-1 bg-gradient-to-l from-transparent to-amber-400/80" />
+        </div>
+        <h1 className="rise-in text-[23px] font-extrabold leading-tight tracking-tight text-forest-950 sm:text-[30px]">Profit in Every <span className="bg-gradient-to-r from-emerald-700 via-teal-600 to-amber-600 bg-clip-text text-transparent">Step</span></h1>
         <p className="rise-in-late mt-1 text-[13px] font-medium text-slate-500">
           {lang === 'bn'
             ? 'প্রতিটি কেনাকাটায় ক্যাশব্যাক — স্টোর থেকে কিনুন, পার্টনার ডিলেও ক্যাশব্যাক পান'

@@ -33,7 +33,7 @@ export default function AffiliateBoxes() {
       <div className="dz-section overflow-hidden">
         <button type="button" onClick={() => setOpen(o => !o)} aria-expanded={open}
           className="aff-head group flex w-full items-center gap-3 px-3 py-3 text-left transition active:scale-[.99]">
-          <span className="aff-icon grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white/20 text-xl shadow-inner backdrop-blur">🎁</span>
+          <span className="aff-icon grid h-11 w-11 shrink-0 place-items-center rounded-full bg-white/20 text-xl shadow-inner backdrop-blur">🎁</span>
           <span className="min-w-0 flex-1">
             <span className="block text-[16px] font-extrabold italic leading-tight tracking-tight sm:text-lg">
               {bn ? 'পার্টনার ডিল' : 'Partner Deal'}
@@ -58,8 +58,8 @@ export default function AffiliateBoxes() {
           {BOXES.map((b, i) => (
             <Reveal key={b.name} delay={i * 70} className="h-full">
               <div className="aff-card group flex h-full min-h-[96px] flex-col items-center justify-center rounded-2xl border border-white/60 p-2 text-center shadow-sm" style={{ background: `linear-gradient(150deg, ${b.tint})` }}>
-                <span className="aff-icon grid h-9 w-14 place-items-center overflow-hidden rounded-xl bg-white p-1 shadow-md transition duration-300 group-hover:scale-110" style={{ animationDelay: `${i * 0.25}s` }}>
-                  <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
+                <span className="aff-icon grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-full bg-white p-1 shadow-md ring-2 ring-white/80 transition duration-300 group-hover:scale-110" style={{ animationDelay: `${i * 0.25}s` }}>
+                  <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="h-full w-full rounded-full object-contain" />
                 </span>
                 <div className="flex min-w-0 flex-col items-center">
                 <span className="mt-1 text-[11px] leading-tight font-extrabold text-forest-900">{bn ? b.name_bn : b.name}</span>

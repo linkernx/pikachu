@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Check, Copy, HandCoins, Handshake, Plus, Share2, ShoppingBag,
+  ArrowRight, Check, Copy, Gift, HandCoins, Handshake, Percent, Plus, Share2, ShoppingBag, ShoppingCart, Coins,
   Star, Store, TrendingUp, Wallet
 } from 'lucide-react';
 import { useLang } from '../i18n';
@@ -25,7 +25,7 @@ export function MaroonHero() {
   const bn = lang === 'bn';
   return (
     <section className="container-app mt-3">
-      <div className="relative overflow-hidden rounded-2xl px-5 py-6 text-white sm:px-8 sm:py-9"
+      <div className="relative overflow-hidden rounded-2xl px-4 py-5 text-white sm:px-8 sm:py-9"
         style={{ background: 'linear-gradient(115deg,#04281c 0%,#07402c 55%,#0d6b47 100%)' }}>
         {/* decorative chart / coins, faceless */}
         <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-44 w-44 rounded-full bg-emerald-300/10" />
@@ -36,25 +36,38 @@ export function MaroonHero() {
         </div>
         <TrendingUp aria-hidden className="absolute right-6 top-6 hidden text-[#e7cf8a] sm:block" size={30} />
         <div className="relative max-w-xl">
-          <h1 className="text-[22px] font-extrabold leading-tight tracking-tight sm:text-[32px]">
+          <h1 className="text-[20px] font-extrabold max-w-[68%] sm:max-w-none leading-tight tracking-tight sm:text-[32px]">
             {bn ? <>স্মার্ট কেনাকাটা, ক্যাশব্যাক %<br />আর একসাথে এগিয়ে চলা</>
                 : <>Shop Smart, Earn Cashback %<br />&amp; Grow Together</>}
           </h1>
-          <p className="mt-2 max-w-md text-[12.5px] leading-relaxed text-emerald-50/85 sm:text-sm">
+          <p className="mt-1.5 max-w-[66%] text-[11px] sm:max-w-md sm:text-[12.5px] leading-relaxed text-emerald-50/85 sm:text-sm">
             {bn ? 'বাংলাদেশের ই-কমার্স, অ্যাফিলিয়েট রিওয়ার্ড আর রেফারেল প্ল্যাটফর্ম। কেনাকাটা করুন, ক্যাশব্যাক % পান।'
                 : 'E-commerce, affiliate rewards, and referral platform in Bangladesh. Shop and earn cashback %.'}
           </p>
           <div className="mt-4 flex flex-wrap gap-2.5">
-            <Link to="/store" className="rounded-lg px-4 py-2.5 text-[13px] font-extrabold text-[#04281c] transition hover:brightness-110 active:scale-95"
-              style={{ background: `linear-gradient(90deg,${GOLD},#e7cf8a)` }}>
-              {bn ? 'আমাদের স্টোরে কিনুন' : 'Shop Our Store'}
+            <Link to="/store" className="flex items-center gap-1.5 rounded-lg bg-[#0a7a4d] px-3.5 py-2.5 text-[12.5px] font-extrabold text-white shadow transition hover:brightness-110 active:scale-95">
+              <ShoppingCart size={14} /> {bn ? 'আমাদের স্টোরে কিনুন' : 'Shop Our Store'}
             </Link>
-            <Link to="/partner-deals" className="rounded-lg bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#07402c] transition hover:bg-emerald-50 active:scale-95">
-              {bn ? 'পার্টনার ডিল' : 'Partner Deals'}
+            <Link to="/partner-deals" className="flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2.5 text-[12.5px] font-extrabold text-[#07402c] transition hover:bg-emerald-50 active:scale-95">
+              <Coins size={14} className="text-[#c9a24b]" /> {bn ? 'পার্টনার ডিল' : 'Partner Deals'}
             </Link>
           </div>
         </div>
-        <ShoppingBag aria-hidden className="absolute bottom-5 right-6 text-white/25" size={54} strokeWidth={1.4} />
+        {/* reference illustration: bags, coins, chart, gift — faceless */}
+        <div aria-hidden className="pointer-events-none absolute bottom-3 right-3 flex items-end gap-1 sm:right-8">
+          <span className="relative grid h-16 w-12 place-items-center rounded-b-xl rounded-t-md bg-[#0a7a4d] shadow-lg sm:h-24 sm:w-[72px]">
+            <ShoppingBag size={30} className="text-emerald-100/80" strokeWidth={1.6} />
+            <Percent size={20} className="absolute -left-4 -top-4 text-[#e7cf8a]" strokeWidth={2.6} />
+          </span>
+          <span className="relative grid h-12 w-10 place-items-center rounded-b-lg rounded-t-md bg-[#c9a24b] shadow-lg sm:h-[72px] sm:w-14">
+            <ShoppingBag size={22} className="text-[#07402c]/70" strokeWidth={1.6} />
+            <span className="absolute -top-3 right-0 grid h-5 w-5 place-items-center rounded-full bg-[#e7cf8a] text-[10px] font-extrabold text-[#07402c] shadow">%</span>
+          </span>
+          <span className="hidden items-end gap-1 pb-1 min-[420px]:flex">
+            {[18,30,24,42].map((h,i)=>(<span key={i} className="w-2 rounded-t" style={{height:h,background:i===3?'#e7cf8a':'rgba(255,255,255,.35)'}}/>))}
+          </span>
+          <Gift size={26} className="mb-1 hidden text-[#e7cf8a] min-[420px]:block" strokeWidth={1.7} />
+        </div>
       </div>
     </section>
   );
@@ -74,14 +87,14 @@ export function MaroonCategories() {
   ];
   return (
     <section className="container-app mt-3">
-      <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
+      <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
         {cards.map(c => (
           <Link key={c.to} to={c.to}
-            className="flex w-[68%] shrink-0 items-start gap-2.5 rounded-xl border border-slate-100 bg-white p-3.5 transition hover:border-emerald-200 hover:shadow-[0_12px_28px_-18px_rgba(7,64,44,.45)] sm:w-auto">
-            <c.icon size={22} strokeWidth={1.8} className="mt-0.5 shrink-0 text-[#0a5a3c]" />
+            className="flex items-start gap-1.5 rounded-xl border border-slate-100 bg-white p-2.5 transition hover:border-emerald-200 hover:shadow-[0_12px_28px_-18px_rgba(7,64,44,.45)] sm:gap-2.5 sm:p-3.5">
+            <c.icon size={19} strokeWidth={1.8} className="mt-0.5 shrink-0 text-[#0a7a4d] sm:size-[22px]" />
             <span className="min-w-0">
-              <b className="block text-[13px] font-extrabold text-slate-900">{c.t}</b>
-              <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">{c.d}</span>
+              <b className="block text-[11px] font-extrabold leading-tight text-slate-900 sm:text-[13px]">{c.t}</b>
+              <span className="mt-0.5 block text-[9px] leading-snug text-slate-500 sm:text-[11px]">{c.d}</span>
             </span>
           </Link>
         ))}
@@ -95,7 +108,7 @@ function SectionTitle({ title, link, bn }: { title: string; link: string; bn: bo
     <div className="mb-3 flex items-center justify-between gap-3">
       <h2 className="text-[16px] font-extrabold tracking-tight text-slate-900 sm:text-[19px]">{title}</h2>
       <Link to={link} className="shrink-0 text-[12px] font-bold text-[#0a5a3c] hover:underline">
-        {bn ? 'সব দেখুন' : 'See All'}
+        {bn ? 'সব দেখুন →' : 'See All →'}
       </Link>
     </div>
   );
@@ -140,33 +153,33 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
       <section className="container-app mt-6">
         <SectionTitle bn={bn} link="/store"
           title={bn ? 'আমাদের স্টোরের সেরা পণ্য' : 'Featured Products from Our Store'} />
-        <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
           {items.map(p => {
             const pct = p.cashback && p.price > 0 ? Math.round((p.cashback / p.price) * 100) : 0;
             return (
-              <div key={p.id} className="flex gap-3 rounded-xl border border-slate-100 bg-white p-3 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)]">
-                <Link to={`/product/${p.slug}`} className="block h-[76px] w-[76px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
+              <div key={p.id} className="flex gap-2 rounded-xl border border-slate-100 bg-white p-2 sm:gap-3 sm:p-3 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)]">
+                <Link to={`/product/${p.slug}`} className="block h-[64px] w-[52px] sm:h-[76px] sm:w-[76px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
                   <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover" />
                 </Link>
                 <div className="flex min-w-0 flex-1 flex-col">
-                  <Link to={`/product/${p.slug}`} className="line-2 text-[13px] font-bold leading-snug text-slate-900 hover:text-[#0a5a3c]">
+                  <Link to={`/product/${p.slug}`} className="line-2 text-[11.5px] font-bold sm:text-[13px] leading-snug text-slate-900 hover:text-[#0a5a3c]">
                     {pick(p, 'name')}
                   </Link>
-                  <b className="mt-0.5 text-[14px] font-extrabold text-slate-900">{money(p.price)}</b>
+                  <b className="mt-0.5 text-[12.5px] font-extrabold text-slate-900 sm:text-[14px]">{money(p.price)}</b>
                   {pct > 0 && (
-                    <span className="text-[11px] font-bold text-[#0a5a3c]">
+                    <span className="mt-0.5 w-fit rounded bg-[#e3f4ea] px-1.5 py-px text-[9.5px] font-bold text-[#0a7a4d] sm:text-[11px]">
                       {bn ? `${pct}% ক্যাশব্যাক পান` : `Earn ${pct}% Cashback`}
                     </span>
                   )}
                   <span className="mt-auto flex items-center justify-between pt-1.5">
                     {(p.sold ?? 0) > 0
                       ? <span className="flex items-center gap-1 text-[11px] font-bold text-slate-600">
-                          <Star size={12} className="fill-[#c9a24b] text-[#c9a24b]" />{p.rating?.toFixed(1)}
+                          <Star size={11} className="fill-[#c9a24b] text-[#c9a24b]" />{p.rating?.toFixed(1)}<span className="font-medium text-slate-400">({p.sold})</span>
                         </span>
                       : <span />}
                     <button type="button" onClick={() => add(p)}
-                      className="flex items-center gap-0.5 rounded-md border border-slate-200 px-2.5 py-1 text-[11.5px] font-extrabold text-slate-700 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95">
-                      <Plus size={12} /> {bn ? 'যোগ' : 'Add'}
+                      className="flex items-center gap-0.5 whitespace-nowrap rounded-md border border-slate-200 px-1.5 py-1 text-[9.5px] font-extrabold text-slate-700 sm:px-2.5 sm:text-[11.5px] transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95">
+                      <Plus size={11} /> {bn ? 'কার্টে যোগ' : 'Add to Cart'}
                     </button>
                   </span>
                 </div>
@@ -183,11 +196,11 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
           title={bn ? 'সেরা অ্যাফিলিয়েট ও পার্টনার স্টোর' : 'Top Affiliate & Partner Stores'} />
         <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-5">
           {AFF_TOP.map(b => (
-            <div key={b.name} className="flex w-[62%] shrink-0 flex-col rounded-xl border border-slate-100 bg-white p-3.5 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)] sm:w-auto">
-              <span className="flex h-9 items-center">
-                <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-9 w-auto max-w-[110px] object-contain" />
+            <div key={b.name} className="flex w-[44%] shrink-0 flex-col rounded-xl sm:w-auto border border-slate-100 bg-white p-3 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)] sm:p-3.5">
+              <span className="flex min-w-0 items-center gap-2">
+                <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="h-7 w-9 shrink-0 object-contain sm:h-9 sm:w-12" />
+                <b className="truncate text-[12px] font-extrabold text-slate-900 sm:text-[13.5px]">{b.name}</b>
               </span>
-              <b className="mt-2 truncate text-[13.5px] font-extrabold text-slate-900">{b.name}</b>
               <span className="mt-0.5 text-[11.5px] font-bold text-[#0a5a3c]">
                 {b.pct ? (bn ? `সর্বোচ্চ ${b.pct} ক্যাশব্যাক` : `Up to ${b.pct} Cashback`)
                        : (bn ? 'নিজের দামে কিনুন' : 'Shop at your price')}
@@ -231,21 +244,22 @@ export function ReferBox() {
     <section className="container-app mt-7">
       <div className="rounded-2xl border border-emerald-100 bg-[#eef8f1] p-4 sm:p-5">
         <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900 sm:text-[17px]">
-          <Wallet size={19} className="text-[#0a5a3c]" />
+          <Gift size={20} className="text-[#c9a24b]" />
           {bn ? 'রেফার করে ক্যাশব্যাক আয় করুন' : 'Refer & Earn Cashback'}
         </h2>
-        <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2.5">
-          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-slate-600">
-            {bn ? 'আপনার রেফারেল লিংক:' : 'Your Referral Link:'} <b className="text-slate-800">{link}</b>
-          </span>
+        <p className="ml-7 mt-0.5 text-[11.5px] font-medium text-slate-500">{bn ? 'প্রতিটি আমন্ত্রণে রিওয়ার্ড পান' : 'Earn rewards per invite'}</p>
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-100 bg-white py-1.5 pl-3 pr-1.5">
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-slate-700">{link}</span>
           <button type="button" onClick={copy}
-            className="flex shrink-0 items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1.5 text-[11.5px] font-extrabold text-slate-700 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95">
-            {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? (bn ? 'কপি হয়েছে' : 'Copied') : (bn ? 'কপি' : 'Copy')}
+            className="flex shrink-0 items-center gap-1 rounded-md bg-[#0a7a4d] px-3 py-2 text-[11.5px] font-extrabold text-white transition hover:brightness-110 active:scale-95">
+            {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? (bn ? 'কপি হয়েছে' : 'Copied') : (bn ? 'লিংক কপি' : 'Copy Link')}
           </button>
         </div>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-[12.5px] font-bold text-slate-700">
-            {bn ? 'বন্ধুরা কিনলেই রিওয়ার্ড আপনার ওয়ালেটে' : 'Rewards land in your wallet when friends shop'}
+            {user
+              ? <>{bn ? 'মোট আয়:' : 'Total Earnings:'} <b className="text-slate-900">৳{Number((user.wallet?.available || 0) + (user.wallet?.pending || 0)).toLocaleString(bn ? 'bn-BD' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b></>
+              : (bn ? 'বন্ধুরা কিনলেই রিওয়ার্ড আপনার ওয়ালেটে' : 'Rewards land in your wallet when friends shop')}
           </p>
           <Link to="/dashboard/wallet"
             className="rounded-lg border border-emerald-200 bg-white px-3 py-2 text-[12px] font-extrabold text-slate-800 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c]">

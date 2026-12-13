@@ -25,7 +25,7 @@ export const dict: Record<string, Entry> = {
   'nav.logout': { en: 'Log out', bn: 'লগ আউট' },
   'nav.dashboard': { en: 'My Dashboard', bn: 'আমার ড্যাশবোর্ড' },
   'nav.admin': { en: 'Admin Panel', bn: 'অ্যাডমিন প্যানেল' },
-  'nav.searchPlaceholder': { en: 'Search products…', bn: 'পণ্য খুঁজুন…' },
+  'nav.searchPlaceholder': { en: 'Search products, stores, deals...', bn: 'পণ্য, স্টোর, ডিল খুঁজুন...' },
   'nav.language': { en: 'English', bn: 'বাংলা' },
   'nav.menu': { en: 'Menu', bn: 'মেনু' },
 

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  ChevronDown, Clock, Flame, Heart, LayoutGrid, LogOut, Menu, Search, ShoppingCart, TrendingUp, User, Wallet, X
+  Bell, ChevronDown, Clock, Flame, Heart, LayoutGrid, LogOut, Menu, Search, ShoppingCart, TrendingUp, User, Wallet, X
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth, useCart, useWishlist } from '../lib/store';
@@ -183,7 +183,7 @@ export default function Header() {
     <>
       <header className="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
         <div className="container-app flex h-16 items-center gap-2 sm:gap-4">
-          <button className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMobileMenu(true)} aria-label={t('nav.menu')}>
+          <button className="hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:block lg:hidden" onClick={() => setMobileMenu(true)} aria-label={t('nav.menu')}>
             <Menu size={20} />
           </button>
           <Logo />
@@ -193,18 +193,26 @@ export default function Header() {
                 one compact button showing the *other* language, so the
                 header row still fits on a narrow phone. Delivery charges
                 are shown at checkout, not in the header. */}
+            <Link to={user ? '/dashboard/notifications' : '/login'} aria-label={lang === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-100 text-slate-600 hover:bg-slate-50">
+              <Bell size={17} />
+            </Link>
             <Link to={user ? '/dashboard/wallet' : '/login'}
-              className="hidden shrink-0 items-center gap-1.5 rounded-lg bg-[#eef8f1] px-2.5 py-1.5 text-[11.5px] font-extrabold text-[#0a5a3c] ring-1 ring-emerald-100 min-[420px]:flex">
-              <Wallet size={14} /> {lang === 'bn' ? 'ওয়ালেট' : 'Wallet'}
+              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#0a7a4d] px-2.5 py-1.5 text-white shadow-sm transition hover:brightness-110">
+              <Wallet size={16} className="text-[#e7cf8a]" />
+              <span className="leading-none">
+                <b className="block text-[11.5px] font-extrabold">{user ? `৳ ${Number(user.wallet?.available || 0).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : (lang === 'bn' ? 'ওয়ালেট' : 'Wallet')}</b>
+                <span className="mt-0.5 block text-[8.5px] font-bold text-emerald-50/80">{lang === 'bn' ? 'ওয়ালেট' : 'Wallet'}</span>
+              </span>
             </Link>
             <button
               onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
-              className="shrink-0 rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100"
+              className="hidden shrink-0 rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100 min-[560px]:block"
               aria-label={t('nav.language')}
             >
               {lang === 'bn' ? 'EN' : 'বাংলা'}
             </button>
-            <div className="relative" ref={accountRef}>
+            <div className="relative hidden min-[560px]:block" ref={accountRef}>
               <button
                 onClick={() => setAccountOpen(o => !o)}
                 className="flex items-center gap-1.5 rounded-xl px-2 py-2 text-slate-600 hover:bg-slate-100"
@@ -241,7 +249,7 @@ export default function Header() {
                 </div>
               )}
             </div>
-            <Link to="/wishlist" className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100" aria-label={t('nav.wishlist')}>
+            <Link to="/wishlist" className="relative hidden rounded-xl p-2 text-slate-600 hover:bg-slate-100 min-[560px]:block" aria-label={t('nav.wishlist')}>
               <Heart size={20} />
               {wish.ids.length > 0 && <span key={wish.ids.length} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-red-500 px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>

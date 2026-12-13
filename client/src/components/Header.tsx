@@ -253,9 +253,9 @@ export default function Header() {
               <Heart size={20} />
               {wish.ids.length > 0 && <span key={wish.ids.length} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-red-500 px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
-            <Link to="/cart" data-cart-target className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-[#0d6b47] via-[#07402c] to-[#052e20] text-white shadow-[0_6px_16px_rgba(7,64,44,0.35)] ring-2 ring-[#c9a24b]/70 transition hover:scale-105 hover:ring-[#c9a24b] active:scale-95" aria-label={t('nav.cart')}>
-              <ShoppingCart size={21} strokeWidth={2.2} />
-              {cart.count > 0 && <span key={cart.count} className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full dz-badge bg-gradient-to-br from-[#e7cf8a] to-[#c9a24b] px-1 text-[10px] font-extrabold text-[#07402c] shadow ring-2 ring-white">{cart.count}</span>}
+            <Link to="/cart" data-cart-target className="relative grid h-10 w-10 shrink-0 place-items-center text-[#212121] transition hover:opacity-70 active:scale-95" aria-label={t('nav.cart')}>
+              <ShoppingCart size={26} strokeWidth={1.8} />
+              {cart.count > 0 && <span key={cart.count} className="absolute -right-0.5 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full dz-badge bg-[#f85606] px-1 text-[10px] font-bold leading-none text-white">{cart.count}</span>}
             </Link>
           </div>
         </motion.div>

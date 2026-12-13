@@ -115,9 +115,9 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid h-9 w-9 place-items-center rounded-full bg-emerald-50 text-[#07402c] ring-1 ring-emerald-100 transition hover:bg-emerald-100"
+                className="grid h-9 w-9 place-items-center rounded-full bg-[#1877F2] text-white shadow-sm transition hover:bg-[#166fe5]"
               >
-                <Icon size={15} />
+                <Icon size={15} fill="currentColor" />
               </a>
             ))}
           </div>
@@ -163,11 +163,11 @@ export default function Footer() {
 
       {/* ---- bottom bar: white, hairline divider ---- */}
       <div className="border-t border-emerald-100 bg-white/70">
-        <div className="container-app flex items-center justify-between gap-3 py-2.5">
+        <div className="container-app grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-2.5">
           <p className="text-[11.5px] font-semibold text-slate-500">
             {`© RibhLife ${new Date().getFullYear()}`}
           </p>
-          <div className="flex items-center gap-2">
+          <div className="flex items-center justify-center gap-2">
             {socials.map(({ href, label, Icon }) => (
               <a
                 key={`b-${label}`}
@@ -175,12 +175,13 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid h-7 w-7 place-items-center rounded-full text-slate-400 transition hover:bg-emerald-50 hover:text-[#07402c]"
+                className="grid h-8 w-8 place-items-center rounded-full bg-[#1877F2] text-white shadow-sm transition hover:bg-[#166fe5]"
               >
-                <Icon size={13} />
+                <Icon size={15} fill="currentColor" />
               </a>
             ))}
           </div>
+          <span aria-hidden />
         </div>
       </div>
     </footer>

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  Bell, BookOpen, ChevronDown, ChevronRight, Clock, Flame, Handshake, Heart, Home, Info, LayoutGrid, LogOut, MapPin, Menu, Percent, Phone, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Store, Ticket, TrendingUp, Truck, User, Wallet, X
+  BookOpen, ChevronDown, ChevronRight, Clock, Flame, Handshake, Heart, Home, Info, LayoutGrid, LogOut, MapPin, Menu, Percent, Phone, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Store, Ticket, TrendingUp, Truck, User, Wallet, X
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth, useCart, useWishlist } from '../lib/store';
@@ -183,6 +183,10 @@ export default function Header() {
     <>
       <header className="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
         <div className="container-app flex h-16 items-center gap-2 sm:gap-4">
+          <button onClick={() => setMobileMenu(true)} aria-label={lang === 'bn' ? 'মেনু' : 'Menu'}
+            className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#07402c] transition hover:bg-emerald-50 active:bg-emerald-100 lg:hidden">
+            <Menu size={22} strokeWidth={2.4} />
+          </button>
           <Logo />
           <div className="hidden flex-1 md:block">{searchBar}</div>
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
@@ -190,18 +194,6 @@ export default function Header() {
                 one compact button showing the *other* language, so the
                 header row still fits on a narrow phone. Delivery charges
                 are shown at checkout, not in the header. */}
-            <Link to={user ? '/dashboard/notifications' : '/login'} aria-label={lang === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-400 to-amber-500 text-white shadow-md transition hover:brightness-110">
-              <Bell size={17} />
-            </Link>
-            <Link to={user ? '/dashboard/wallet' : '/login'}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-br from-[#0a7a4d] to-[#07402c] px-2.5 py-1.5 text-white shadow-md ring-1 ring-[#c9a24b]/50 transition hover:brightness-110">
-              <Wallet size={16} className="text-[#e7cf8a]" />
-              <span className="leading-none">
-                <b className="block text-[11.5px] font-extrabold">{user ? `৳ ${Number(user.wallet?.available || 0).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : (lang === 'bn' ? 'ওয়ালেট' : 'Wallet')}</b>
-                <span className="mt-0.5 block text-[8.5px] font-bold text-emerald-50/80">{lang === 'bn' ? 'ওয়ালেট' : 'Wallet'}</span>
-              </span>
-            </Link>
             <button
               onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
               className="hidden shrink-0 rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100 min-[560px]:block"
@@ -254,10 +246,6 @@ export default function Header() {
               <ShoppingCart size={20} />
               {cart.count > 0 && <span key={cart.count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-accent-500 px-1 text-[9px] font-bold text-white">{cart.count}</span>}
             </Link>
-            <button onClick={() => setMobileMenu(true)} aria-label={lang === 'bn' ? 'মেনু' : 'Menu'}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#07402c] transition hover:bg-emerald-50 active:bg-emerald-100 lg:hidden">
-              <Menu size={22} strokeWidth={2.4} />
-            </button>
           </div>
         </div>
         {/* mobile search row */}

@@ -83,32 +83,37 @@ export function MaroonHero() {
 }
 
 
-/* Homepage banner (Huzaif 2026-12-13, Daraz reference): big Daraz-style
-   campaign banner directly under the search bar — large product photo,
-   bold offer text, Shop Now pill, 1/4 counter + dots, swipe support,
-   RibhLife logo kept, dark trust bar under it. No blur/glass under the
-   search bar. Green + gold, faceless product photos, cashback % only. */
+/* Homepage banner (Huzaif 2026-12-13, Daraz reference screenshot
+   15348_10_xcx0.jpg): Daraz banners are NOT a text-left/photo-right
+   card with a paragraph. Each slide is ONE campaign: full-bleed
+   colour field edge-to-edge under the search bar, small campaign
+   strip top-left, the product large in the middle, a HUGE offer
+   word/number on the right, a tiny yellow Shop Now pill bottom-left,
+   and only an n/12 counter bottom-right (no dots). Ours now follows
+   that: 12 product/campaign slides, green+gold only, RibhLife logo
+   kept small, cashback % only, faceless product photos. The dark
+   trust bar is attached directly under the banner like Daraz, and
+   there is NO second banner/hero below it. */
 export function HomeBanner() {
   const { lang } = useLang();
   const bn = lang === 'bn';
   const slides = [
-    { img: '/products/padding-jacket.jpg', to: '/collections/free-delivery', tag: bn ? 'শীতের অফার' : 'WINTER OFFER', t: bn ? 'জ্যাকেটে ফ্রি ডেলিভারি' : 'Free Delivery on Jackets', d: bn ? 'ক্যাশব্যাক % + সারা দেশে ডেলিভারি চার্জ ছাড়াই' : 'Cashback % + no delivery charge anywhere', offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', b: bn ? 'এখনই কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#04281c 0%,#07402c 58%,#0a7a4d 100%)' },
-    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/store', tag: 'Shop Smart, Earn Cashback % & Grow Together', t: bn ? 'স্মার্ট কেনাকাটা, ক্যাশব্যাক %' : 'Shop Smart, Earn Cashback %', d: bn ? 'বাংলাদেশের ই-কমার্স, অ্যাফিলিয়েট রিওয়ার্ড আর রেফারেল প্ল্যাটফর্ম। কেনাকাটা করুন, ক্যাশব্যাক % পান।' : 'E-commerce, affiliate rewards, and referral platform in Bangladesh. Shop and earn cashback %.', offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'এখনই কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#07402c 0%,#0a5a3c 55%,#c9a24b 135%)' },
-    { img: '/products/comforter-set.jpg', to: '/category/home-kitchen', tag: bn ? 'ঘরের অফার' : 'HOME OFFER', t: bn ? 'কমফোর্টারে ফ্রি ডেলিভারি' : 'Free Delivery on Comforters', d: bn ? 'ক্যাশ অন ডেলিভারি + ক্যাশব্যাক %' : 'Cash on delivery + cashback %', offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', b: bn ? 'এখনই কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#04281c 0%,#07402c 60%,#0d6b47 100%)' },
-    { img: '/products/kids-hoodie.jpg', to: '/category/kids-baby', tag: bn ? 'কিডস কালেকশন' : 'KIDS COLLECTION', t: bn ? 'কিডস হুডিতে ক্যাশব্যাক %' : 'Cashback % on Kids Hoodies', d: bn ? 'ফ্রি ডেলিভারি + ক্যাশ অন ডেলিভারি' : 'Free delivery + cash on delivery', offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#0a5a3c 0%,#07402c 58%,#04281c 100%)' },
-    { img: '/products/winter-hoodie.jpg', to: '/category/winter-collection', tag: bn ? 'উইন্টার কালেকশন' : 'WINTER COLLECTION', t: bn ? 'হুডিতে ফ্রি ডেলিভারি' : 'Free Delivery on Hoodies', d: bn ? 'প্রতিটি অর্ডারে ক্যাশব্যাক %' : 'Cashback % on every order', offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', b: bn ? 'দেখুন' : 'See Products', bg: 'linear-gradient(105deg,#04281c 0%,#0a5a3c 60%,#c9a24b 140%)' },
-    { img: '/products/lenovo-he05x-neckband.jpg', to: '/category/electronics-gadgets', tag: bn ? 'গ্যাজেট ডিল' : 'GADGET DEAL', t: bn ? 'নেকব্যান্ডে ক্যাশব্যাক %' : 'Cashback % on Neckbands', d: bn ? 'ফ্রি ডেলিভারি সারা দেশে' : 'Free delivery nationwide', offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'ডিল দেখুন' : 'See Deals', bg: 'linear-gradient(105deg,#07402c 0%,#04281c 60%,#0a7a4d 120%)' },
-    { img: '/products/ladies-hoodie.jpg', to: '/category/womens-fashion', tag: bn ? 'মহিলাদের ফ্যাশন' : "WOMEN'S FASHION", t: bn ? 'হুডিতে ফ্রি ডেলিভারি' : 'Free Delivery on Hoodies', d: bn ? 'ক্যাশব্যাক % ওয়ালেটে জমা হবে' : 'Cashback % goes to your wallet', offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', b: bn ? 'এখনই কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#0a5a3c 0%,#07402c 55%,#c9a24b 140%)' },
-    { img: '/products/laikou-sakura-sunscreen.jpg', to: '/category/beauty-personal-care', tag: bn ? 'বিউটি অফার' : 'BEAUTY OFFER', t: bn ? 'সানস্ক্রিনে ক্যাশব্যাক %' : 'Cashback % on Sunscreen', d: bn ? 'ক্যাশ অন ডেলিভারি + ফ্রি ডেলিভারি' : 'Cash on delivery + free delivery', offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#04281c 0%,#07402c 58%,#0a7a4d 110%)' },
-    { img: '/products/laikou-spf50-sunscreen.jpg', to: '/partner-deals', tag: bn ? 'পার্টনার ডিল' : 'PARTNER DEALS', t: bn ? 'পার্টনার ডিলে ক্যাশব্যাক %' : 'Cashback % on Partner Deals', d: bn ? 'পার্টনার স্টোরে কিনুন, ক্যাশব্যাক % পান' : 'Shop partner stores, earn cashback %', offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'ডিল দেখুন' : 'See Deals', bg: 'linear-gradient(105deg,#07402c 0%,#0d6b47 55%,#c9a24b 140%)' },
-    { img: '/products/comforter-single.jpg', to: '/collections/free-delivery', tag: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', t: bn ? 'সব অর্ডারে ফ্রি ডেলিভারি' : 'Free Delivery on Orders', d: bn ? 'ডেলিভারি চার্জ ছাড়াই সারা দেশে' : 'No delivery charge, anywhere in Bangladesh', offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', b: bn ? 'দেখুন' : 'See Products', bg: 'linear-gradient(105deg,#04281c 0%,#0a5a3c 60%,#07402c 110%)' },
-    { img: '/products/padding-jacket.jpg', to: '/referral', tag: bn ? 'রেফার করে আয়' : 'REFER & EARN', t: bn ? 'রেফার করুন, ক্যাশব্যাক % পান' : 'Refer & Earn Cashback %', d: bn ? 'বন্ধুর কেনাকাটায়ও ক্যাশব্যাক %' : "Cashback % on your friends' shopping too", offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'রেফার করুন' : 'Refer Now', bg: 'linear-gradient(105deg,#0a7a4d 0%,#07402c 55%,#04281c 110%)' },
-    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/vouchers', tag: bn ? 'ভাউচার অফার' : 'VOUCHER OFFER', t: bn ? 'ভাউচার + ক্যাশব্যাক %' : 'Vouchers + Cashback %', d: bn ? 'অফার দেখে অর্ডার করুন, ফ্রি ডেলিভারি' : 'Grab offers with free delivery', offer: bn ? 'অফার' : 'OFFER', b: bn ? 'অফার দেখুন' : 'See Offers', bg: 'linear-gradient(105deg,#07402c 0%,#c9a24b 150%)' },
+    { img: '/products/padding-jacket.jpg', to: '/collections/free-delivery', camp: bn ? 'উইন্টার সেল লাইভ' : 'WINTER SALE LIVE', t: bn ? 'প্যাডিং জ্যাকেট' : 'Padding Jacket', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#07402c 52%,#0d6b47 100%)' },
+    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/store', camp: 'Shop Smart, Earn Cashback % & Grow Together', t: bn ? 'স্মার্ট ওয়াচ' : 'Smart Watch', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#07402c 0%,#0a5a3c 52%,#c9a24b 145%)' },
+    { img: '/products/comforter-set.jpg', to: '/category/home-kitchen', camp: bn ? 'হোম সেল লাইভ' : 'HOME SALE LIVE', t: bn ? 'কমফোর্টার সেট' : 'Comforter Set', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#0a5a3c 55%,#07402c 100%)' },
+    { img: '/products/kids-hoodie.jpg', to: '/category/kids-baby', camp: bn ? 'কিডস সেল লাইভ' : 'KIDS SALE LIVE', t: bn ? 'কিডস হুডি' : 'Kids Hoodie', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#0a5a3c 0%,#07402c 55%,#04281c 100%)' },
+    { img: '/products/winter-hoodie.jpg', to: '/category/winter-collection', camp: bn ? 'উইন্টার কালেকশন' : 'WINTER COLLECTION', t: bn ? 'উইন্টার হুডি' : 'Winter Hoodie', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#07402c 50%,#c9a24b 150%)' },
+    { img: '/products/lenovo-he05x-neckband.jpg', to: '/category/electronics-gadgets', camp: bn ? 'গ্যাজেট সেল লাইভ' : 'GADGET SALE LIVE', t: bn ? 'নেকব্যান্ড' : 'Neckband', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#07402c 0%,#04281c 55%,#0a7a4d 115%)' },
+    { img: '/products/ladies-hoodie.jpg', to: '/category/womens-fashion', camp: bn ? 'ফ্যাশন সেল লাইভ' : 'FASHION SALE LIVE', t: bn ? 'লেডিস হুডি' : 'Ladies Hoodie', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#0a5a3c 0%,#07402c 52%,#c9a24b 145%)' },
+    { img: '/products/laikou-sakura-sunscreen.jpg', to: '/category/beauty-personal-care', camp: bn ? 'বিউটি সেল লাইভ' : 'BEAUTY SALE LIVE', t: bn ? 'সানস্ক্রিন' : 'Sunscreen', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#04281c 0%,#07402c 55%,#0d6b47 110%)' },
+    { img: '/products/laikou-spf50-sunscreen.jpg', to: '/partner-deals', camp: bn ? 'পার্টনার ডিল লাইভ' : 'PARTNER DEALS LIVE', t: bn ? 'পার্টনার স্টোর' : 'Partner Stores', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#07402c 0%,#0d6b47 52%,#c9a24b 145%)' },
+    { img: '/products/comforter-single.jpg', to: '/collections/free-delivery', camp: bn ? 'ফ্রি ডেলিভারি অফার' : 'FREE DELIVERY OFFER', t: bn ? 'সব অর্ডারে' : 'On All Orders', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#0a5a3c 55%,#07402c 105%)' },
+    { img: '/products/padding-jacket.jpg', to: '/referral', camp: bn ? 'রেফার অফার লাইভ' : 'REFER OFFER LIVE', t: bn ? 'বন্ধুকে রেফার করুন' : 'Refer a Friend', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#0a7a4d 0%,#07402c 52%,#04281c 105%)' },
+    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/vouchers', camp: bn ? 'ভাউচার অফার লাইভ' : 'VOUCHER OFFER LIVE', t: bn ? 'ভাউচার সংগ্রহ করুন' : 'Collect Vouchers', big: bn ? 'অফার' : 'OFFER', big2: bn ? 'লাইভ' : 'LIVE', bg: 'linear-gradient(100deg,#07402c 0%,#0a5a3c 48%,#c9a24b 140%)' },
   ];
   const [i, setI] = useState(0);
   const touchX = useRef<number | null>(null);
   useEffect(() => {
-    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
     const id = setInterval(() => setI(v => (v + 1) % slides.length), 4500);
     return () => clearInterval(id);
   }, []); // eslint-disable-line
@@ -119,11 +124,10 @@ export function HomeBanner() {
     { icon: null, label: bn ? 'ক্যাশব্যাক %' : 'Cashback %' },
   ];
   return (
-    <section className="container-app mt-3" aria-label={bn ? 'ক্যাশব্যাক ব্যানার' : 'Cashback banner'}>
-      <motion.div key={i} className="relative grid min-h-[196px] grid-cols-[1.08fr_.92fr] overflow-hidden rounded-2xl text-white shadow-[0_18px_36px_-20px_rgba(4,40,28,.65)] sm:min-h-[240px] md:min-h-[260px]"
-        initial={{ opacity: 0, x: 64 }}
-        animate={{ opacity: 1, x: 0 }}
-        transition={{ duration: 0.6, ease: APPLE_EASE }}
+    <section aria-label={bn ? 'অফার ব্যানার' : 'Offer banner'}>
+      <motion.div key={i} className="relative h-[188px] w-full overflow-hidden text-white sm:h-[252px]"
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }}
+        transition={{ duration: 0.45, ease: APPLE_EASE }}
         onTouchStart={e => { touchX.current = e.touches[0].clientX; }}
         onTouchEnd={e => {
           if (touchX.current == null) return;
@@ -133,34 +137,37 @@ export function HomeBanner() {
           setI(v => (v + (dx < 0 ? 1 : slides.length - 1)) % slides.length);
         }}
         style={{ background: s.bg }}>
-        {/* offer text, Daraz campaign style */}
-        <div className="relative z-10 flex min-w-0 flex-col justify-center px-4 py-5 sm:px-8">
-          <span className="w-fit rounded-full border border-[#e0b95c]/80 bg-black/20 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-[#e7cf8a] sm:text-[11px]">{s.tag}</span>
-          <h2 className="mt-2 text-[23px] font-black leading-[1.08] tracking-tight sm:text-[38px]">{s.t}</h2>
-          <p className="mt-1.5 text-[12px] font-semibold leading-snug text-emerald-50/90 sm:text-[15px]">{s.d}</p>
-          <Link to={s.to} className="mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-gradient-to-r from-[#e0b95c] to-[#c9a24b] px-4 py-2 text-[12.5px] font-extrabold text-[#07402c] shadow transition hover:brightness-110 active:scale-95 sm:px-5 sm:py-2.5 sm:text-[14px]">
-            {s.b} <ArrowRight size={15} />
+        {/* campaign confetti dots, Daraz-style */}
+        <span aria-hidden className="pointer-events-none absolute inset-0 opacity-60"
+          style={{ backgroundImage: 'radial-gradient(circle,rgba(231,207,138,.55) 1.6px,transparent 1.7px),radial-gradient(circle,rgba(255,255,255,.35) 1.2px,transparent 1.3px)', backgroundSize: '46px 46px,64px 64px', backgroundPosition: '0 0,18px 24px' }} />
+        <span aria-hidden className="pointer-events-none absolute -left-10 -top-14 h-40 w-40 rounded-full bg-white/10" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-16 right-24 h-44 w-44 rounded-full bg-[#e0b95c]/20" />
+        {/* product large in the middle, floating like Daraz artwork */}
+        <img src={s.img} alt="" loading={i === 0 ? 'eager' : 'lazy'}
+          className="absolute bottom-0 left-[34%] h-[86%] w-[34%] rounded-t-[28px] object-cover shadow-[0_18px_30px_rgba(0,0,0,.45)] ring-2 ring-white/25 sm:left-[38%] sm:w-[26%]" />
+        {/* campaign strip top-left + logo kept */}
+        <span className="absolute left-0 top-2.5 z-10 flex max-w-[72%] items-center gap-1.5">
+          <span className="truncate bg-white px-2 py-0.5 text-[9.5px] font-black tracking-wide text-[#07402c] sm:text-[11px]">{s.camp}</span>
+          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-md bg-white p-0.5 shadow"><LogoMark className="h-full w-auto" /></span>
+        </span>
+        {/* product name + tiny yellow Shop Now pill, bottom-left */}
+        <span className="absolute bottom-3 left-3 z-10 sm:left-6">
+          <b className="block max-w-[150px] text-[17px] font-black leading-[1.05] drop-shadow-[0_2px_0_rgba(0,0,0,.35)] sm:max-w-[240px] sm:text-[28px]">{s.t}</b>
+          <Link to={s.to} className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-[#ffd51e] px-3 py-1 text-[11px] font-black text-slate-900 shadow transition hover:brightness-105 active:scale-95 sm:px-4 sm:py-1.5 sm:text-[13px]">
+            {bn ? 'এখনই কিনুন' : 'Shop Now'} <ArrowRight size={13} />
           </Link>
-        </div>
-        {/* big product photo */}
-        <div className="relative min-h-full">
-          <img src={s.img} alt="" className="absolute inset-0 h-full w-full object-cover" loading={i === 0 ? 'eager' : 'lazy'} />
-          <span aria-hidden className="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#07402c]/70 to-transparent" />
-          {/* RibhLife logo stays on the banner (Huzaif: logo sorabe na) */}
-          <span className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-lg bg-white p-1 shadow"><LogoMark className="h-full w-auto" /></span>
-          <span className="absolute bottom-9 right-3 z-10 grid h-[68px] w-[68px] rotate-[-8deg] place-items-center rounded-full border-2 border-white/80 bg-[#c9a24b] px-1 text-center text-[10px] font-black leading-tight text-[#07402c] shadow-lg sm:h-20 sm:w-20 sm:text-[11px]">{s.offer}</span>
-        </div>
-        {/* Daraz-style dots + counter */}
-        {slides.length > 1 && <div className="absolute bottom-3 left-4 z-10 flex gap-1.5 sm:left-8">
-          {slides.map((_, d) => (
-            <button key={d} type="button" aria-label={`${d + 1}`} onClick={() => setI(d)}
-              className={`h-1.5 rounded-full transition-all ${d === i ? 'w-6 bg-[#e0b95c]' : 'w-1.5 bg-white/50'}`} />
-          ))}
-        </div>}
-        {slides.length > 1 && <span className="absolute bottom-2.5 right-3 z-10 rounded-full bg-black/45 px-2 py-0.5 text-[10.5px] font-bold text-white">{i + 1}/{slides.length}</span>}
+        </span>
+        {/* HUGE offer word on the right, 3D gold like Daraz's big % */}
+        <span aria-hidden className="absolute right-2 top-1/2 z-10 -translate-y-1/2 rotate-[-4deg] text-right sm:right-8">
+          <b className="block text-[30px] font-black leading-[.92] tracking-tight text-[#ffd51e] drop-shadow-[0_3px_0_#07402c] sm:text-[54px]"
+            style={{ WebkitTextStroke: '1.5px rgba(4,40,28,.55)' }}>{s.big}</b>
+          <b className="block text-[24px] font-black leading-[.95] tracking-tight text-white drop-shadow-[0_3px_0_rgba(4,40,28,.8)] sm:text-[44px]">{s.big2}</b>
+        </span>
+        {/* Daraz-style counter only, no dots */}
+        <span className="absolute bottom-2 right-2 z-10 rounded-full bg-black/50 px-2 py-0.5 text-[10.5px] font-bold text-white">{i + 1}/{slides.length}</span>
       </motion.div>
-      {/* Daraz-style dark trust bar under the banner */}
-      <div className="mt-2 grid grid-cols-3 divide-x divide-white/15 rounded-xl bg-[#2b2b2b] py-2.5 text-white shadow">
+      {/* dark trust bar attached directly under the banner, like Daraz */}
+      <div className="grid grid-cols-3 divide-x divide-white/15 bg-[#2b2b2b] py-2.5 text-white">
         {trust.map(it => (
           <span key={it.label} className="flex items-center justify-center gap-1.5 px-1 text-center text-[11px] font-bold sm:text-[12.5px]">
             {it.icon && <it.icon size={16} className="shrink-0 text-[#e0b95c]" strokeWidth={2.2} />}{it.label}
@@ -171,37 +178,41 @@ export function HomeBanner() {
   );
 }
 
-/* 3 feature cards under the hero, like the reference */
+/* Direct / Partner / Refer boxes (Huzaif 2026-12-13: "sundor koro"):
+   premium green+gold gradient cards, gold ring, white icon disc,
+   arrow chip, soft shadow — still only RibhLife green + gold. */
 export function MaroonCategories() {
   const { lang } = useLang();
   const bn = lang === 'bn';
   const cards = [
-    { to: '/store', icon: Store, chip: 'from-[#0a7a4d] to-[#07402c]', ring: 'hover:border-emerald-300', t: bn ? 'সরাসরি স্টোর' : 'Direct Store',
-      d: bn ? 'সরাসরি কেনাকাটায় ক্যাশব্যাক % পান' : 'Earn cashback % on direct purchases' },
-    { to: '/partner-deals', icon: Handshake, chip: 'from-emerald-400 to-emerald-600', ring: 'hover:border-emerald-300', t: bn ? 'পার্টনার ব্র্যান্ড' : 'Partner Brands',
-      d: bn ? 'পার্টনার স্টোরে ক্যাশব্যাক %' : 'Cashback % across partner stores' },
-    { to: '/referral', icon: Share2, chip: 'from-[#e0b95c] to-[#c9a24b]', ring: 'hover:border-amber-300', t: bn ? 'রেফার করে আয়' : 'Refer & Earn',
+    { to: '/store', icon: Store, bg: 'linear-gradient(135deg,#04281c,#07402c 60%,#0d6b47)', t: bn ? 'সরাসরি স্টোর' : 'Direct Store',
+      d: bn ? 'সরাসরি কেনাকাটায় ক্যাশব্যাক %' : 'Cashback % on direct purchases' },
+    { to: '/partner-deals', icon: Handshake, bg: 'linear-gradient(135deg,#0a5a3c,#0a7a4d 55%,#c9a24b 150%)', t: bn ? 'পার্টনার ব্র্যান্ড' : 'Partner Brands',
+      d: bn ? 'পার্টনার স্টোরে ক্যাশব্যাক %' : 'Cashback % at partner stores' },
+    { to: '/referral', icon: Share2, bg: 'linear-gradient(135deg,#07402c,#0a5a3c 45%,#c9a24b 135%)', t: bn ? 'রেফার করে আয়' : 'Refer & Earn',
       d: bn ? 'বন্ধুদের কেনাকাটায় রিওয়ার্ড' : "Rewards on friends' spending" },
   ];
   return (
     <section className="container-app mt-3">
-      <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-        {cards.map((c) => (
+      <div className="grid grid-cols-3 gap-2 sm:gap-3">
+        {cards.map((c, idx) => (
           <motion.div key={c.to}
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
+            initial={{ opacity: 0, y: 14 }} whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true, margin: '-6% 0px' }}
-            transition={{ duration: 0.35, ease: APPLE_EASE }}>
-          <Link to={c.to}
-            className={`flex h-full items-start gap-1.5 rounded-xl border border-slate-100 bg-white p-2.5 transition ${c.ring} hover:shadow-[0_12px_28px_-18px_rgba(7,64,44,.45)] sm:gap-2.5 sm:p-3.5`}>
-            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-gradient-to-br ${c.chip} text-white shadow-md sm:h-10 sm:w-10`}>
-              <c.icon size={17} strokeWidth={2} className="sm:size-[20px]" />
-            </span>
-            <span className="min-w-0">
-              <b className="block text-[11px] font-extrabold leading-tight text-slate-900 sm:text-[13px]">{c.t}</b>
-              <span className="mt-0.5 block text-[9px] leading-snug text-slate-500 sm:text-[11px]">{c.d}</span>
-            </span>
-          </Link>
+            transition={{ duration: 0.4, delay: idx * 0.08, ease: APPLE_EASE }}>
+            <Link to={c.to} style={{ background: c.bg }}
+              className="group relative flex h-full flex-col overflow-hidden rounded-2xl p-2.5 text-white shadow-[0_14px_28px_-16px_rgba(4,40,28,.7)] ring-1 ring-[#e0b95c]/50 transition hover:-translate-y-0.5 hover:shadow-[0_18px_34px_-16px_rgba(4,40,28,.8)] active:scale-[.98] sm:p-4">
+              <span aria-hidden className="pointer-events-none absolute -right-5 -top-6 h-16 w-16 rounded-full bg-white/10 transition group-hover:scale-125" />
+              <span aria-hidden className="pointer-events-none absolute -bottom-8 -left-4 h-16 w-16 rounded-full bg-[#e0b95c]/20" />
+              <span className="relative grid h-9 w-9 place-items-center rounded-xl bg-white text-[#07402c] shadow-md ring-2 ring-[#e0b95c]/70 sm:h-11 sm:w-11">
+                <c.icon size={18} strokeWidth={2.1} className="sm:size-[21px]" />
+              </span>
+              <b className="relative mt-2 block text-[11.5px] font-extrabold leading-tight sm:text-[14px]">{c.t}</b>
+              <span className="relative mt-0.5 block text-[9px] font-medium leading-snug text-emerald-50/90 sm:text-[11px]">{c.d}</span>
+              <span className="relative mt-2 inline-flex w-fit items-center gap-0.5 rounded-full bg-[#ffd51e] px-2 py-0.5 text-[9px] font-black text-[#07402c] shadow sm:text-[10.5px]">
+                {bn ? 'দেখুন' : 'Explore'} <ArrowRight size={11} className="transition group-hover:translate-x-0.5" />
+              </span>
+            </Link>
           </motion.div>
         ))}
       </div>
@@ -379,12 +390,12 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
             return (
               <div key={p.id} className={`flex flex-col rounded-xl border p-2 sm:p-3 transition hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
                 <div className="flex gap-2 sm:gap-3">
-                  <Link to={`/product/${p.slug}`} className="relative block h-[86px] w-[68px] sm:h-[96px] sm:w-[96px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
+                  <Link to={`/product/${p.slug}`} className="relative block h-[108px] w-[84px] sm:h-[118px] sm:w-[112px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
                     <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover" />
                     <span className="absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-md bg-white/95 p-0.5 shadow"><LogoMark className="h-full w-auto" /></span>
                   </Link>
-                  <div className="flex min-w-0 flex-1 flex-col">
-                    <Link to={`/product/${p.slug}`} className="line-2 min-h-[27px] text-[11.5px] font-bold sm:min-h-0 sm:text-[13px] leading-snug text-slate-900 hover:text-[#0a5a3c]">
+                  <div className="flex min-w-0 flex-1 flex-col items-center justify-center text-center">
+                    <Link to={`/product/${p.slug}`} className="line-2 min-h-[27px] text-center text-[11.5px] font-bold sm:min-h-0 sm:text-[13px] leading-snug text-slate-900 hover:text-[#0a5a3c]">
                       {pick(p, 'name')}
                     </Link>
                     <b className={`mt-0.5 text-[12.5px] font-extrabold sm:text-[14px] ${c.price}`}>{money(p.price)}</b>
@@ -393,17 +404,17 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
                 {/* Cashback pill on its own full-width row: inside the narrow
                     text column it overflowed the card edge on phones. */}
                 <span aria-hidden={pct <= 0}
-                  className={`mt-1.5 w-fit max-w-full whitespace-nowrap rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ring-1 ring-inset sm:text-[11px] ${c.pill} ${pct > 0 ? '' : 'invisible'}`}>
+                  className={`mx-auto mt-1.5 w-fit max-w-full whitespace-nowrap rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ring-1 ring-inset sm:text-[11px] ${c.pill} ${pct > 0 ? '' : 'invisible'}`}>
                   {bn ? `${pct}% ক্যাশব্যাক পান` : `Earn ${pct}% Cashback`}
                 </span>
-                <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-slate-50 pt-2">
+                <div className="mt-2 flex flex-col items-center justify-center gap-1.5 border-t border-slate-50 pt-2">
                   {(p.sold ?? 0) > 0
                     ? <span className="flex shrink-0 items-center gap-0.5 text-[10.5px] font-bold text-slate-600 sm:text-[11px]">
                         <Star size={11} className="fill-[#c9a24b] text-[#c9a24b]" />{p.rating?.toFixed(1)}<span className="font-medium text-slate-400">({p.sold})</span>
                       </span>
                     : <span />}
                   <button type="button" onClick={() => add(p)}
-                    className={`flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-gradient-to-r px-2 py-1 text-[10px] font-extrabold text-white shadow-md sm:px-2.5 sm:text-[11.5px] transition hover:brightness-110 active:scale-95 ${c.btn}`}>
+                    className={`mx-auto flex shrink-0 items-center justify-center gap-0.5 whitespace-nowrap rounded-md bg-gradient-to-r px-3 py-1.5 text-[10.5px] font-extrabold text-white shadow-md sm:px-3.5 sm:text-[11.5px] transition hover:brightness-110 active:scale-95 ${c.btn}`}>
                     <Plus size={11} /> {bn ? 'কার্টে যোগ' : 'Add to Cart'}
                   </button>
                 </div>

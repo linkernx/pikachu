@@ -10,7 +10,7 @@ import { api, voucherValue } from '../lib/api';
 import { useFetch } from '../lib/useFetch';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import HowCashbackWorks from '../components/HowCashbackWorks';
-import { MaroonHero, HomeBanner, MaroonCategories, OurAndAffiliate, ReferBox, EmailUpdate, MaroonTrust, CategoryPhotoTiles, FreeDeliverySection, CategoryPosterRails } from '../components/MaroonSections';
+import { HomeBanner, MaroonCategories, OurAndAffiliate, ReferBox, EmailUpdate, MaroonTrust, CategoryPhotoTiles, FreeDeliverySection, CategoryPosterRails } from '../components/MaroonSections';
 import ReviewsSection, { CustomerReview } from '../components/ReviewsSection';
 import FaqSection from '../components/FaqSection';
 import { EmptyState, SectionHead, Spinner, ImageWithFallback } from '../components/ui';
@@ -646,7 +646,6 @@ export default function Home() {
       {/* Banner first (Huzaif: "Banner koi" — it was hidden below the
           fold under the hero + feature cards), then hero. */}
       <HomeBanner />
-      <MaroonHero />
       <Reveal delay={60}><MaroonCategories /></Reveal>
       <CategoryPhotoTiles />
       <Reveal noBlur><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>

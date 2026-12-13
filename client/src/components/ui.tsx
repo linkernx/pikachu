@@ -143,10 +143,10 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: 0.25, ease: APPLE_EASE }} />
       <motion.div className={`relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
-        initial={{ opacity: 0, y: 36, scale: 0.98 }}
+        initial={{ opacity: 0, y: 72, scale: 0.94 }}
         animate={{ opacity: 1, y: 0, scale: 1 }}
-        exit={{ opacity: 0, y: 24, scale: 0.98 }}
-        transition={{ duration: 0.35, ease: APPLE_EASE }}>
+        exit={{ opacity: 0, y: 48, scale: 0.96 }}
+        transition={{ duration: 0.55, ease: APPLE_EASE }}>
         {title && (
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-lg font-extrabold text-forest-900">{title}</h3>

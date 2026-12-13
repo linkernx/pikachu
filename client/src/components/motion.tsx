@@ -95,8 +95,17 @@ export function Reveal({
    with a small stagger between siblings. Skips anything already
    wrapped in <Reveal>, fixed/sticky bars, and header/footer/nav.
    Transform/opacity only; honours prefers-reduced-motion. */
+/* Every page, every place (Huzaif 2026-12-13: "sob jaigai animation
+   dete"): sections, all card shapes (incl. arbitrary rounded-[20px]
+   tiles), tables, articles, headings, forms, dashboard + admin rows
+   and the footer columns. Product cards (.dz-card) animate themselves
+   with Framer whileInView, so they are not tagged here. */
 const AUTO_SELECTOR =
-  'main section, main .card, main .dz-section, main form, main h1, main h2, main .dz-cat-tile, main .aff-card, .dash-ui .rounded-2xl';
+  'main section, main .card, main .dz-section, main form, main h1, main h2, main h3, ' +
+  'main article, main figure, main blockquote, main .table-wrap, main .rounded-2xl, ' +
+  'main .rounded-3xl, main [class*="rounded-[1"], main [class*="rounded-[2"], ' +
+  '.dash-ui .rounded-2xl, footer .container-app > *';
+const CARD_LIKE = '.card, .rounded-2xl, .rounded-3xl, [class*="rounded-[1"], [class*="rounded-[2"], .table-wrap, article, form, .dz-card';
 
 export function AutoReveal() {
   useEffect(() => {
@@ -128,8 +137,11 @@ export function AutoReveal() {
     const tag = (root: ParentNode) => {
       root.querySelectorAll<HTMLElement>(AUTO_SELECTOR).forEach(el => {
         if (el.dataset.saasTagged) return;
-        if (el.closest('.reveal, .reveal-wrap, .apple-story, header, footer, nav')) return;
+        if (el.closest('.reveal, .reveal-wrap, .apple-story, header, nav')) return;
         if (el.parentElement?.closest('[data-saas-tagged]')) return;
+        // A section full of cards: let each card rise on its own
+        // (staggered) instead of the whole block moving as one.
+        if (el.tagName === 'SECTION' && el.querySelector(CARD_LIKE)) return;
         // A transformed ancestor would drag fixed bars with it.
         if (el.querySelector('.dz-stickybar')) return;
         el.dataset.saasTagged = '1';

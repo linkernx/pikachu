@@ -64,9 +64,9 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: APPLE_EASE }} />
           <motion.div className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"
-            initial={{ opacity: 0, scale: 0.94, y: 14 }}
+            initial={{ opacity: 0, scale: 0.9, y: 48 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            exit={{ opacity: 0, scale: 0.94, y: 32 }}
             transition={{ duration: 0.32, ease: APPLE_EASE }}>
             <div className="flex items-start gap-3">
               <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full ${danger ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'}`}>

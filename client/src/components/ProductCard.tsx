@@ -58,9 +58,12 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
 
   return (
     <motion.div
+      initial={{ opacity: 0, y: 56, scale: 0.94, filter: 'blur(6px)' }}
+      whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+      viewport={{ once: true, margin: '-4% 0px -4% 0px' }}
       whileHover={{ y: -8, scale: 1.015 }}
       whileTap={{ scale: 0.95 }}
-      transition={{ duration: 0.45, ease: APPLE_EASE }}
+      transition={{ duration: 0.85, delay: (Math.abs(p.id) % 6) * 0.07, ease: APPLE_EASE }}
       className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
       <Link to={`/product/${p.slug}`} className="dz-shine relative block aspect-[4/5] overflow-hidden bg-slate-50">
         <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.12]"} />

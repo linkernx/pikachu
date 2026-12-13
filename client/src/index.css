@@ -582,3 +582,82 @@ footer a:hover::after{transform:scaleX(1)}
 @keyframes saasClip{from{clip-path:inset(12% 8% 12% 8% round 24px);opacity:.4}to{clip-path:inset(0 0 0 0 round 24px);opacity:1}}
 .gallery-in{animation:saasClip .8s var(--saas-ease) both}
 @media(prefers-reduced-motion:reduce){.skeleton::after,.dz-badge::after,.aff-pct::after,.saas-marquee,.gallery-in{animation:none}footer a::after{transition:none}}
+
+/* ==== Animation SOB JAIGAI v9 (2026-12-13) ====
+   Huzaif: "Bollam sob jaigai animetion dete". Audit gaps filled:
+   header, bottom nav, footer (AutoReveal now tags it), product cards
+   (Framer whileInView), images, list/table rows, drawer + dropdown
+   items, sticky buy bar, chips, stock bar, empty states, inputs.
+   Green + gold, transform/opacity/filter only, reduced-motion off. */
+/* Header slides down, bottom nav + sticky buy bar slide up on load */
+@keyframes saasHeadIn{from{opacity:0;transform:translateY(-56px)}to{opacity:1;transform:none}}
+header{animation:saasHeadIn .7s var(--saas-ease) backwards}
+@keyframes saasNavIn{from{opacity:0;transform:translateY(72px)}to{opacity:1;transform:none}}
+.bottom-nav{animation:saasNavIn .7s var(--saas-ease) .15s backwards}
+.dz-stickybar{animation:saasNavIn .65s var(--saas-ease) .25s backwards}
+/* Every image settles in (backwards fill so hover zoom still works) */
+@keyframes saasImgIn{from{opacity:0;transform:scale(1.08);filter:blur(6px)}to{opacity:1;transform:scale(1);filter:none}}
+main img,footer img{animation:saasImgIn .85s var(--saas-ease) backwards}
+/* List + table rows rise one after another */
+@keyframes saasRowIn{from{opacity:0;transform:translateY(26px)}to{opacity:1;transform:none}}
+main li,footer li,main tbody tr{animation:saasRowIn .65s var(--saas-ease) backwards}
+main li:nth-child(2),footer li:nth-child(2),main tbody tr:nth-child(2){animation-delay:.07s}
+main li:nth-child(3),footer li:nth-child(3),main tbody tr:nth-child(3){animation-delay:.14s}
+main li:nth-child(4),footer li:nth-child(4),main tbody tr:nth-child(4){animation-delay:.21s}
+main li:nth-child(5),footer li:nth-child(5),main tbody tr:nth-child(5){animation-delay:.28s}
+main li:nth-child(6),footer li:nth-child(6),main tbody tr:nth-child(6){animation-delay:.35s}
+main li:nth-child(7),footer li:nth-child(7),main tbody tr:nth-child(7){animation-delay:.42s}
+main li:nth-child(8),footer li:nth-child(8),main tbody tr:nth-child(8){animation-delay:.49s}
+main tbody tr{transition:background-color .3s ease}
+main tbody tr:hover{background:#f0fdf4}
+/* Drawer menu items slide in from the left, staggered */
+@keyframes saasDrawerItem{from{opacity:0;transform:translateX(-44px)}to{opacity:1;transform:none}}
+.dz-drawer nav a,.dz-drawer nav button{animation:saasDrawerItem .55s var(--saas-ease) backwards}
+.dz-drawer nav a:nth-child(2),.dz-drawer nav button:nth-child(2){animation-delay:.05s}
+.dz-drawer nav a:nth-child(3),.dz-drawer nav button:nth-child(3){animation-delay:.1s}
+.dz-drawer nav a:nth-child(4),.dz-drawer nav button:nth-child(4){animation-delay:.15s}
+.dz-drawer nav a:nth-child(5),.dz-drawer nav button:nth-child(5){animation-delay:.2s}
+.dz-drawer nav a:nth-child(6),.dz-drawer nav button:nth-child(6){animation-delay:.25s}
+.dz-drawer nav a:nth-child(7),.dz-drawer nav button:nth-child(7){animation-delay:.3s}
+.dz-drawer nav a:nth-child(8),.dz-drawer nav button:nth-child(8){animation-delay:.35s}
+/* Dropdown items drop in staggered */
+.dz-drop a,.dz-drop button{animation:saasRowIn .45s var(--saas-ease) backwards}
+.dz-drop a:nth-child(2),.dz-drop button:nth-child(2){animation-delay:.05s}
+.dz-drop a:nth-child(3),.dz-drop button:nth-child(3){animation-delay:.1s}
+.dz-drop a:nth-child(4),.dz-drop button:nth-child(4){animation-delay:.15s}
+.dz-drop a:nth-child(5),.dz-drop button:nth-child(5){animation-delay:.2s}
+/* Chips/badges keep gently floating after the pop, price pops in */
+@keyframes saasFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.chip{animation:saasPopBig .55s cubic-bezier(.22,1.4,.36,1) both,saasFloat 2.8s ease-in-out .7s infinite}
+.dz-price{animation:saasPopBig .6s cubic-bezier(.22,1.4,.36,1) backwards}
+/* Stock/progress bar fills from the left */
+@keyframes saasBarFill{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.dz-stockbar>i{transform-origin:left;animation:saasBarFill 1.1s var(--saas-ease) .2s backwards}
+/* Empty-state icon floats; big emoji (404/denied) floats too */
+main .border-dashed>div:first-child{animation:saasFloat 3s ease-in-out infinite}
+main .text-6xl{display:inline-block;animation:saasFloat 3s ease-in-out infinite}
+/* Inputs/selects/checkboxes: green accent + tactile focus */
+input[type=checkbox],input[type=radio]{accent-color:#0a7a4d;transition:transform .25s var(--saas-ease)}
+input[type=checkbox]:checked,input[type=radio]:checked{transform:scale(1.25)}
+select,textarea{transition:border-color .3s ease,box-shadow .35s ease,transform .35s var(--saas-ease)}
+select:focus,textarea:focus{outline:none;border-color:#0a7a4d;box-shadow:0 0 0 4px rgba(10,122,77,.16);transform:translateY(-1px)}
+details>summary{transition:transform .3s var(--saas-ease),color .25s ease}
+details>summary:active{transform:scale(.98)}
+/* Inline links: gold underline draws in */
+main a.link{position:relative;text-decoration:none}
+main a.link::after{content:"";position:absolute;left:0;bottom:-2px;height:2px;width:100%;border-radius:999px;background:linear-gradient(90deg,#07402c,#c9a24b);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--saas-ease)}
+main a.link:hover::after{transform:scaleX(1)}
+/* Focus ring pulses softly; scrollbar thumb green-gold */
+@keyframes saasFocus{0%{outline-offset:2px}50%{outline-offset:5px}100%{outline-offset:2px}}
+:focus-visible{animation:saasFocus .8s ease-in-out}
+::-webkit-scrollbar{width:10px;height:8px}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#0a7a4d,#c9a24b);border-radius:999px}
+::-webkit-scrollbar-track{background:#f0fdf4}
+@media(prefers-reduced-motion:reduce){
+ header,.bottom-nav,.dz-stickybar,main img,footer img,main li,footer li,main tbody tr,
+ .dz-drawer nav a,.dz-drawer nav button,.dz-drop a,.dz-drop button,.chip,.dz-price,
+ .dz-stockbar>i,main .border-dashed>div:first-child,main .text-6xl,:focus-visible{animation:none}
+ main a.link::after{transition:none}
+ input[type=checkbox]:checked,input[type=radio]:checked{transform:none}
+ select:focus,textarea:focus{transform:none}
+}

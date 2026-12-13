@@ -25,7 +25,7 @@ export default function BottomNav() {
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-18px_rgba(7,64,44,.45)] sm:hidden"
+      className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-slate-100 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-18px_rgba(7,64,44,.45)] sm:hidden"
       aria-label={bn ? 'মেনু' : 'Menu'}
     >
       <div className="mx-auto grid max-w-[560px] grid-cols-5">

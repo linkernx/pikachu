@@ -67,7 +67,7 @@ export function CashbackChip({ amount, price, pctOnly }: { amount: number; price
   const pct = price && price > 0 ? Math.round((amount / price) * 100) : null;
   const pctNum = pct === null ? '' : pct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
   if (pctOnly && pct !== null) {
-    return <span className="text-[11.5px] font-bold text-[#0a5a3c]">{pctNum}% {t('c.cashback')}</span>;
+    return <span className="text-[10.5px] font-bold text-[#0a5a3c]">{pctNum}% {t('c.cashback')}</span>;
   }
   const pctStr = pct === null ? '' : ` (${pctNum}%)`;
   return <span className="chip bg-[#eef6f0] text-[#0a5a3c] ring-1 ring-inset ring-amber-200">💰 {fmt(amount)}{pctStr}</span>;

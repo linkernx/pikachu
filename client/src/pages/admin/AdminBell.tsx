@@ -15,7 +15,7 @@ export default function AdminBell() {
   const openRef = useRef(open);
   openRef.current = open;
 
-  const load = () => api.get('/api/notifications').then(setList).catch(() => {});
+  const load = () => api.get('/api/notifications').then((r: any) => setList(Array.isArray(r) ? r : [])).catch(() => {});
   useEffect(() => {
     load();
     const id = setInterval(load, 30000);

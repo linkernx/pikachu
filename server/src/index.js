@@ -2482,6 +2482,10 @@ if (fs.existsSync(CLIENT_DIST)) {
 
   app.get(/^\/(?!api|go|uploads|media).*/, (req, res) => {
     const path_ = req.path;
+    /* Missing hashed asset (stale phone cache after a deploy) must 404,
+       never return the HTML shell — the browser would try to run HTML as
+       JS and /admin went blank white (Huzaif 2026-12-13). */
+    if (path_.startsWith('/assets/')) return res.status(404).send('Not found');
     const base = {
       title: 'RibhLife — Shop Smart, Earn Cashback',
       description: 'RibhLife — Profit in Every Step. Bangladesh hybrid shopping platform: buy direct with cash on delivery, or shop partner deals and earn tracked cashback in your wallet.',

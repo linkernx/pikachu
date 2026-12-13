@@ -9,7 +9,9 @@ import { Plus, Package, Store, LayoutGrid } from 'lucide-react';
 
 export default function Overview() {
   const { t, lang } = useLang();
-  const { data: d, error, loading, reload } = useFetch<any>('/api/admin/overview');
+  const { data: raw, error, loading, reload } = useFetch<any>('/api/admin/overview');
+  /* Never crash to a blank page if a field is missing from the API. */
+  const d = raw ? { ...raw, revenue: raw.revenue || {}, counts: raw.counts || {} } : raw;
 
   return (
     <div>

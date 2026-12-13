@@ -44,8 +44,38 @@ import Profile from './pages/dashboard/Profile';
 import Security from './pages/dashboard/Security';
 import Addresses from './pages/dashboard/Addresses';
 
-/* admin (lazy so customers never download it) */
-const AdminApp = lazy(() => import('./pages/admin/AdminApp'));
+/* admin (lazy so customers never download it). If the phone holds a stale
+   cached shell pointing at a deleted hashed chunk, the import fails and
+   /admin was blank white (Huzaif 2026-12-13) — reload once to fetch the
+   fresh shell, then give up to the error boundary instead of looping. */
+const AdminApp = lazy(() => import('./pages/admin/AdminApp').catch((e) => {
+  const KEY = 'lnx_chunk_reload';
+  if (!sessionStorage.getItem(KEY)) {
+    sessionStorage.setItem(KEY, '1');
+    window.location.reload();
+    return new Promise<never>(() => {});
+  }
+  throw e;
+}));
+
+/* Any render crash must show a reload screen, never a blank white page. */
+class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  componentDidCatch(e: unknown) { console.error(e); }
+  render() {
+    if (!this.state.failed) return this.props.children;
+    return (
+      <div className="mx-auto max-w-md px-4 py-24 text-center">
+        <p className="text-5xl">⚠️</p>
+        <h1 className="mt-4 text-xl font-extrabold text-slate-900">Something went wrong / কিছু সমস্যা হয়েছে</h1>
+        <p className="mt-1 text-sm text-slate-500">Please reload the page. / পেজটা আবার লোড করুন।</p>
+        <button onClick={() => { sessionStorage.removeItem('lnx_chunk_reload'); window.location.reload(); }}
+          className="mt-6 rounded-xl bg-forest-900 px-5 py-2.5 text-sm font-bold text-white">Reload / আবার লোড করুন</button>
+      </div>
+    );
+  }
+}
 
 function ScrollTop() {
   const { pathname } = useLocation();
@@ -152,7 +182,7 @@ export default function App() {
           </Route>
 
           <Route path="/admin-denied" element={<AdminDenied />} />
-          <Route path="/admin/*" element={<RequireAdmin><Suspense fallback={<Spinner />}><AdminApp /></Suspense></RequireAdmin>} />
+          <Route path="/admin/*" element={<RequireAdmin><ErrorBoundary><Suspense fallback={<Spinner />}><AdminApp /></Suspense></ErrorBoundary></RequireAdmin>} />
 
           <Route path="*" element={<NotFound />} />
         </Routes>

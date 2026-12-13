@@ -5,7 +5,8 @@ import { useLang } from '../i18n';
 import { useCart, useToast, useWishlist } from '../lib/store';
 import { ImageWithFallback, TypeBadge } from './ui';
 import { flyToCart } from '../lib/flyToCart';
-import { Reveal } from './motion';
+import { motion } from 'framer-motion';
+import { APPLE_EASE, Reveal } from './motion';
 
 export interface Product {
   id: number; slug: string; product_type: 'direct' | 'affiliate';
@@ -56,9 +57,13 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   };
 
   return (
-    <div className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
+    <motion.div
+      whileHover={{ y: -4 }}
+      whileTap={{ scale: 0.99 }}
+      transition={{ duration: 0.35, ease: APPLE_EASE }}
+      className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
       <Link to={`/product/${p.slug}`} className="relative block aspect-[4/5] overflow-hidden bg-slate-50">
-        <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-cover"} />
+        <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"} />
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           <TypeBadge type={p.product_type} />
           {off > 0 && <span className="chip w-fit rounded bg-[#07402c] px-1.5 font-extrabold text-[#e8cf8f] shadow-md shadow-emerald-900/30">-{off}%</span>}
@@ -122,7 +127,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           </Link>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 }
 

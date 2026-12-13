@@ -1,4 +1,54 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { animate, useInView, useMotionValue, useReducedMotion, type Variants } from 'framer-motion';
+
+/* Framer Motion — Apple/SaaS feel (2026-12-13, Huzaif): one soft ease
+   everywhere, light transform/opacity only, green + gold, cashback %
+   only in public copy. Reduced-motion is honoured by MotionConfig
+   (App) plus explicit checks in the counter below. */
+export const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
+
+export const staggerParent: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } }
+};
+
+export const fadeUpItem: Variants = {
+  hidden: { opacity: 0, y: 18 },
+  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: APPLE_EASE } }
+};
+
+/* Wallet counter: counts up smoothly when scrolled into view (and when
+   the value changes). Own-wallet taka is fine here — this is only used
+   inside the customer's own dashboard/referral box, never public copy. */
+export function AnimatedCounter({
+  value,
+  format,
+  duration = 1.1
+}: {
+  value: number;
+  format: (n: number) => string;
+  duration?: number;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const inView = useInView(ref, { once: true, margin: '-40px' });
+  const reduce = useReducedMotion();
+  const [display, setDisplay] = useState(0);
+  const mv = useMotionValue(0);
+
+  useEffect(() => mv.on('change', v => setDisplay(v)), [mv]);
+
+  useEffect(() => {
+    if (!inView) return;
+    if (reduce) {
+      mv.set(value);
+      return;
+    }
+    const controls = animate(mv, value, { duration, ease: APPLE_EASE });
+    return () => controls.stop();
+  }, [inView, value, duration, reduce, mv]);
+
+  return <span ref={ref}>{format(display)}</span>;
+}
 
 /* Premium scroll reveal (Apple / SaaS style): content rises, scales a
    touch and settles with a long, soft ease as it enters the viewport.

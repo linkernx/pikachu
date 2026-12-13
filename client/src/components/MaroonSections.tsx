@@ -7,7 +7,9 @@ import {
 import { useLang } from '../i18n';
 import { api } from '../lib/api';
 import { useAuth, useCart, useToast } from '../lib/store';
+import { motion } from 'framer-motion';
 import { ImageWithFallback, LogoMark } from './ui';
+import { AnimatedCounter, APPLE_EASE, fadeUpItem, staggerParent } from './motion';
 import { CARD_COLORS, type Product } from './ProductCard';
 
 /* Reference design (2026-12-13, Huzaif: "Puro design emon, ager sob bad"):
@@ -31,30 +33,34 @@ export function MaroonHero() {
         <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-44 w-44 rounded-full bg-emerald-300/10" />
         <div aria-hidden className="pointer-events-none absolute bottom-0 right-24 hidden items-end gap-1.5 opacity-70 sm:flex">
           {[26, 40, 34, 56, 72].map((h, i) => (
-            <span key={i} className="w-3 rounded-t" style={{ height: h, background: i === 4 ? GOLD : 'rgba(255,255,255,.28)' }} />
+            <motion.span key={i} className="w-3 origin-bottom rounded-t" style={{ height: h, background: i === 4 ? GOLD : 'rgba(255,255,255,.28)' }}
+              initial={{ scaleY: 0 }} animate={{ scaleY: 1 }}
+              transition={{ duration: 0.7, delay: 0.35 + i * 0.09, ease: APPLE_EASE }} />
           ))}
         </div>
         <TrendingUp aria-hidden className="absolute right-6 top-6 hidden text-[#e7cf8a] sm:block" size={30} />
-        <div className="relative max-w-xl">
-          <h1 className="text-[20px] font-extrabold max-w-[68%] sm:max-w-none leading-tight tracking-tight sm:text-[32px]">
+        <motion.div className="relative max-w-xl" variants={staggerParent} initial="hidden" animate="show">
+          <motion.h1 variants={fadeUpItem} className="text-[20px] font-extrabold max-w-[68%] sm:max-w-none leading-tight tracking-tight sm:text-[32px]">
             {bn ? <>স্মার্ট কেনাকাটা, ক্যাশব্যাক %<br />আর একসাথে এগিয়ে চলা</>
                 : <>Shop Smart, Earn Cashback %<br />&amp; Grow Together</>}
-          </h1>
-          <p className="mt-1.5 max-w-[66%] text-[11px] sm:max-w-md sm:text-[12.5px] leading-relaxed text-emerald-50/85 sm:text-sm">
+          </motion.h1>
+          <motion.p variants={fadeUpItem} className="mt-1.5 max-w-[66%] text-[11px] sm:max-w-md sm:text-[12.5px] leading-relaxed text-emerald-50/85 sm:text-sm">
             {bn ? 'বাংলাদেশের ই-কমার্স, অ্যাফিলিয়েট রিওয়ার্ড আর রেফারেল প্ল্যাটফর্ম। কেনাকাটা করুন, ক্যাশব্যাক % পান।'
                 : 'E-commerce, affiliate rewards, and referral platform in Bangladesh. Shop and earn cashback %.'}
-          </p>
-          <div className="relative z-10 mt-4 flex max-w-[76%] flex-wrap gap-2 sm:max-w-none sm:gap-2.5">
+          </motion.p>
+          <motion.div variants={fadeUpItem} className="relative z-10 mt-4 flex max-w-[76%] flex-wrap gap-2 sm:max-w-none sm:gap-2.5">
             <Link to="/store" className="flex items-center gap-1 rounded-lg bg-[#0a7a4d] px-2.5 py-2 text-[11px] font-extrabold text-white shadow transition hover:brightness-110 active:scale-95 sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-[12.5px]">
               <ShoppingCart size={14} /> {bn ? 'আমাদের স্টোরে কিনুন' : 'Shop Our Store'}
             </Link>
             <Link to="/partner-deals" className="flex items-center gap-1 rounded-lg bg-white px-2.5 py-2 text-[11px] font-extrabold text-[#07402c] transition hover:bg-emerald-50 active:scale-95 sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-[12.5px]">
               <Coins size={14} className="text-[#c9a24b]" /> {bn ? 'পার্টনার ডিল' : 'Partner Deals'}
             </Link>
-          </div>
-        </div>
+          </motion.div>
+        </motion.div>
         {/* reference illustration: bags, coins, chart, gift — faceless */}
-        <div aria-hidden className="pointer-events-none absolute bottom-3 right-3 flex items-end gap-1 sm:right-8">
+        <motion.div aria-hidden className="pointer-events-none absolute bottom-3 right-3 flex items-end gap-1 sm:right-8"
+          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.65, delay: 0.3, ease: APPLE_EASE }}>
           <span className="relative grid h-12 w-9 place-items-center rounded-b-xl rounded-t-md bg-[#0a7a4d] shadow-lg sm:h-24 sm:w-[72px]">
             <ShoppingBag size={30} className="h-5 w-5 text-emerald-100/80 sm:h-[30px] sm:w-[30px]" strokeWidth={1.6} />
             <Percent size={20} className="absolute -left-3 -top-3 h-4 w-4 text-[#e7cf8a] sm:-left-4 sm:-top-4 sm:h-5 sm:w-5" strokeWidth={2.6} />
@@ -67,7 +73,7 @@ export function MaroonHero() {
             {[18,30,24,42].map((h,i)=>(<span key={i} className="w-2 rounded-t" style={{height:h,background:i===3?'#e7cf8a':'rgba(255,255,255,.35)'}}/>))}
           </span>
           <Gift size={26} className="mb-1 hidden text-[#e7cf8a] min-[420px]:block" strokeWidth={1.7} />
-        </div>
+        </motion.div>
       </div>
     </section>
   );
@@ -451,6 +457,27 @@ export function ReferBox() {
           {bn ? 'রেফার করে ক্যাশব্যাক আয় করুন' : 'Refer & Earn Cashback'}
         </h2>
         <p className="ml-7 mt-0.5 text-[11.5px] font-medium text-slate-500">{bn ? 'প্রতিটি আমন্ত্রণে রিওয়ার্ড পান' : 'Earn rewards per invite'}</p>
+        {/* referral line: invite -> friend shops -> cashback % wallet.
+            Line draws left-to-right (green -> gold), dots pop in order. */}
+        <div className="relative mx-1 mt-4" aria-hidden>
+          <div className="absolute left-0 right-0 top-[5px] h-[3px] rounded-full bg-emerald-100" />
+          <motion.div className="absolute left-0 right-0 top-[5px] h-[3px] origin-left rounded-full"
+            style={{ background: 'linear-gradient(90deg,#0a7a4d,#07402c 55%,#c9a24b)' }}
+            initial={{ scaleX: 0 }} whileInView={{ scaleX: 1 }}
+            viewport={{ once: true, margin: '-40px' }}
+            transition={{ duration: 1.1, ease: APPLE_EASE }} />
+          <div className="relative flex justify-between">
+            {[bn ? 'আমন্ত্রণ' : 'Invite', bn ? 'বন্ধু কিনবে' : 'Friend shops', bn ? 'ক্যাশব্যাক % ওয়ালেটে' : 'Cashback % wallet'].map((label, i) => (
+              <motion.span key={label} className="flex flex-col items-center gap-1.5"
+                initial={{ opacity: 0, scale: 0.6 }} whileInView={{ opacity: 1, scale: 1 }}
+                viewport={{ once: true, margin: '-40px' }}
+                transition={{ duration: 0.45, delay: 0.15 + i * 0.4, ease: APPLE_EASE }}>
+                <span className={`grid h-[13px] w-[13px] place-items-center rounded-full ring-2 ring-white ${i === 2 ? 'bg-[#c9a24b]' : 'bg-[#0a7a4d]'}`} />
+                <span className="text-[10px] font-extrabold text-[#07402c]">{label}</span>
+              </motion.span>
+            ))}
+          </div>
+        </div>
         <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-100 bg-white py-1.5 pl-3 pr-1.5">
           <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-slate-700">{link}</span>
           <button type="button" onClick={copy}
@@ -461,7 +488,7 @@ export function ReferBox() {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
           <p className="text-[12.5px] font-bold text-slate-700">
             {user
-              ? <>{bn ? 'মোট আয়:' : 'Total Earnings:'} <b className="text-slate-900">৳{Number((user.wallet?.available || 0) + (user.wallet?.pending || 0)).toLocaleString(bn ? 'bn-BD' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</b></>
+              ? <>{bn ? 'মোট আয়:' : 'Total Earnings:'} <b className="text-slate-900"><AnimatedCounter value={Number((user.wallet?.available || 0) + (user.wallet?.pending || 0))} format={n => `৳${n.toLocaleString(bn ? 'bn-BD' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`} /></b></>
               : (bn ? 'বন্ধুরা কিনলেই রিওয়ার্ড আপনার ওয়ালেটে' : 'Rewards land in your wallet when friends shop')}
           </p>
           <Link to="/dashboard/wallet"

@@ -1,6 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { X, ShieldCheck, Store, ExternalLink, SearchX, Eye, EyeOff } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { APPLE_EASE } from './motion';
 import { useLang } from '../i18n';
 import { useSite } from '../lib/site';
 // demo_mode gating
@@ -133,11 +135,18 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     document.body.style.overflow = 'hidden';
     return () => { document.removeEventListener('keydown', h); document.body.style.overflow = ''; };
   }, [open, onClose]);
-  if (!open) return null;
   return (
+    <AnimatePresence>
+    {open && (
     <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
-      <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" onClick={onClose} />
-      <div className={`relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl anim-in sm:rounded-2xl ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}>
+      <motion.div className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" onClick={onClose}
+        initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+        transition={{ duration: 0.25, ease: APPLE_EASE }} />
+      <motion.div className={`relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
+        initial={{ opacity: 0, y: 36, scale: 0.98 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 24, scale: 0.98 }}
+        transition={{ duration: 0.35, ease: APPLE_EASE }}>
         {title && (
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-lg font-extrabold text-forest-900">{title}</h3>
@@ -147,8 +156,10 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
           </div>
         )}
         {children}
-      </div>
+      </motion.div>
     </div>
+    )}
+    </AnimatePresence>
   );
 }
 

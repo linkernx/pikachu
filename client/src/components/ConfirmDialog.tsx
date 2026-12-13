@@ -1,5 +1,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { AlertTriangle } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { APPLE_EASE } from './motion';
 import { useLang } from '../i18n';
 
 /*
@@ -55,10 +57,17 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
   return (
     <ConfirmCtx.Provider value={confirm}>
       {children}
+      <AnimatePresence>
       {opts && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="alertdialog" aria-modal="true">
-          <div className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" onClick={() => close(false)} />
-          <div className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl anim-in">
+          <motion.div className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" onClick={() => close(false)}
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            transition={{ duration: 0.25, ease: APPLE_EASE }} />
+          <motion.div className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"
+            initial={{ opacity: 0, scale: 0.94, y: 14 }}
+            animate={{ opacity: 1, scale: 1, y: 0 }}
+            exit={{ opacity: 0, scale: 0.96, y: 8 }}
+            transition={{ duration: 0.32, ease: APPLE_EASE }}>
             <div className="flex items-start gap-3">
               <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full ${danger ? 'bg-red-50 text-red-600' : 'bg-amber-50 text-amber-600'}`}>
                 <AlertTriangle size={17} />
@@ -80,9 +89,10 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
                 {opts.confirmLabel || (lang === 'bn' ? 'নিশ্চিত' : 'Confirm')}
               </button>
             </div>
-          </div>
+          </motion.div>
         </div>
       )}
+      </AnimatePresence>
     </ConfirmCtx.Provider>
   );
 }

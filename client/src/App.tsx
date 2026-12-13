@@ -6,6 +6,7 @@ import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
 import { DemoBanner, Spinner } from './components/ui';
 import { AutoReveal } from './components/motion';
+import { MotionConfig } from 'framer-motion';
 import { useAuth } from './lib/store';
 import { useLang } from './i18n';
 
@@ -84,6 +85,7 @@ export default function App() {
   const isAdmin = pathname.startsWith('/admin');
   const isAuth = pathname === '/login' || pathname === '/register' || pathname === '/signup';
   return (
+    <MotionConfig reducedMotion="user">
     <ConfirmProvider>
     <div className="flex min-h-screen flex-col">
       <ScrollTop />
@@ -155,5 +157,6 @@ export default function App() {
       {!isAdmin && <div className="h-[86px] shrink-0 sm:hidden" aria-hidden />}
     </div>
     </ConfirmProvider>
+    </MotionConfig>
   );
 }

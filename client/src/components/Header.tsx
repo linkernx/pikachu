@@ -7,6 +7,8 @@ import { useLang } from '../i18n';
 import { useAuth, useCart, useWishlist } from '../lib/store';
 import { useSite } from '../lib/site';
 import { api } from '../lib/api';
+import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
+import { APPLE_EASE } from './motion';
 import { Logo, TypeBadge } from './ui';
 
 interface Sug { type: string; label: string; label_bn: string; slug: string; product_type?: string; image?: string; price?: number }
@@ -28,6 +30,10 @@ export default function Header() {
   const [drawerCatsOpen, setDrawerCatsOpen] = useState(false);
   const [activeSug, setActiveSug] = useState(-1);
   const [recent, setRecent] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('lnx_recent_search') || '[]'); } catch { return []; } });
+  /* Nav shrink (Apple style): header compacts softly after scrolling. */
+  const [scrolled, setScrolled] = useState(false);
+  const { scrollY } = useScroll();
+  useMotionValueEvent(scrollY, 'change', v => setScrolled(v > 24));
   const searchRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const debounce = useRef<any>(null);
@@ -182,13 +188,17 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
-        <div className="container-app flex h-16 items-center gap-2 sm:gap-4">
+      <header className={`sticky top-0 z-40 border-b border-emerald-900/10 backdrop-blur transition-[background-color,box-shadow] duration-300 ${scrolled ? 'bg-white/85 shadow-[0_8px_24px_-16px_rgba(7,64,44,.45)]' : 'bg-white/95'}`}>
+        <motion.div className="container-app flex items-center gap-2 sm:gap-4"
+          animate={{ height: scrolled ? 52 : 64 }}
+          transition={{ duration: 0.35, ease: APPLE_EASE }}>
           <button onClick={() => setMobileMenu(true)} aria-label={lang === 'bn' ? 'মেনু' : 'Menu'}
             className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#07402c] transition hover:bg-emerald-50 active:bg-emerald-100 lg:hidden">
             <Menu size={22} strokeWidth={2.4} />
           </button>
-          <Logo />
+          <motion.span className="origin-left shrink-0" animate={{ scale: scrolled ? 0.9 : 1 }} transition={{ duration: 0.35, ease: APPLE_EASE }}>
+            <Logo />
+          </motion.span>
           <div className="hidden flex-1 md:block">{searchBar}</div>
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
             {/* Language toggle (moved here from the removed top strip):
@@ -248,7 +258,7 @@ export default function Header() {
               {cart.count > 0 && <span key={cart.count} className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full dz-badge bg-gradient-to-br from-[#e7cf8a] to-[#c9a24b] px-1 text-[10px] font-extrabold text-[#07402c] shadow ring-2 ring-white">{cart.count}</span>}
             </Link>
           </div>
-        </div>
+        </motion.div>
         {/* mobile search row */}
         <div className="container-app pb-2.5 md:hidden">{searchBar}</div>
 

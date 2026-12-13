@@ -6,6 +6,7 @@ import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
 import { useSite } from '../../lib/site';
 import { Spinner, StatusChip } from '../../components/ui';
+import { AnimatedCounter } from '../../components/motion';
 import Withdrawals from './Withdrawals';
 
 export default function Wallet() {
@@ -48,13 +49,13 @@ export default function Wallet() {
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {[
-          { l: t('dash.available'), v: fmt(s.available), cls: 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white' },
-          { l: t('dash.pendingCashback'), v: fmt(s.pending), cls: 'bg-amber-50 text-amber-800' },
-          { l: t('dash.confirmedCashback'), v: fmt(s.confirmed), cls: 'bg-emerald-50 text-emerald-800' },
-          { l: t('dash.paidCashback'), v: fmt(s.paid), cls: 'bg-slate-100 text-slate-700' }
+          { l: t('dash.available'), v: Number(s.available) || 0, cls: 'bg-gradient-to-br from-[#0a7a4d] to-[#07402c] text-white' },
+          { l: t('dash.pendingCashback'), v: Number(s.pending) || 0, cls: 'bg-amber-50 text-amber-800' },
+          { l: t('dash.confirmedCashback'), v: Number(s.confirmed) || 0, cls: 'bg-emerald-50 text-emerald-800' },
+          { l: t('dash.paidCashback'), v: Number(s.paid) || 0, cls: 'bg-slate-100 text-slate-700' }
         ].map(c => (
           <div key={c.l} className={`rounded-2xl p-4 ${c.cls}`}>
-            <p className="text-lg font-extrabold">{c.v}</p>
+            <p className="text-lg font-extrabold"><AnimatedCounter value={c.v} format={n => fmt(n)} /></p>
             <p className="text-[10.5px] font-bold opacity-80">{c.l}</p>
           </div>
         ))}

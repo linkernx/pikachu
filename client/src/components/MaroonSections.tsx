@@ -92,20 +92,18 @@ export function HomeBanner() {
   const { lang } = useLang();
   const bn = lang === 'bn';
   const slides = [
-    { img: '/products/padding-jacket.jpg', to: '/collections/free-delivery',
-      tag: bn ? 'শীতের অফার' : 'WINTER OFFER',
-      t: bn ? 'জ্যাকেটে ফ্রি ডেলিভারি' : 'Free Delivery on Jackets',
-      d: bn ? 'ক্যাশব্যাক % + সারা দেশে ডেলিভারি চার্জ ছাড়াই' : 'Cashback % + no delivery charge anywhere',
-      offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY',
-      b: bn ? 'এখনই কিনুন' : 'Shop Now',
-      bg: 'linear-gradient(105deg,#04281c 0%,#07402c 58%,#0a7a4d 100%)' },
-    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/store',
-      tag: bn ? 'Shop Smart, Earn Cashback % & Grow Together' : 'Shop Smart, Earn Cashback % & Grow Together',
-      t: bn ? 'স্মার্ট কেনাকাটা, ক্যাশব্যাক %' : 'Shop Smart, Earn Cashback %',
-      d: bn ? 'বাংলাদেশের ই-কমার্স, অ্যাফিলিয়েট রিওয়ার্ড আর রেফারেল প্ল্যাটফর্ম। কেনাকাটা করুন, ক্যাশব্যাক % পান।' : 'E-commerce, affiliate rewards, and referral platform in Bangladesh. Shop and earn cashback %.',
-      offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %',
-      b: bn ? 'এখনই কিনুন' : 'Shop Now',
-      bg: 'linear-gradient(105deg,#07402c 0%,#0a5a3c 55%,#c9a24b 135%)' },
+    { img: '/products/padding-jacket.jpg', to: '/collections/free-delivery', tag: bn ? 'শীতের অফার' : 'WINTER OFFER', t: bn ? 'জ্যাকেটে ফ্রি ডেলিভারি' : 'Free Delivery on Jackets', d: bn ? 'ক্যাশব্যাক % + সারা দেশে ডেলিভারি চার্জ ছাড়াই' : 'Cashback % + no delivery charge anywhere', offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', b: bn ? 'এখনই কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#04281c 0%,#07402c 58%,#0a7a4d 100%)' },
+    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/store', tag: 'Shop Smart, Earn Cashback % & Grow Together', t: bn ? 'স্মার্ট কেনাকাটা, ক্যাশব্যাক %' : 'Shop Smart, Earn Cashback %', d: bn ? 'বাংলাদেশের ই-কমার্স, অ্যাফিলিয়েট রিওয়ার্ড আর রেফারেল প্ল্যাটফর্ম। কেনাকাটা করুন, ক্যাশব্যাক % পান।' : 'E-commerce, affiliate rewards, and referral platform in Bangladesh. Shop and earn cashback %.', offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'এখনই কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#07402c 0%,#0a5a3c 55%,#c9a24b 135%)' },
+    { img: '/products/comforter-set.jpg', to: '/category/home-kitchen', tag: bn ? 'ঘরের অফার' : 'HOME OFFER', t: bn ? 'কমফোর্টারে ফ্রি ডেলিভারি' : 'Free Delivery on Comforters', d: bn ? 'ক্যাশ অন ডেলিভারি + ক্যাশব্যাক %' : 'Cash on delivery + cashback %', offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', b: bn ? 'এখনই কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#04281c 0%,#07402c 60%,#0d6b47 100%)' },
+    { img: '/products/kids-hoodie.jpg', to: '/category/kids-baby', tag: bn ? 'কিডস কালেকশন' : 'KIDS COLLECTION', t: bn ? 'কিডস হুডিতে ক্যাশব্যাক %' : 'Cashback % on Kids Hoodies', d: bn ? 'ফ্রি ডেলিভারি + ক্যাশ অন ডেলিভারি' : 'Free delivery + cash on delivery', offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#0a5a3c 0%,#07402c 58%,#04281c 100%)' },
+    { img: '/products/winter-hoodie.jpg', to: '/category/winter-collection', tag: bn ? 'উইন্টার কালেকশন' : 'WINTER COLLECTION', t: bn ? 'হুডিতে ফ্রি ডেলিভারি' : 'Free Delivery on Hoodies', d: bn ? 'প্রতিটি অর্ডারে ক্যাশব্যাক %' : 'Cashback % on every order', offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', b: bn ? 'দেখুন' : 'See Products', bg: 'linear-gradient(105deg,#04281c 0%,#0a5a3c 60%,#c9a24b 140%)' },
+    { img: '/products/lenovo-he05x-neckband.jpg', to: '/category/electronics-gadgets', tag: bn ? 'গ্যাজেট ডিল' : 'GADGET DEAL', t: bn ? 'নেকব্যান্ডে ক্যাশব্যাক %' : 'Cashback % on Neckbands', d: bn ? 'ফ্রি ডেলিভারি সারা দেশে' : 'Free delivery nationwide', offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'ডিল দেখুন' : 'See Deals', bg: 'linear-gradient(105deg,#07402c 0%,#04281c 60%,#0a7a4d 120%)' },
+    { img: '/products/ladies-hoodie.jpg', to: '/category/womens-fashion', tag: bn ? 'মহিলাদের ফ্যাশন' : "WOMEN'S FASHION", t: bn ? 'হুডিতে ফ্রি ডেলিভারি' : 'Free Delivery on Hoodies', d: bn ? 'ক্যাশব্যাক % ওয়ালেটে জমা হবে' : 'Cashback % goes to your wallet', offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', b: bn ? 'এখনই কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#0a5a3c 0%,#07402c 55%,#c9a24b 140%)' },
+    { img: '/products/laikou-sakura-sunscreen.jpg', to: '/category/beauty-personal-care', tag: bn ? 'বিউটি অফার' : 'BEAUTY OFFER', t: bn ? 'সানস্ক্রিনে ক্যাশব্যাক %' : 'Cashback % on Sunscreen', d: bn ? 'ক্যাশ অন ডেলিভারি + ফ্রি ডেলিভারি' : 'Cash on delivery + free delivery', offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'কিনুন' : 'Shop Now', bg: 'linear-gradient(105deg,#04281c 0%,#07402c 58%,#0a7a4d 110%)' },
+    { img: '/products/laikou-spf50-sunscreen.jpg', to: '/partner-deals', tag: bn ? 'পার্টনার ডিল' : 'PARTNER DEALS', t: bn ? 'পার্টনার ডিলে ক্যাশব্যাক %' : 'Cashback % on Partner Deals', d: bn ? 'পার্টনার স্টোরে কিনুন, ক্যাশব্যাক % পান' : 'Shop partner stores, earn cashback %', offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'ডিল দেখুন' : 'See Deals', bg: 'linear-gradient(105deg,#07402c 0%,#0d6b47 55%,#c9a24b 140%)' },
+    { img: '/products/comforter-single.jpg', to: '/collections/free-delivery', tag: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', t: bn ? 'সব অর্ডারে ফ্রি ডেলিভারি' : 'Free Delivery on Orders', d: bn ? 'ডেলিভারি চার্জ ছাড়াই সারা দেশে' : 'No delivery charge, anywhere in Bangladesh', offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY', b: bn ? 'দেখুন' : 'See Products', bg: 'linear-gradient(105deg,#04281c 0%,#0a5a3c 60%,#07402c 110%)' },
+    { img: '/products/padding-jacket.jpg', to: '/referral', tag: bn ? 'রেফার করে আয়' : 'REFER & EARN', t: bn ? 'রেফার করুন, ক্যাশব্যাক % পান' : 'Refer & Earn Cashback %', d: bn ? 'বন্ধুর কেনাকাটায়ও ক্যাশব্যাক %' : "Cashback % on your friends' shopping too", offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %', b: bn ? 'রেফার করুন' : 'Refer Now', bg: 'linear-gradient(105deg,#0a7a4d 0%,#07402c 55%,#04281c 110%)' },
+    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/vouchers', tag: bn ? 'ভাউচার অফার' : 'VOUCHER OFFER', t: bn ? 'ভাউচার + ক্যাশব্যাক %' : 'Vouchers + Cashback %', d: bn ? 'অফার দেখে অর্ডার করুন, ফ্রি ডেলিভারি' : 'Grab offers with free delivery', offer: bn ? 'অফার' : 'OFFER', b: bn ? 'অফার দেখুন' : 'See Offers', bg: 'linear-gradient(105deg,#07402c 0%,#c9a24b 150%)' },
   ];
   const [i, setI] = useState(0);
   const touchX = useRef<number | null>(null);

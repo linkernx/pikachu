@@ -693,7 +693,7 @@ function ProductRail({ items }: { items: Product[] }) {
   return (
     <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0">
       {items.map(p => (
-        <div key={p.id} className="w-[140px] shrink-0 sm:w-[168px]"><ProductCard p={p} /></div>
+        <div key={p.id} className="w-[160px] shrink-0 sm:w-[190px]"><ProductCard p={p} /></div>
       ))}
     </div>
   );

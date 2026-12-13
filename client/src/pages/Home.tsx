@@ -371,11 +371,11 @@ function FlashSale({ items, settings }: { items: Product[]; settings: any }) {
             const stock = p.stock ?? 0;
             const pct = stock > 0 ? Math.max(12, Math.min(92, 100 - stock * 2)) : 100;
             return (
-              <Link key={p.id} to={`/product/${p.slug}`} className="group w-[118px] shrink-0 sm:w-[150px]">
-                <div className="relative aspect-square overflow-hidden rounded-md bg-slate-50">
+              <Link key={p.id} to={`/product/${p.slug}`} className="group w-[140px] shrink-0 sm:w-[170px]">
+                <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-slate-50">
                   <ImageWithFallback src={p.images?.[0]} alt={lang === 'bn' ? p.name_bn : p.name_en}
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
-                  {off > 0 && <span className="absolute left-0 top-0 rounded-br-md bg-[#a9822e] px-1.5 py-0.5 text-[10px] font-extrabold text-white">-{off}%</span>}
+                  {off > 0 && <span className="absolute left-1.5 top-1.5 rounded-md bg-[#ff2e63] px-1.5 py-0.5 text-[10px] font-extrabold text-white">-{off}%</span>}
                 </div>
                 <p className="dz-price mt-1.5 text-[14px] font-extrabold leading-none">{money(p.price)}</p>
                 {p.old_price && p.old_price > p.price && (

@@ -2376,6 +2376,8 @@ if (fs.existsSync(CLIENT_DIST)) {
       `<meta property="og:description" content="${esc(og.description)}" />`,
       `<meta property="og:url" content="${esc(canonical)}" />`,
       image ? `<meta property="og:image" content="${esc(image)}" />` : '',
+      image.includes('og-ribhlife-logo-v2') ? '<meta property="og:image:width" content="1200" />' : '',
+      image.includes('og-ribhlife-logo-v2') ? '<meta property="og:image:height" content="630" />' : '',
       image ? `<meta property="og:image:alt" content="${esc(og.title)}" />` : '',
       `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
       `<meta name="twitter:title" content="${esc(og.title)}" />`,
@@ -2453,7 +2455,9 @@ if (fs.existsSync(CLIENT_DIST)) {
     const base = {
       title: 'RibhLife — Shop Smart, Earn Cashback',
       description: 'RibhLife — Profit in Every Step. Bangladesh hybrid shopping platform: buy direct with cash on delivery, or shop partner deals and earn tracked cashback in your wallet.',
-      image: '/banners/hero-banner.jpg',
+      /* Actual RibhLife logo (2026-12-13): v2 filename so Google/social
+         caches drop the old logo instead of reusing the cached URL. */
+      image: '/og-ribhlife-logo-v2.png',
       type: 'website',
       schema: [
         {
@@ -2463,7 +2467,15 @@ if (fs.existsSync(CLIENT_DIST)) {
           alternateName: 'RibhLife Bangladesh',
           slogan: 'Profit in Every Step',
           url: `${SITE_URL}/`,
-          logo: `${SITE_URL}/ribhlife-logo.webp`,
+          logo: {
+            '@type': 'ImageObject',
+            url: `${SITE_URL}/ribhlife-logo-v2.png`,
+            contentUrl: `${SITE_URL}/ribhlife-logo-v2.png`,
+            width: 1200,
+            height: 447,
+            caption: 'RibhLife — Profit in Every Step'
+          },
+          image: `${SITE_URL}/og-ribhlife-logo-v2.png`,
           email: 'ribhlife@gmail.com',
           areaServed: 'BD',
           sameAs: [

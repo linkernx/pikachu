@@ -493,7 +493,7 @@ function listProducts(query) {
 /* ================================================================== */
 /* PUBLIC API                                                          */
 /* ================================================================== */
-app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'RibhLife API', time: nowISO() }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'RibhLife API', time: nowISO(), mail_configured: !!mailer }));
 
 app.get('/api/public/bootstrap', (_req, res) => {
   const settings = db.prepare('SELECT key, value FROM settings').all();
@@ -875,6 +875,102 @@ function emailAdminsNewOrder({ code, ship, total, items, pay_method }) {
   }
 }
 
+/* CUSTOMER ORDER EMAILS (2026-12-13, Huzaif — Daraz mail reference):
+   order confirmed / being processed / cancelled mails to the customer,
+   Daraz-style layout in RibhLife green-gold, real order data only,
+   cashback shown as % only (never a taka amount). Fire-and-forget:
+   a mail failure never blocks checkout or a status change. */
+const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const taka = n => '৳' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const PAY_LABEL = { cod: 'Cash on Delivery', bkash: 'bKash (delivery charge advance)', rocket: 'Rocket (delivery charge advance)' };
+function orderEmailContent(o, items, user, kind) {
+  const discount = Math.max(0, Math.round((o.subtotal + o.delivery_charge - o.total) * 100) / 100);
+  const dateStr = new Date(String(o.created_at).replace(' ', 'T') + 'Z')
+    .toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+  const head = {
+    confirmed: { subject: `Yay, your Order ${o.code} is confirmed!`, title: 'Yay, your order is confirmed!',
+      intro: `Thank you for shopping with RibhLife. We have received your Order ${o.code} on ${dateStr}. We're excited for you to receive your order and will notify you once it is on its way! You can still view or amend your order from your account.` },
+    processing: { subject: `Order Being Processed #${o.code}`, title: 'Thanks for shopping with us!',
+      intro: `We received your Order ${o.code} on ${dateStr} and you'll be paying via ${PAY_LABEL[o.pay_method] || o.pay_method}. We're getting your order ready${o.status === 'payment_verification' ? ' — your advance payment is being verified first' : ''} and will let you know once it's on the way.` },
+    cancelled: { subject: `Your cancellation request is successful — Order ${o.code}`, title: 'Item(s) from your order has been successfully cancelled',
+      intro: `We're glad to inform you that the item(s) from your Order ${o.code} has been cancelled. ${o.advance_amount > 0 ? 'If your advance payment was verified, the refund will be issued to your original payment method — our support team will contact you if anything is needed.' : 'You have not been charged for this order.'} We hope to see you shop with us again soon!` },
+  }[kind];
+  const itemRows = items.map(i => {
+    const pct = i.price > 0 ? Math.round((i.cashback_each / i.price) * 100) : 0;
+    return { name: i.name_en, qty: i.qty, price: i.price, pct };
+  });
+  const manageUrl = `${SITE_URL}/dashboard/orders/${o.code}`;
+  const text = [
+    head.title, '', `Dear ${user.full_name},`, '', head.intro, '',
+    'Delivery Details',
+    `Name: ${o.ship_name}`, `Address: ${o.ship_address} (${o.ship_area === 'dhaka' ? 'Inside Dhaka' : 'Outside Dhaka'})`,
+    `Phone: ${o.ship_phone}`, `Email: ${user.email}`, '',
+    'Package 1 — Sold by: RibhLife Store',
+    ...itemRows.map(i => `- ${i.name} — ${taka(i.price)} x ${i.qty}${i.pct ? ` (${i.pct}% Cashback)` : ''}`), '',
+    `Subtotal: ${taka(o.subtotal)}`, `Shipping fee: ${taka(o.delivery_charge)}`,
+    ...(discount > 0 ? [`Total Saving: (${taka(discount)})`] : []),
+    `Total: ${taka(o.total)}`, '',
+    `Shipping option: STANDARD`, `Paid by: ${PAY_LABEL[o.pay_method] || o.pay_method}`, '',
+    `Manage My Order: ${manageUrl}`,
+    `Need help? ${SITE_URL}/dashboard — Support: ribhlife@gmail.com (Sat–Thu, 10:00 AM – 8:00 PM)`, '',
+    'Yours sincerely, RibhLife — Shop Smart, Live Better.',
+    'This is an automatically generated email. Please do not reply to this email.',
+  ].join('\n');
+  const itemsHtml = itemRows.map(i => `<tr>
+      <td style="padding:10px 12px;border-bottom:1px solid #e5efe9;font-size:14px;color:#17352a">${escHtml(i.name)}${i.pct ? `<div style="color:#0a7a4b;font-size:12px;font-weight:600;margin-top:2px">${i.pct}% Cashback</div>` : ''}</td>
+      <td style="padding:10px 12px;border-bottom:1px solid #e5efe9;font-size:14px;color:#17352a;text-align:right;white-space:nowrap">${taka(i.price)}<div style="color:#6b7f76;font-size:12px">Quantity: ${i.qty}</div></td></tr>`).join('');
+  const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f2f7f4;font-family:Arial,Helvetica,sans-serif">
+  <div style="max-width:600px;margin:0 auto;padding:24px 16px">
+    <div style="background:#07402c;border-radius:16px 16px 0 0;padding:22px 28px">
+      <div style="color:#ffffff;font-size:24px;font-weight:800">Ribh<span style="color:#c9a24b">Life</span></div>
+      <div style="color:#cfe6da;font-size:12px;margin-top:2px">Profit in Every Step — Shop Smart, Live Better.</div>
+    </div>
+    <div style="background:#ffffff;border-radius:0 0 16px 16px;padding:28px">
+      <h1 style="margin:0 0 6px;font-size:22px;color:#07402c">${escHtml(head.title)}</h1>
+      <p style="margin:0 0 4px;font-size:15px;color:#17352a"><strong>Dear ${escHtml(user.full_name)},</strong></p>
+      <p style="margin:8px 0 20px;font-size:14px;line-height:1.6;color:#3d554a">${escHtml(head.intro)}</p>
+      <a href="${manageUrl}" style="display:inline-block;background:#07402c;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 26px;border-radius:999px">Manage My Order</a>
+      <h2 style="margin:26px 0 8px;font-size:16px;color:#07402c">Delivery Details</h2>
+      <div style="background:#f2f7f4;border:1px solid #dcebe2;border-radius:12px;padding:14px 16px;font-size:14px;line-height:1.7;color:#17352a">
+        <strong>Name:</strong> ${escHtml(o.ship_name)}<br>
+        <strong>Address:</strong> ${escHtml(o.ship_address)} (${o.ship_area === 'dhaka' ? 'Inside Dhaka' : 'Outside Dhaka'})<br>
+        <strong>Phone:</strong> ${escHtml(o.ship_phone)}<br>
+        <strong>Email:</strong> ${escHtml(user.email)}
+      </div>
+      <p style="margin:18px 0 6px;font-size:13px;color:#6b7f76"><strong style="color:#17352a">Package 1</strong> &nbsp;Sold by: RibhLife Store</p>
+      <table style="width:100%;border-collapse:collapse;border:1px solid #e5efe9;border-radius:12px;overflow:hidden">${itemsHtml}</table>
+      <table style="width:100%;border-collapse:collapse;margin-top:16px;font-size:14px;color:#17352a">
+        <tr><td style="padding:4px 0">Subtotal</td><td style="padding:4px 0;text-align:right">${taka(o.subtotal)}</td></tr>
+        <tr><td style="padding:4px 0">Shipping fee</td><td style="padding:4px 0;text-align:right">${taka(o.delivery_charge)}</td></tr>
+        ${discount > 0 ? `<tr><td style="padding:4px 0">Total Saving</td><td style="padding:4px 0;text-align:right;color:#0a7a4b">(${taka(discount)})</td></tr>` : ''}
+        <tr><td style="padding:8px 0;border-top:2px solid #07402c;font-weight:800">Total</td><td style="padding:8px 0;border-top:2px solid #07402c;text-align:right;font-weight:800">${taka(o.total)}</td></tr>
+      </table>
+      <p style="margin:14px 0 0;font-size:13px;color:#3d554a">Shipping option: <strong>STANDARD</strong><br>Paid by: <strong>${escHtml(PAY_LABEL[o.pay_method] || o.pay_method)}</strong></p>
+      <div style="margin-top:26px;background:#fdf6e3;border:1px solid #ecd9a0;border-radius:12px;padding:14px 16px;font-size:13px;color:#5c4a12">
+        <strong>NEED HELP? WE ARE HERE FOR YOU.</strong><br>
+        <a href="${SITE_URL}/dashboard" style="color:#07402c;font-weight:700">Help Center</a> &nbsp;|&nbsp; Support: ribhlife@gmail.com (Sat–Thu, 10:00 AM – 8:00 PM)
+      </div>
+      <p style="margin:22px 0 0;font-size:14px;color:#17352a">Yours sincerely,<br><strong>RibhLife</strong></p>
+      <p style="margin:18px 0 0;font-size:11px;line-height:1.5;color:#8aa398">Prices and stock availability on RibhLife are provided for information only. This is an automatically generated email — please do not reply to this email.</p>
+    </div>
+  </div></body></html>`;
+  return { subject: head.subject, text, html };
+}
+function emailCustomerOrder(orderId, kind) {
+  if (!mailer) { console.error('customer order email skipped: mailer not configured'); return Promise.resolve(false); }
+  try {
+    const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(orderId);
+    if (!o) return Promise.resolve(false);
+    const user = db.prepare('SELECT full_name, email FROM users WHERE id = ?').get(o.user_id);
+    if (!user?.email) return Promise.resolve(false);
+    const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(o.id);
+    const { subject, text, html } = orderEmailContent(o, items, user, kind);
+    return mailer.sendMail({ to: user.email, subject, text, html })
+      .then(() => true)
+      .catch(e => { console.error('customer order email failed', kind, o.code, e.message); return false; });
+  } catch (e) { console.error('customer order email error', e.message); return Promise.resolve(false); }
+}
+
 /* Saved shipping addresses — account panel + checkout (reference form). */
 function cleanAddress(body) {
   const b = body || {};
@@ -999,6 +1095,7 @@ app.post('/api/checkout', requireUser, (req, res) => {
   });
   const result = place();
   emailAdminsNewOrder({ code: result.code, ship, total, pay_method, items: resolved.map(r => ({ name: r.p.name_en, qty: r.qty, price: r.p.price })) });
+  emailCustomerOrder(result.id, status === 'confirmed' ? 'confirmed' : 'processing');
   res.json({ ok: true, order_code: result.code, status, voucher_used: voucherUsed });
 });
 
@@ -1210,9 +1307,11 @@ function createOrderFromBookRequest(r, actorUser, ship, pay_method, trx_id, pay_
       `${ship.name} ordered "${fresh.title}" — total ৳${total}.`,
       `${ship.name} “${fresh.title}” বইটি অর্ডার করেছেন — মোট ৳${total}।`,
       `/admin/orders?order=${o.lastInsertRowid}`);
-    return { code, status };
+    return { code, status, id: o.lastInsertRowid };
   });
-  return run();
+  const result = run();
+  emailCustomerOrder(result.id, result.status === 'confirmed' ? 'confirmed' : 'processing');
+  return result;
 }
 
 app.post('/api/book-requests', requireUser, (req, res) => {
@@ -1670,7 +1769,19 @@ app.post('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
   });
   run();
   audit(req.user.id, 'order.status', 'order', o.id, { from: o.status, to: status, note: admin_note || null });
+  if (o.status !== status && ['confirmed', 'processing', 'cancelled'].includes(status)) emailCustomerOrder(o.id, status);
   res.json({ ok: true });
+});
+/* Resend / test a customer order email (admin only). */
+app.post('/api/admin/orders/:id/send-email', requireAdmin, async (req, res) => {
+  const kind = ['confirmed', 'processing', 'cancelled'].includes(req.body?.kind) ? req.body.kind : null;
+  if (!kind) return res.status(400).json({ error: 'kind must be confirmed, processing or cancelled' });
+  const o = db.prepare('SELECT id, code FROM orders WHERE id=?').get(num(req.params.id));
+  if (!o) return res.status(404).json({ error: 'Not found' });
+  if (!mailer) return res.status(503).json({ error: 'Email is not configured on the server' });
+  const sent = await emailCustomerOrder(o.id, kind);
+  audit(req.user.id, 'order.send_email', 'order', o.id, { kind, sent });
+  res.status(sent ? 200 : 502).json({ ok: sent, kind, order_code: o.code });
 });
 app.post('/api/admin/orders/:id/verify-payment', requireAdmin, (req, res) => {
   const { approve } = req.body || {};
@@ -1689,6 +1800,7 @@ app.post('/api/admin/orders/:id/verify-payment', requireAdmin, (req, res) => {
   });
   run();
   audit(req.user.id, 'order.verify_payment', 'order', o.id, { approve: !!approve, trx_id: o.trx_id });
+  if (approve) emailCustomerOrder(o.id, 'confirmed');
   res.json({ ok: true });
 });
 

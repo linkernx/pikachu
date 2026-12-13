@@ -39,16 +39,16 @@ export function HomeBanner() {
   const bn = lang === 'bn';
   const slides = [
     { img: '/products/padding-jacket.jpg', to: '/collections/free-delivery', camp: bn ? 'উইন্টার সেল লাইভ' : 'WINTER SALE LIVE', t: bn ? 'প্যাডিং জ্যাকেট' : 'Padding Jacket', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#07402c 52%,#0d6b47 100%)' },
-    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/store', camp: bn ? 'স্মার্ট ওয়াচ সেল লাইভ' : 'SMART WATCH SALE LIVE', t: bn ? 'স্মার্ট ওয়াচ' : 'Smart Watch', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#07402c 0%,#0a5a3c 52%,#c9a24b 145%)' },
+    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/store', camp: bn ? 'স্মার্ট ওয়াচ সেল লাইভ' : 'SMART WATCH SALE LIVE', t: bn ? 'স্মার্ট ওয়াচ' : 'Smart Watch', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: bn ? 'লাইভ' : 'LIVE', bg: 'linear-gradient(100deg,#07402c 0%,#0a5a3c 52%,#c9a24b 145%)' },
     { img: '/products/comforter-set.jpg', to: '/category/home-kitchen', camp: bn ? 'হোম সেল লাইভ' : 'HOME SALE LIVE', t: bn ? 'কমফোর্টার সেট' : 'Comforter Set', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#0a5a3c 55%,#07402c 100%)' },
-    { img: '/products/kids-hoodie.jpg', to: '/category/kids-baby', camp: bn ? 'কিডস সেল লাইভ' : 'KIDS SALE LIVE', t: bn ? 'কিডস হুডি' : 'Kids Hoodie', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#0a5a3c 0%,#07402c 55%,#04281c 100%)' },
+    { img: '/products/kids-hoodie.jpg', to: '/category/kids-baby', camp: bn ? 'কিডস সেল লাইভ' : 'KIDS SALE LIVE', t: bn ? 'কিডস হুডি' : 'Kids Hoodie', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: bn ? 'লাইভ' : 'LIVE', bg: 'linear-gradient(100deg,#0a5a3c 0%,#07402c 55%,#04281c 100%)' },
     { img: '/products/winter-hoodie.jpg', to: '/category/winter-collection', camp: bn ? 'উইন্টার কালেকশন' : 'WINTER COLLECTION', t: bn ? 'উইন্টার হুডি' : 'Winter Hoodie', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#07402c 50%,#c9a24b 150%)' },
-    { img: '/products/lenovo-he05x-neckband.jpg', to: '/category/electronics-gadgets', camp: bn ? 'গ্যাজেট সেল লাইভ' : 'GADGET SALE LIVE', t: bn ? 'নেকব্যান্ড' : 'Neckband', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#07402c 0%,#04281c 55%,#0a7a4d 115%)' },
+    { img: '/products/lenovo-he05x-neckband.jpg', to: '/category/electronics-gadgets', camp: bn ? 'গ্যাজেট সেল লাইভ' : 'GADGET SALE LIVE', t: bn ? 'নেকব্যান্ড' : 'Neckband', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: bn ? 'লাইভ' : 'LIVE', bg: 'linear-gradient(100deg,#07402c 0%,#04281c 55%,#0a7a4d 115%)' },
     { img: '/products/ladies-hoodie.jpg', to: '/category/womens-fashion', camp: bn ? 'ফ্যাশন সেল লাইভ' : 'FASHION SALE LIVE', t: bn ? 'লেডিস হুডি' : 'Ladies Hoodie', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#0a5a3c 0%,#07402c 52%,#c9a24b 145%)' },
-    { img: '/products/laikou-sakura-sunscreen.jpg', to: '/category/beauty-personal-care', camp: bn ? 'বিউটি সেল লাইভ' : 'BEAUTY SALE LIVE', t: bn ? 'সানস্ক্রিন' : 'Sunscreen', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#04281c 0%,#07402c 55%,#0d6b47 110%)' },
-    { img: '/products/laikou-spf50-sunscreen.jpg', to: '/partner-deals', camp: bn ? 'পার্টনার ডিল লাইভ' : 'PARTNER DEALS LIVE', t: bn ? 'পার্টনার স্টোর' : 'Partner Stores', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#07402c 0%,#0d6b47 52%,#c9a24b 145%)' },
+    { img: '/products/laikou-sakura-sunscreen.jpg', to: '/category/beauty-personal-care', camp: bn ? 'বিউটি সেল লাইভ' : 'BEAUTY SALE LIVE', t: bn ? 'সানস্ক্রিন' : 'Sunscreen', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: bn ? 'লাইভ' : 'LIVE', bg: 'linear-gradient(100deg,#04281c 0%,#07402c 55%,#0d6b47 110%)' },
+    { img: '/products/laikou-spf50-sunscreen.jpg', to: '/partner-deals', camp: bn ? 'পার্টনার ডিল লাইভ' : 'PARTNER DEALS LIVE', t: bn ? 'পার্টনার স্টোর' : 'Partner Stores', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: bn ? 'লাইভ' : 'LIVE', bg: 'linear-gradient(100deg,#07402c 0%,#0d6b47 52%,#c9a24b 145%)' },
     { img: '/products/comforter-single.jpg', to: '/collections/free-delivery', camp: bn ? 'ফ্রি ডেলিভারি অফার' : 'FREE DELIVERY OFFER', t: bn ? 'সব অর্ডারে' : 'On All Orders', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#0a5a3c 55%,#07402c 105%)' },
-    { img: '/products/padding-jacket.jpg', to: '/referral', camp: bn ? 'রেফার অফার লাইভ' : 'REFER OFFER LIVE', t: bn ? 'বন্ধুকে রেফার করুন' : 'Refer a Friend', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#0a7a4d 0%,#07402c 52%,#04281c 105%)' },
+    { img: '/products/padding-jacket.jpg', to: '/referral', camp: bn ? 'রেফার অফার লাইভ' : 'REFER OFFER LIVE', t: bn ? 'বন্ধুকে রেফার করুন' : 'Refer a Friend', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: bn ? 'লাইভ' : 'LIVE', bg: 'linear-gradient(100deg,#0a7a4d 0%,#07402c 52%,#04281c 105%)' },
     { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/vouchers', camp: bn ? 'ভাউচার অফার লাইভ' : 'VOUCHER OFFER LIVE', t: bn ? 'ভাউচার সংগ্রহ করুন' : 'Collect Vouchers', big: bn ? 'অফার' : 'OFFER', big2: bn ? 'লাইভ' : 'LIVE', bg: 'linear-gradient(100deg,#07402c 0%,#0a5a3c 48%,#c9a24b 140%)' },
   ];
   const [i, setI] = useState(0);
@@ -61,7 +61,7 @@ export function HomeBanner() {
   const trust = [
     { icon: ShieldCheck, label: bn ? 'নিরাপদ পেমেন্ট' : 'Safe Payment' },
     { icon: Truck, label: bn ? 'দ্রুত ডেলিভারি' : 'Fast Delivery' },
-    { icon: null, label: bn ? 'ক্যাশব্যাক %' : 'Cashback %' },
+    { icon: null, label: bn ? 'ক্যাশব্যাক' : 'Cashback' },
   ];
   return (
     <section aria-label={bn ? 'অফার ব্যানার' : 'Offer banner'}>
@@ -126,9 +126,9 @@ export function MaroonCategories() {
   const bn = lang === 'bn';
   const cards = [
     { to: '/store', icon: Store, bg: 'linear-gradient(135deg,#04281c,#07402c 60%,#0d6b47)', t: bn ? 'সরাসরি স্টোর' : 'Direct Store',
-      d: bn ? 'সরাসরি কেনাকাটায় ক্যাশব্যাক %' : 'Cashback % on direct purchases' },
+      d: bn ? 'সরাসরি কেনাকাটায় ক্যাশব্যাক' : 'Cashback on direct purchases' },
     { to: '/partner-deals', icon: Handshake, bg: 'linear-gradient(135deg,#0a5a3c,#0a7a4d 55%,#c9a24b 150%)', t: bn ? 'পার্টনার ব্র্যান্ড' : 'Partner Brands',
-      d: bn ? 'পার্টনার স্টোরে ক্যাশব্যাক %' : 'Cashback % at partner stores' },
+      d: bn ? 'পার্টনার স্টোরে ক্যাশব্যাক' : 'Cashback at partner stores' },
     { to: '/referral', icon: Share2, bg: 'linear-gradient(135deg,#07402c,#0a5a3c 45%,#c9a24b 135%)', t: bn ? 'রেফার করে আয়' : 'Refer & Earn',
       d: bn ? 'বন্ধুদের কেনাকাটায় রিওয়ার্ড' : "Rewards on friends' spending" },
   ];
@@ -457,7 +457,7 @@ export function ReferBox() {
           <div className="relative flex justify-between">
             {[{ icon: Share2, label: bn ? 'আমন্ত্রণ পাঠান' : 'Send invite' },
               { icon: ShoppingBag, label: bn ? 'বন্ধু কিনবে' : 'Friend shops' },
-              { icon: Wallet, label: bn ? 'ক্যাশব্যাক % ওয়ালেটে' : 'Cashback % wallet' }].map((step, i) => (
+              { icon: Wallet, label: bn ? 'ক্যাশব্যাক ওয়ালেটে' : 'Cashback wallet' }].map((step, i) => (
               <motion.span key={step.label} className="flex w-1/3 flex-col items-center gap-1.5 text-center"
                 initial={{ opacity: 0, y: 18, scale: 0.6 }} whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, margin: '-40px' }}
@@ -516,7 +516,7 @@ export function EmailUpdate() {
         <div>
           <h2 className="text-[16px] font-extrabold text-slate-900">{bn ? 'RibhLife-এর আপডেট পান' : 'Stay Updated with RibhLife'}</h2>
           <p className="mt-1 text-[12.5px] text-slate-500">
-            {bn ? 'সর্বশেষ ডিল আর ক্যাশব্যাক % অফার ইনবক্সে পান।' : 'Get the latest deals and cashback % offers in your inbox.'}
+            {bn ? 'সর্বশেষ ডিল আর ক্যাশব্যাক অফার ইনবক্সে পান।' : 'Get the latest deals and cashback offers in your inbox.'}
           </p>
         </div>
         {done ? (
@@ -546,7 +546,7 @@ export function MaroonTrust() {
     { icon: Banknote, chip: 'from-[#0a7a4d] to-[#07402c]', label: bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery' },
     { icon: RotateCcw, chip: 'from-amber-400 to-amber-600', label: bn ? 'সহজ রিটার্ন' : 'Easy Returns' },
     { icon: ShieldCheck, chip: 'from-emerald-400 to-emerald-600', label: bn ? 'নিরাপদ পেমেন্ট' : 'Safe Payment' },
-    { icon: Wallet, chip: 'from-[#e0b95c] to-[#c9a24b]', label: bn ? 'ক্যাশব্যাক % ওয়ালেটে' : 'Cashback % in Wallet' },
+    { icon: Wallet, chip: 'from-[#e0b95c] to-[#c9a24b]', label: bn ? 'ক্যাশব্যাক ওয়ালেটে' : 'Cashback in Wallet' },
   ];
   return (
     <section className="container-app mt-7">

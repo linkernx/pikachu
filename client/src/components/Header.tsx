@@ -355,7 +355,7 @@ export default function Header() {
                   { to: '/category/winter-collection', icon: Snowflake, label: lang === 'bn' ? 'শীতকালীন কালেকশন (২০২৬-২৭)' : 'Winter Collection (2026-27)', gold: true },
                   { to: '/partner-deals', icon: Handshake, label: lang === 'bn' ? 'পার্টনার ডিল' : 'Partner Deals' },
                   { to: '/books', icon: BookOpen, label: lang === 'bn' ? 'বই' : 'Books' },
-                  { to: '/cashback', icon: Percent, label: lang === 'bn' ? 'ক্যাশব্যাক %' : 'Cashback %', gold: true },
+                  { to: '/cashback', icon: Percent, label: lang === 'bn' ? 'ক্যাশব্যাক' : 'Cashback', gold: true },
                   { to: '/vouchers', icon: Ticket, label: lang === 'bn' ? 'ভাউচার' : 'Vouchers' },
                   { to: '/referral', icon: Share2, label: lang === 'bn' ? 'রেফার করে আয়' : 'Refer & Earn' }
                 ].map(l => (

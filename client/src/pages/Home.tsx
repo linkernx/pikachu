@@ -274,7 +274,7 @@ function PromoTiles() {
   const { lang } = useLang();
   const tiles = [
     { to: '/store', bg: 'bg-[#e6f0e4]', icon: '👗', k: lang === 'bn' ? 'নতুন এসেছে' : 'New Arrivals', t: lang === 'bn' ? 'ফ্রেশ স্টাইল' : 'Fresh Styles Just In' },
-    { to: '/partner-deals', bg: 'bg-[#f3ead9]', icon: '🛋️', k: lang === 'bn' ? 'পার্টনার ডিল' : 'Partner Deals', t: lang === 'bn' ? 'ক্যাশব্যাক % অফার' : 'Cashback % Offers' },
+    { to: '/partner-deals', bg: 'bg-[#f3ead9]', icon: '🛋️', k: lang === 'bn' ? 'পার্টনার ডিল' : 'Partner Deals', t: lang === 'bn' ? 'ক্যাশব্যাক অফার' : 'Cashback Offers' },
     { to: '/vouchers', bg: 'bg-[#e2eef5]', icon: '⌚', k: lang === 'bn' ? 'ভাউচার' : 'Vouchers', t: lang === 'bn' ? 'আরও সাশ্রয় করুন' : 'Save Even More' },
   ];
   return (

@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  ChevronDown, Clock, Flame, Heart, LayoutGrid, LogOut, Menu, Search, ShoppingCart, TrendingUp, User, X
+  ChevronDown, Clock, Flame, Heart, LayoutGrid, LogOut, Menu, Search, ShoppingCart, TrendingUp, User, Wallet, X
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth, useCart, useWishlist } from '../lib/store';
@@ -96,15 +96,15 @@ export default function Header() {
           role="combobox" aria-expanded={searchOpen} aria-controls="search-suggestions"
           placeholder={t('nav.searchPlaceholder')}
           aria-label={t('nav.searchPlaceholder')}
-          className="h-11 w-full rounded-full border border-slate-200 bg-white pl-10 pr-20 shadow-inner text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-brand-500 focus:bg-white focus:outline-none focus:ring-2 focus:ring-brand-100"
+          className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-[#0a5a3c] focus:outline-none focus:ring-2 focus:ring-emerald-100"
         />
         {q && (
-          <button type="button" onClick={() => { setQ(''); setSugs([]); }} className="absolute right-14 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100" aria-label={t('c.close')}>
+          <button type="button" onClick={() => { setQ(''); setSugs([]); }} className="absolute right-9 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100" aria-label={t('c.close')}>
             <X size={14} />
           </button>
         )}
-        <button type="submit" className="absolute right-1 top-1/2 grid h-9 w-12 -translate-y-1/2 place-items-center rounded-full bg-[#07402c] text-[12px] font-bold text-white hover:bg-[#0a5a3c]">
-          {t('c.search')}
+        <button type="submit" aria-label={t('c.search')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 hover:text-[#0a5a3c]">
+          <Search size={16} />
         </button>
       </form>
       {searchOpen && (
@@ -181,18 +181,6 @@ export default function Header() {
 
   return (
     <>
-      <div className="bg-[#063626] text-white">
-        <div className="container-app flex items-center justify-between gap-4 py-1.5 text-[10.5px] font-semibold sm:text-[11.5px]">
-          <span className="truncate">🎁 {lang === 'bn' ? 'RibhLife-এ স্বাগতম!' : 'Welcome to RibhLife!'} <span className="hidden text-amber-200/80 sm:inline">|&nbsp; Shop Smart, Live Better ❤️</span></span>
-          <span className="hidden shrink-0 items-center gap-3 sm:flex">
-            <Link to="/dashboard/orders" className="hover:text-amber-200">{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</Link>
-            <span className="text-white/40">|</span>
-            <Link to="/help" className="hover:text-amber-200">{lang === 'bn' ? 'সাহায্য' : 'Help'}</Link>
-            <span className="text-white/40">|</span>
-            <Link to="/about" className="hover:text-amber-200">{lang === 'bn' ? 'যোগাযোগ' : 'Contact'}</Link>
-          </span>
-        </div>
-      </div>
       <header className="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
         <div className="container-app flex h-16 items-center gap-2 sm:gap-4">
           <button className="rounded-lg p-2 text-slate-600 hover:bg-slate-100 lg:hidden" onClick={() => setMobileMenu(true)} aria-label={t('nav.menu')}>
@@ -205,6 +193,10 @@ export default function Header() {
                 one compact button showing the *other* language, so the
                 header row still fits on a narrow phone. Delivery charges
                 are shown at checkout, not in the header. */}
+            <Link to={user ? '/dashboard/wallet' : '/login'}
+              className="hidden shrink-0 items-center gap-1.5 rounded-lg bg-[#eef8f1] px-2.5 py-1.5 text-[11.5px] font-extrabold text-[#0a5a3c] ring-1 ring-emerald-100 min-[420px]:flex">
+              <Wallet size={14} /> {lang === 'bn' ? 'ওয়ালেট' : 'Wallet'}
+            </Link>
             <button
               onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
               className="shrink-0 rounded-lg border border-slate-200 px-2 py-1.5 text-[11px] font-bold text-slate-600 hover:bg-slate-100"

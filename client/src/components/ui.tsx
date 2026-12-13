@@ -37,7 +37,7 @@ export function Price({ value, old, size = 'md' }: { value: number; old?: number
   const cls = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-sm' : 'text-base';
   return (
     <span className="flex flex-wrap items-baseline gap-1.5">
-      <span className={`${cls} font-extrabold text-accent-600`}>{fmt(value)}</span>
+      <span className={`${cls} font-extrabold text-slate-900`}>{fmt(value)}</span>
       {old && old > value ? <span className="font-baloo text-sm font-semibold text-slate-500 line-through decoration-1">{fmt(old)}</span> : null}
     </span>
   );
@@ -67,7 +67,7 @@ export function CashbackChip({ amount, price, pctOnly }: { amount: number; price
   const pct = price && price > 0 ? Math.round((amount / price) * 100) : null;
   const pctNum = pct === null ? '' : pct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
   if (pctOnly && pct !== null) {
-    return <span className="chip bg-[#eef6f0] text-[#0a5a3c] ring-1 ring-inset ring-amber-200">💰 {pctNum}% {t('c.cashback')}</span>;
+    return <span className="text-[11.5px] font-bold text-[#0a5a3c]">{pctNum}% {t('c.cashback')}</span>;
   }
   const pctStr = pct === null ? '' : ` (${pctNum}%)`;
   return <span className="chip bg-[#eef6f0] text-[#0a5a3c] ring-1 ring-inset ring-amber-200">💰 {fmt(amount)}{pctStr}</span>;

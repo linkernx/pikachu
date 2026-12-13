@@ -46,12 +46,12 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   };
 
   return (
-    <div className="dz-card group relative flex h-full flex-col overflow-hidden rounded-[18px] border border-emerald-900/5 bg-white shadow-[0_10px_30px_-18px_rgba(7,64,44,.35)]">
-      <Link to={`/product/${p.slug}`} className="dz-shine relative block aspect-square overflow-hidden bg-slate-50">
+    <div className="dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border border-slate-100 bg-white transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)]">
+      <Link to={`/product/${p.slug}`} className="relative block aspect-square overflow-hidden bg-slate-50">
         <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-cover"} />
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           <TypeBadge type={p.product_type} />
-          {off > 0 && <span className="chip dz-pulse w-fit rounded-full bg-[#ff6b5e] px-2 text-white">-{off}% {t('c.off')}</span>}
+          {off > 0 && <span className="chip w-fit rounded bg-[#07402c] px-1.5 text-white">-{off}%</span>}
           {out && <span className="chip w-fit bg-slate-800 text-white">{t('c.outStock')}</span>}
         </div>
         <button
@@ -83,11 +83,6 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           {p.price > 0 ? <Price value={p.price} old={p.old_price} size={compact ? 'sm' : 'md'} /> : <span className="text-[12px] font-extrabold text-[#0a5a3c]">{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
         </div>
-        {p.old_price && p.old_price > p.price && (
-          <p className="text-[10.5px] font-semibold text-[#0a5a3c]">
-            {lang === 'bn' ? 'সেভ' : 'You save'} {fmt(p.old_price - p.price)}
-          </p>
-        )}
         {isDirect ? (
           <div className="flex flex-wrap gap-1">
             {!!p.cashback && <CashbackChip amount={p.cashback} price={p.price} pctOnly />}
@@ -104,14 +99,14 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           <button
             onClick={addCart}
             disabled={out}
-            className="dz-add mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-full dz-buy py-2 text-[12px] font-bold transition disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-400"
+            className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-2 text-[12px] font-extrabold text-slate-800 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
           >
             <ShoppingCart size={13} /> {out ? t('c.outStock') : t('c.addToCart')}
           </button>
         ) : (
           <Link
             to={`/product/${p.slug}`}
-            className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-xl bg-accent-500 py-2 text-[12px] font-bold text-white transition hover:bg-accent-600"
+            className="mt-1.5 flex w-full items-center justify-center gap-1.5 rounded-lg border border-slate-200 py-2 text-[12px] font-extrabold text-slate-800 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c]"
           >
             <ExternalLink size={13} /> {t('c.shopAtPartner')}
           </Link>

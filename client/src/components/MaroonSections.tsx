@@ -1,123 +1,108 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, BookOpen, CheckCircle2, Gift, HandCoins, Headset, Heart, Home, Laptop,
-  LayoutGrid, Percent, ShieldCheck, Shirt, ShoppingBag, ShoppingCart, Sparkles, Store,
-  Truck, Trophy, UtensilsCrossed, Wallet
+  ArrowRight, Check, Copy, HandCoins, Handshake, Plus, Share2, ShoppingBag,
+  Star, Store, TrendingUp, Wallet
 } from 'lucide-react';
 import { useLang } from '../i18n';
-import { useSite } from '../lib/site';
 import { api } from '../lib/api';
+import { useAuth, useCart, useToast } from '../lib/store';
 import { ImageWithFallback } from './ui';
 import type { Product } from './ProductCard';
-import { isBookProduct } from '../pages/Books';
 
-/* Hubhuo reference homepage sections (2026-12-13).
-   Faceless rule: no girl face/hand anywhere — hero uses faceless
-   product photos + a shopping-bag composition only.
-   Cashback shown as % only, never taka. Affiliate cards use only
-   real links already live on the site. */
+/* Reference design (2026-12-13, Huzaif: "Puro design emon, ager sob bad"):
+   clean white page, dark-green hero panel, 3 feature cards, featured
+   products as horizontal cards, partner stores rail, mint refer box.
+   Own RibhLife green + gold. Cashback % only, never taka. Faceless:
+   product photos / icons only, no face/hand anywhere. Affiliate cards
+   use only real approved links; pending = "coming soon", no fake link. */
 
 const GREEN = '#07402c';
-
-const BANNERS = [
-  { src: '/banners/hero-banner.jpg', bn: 'RibhLife — স্মার্ট কেনাকাটা, ভালো জীবন, ক্যাশব্যাক %', en: 'RibhLife — Shop Smart, Live Better, Cashback %' },
-  { src: '/banners/banner-winter.jpg', bn: 'শীতের কালেকশন — হুডি, জ্যাকেট, কমফোর্টারে ক্যাশব্যাক %', en: 'Winter Collection — cashback % on hoodies, jackets & comforters' },
-  { src: '/banners/banner-gadget.jpg', bn: 'স্মার্ট গ্যাজেট — স্মার্ট ওয়াচ, নেকব্যান্ডে ক্যাশব্যাক %', en: 'Smart Gadgets — cashback % on smart watch & neckband' },
-];
+const GOLD = '#c9a24b';
 
 export function MaroonHero() {
   const { lang } = useLang();
   const bn = lang === 'bn';
-  const [idx, setIdx] = useState(0);
-  /* Auto-rotate every 4.5s. Do NOT gate on prefers-reduced-motion:
-     many phones report it (animations off / battery saver) and the
-     carousel then looked stuck on banner 1 — Huzaif explicitly wants
-     the 3 banners rotating. Timer resets on manual dot tap. */
-  useEffect(() => {
-    const t = setTimeout(() => setIdx(i => (i + 1) % BANNERS.length), 4500);
-    return () => clearTimeout(t);
-  }, [idx]);
   return (
     <section className="container-app mt-3">
-      <div className="relative overflow-hidden rounded-[22px] shadow-[0_24px_50px_-24px_rgba(7,64,44,.55)] ring-1 ring-emerald-900/10" data-banner-idx={idx}>
-        <Link to="/store" aria-label={bn ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'} className="relative block aspect-[16/9] sm:aspect-[21/9]">
-          {BANNERS.map((b, i) => (
-            <img key={b.src} src={b.src} alt={bn ? b.bn : b.en} aria-hidden={i !== idx}
-              className={`absolute inset-0 h-full w-full object-cover transition-opacity duration-700 ${i === idx ? 'z-10 opacity-100' : 'z-0 opacity-0'}`}
-              loading="eager" decoding="async" fetchPriority={i === 0 ? 'high' : 'low'} />
-          ))}
-        </Link>
-        <div className="absolute bottom-2.5 left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
-          {BANNERS.map((b, i) => (
-            <button key={b.src} type="button" aria-label={`Banner ${i + 1}`} onClick={() => setIdx(i)}
-              className={`h-2 rounded-full transition-all ${i === idx ? 'w-6 bg-[#c9a24b]' : 'w-2 bg-white/70'}`} />
+      <div className="relative overflow-hidden rounded-2xl px-5 py-6 text-white sm:px-8 sm:py-9"
+        style={{ background: 'linear-gradient(115deg,#04281c 0%,#07402c 55%,#0d6b47 100%)' }}>
+        {/* decorative chart / coins, faceless */}
+        <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-44 w-44 rounded-full bg-emerald-300/10" />
+        <div aria-hidden className="pointer-events-none absolute bottom-0 right-24 hidden items-end gap-1.5 opacity-70 sm:flex">
+          {[26, 40, 34, 56, 72].map((h, i) => (
+            <span key={i} className="w-3 rounded-t" style={{ height: h, background: i === 4 ? GOLD : 'rgba(255,255,255,.28)' }} />
           ))}
         </div>
+        <TrendingUp aria-hidden className="absolute right-6 top-6 hidden text-[#e7cf8a] sm:block" size={30} />
+        <div className="relative max-w-xl">
+          <h1 className="text-[22px] font-extrabold leading-tight tracking-tight sm:text-[32px]">
+            {bn ? <>স্মার্ট কেনাকাটা, ক্যাশব্যাক %<br />আর একসাথে এগিয়ে চলা</>
+                : <>Shop Smart, Earn Cashback %<br />&amp; Grow Together</>}
+          </h1>
+          <p className="mt-2 max-w-md text-[12.5px] leading-relaxed text-emerald-50/85 sm:text-sm">
+            {bn ? 'বাংলাদেশের ই-কমার্স, অ্যাফিলিয়েট রিওয়ার্ড আর রেফারেল প্ল্যাটফর্ম। কেনাকাটা করুন, ক্যাশব্যাক % পান।'
+                : 'E-commerce, affiliate rewards, and referral platform in Bangladesh. Shop and earn cashback %.'}
+          </p>
+          <div className="mt-4 flex flex-wrap gap-2.5">
+            <Link to="/store" className="rounded-lg px-4 py-2.5 text-[13px] font-extrabold text-[#04281c] transition hover:brightness-110 active:scale-95"
+              style={{ background: `linear-gradient(90deg,${GOLD},#e7cf8a)` }}>
+              {bn ? 'আমাদের স্টোরে কিনুন' : 'Shop Our Store'}
+            </Link>
+            <Link to="/partner-deals" className="rounded-lg bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#07402c] transition hover:bg-emerald-50 active:scale-95">
+              {bn ? 'পার্টনার ডিল' : 'Partner Deals'}
+            </Link>
+          </div>
+        </div>
+        <ShoppingBag aria-hidden className="absolute bottom-5 right-6 text-white/25" size={54} strokeWidth={1.4} />
       </div>
     </section>
   );
 }
 
-const CAT_ICONS = [Shirt, Laptop, Home, Sparkles, BookOpen, Trophy, UtensilsCrossed, Gift];
+/* 3 feature cards under the hero, like the reference */
 export function MaroonCategories() {
-  const { pick, lang } = useLang();
-  const site = useSite();
-  const cats = (site?.categories || []).slice(0, 9);
-  if (!cats.length) return null;
+  const { lang } = useLang();
+  const bn = lang === 'bn';
+  const cards = [
+    { to: '/store', icon: Store, t: bn ? 'সরাসরি স্টোর' : 'Direct Store',
+      d: bn ? 'সরাসরি কেনাকাটায় ক্যাশব্যাক % পান' : 'Earn cashback % on direct purchases' },
+    { to: '/partner-deals', icon: Handshake, t: bn ? 'পার্টনার ব্র্যান্ড' : 'Partner Brands',
+      d: bn ? 'পার্টনার স্টোরে ক্যাশব্যাক %' : 'Cashback % across partner stores' },
+    { to: '/referral', icon: Share2, t: bn ? 'রেফার করে আয়' : 'Refer & Earn',
+      d: bn ? 'বন্ধুদের কেনাকাটায় রিওয়ার্ড' : "Rewards on friends' spending" },
+  ];
   return (
     <section className="container-app mt-3">
-      {/* Daraz-style category box below the banner: one white card,
-          compact icon grid, small labels — RibhLife green/gold colours. */}
-      <div className="rounded-2xl bg-white px-2 py-3 shadow-[0_10px_28px_-18px_rgba(7,64,44,.45)] ring-1 ring-emerald-900/5">
-        <div className="grid grid-cols-5 gap-x-1 gap-y-3 sm:grid-cols-10">
-          {cats.map((c: any, i: number) => {
-            const Icon = CAT_ICONS[i % CAT_ICONS.length];
-            const gold = i % 2 === 1;
-            return (
-              <Link key={c.slug} to={`/category/${c.slug}`}
-                className="group flex flex-col items-center gap-1.5 transition active:scale-95">
-                <span className="grid h-12 w-12 place-items-center rounded-2xl transition duration-300 group-hover:-translate-y-0.5 sm:h-14 sm:w-14"
-                  style={{ background: gold ? 'linear-gradient(160deg,#fbf3d9,#f3e3b3)' : 'linear-gradient(160deg,#e7f3ea,#cfe8d8)', color: gold ? '#a9822e' : '#07402c' }}>
-                  <Icon size={24} strokeWidth={1.7} />
-                </span>
-                <span className="line-2 min-h-[22px] text-center text-[10px] font-semibold leading-tight text-slate-700">{pick(c, 'name')}</span>
-              </Link>
-            );
-          })}
-          <Link to="/products" className="group flex flex-col items-center gap-1.5 transition active:scale-95">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl text-white transition duration-300 group-hover:-translate-y-0.5 sm:h-14 sm:w-14"
-              style={{ background: 'linear-gradient(160deg,#0d6b47,#07402c)' }}>
-              <LayoutGrid size={24} strokeWidth={1.7} />
+      <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0">
+        {cards.map(c => (
+          <Link key={c.to} to={c.to}
+            className="flex w-[68%] shrink-0 items-start gap-2.5 rounded-xl border border-slate-100 bg-white p-3.5 transition hover:border-emerald-200 hover:shadow-[0_12px_28px_-18px_rgba(7,64,44,.45)] sm:w-auto">
+            <c.icon size={22} strokeWidth={1.8} className="mt-0.5 shrink-0 text-[#0a5a3c]" />
+            <span className="min-w-0">
+              <b className="block text-[13px] font-extrabold text-slate-900">{c.t}</b>
+              <span className="mt-0.5 block text-[11px] leading-snug text-slate-500">{c.d}</span>
             </span>
-            <span className="line-2 min-h-[22px] text-center text-[10px] font-semibold leading-tight text-slate-700">{lang === 'bn' ? 'সব দেখুন' : 'View All'}</span>
           </Link>
-        </div>
+        ))}
       </div>
     </section>
   );
 }
 
-function PanelHead({ dark, icon: Icon, title, sub, link, viewAll }: any) {
+function SectionTitle({ title, link, bn }: { title: string; link: string; bn: boolean }) {
   return (
-    <div className="relative flex items-center gap-2.5 overflow-hidden px-4 py-3" style={{ background: dark, borderBottom: '3px solid #c9a24b' }}>
-      <span aria-hidden className="absolute -right-6 -top-10 h-24 w-24 rounded-full border-[10px] border-white/10" />
-      <span aria-hidden className="absolute right-16 top-5 h-2 w-2 rounded-full bg-[#e7cf8a]" />
-      <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#e7cf8a] to-[#a9822e] text-[#07402c] ring-2 ring-white/70"><Icon size={19} /></span>
-      <div className="min-w-0 flex-1">
-        <h2 className="truncate text-[16px] font-extrabold leading-tight text-white sm:text-[19px]">{title}</h2>
-        <p className="truncate text-[10.5px] font-medium text-white/75">{sub}</p>
-      </div>
-      <Link to={link} className="shrink-0 rounded-full bg-[#f3ecd4] px-3 py-1.5 text-[11px] font-extrabold text-[#07402c] transition hover:bg-white active:scale-95">
-        {viewAll} →
+    <div className="mb-3 flex items-center justify-between gap-3">
+      <h2 className="text-[16px] font-extrabold tracking-tight text-slate-900 sm:text-[19px]">{title}</h2>
+      <Link to={link} className="shrink-0 text-[12px] font-bold text-[#0a5a3c] hover:underline">
+        {bn ? 'সব দেখুন' : 'See All'}
       </Link>
     </div>
   );
 }
 
 /* All opened affiliate programs. url only where a REAL approved link
-   exists; pending programs have url:null and show "coming soon" —
-   never an invented link. */
+   exists; pending programs have url:null and show "coming soon". */
 const AFF_TOP = [
   { name: 'FabriLife', logo: '/logos/fabrilife.png', pct: '5%', url: 'https://fabrilife.com/r/LINKERNX10', coupon: 'LINKERNX10' },
   { name: 'eB2b', logo: '/logos/eb2b.png', pct: null, url: 'https://eb2b.ltd/', coupon: null },
@@ -134,182 +119,145 @@ const AFF_TOP = [
 export function OurAndAffiliate({ products }: { products: Product[] }) {
   const { lang, pick } = useLang();
   const bn = lang === 'bn';
-  const [affAll, setAffAll] = useState(false);
+  const cart = useCart();
+  const { push } = useToast();
   const money = (n: number) => '৳' + Number(n).toLocaleString(bn ? 'bn-BD' : 'en-US');
-  const items = products.slice(0, 3);
-  return (
-    <section className="container-app mt-4">
-      <div className="grid gap-3 lg:grid-cols-2">
-        {/* Our Products — green panel */}
-        <div className="overflow-hidden rounded-[26px] bg-white shadow-[0_20px_44px_-22px_rgba(7,64,44,.6)] ring-1 ring-[#c9a24b]/50">
-          <PanelHead dark={`linear-gradient(90deg,${GREEN},#0d6b47)`} icon={Store}
-            title={bn ? 'আমাদের স্টোর' : 'Our Store'}
-            sub={bn ? 'RibhLife-এর প্রিমিয়াম মানের পণ্য' : 'Premium quality products from RibhLife'}
-            link="/store" viewAll={bn ? 'সব দেখুন' : 'View All'} />
-          <div className="grid grid-cols-3 gap-2 p-2.5 sm:gap-3 sm:p-3">
-            {items.map(p => {
-              const off = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
-              return (
-                <Link key={p.id} to={`/product/${p.slug}`} className="group flex flex-col overflow-hidden rounded-b-[18px] rounded-t-[40px] bg-gradient-to-b from-[#fbf3d9] to-white ring-1 ring-[#c9a24b]/50 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_-18px_rgba(7,64,44,.65)]" style={{ boxShadow: 'inset 0 0 0 3px #fff' }}>
-                  <span className="relative m-1.5 mb-0 block aspect-square overflow-hidden rounded-b-[14px] rounded-t-[34px] bg-emerald-50 ring-1 ring-[#c9a24b]/40">
-                    <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                    {off > 0 && <span className="absolute left-1.5 top-1.5 rounded-md bg-[#b8912f] px-1.5 py-0.5 text-[9.5px] font-extrabold text-white">-{off}%</span>}
-                    <Heart aria-hidden size={15} className="absolute right-1.5 top-1.5 text-[#0a5a3c]/70" />
-                  </span>
-                  <span className="flex flex-1 flex-col p-2">
-                    <span className="line-2 min-h-[30px] text-[11px] font-bold leading-snug text-[#0a2e22]">{pick(p, 'name')}</span>
-                    <span className="mt-1 flex flex-wrap items-baseline gap-x-1.5">
-                      <b className="text-[13px] font-black text-[#0a5a3c]">{money(p.price)}</b>
-                      {p.old_price && p.old_price > p.price && <s className="text-[10px] font-semibold text-slate-400">{money(p.old_price)}</s>}
-                    </span>
-                    <span className="mt-auto pt-2">
-                      <span className="flex items-center justify-center gap-1 rounded-full py-1.5 text-[10.5px] font-extrabold text-white ring-1 ring-[#c9a24b]/60" style={{ background: `linear-gradient(90deg,${GREEN},#0d6b47)` }}>
-                        <ShoppingCart size={12} /> {bn ? 'কার্টে যোগ করুন' : 'Add to Cart'}
-                      </span>
-                    </span>
-                  </span>
-                </Link>
-              );
-            })}
-            {!items.length && <p className="col-span-3 py-8 text-center text-[12px] font-semibold text-slate-400">{bn ? 'লোড হচ্ছে…' : 'Loading…'}</p>}
-          </div>
-        </div>
+  const items = products.slice(0, 4);
 
-        {/* Affiliate Deals — deep green panel like reference */}
-        <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_18px_40px_-22px_rgba(2,44,34,.55)] ring-1 ring-emerald-900/10">
-          <PanelHead dark="linear-gradient(90deg,#07402c,#a9822e)" icon={Percent}
-            title={bn ? 'অ্যাফিলিয়েট ডিল' : 'Affiliate Deals'}
-            sub={bn ? 'পার্টনার স্টোরের সেরা ডিল ও ক্যাশব্যাক %' : 'Best deals from partner stores & cashback %'}
-            link="/partner-deals" viewAll={bn ? 'সব দেখুন' : 'View All'} />
-          <div className="grid grid-cols-4 gap-1.5 p-2 sm:gap-2 sm:p-2.5">
-            {(affAll ? AFF_TOP : AFF_TOP.slice(0, 4)).map(b => (
-              <div key={b.name} className="flex flex-col items-center rounded-xl bg-[#f7f3e3] p-1.5 text-center ring-1 ring-amber-100 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-16px_rgba(169,130,46,.55)]">
-                <span className="grid h-7 w-full place-items-center overflow-hidden rounded-lg bg-white p-1 ring-1 ring-emerald-50">
-                  <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full w-auto max-w-full object-contain" />
-                </span>
-                <b className="mt-1 w-full truncate text-[10px] font-black leading-tight text-[#07402c]">{b.name}</b>
-                <span className="mt-0.5 text-[11px] font-black leading-none text-[#065f46] sm:text-[13px]">
-                  {b.pct ? `${bn ? 'সর্বোচ্চ' : 'Up to'} ${b.pct}` : (bn ? 'নিজের দামে' : 'Your Price')}
-                </span>
-                <span className="mt-0.5 text-[8.5px] font-semibold leading-none text-slate-500">{b.pct ? (bn ? 'ক্যাশব্যাক %' : 'Cashback %') : (bn ? 'লাভ আপনার' : 'Profit is yours')}</span>
-                {b.coupon && <span className="mt-1 rounded-full border border-dashed border-emerald-300 bg-white px-1.5 py-px text-[8px] font-extrabold tracking-wide text-emerald-700">{b.coupon}</span>}
-                {b.url ? (
-                <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
-                  className="mt-auto w-full rounded-md bg-[#a9822e] px-1 py-1 text-[9px] font-extrabold leading-tight text-white transition hover:bg-[#07402c] active:scale-95 [margin-top:auto]">
-                  <span className="block pt-0.5">{bn ? 'কিনুন' : 'Shop'} ↗</span>
-                </a>
-                ) : (
-                <span className="mt-auto w-full rounded-md bg-slate-100 px-1 py-1 text-[9px] font-extrabold leading-tight text-slate-400 ring-1 ring-slate-200 [margin-top:auto]">
-                  <span className="block pt-0.5">{bn ? 'শীঘ্রই আসছে' : 'Coming soon'}</span>
-                </span>
-                )}
+  const add = (p: Product) => {
+    cart.add({
+      productId: p.id, slug: p.slug, name_en: p.name_en, name_bn: p.name_bn,
+      price: p.price, image: p.images?.[0] || '', stock: p.stock || 0,
+      cashback: p.cashback || 0,
+      variant: Object.fromEntries((p.variants || []).map(v => [v.name, v.options[0]])),
+    });
+    push(bn ? 'কার্টে যোগ হয়েছে' : 'Added to cart');
+  };
+
+  return (
+    <>
+      {/* Featured products — horizontal cards like the reference */}
+      <section className="container-app mt-6">
+        <SectionTitle bn={bn} link="/store"
+          title={bn ? 'আমাদের স্টোরের সেরা পণ্য' : 'Featured Products from Our Store'} />
+        <div className="grid grid-cols-1 gap-2.5 min-[480px]:grid-cols-2 lg:grid-cols-4">
+          {items.map(p => {
+            const pct = p.cashback && p.price > 0 ? Math.round((p.cashback / p.price) * 100) : 0;
+            return (
+              <div key={p.id} className="flex gap-3 rounded-xl border border-slate-100 bg-white p-3 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)]">
+                <Link to={`/product/${p.slug}`} className="block h-[76px] w-[76px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
+                  <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover" />
+                </Link>
+                <div className="flex min-w-0 flex-1 flex-col">
+                  <Link to={`/product/${p.slug}`} className="line-2 text-[13px] font-bold leading-snug text-slate-900 hover:text-[#0a5a3c]">
+                    {pick(p, 'name')}
+                  </Link>
+                  <b className="mt-0.5 text-[14px] font-extrabold text-slate-900">{money(p.price)}</b>
+                  {pct > 0 && (
+                    <span className="text-[11px] font-bold text-[#0a5a3c]">
+                      {bn ? `${pct}% ক্যাশব্যাক পান` : `Earn ${pct}% Cashback`}
+                    </span>
+                  )}
+                  <span className="mt-auto flex items-center justify-between pt-1.5">
+                    {(p.sold ?? 0) > 0
+                      ? <span className="flex items-center gap-1 text-[11px] font-bold text-slate-600">
+                          <Star size={12} className="fill-[#c9a24b] text-[#c9a24b]" />{p.rating?.toFixed(1)}
+                        </span>
+                      : <span />}
+                    <button type="button" onClick={() => add(p)}
+                      className="flex items-center gap-0.5 rounded-md border border-slate-200 px-2.5 py-1 text-[11.5px] font-extrabold text-slate-700 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95">
+                      <Plus size={12} /> {bn ? 'যোগ' : 'Add'}
+                    </button>
+                  </span>
+                </div>
               </div>
-            ))}
-          </div>
-          <button type="button" onClick={() => setAffAll(v => !v)}
-            className="mx-auto mb-2.5 flex items-center gap-1 rounded-full bg-[#07402c] px-4 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-[#0d6b47] active:scale-95">
-            {affAll ? (bn ? 'কম দেখুন ↑' : 'See Less ↑') : (bn ? 'আরও দেখুন ↓' : 'See More ↓')}
-          </button>
+            );
+          })}
+          {!items.length && <p className="col-span-full py-8 text-center text-[12px] font-semibold text-slate-400">{bn ? 'লোড হচ্ছে…' : 'Loading…'}</p>}
         </div>
-      </div>
-    </section>
+      </section>
+
+      {/* Top affiliate & partner stores — rail like the reference */}
+      <section className="container-app mt-7">
+        <SectionTitle bn={bn} link="/partner-deals"
+          title={bn ? 'সেরা অ্যাফিলিয়েট ও পার্টনার স্টোর' : 'Top Affiliate & Partner Stores'} />
+        <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-5">
+          {AFF_TOP.map(b => (
+            <div key={b.name} className="flex w-[62%] shrink-0 flex-col rounded-xl border border-slate-100 bg-white p-3.5 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)] sm:w-auto">
+              <span className="flex h-9 items-center">
+                <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-9 w-auto max-w-[110px] object-contain" />
+              </span>
+              <b className="mt-2 truncate text-[13.5px] font-extrabold text-slate-900">{b.name}</b>
+              <span className="mt-0.5 text-[11.5px] font-bold text-[#0a5a3c]">
+                {b.pct ? (bn ? `সর্বোচ্চ ${b.pct} ক্যাশব্যাক` : `Up to ${b.pct} Cashback`)
+                       : (bn ? 'নিজের দামে কিনুন' : 'Shop at your price')}
+              </span>
+              {b.coupon && (
+                <span className="mt-1.5 w-fit rounded border border-dashed border-emerald-300 bg-emerald-50 px-1.5 py-px text-[10px] font-extrabold tracking-wide text-[#0a5a3c]">{b.coupon}</span>
+              )}
+              <span className="min-h-3 flex-1" />
+              {b.url ? (
+                <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
+                  className="block rounded-lg border border-slate-200 py-2 text-center text-[12px] font-extrabold text-slate-800 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95">
+                  {bn ? 'কিনুন ও আয় করুন' : 'Shop & Earn'}
+                </a>
+              ) : (
+                <span className="block rounded-lg bg-slate-50 py-2 text-center text-[12px] font-extrabold text-slate-400 ring-1 ring-slate-100">
+                  {bn ? 'শীঘ্রই আসছে' : 'Coming soon'}
+                </span>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+    </>
   );
 }
 
-export function CashbackBanner({ max = 16 }: { max?: number }) {
+/* Mint refer box like the reference — real referral link when signed in,
+   no invented earnings amount, cashback/referral shown without taka. */
+export function ReferBox() {
   const { lang } = useLang();
   const bn = lang === 'bn';
-  const pct = bn ? String(max).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[Number(d)]) : String(max);
-  const checks = bn
-    ? ['কিনুন ও ক্যাশব্যাক নিন', 'রিওয়ার্ড ট্র্যাক করুন', 'সহজে তুলুন']
-    : ['Shop & Earn Cashback', 'Track Your Rewards', 'Withdraw Easily'];
+  const { user } = useAuth();
+  const [copied, setCopied] = useState(false);
+  const code = (user as any)?.referral_code || (user as any)?.id;
+  const link = code ? `ribhlife.com/ref/${code}` : 'ribhlife.com/referral';
+  const copy = async () => {
+    try { await navigator.clipboard.writeText(`https://${link}`); } catch { /* ignore */ }
+    setCopied(true); setTimeout(() => setCopied(false), 1600);
+  };
   return (
-      <div className="relative flex h-full flex-wrap items-center gap-x-5 gap-y-3 overflow-hidden rounded-[20px] px-5 py-5 shadow-[0_18px_40px_-22px_rgba(2,44,34,.6)] ring-1 ring-emerald-900/20 sm:px-6"
-        style={{ background: 'linear-gradient(120deg,#04352a,#065f46 60%,#0a7a4b)' }}>
-        <span className="relative grid h-16 w-16 shrink-0 place-items-center rounded-2xl text-white shadow-[0_16px_30px_-14px_rgba(7,64,44,.8)]" style={{ background: `linear-gradient(140deg,#0d6b47,${GREEN})` }}>
-          <Wallet size={30} strokeWidth={1.8} />
-          <span className="absolute -bottom-2 -right-2 grid h-7 w-7 place-items-center rounded-full bg-[#b8912f] text-[13px] font-black text-white ring-2 ring-white">%</span>
-          <span aria-hidden className="absolute -left-2 -top-2 text-[16px]">🪙</span>
-        </span>
-        <div className="min-w-[180px] flex-1">
-          <h2 className="text-[22px] font-black leading-tight tracking-tight text-white sm:text-[28px]">
-            {bn ? <>প্রতিটি যোগ্য অর্ডারে<br />ক্যাশব্যাক % নিন!</> : <>Get Cashback %<br />on Every Eligible Order!</>}
-          </h2>
-          <p className="mt-1 text-[11.5px] font-bold text-amber-300">{bn ? `সর্বোচ্চ ${pct}% পর্যন্ত ক্যাশব্যাক` : `Up to ${pct}% cashback`}</p>
+    <section className="container-app mt-7">
+      <div className="rounded-2xl border border-emerald-100 bg-[#eef8f1] p-4 sm:p-5">
+        <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900 sm:text-[17px]">
+          <Wallet size={19} className="text-[#0a5a3c]" />
+          {bn ? 'রেফার করে ক্যাশব্যাক আয় করুন' : 'Refer & Earn Cashback'}
+        </h2>
+        <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-100 bg-white px-3 py-2.5">
+          <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-slate-600">
+            {bn ? 'আপনার রেফারেল লিংক:' : 'Your Referral Link:'} <b className="text-slate-800">{link}</b>
+          </span>
+          <button type="button" onClick={copy}
+            className="flex shrink-0 items-center gap-1 rounded-md border border-slate-200 px-2.5 py-1.5 text-[11.5px] font-extrabold text-slate-700 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95">
+            {copied ? <Check size={13} /> : <Copy size={13} />} {copied ? (bn ? 'কপি হয়েছে' : 'Copied') : (bn ? 'কপি' : 'Copy')}
+          </button>
         </div>
-        <Link to="/cashback" className="inline-flex shrink-0 items-center gap-2 rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 px-5 py-2.5 text-[12.5px] font-extrabold text-[#04352a] shadow transition hover:brightness-110 active:scale-95">
-          {bn ? 'আরও জানুন' : 'Learn More'} <ArrowRight size={14} />
-        </Link>
-        <ul className="shrink-0 space-y-1.5 border-l border-white/15 pl-5">
-          {checks.map(c => (
-            <li key={c} className="flex items-center gap-1.5 text-[11.5px] font-bold text-emerald-50">
-              <CheckCircle2 size={15} className="shrink-0 text-amber-300" /> {c}
-            </li>
-          ))}
-        </ul>
-        <span className="absolute right-4 top-4 grid h-16 w-16 place-items-center rounded-full bg-[#fff3d6] text-center shadow-lg ring-4 ring-white/25">
-          <span><span className="block text-[9px] font-extrabold leading-none text-[#3d5a4c]">{bn ? 'সর্বোচ্চ' : 'Up to'}</span>
-          <span className="block text-[19px] font-black leading-tight text-[#0a5a3c]">{pct}%</span></span>
-        </span>
-      </div>
-  );
-}
-
-export function BooksCashback({ max = 16 }: { max?: number }) {
-  const { lang, pick } = useLang();
-  const bn = lang === 'bn';
-  const [books, setBooks] = useState<Product[]>([]);
-  useEffect(() => {
-    api.get('/api/products?category=books&limit=10')
-      .then(d => setBooks(((d.products || d || []) as Product[]).slice(0, 5)))
-      .catch(() => setBooks([]));
-  }, []);
-  return (
-    <section className="container-app mt-4">
-      <div className="grid gap-3 lg:grid-cols-[1.35fr_1fr]">
-        <div className="overflow-hidden rounded-[26px] bg-white shadow-[0_20px_44px_-22px_rgba(7,64,44,.6)] ring-1 ring-[#c9a24b]/50">
-          <PanelHead dark={`linear-gradient(90deg,${GREEN},#0d6b47)`} icon={BookOpen}
-            title={bn ? 'বইয়ের বিভাগ' : 'Books Section'}
-            sub={bn ? 'পড়ুন। শিখুন। বড় হোন।' : 'Read. Learn. Grow.'}
-            link="/books" viewAll={bn ? 'সব দেখুন' : 'View All'} />
-          <div className="flex gap-3 overflow-x-auto p-3">
-            {(books.length ? books : []).map(p => (
-              <Link key={p.id} to={`/product/${p.slug}`} className="group w-[104px] shrink-0 sm:w-[128px]">
-                <span className="block aspect-[3/4] overflow-hidden rounded-lg bg-emerald-50 ring-1 ring-amber-100">
-                  <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-                </span>
-                <span className="line-2 mt-1.5 block text-[10px] font-bold leading-tight text-[#0a2e22]">{pick(p, 'name')}</span>
-              </Link>
-            ))}
-            {books.length > 0 && (
-              <Link to="/books" className="flex w-[104px] shrink-0 flex-col items-center justify-center gap-2 rounded-lg bg-[#eef6f0] px-2 text-center ring-1 ring-amber-100 transition hover:bg-[#e6f0e4] sm:w-[128px]">
-                <BookOpen size={26} className="text-[#0a5a3c]" />
-                <span className="text-[11px] font-extrabold leading-tight text-[#0a5a3c]">{bn ? 'সব বই দেখুন' : 'Browse all books'} →</span>
-              </Link>
-            )}
-            {!books.length && (
-              <Link to="/books" className="flex flex-1 items-center justify-center gap-2 py-8 text-[13px] font-extrabold text-[#0a5a3c]">
-                <BookOpen size={18} /> {bn ? 'সব বই দেখুন' : 'Browse all books'} →
-              </Link>
-            )}
-          </div>
+        <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+          <p className="text-[12.5px] font-bold text-slate-700">
+            {bn ? 'বন্ধুরা কিনলেই রিওয়ার্ড আপনার ওয়ালেটে' : 'Rewards land in your wallet when friends shop'}
+          </p>
+          <Link to="/dashboard/wallet"
+            className="rounded-lg border border-emerald-200 bg-white px-3 py-2 text-[12px] font-extrabold text-slate-800 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c]">
+            {bn ? 'বিকাশে তুলুন' : 'Withdraw via bKash'}
+          </Link>
         </div>
-
-        <CashbackBanner max={max} />
       </div>
     </section>
   );
 }
 
 export function EmailUpdate() {
-  return (
-    <section className="container-app mt-4">
-      <StayUpdated />
-    </section>
-  );
-}
-
-function StayUpdated() {
   const { lang } = useLang();
   const bn = lang === 'bn';
   const [email, setEmail] = useState('');
@@ -320,50 +268,47 @@ function StayUpdated() {
     setDone(true);
   };
   return (
-    <div className="relative overflow-hidden rounded-[20px] px-6 py-6 shadow-[0_18px_40px_-22px_rgba(7,64,44,.6)] ring-1 ring-emerald-900/20"
-      style={{ background: 'linear-gradient(120deg,#04281c,#07402c 60%,#0a5a3c)' }}>
-      <h2 className="flex items-center gap-2 text-[19px] font-black text-white">✈️ {bn ? 'RibhLife-এর আপডেট পান' : 'Stay Updated with RibhLife'}</h2>
-      <p className="mt-1 max-w-sm text-[12px] font-medium leading-relaxed text-amber-100/85">
-        {bn ? 'সর্বশেষ ডিল, ক্যাশব্যাক অফার আর কেনাকাটার টিপস ইনবক্সে পান।' : 'Get the latest deals, cashback offers and shopping tips in your inbox.'}
-      </p>
-      {done ? (
-        <p className="mt-4 rounded-full bg-white px-4 py-2.5 text-[12.5px] font-extrabold text-[#0a5a3c]">✓ {bn ? 'সাবস্ক্রাইব হয়েছে!' : 'Subscribed!'}</p>
-      ) : (
-        <form onSubmit={submit} className="mt-4 flex max-w-md overflow-hidden rounded-full bg-white p-1 shadow">
-          <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
-            placeholder={bn ? 'ইমেইল ঠিকানা দিন' : 'Enter your email address'} aria-label="Email"
-            className="min-w-0 flex-1 bg-transparent px-4 text-[12.5px] font-medium text-slate-700 outline-none placeholder:text-slate-400" />
-          <button className="shrink-0 rounded-full px-5 py-2.5 text-[12.5px] font-extrabold text-white transition hover:brightness-125 active:scale-95"
-            style={{ background: 'linear-gradient(90deg,#07402c,#0d6b47)' }}>
-            {bn ? 'সাবস্ক্রাইব' : 'Subscribe'} →
-          </button>
-        </form>
-      )}
-    </div>
+    <section className="container-app mt-7">
+      <div className="rounded-2xl border border-slate-100 bg-white p-5 sm:flex sm:items-center sm:justify-between sm:gap-6">
+        <div>
+          <h2 className="text-[16px] font-extrabold text-slate-900">{bn ? 'RibhLife-এর আপডেট পান' : 'Stay Updated with RibhLife'}</h2>
+          <p className="mt-1 text-[12.5px] text-slate-500">
+            {bn ? 'সর্বশেষ ডিল আর ক্যাশব্যাক % অফার ইনবক্সে পান।' : 'Get the latest deals and cashback % offers in your inbox.'}
+          </p>
+        </div>
+        {done ? (
+          <p className="mt-3 rounded-lg bg-emerald-50 px-4 py-2.5 text-[12.5px] font-extrabold text-[#0a5a3c] sm:mt-0">✓ {bn ? 'সাবস্ক্রাইব হয়েছে!' : 'Subscribed!'}</p>
+        ) : (
+          <form onSubmit={submit} className="mt-3 flex w-full max-w-md gap-2 sm:mt-0">
+            <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
+              placeholder={bn ? 'ইমেইল ঠিকানা দিন' : 'Enter your email address'} aria-label="Email"
+              className="min-w-0 flex-1 rounded-lg border border-slate-200 px-3.5 py-2.5 text-[13px] outline-none placeholder:text-slate-400 focus:border-[#0a5a3c]" />
+            <button className="flex shrink-0 items-center gap-1 rounded-lg px-4 py-2.5 text-[13px] font-extrabold text-white transition hover:brightness-125 active:scale-95"
+              style={{ background: GREEN }}>
+              {bn ? 'সাবস্ক্রাইব' : 'Subscribe'} <ArrowRight size={14} />
+            </button>
+          </form>
+        )}
+      </div>
+    </section>
   );
 }
 
 export function MaroonTrust() {
   const { lang } = useLang();
   const bn = lang === 'bn';
-  const items = [
-    { icon: ShieldCheck, en: '100% Secure & Trusted', bn: '১০০% নিরাপদ ও বিশ্বস্ত' },
-    { icon: Truck, en: 'Fast & Reliable Delivery', bn: 'দ্রুত ও নির্ভরযোগ্য ডেলিভারি' },
-    { icon: Headset, en: 'Dedicated Support', bn: 'নিবেদিত সাপোর্ট' },
-    { icon: Heart, en: 'A Better Shopping Experience', bn: 'ভালো কেনাকাটার অভিজ্ঞতা' },
-    { icon: Gift, en: 'Exclusive Offers & Rewards', bn: 'এক্সক্লুসিভ অফার ও রিওয়ার্ড' },
-  ];
+  const items = bn
+    ? ['ক্যাশ অন ডেলিভারি', 'সহজ রিটার্ন', 'নিরাপদ পেমেন্ট', 'ক্যাশব্যাক % ওয়ালেটে']
+    : ['Cash on Delivery', 'Easy Returns', 'Safe Payment', 'Cashback % in Wallet'];
   return (
-    <section className="container-app mt-4">
-      <div className="grid grid-cols-2 divide-amber-100 rounded-[18px] bg-white py-3 shadow-[0_14px_32px_-20px_rgba(7,64,44,.5)] ring-1 ring-emerald-900/5 sm:grid-cols-5 sm:divide-x">
-        {items.map(it => (
-          <span key={it.en} className="flex items-center justify-center gap-2 px-2 py-1.5 text-center">
-            <it.icon size={22} strokeWidth={1.8} className="shrink-0 text-[#0a5a3c]" />
-            <span className="text-left text-[10.5px] font-bold leading-tight text-[#3d5a4c]">{bn ? it.bn : it.en}</span>
+    <section className="container-app mt-7">
+      <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-100 bg-white p-4 sm:grid-cols-4">
+        {items.map(label => (
+          <span key={label} className="flex items-center gap-2 text-[12px] font-bold text-slate-700">
+            <HandCoins size={17} className="shrink-0 text-[#a9822e]" /> {label}
           </span>
         ))}
       </div>
     </section>
   );
 }
-

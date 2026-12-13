@@ -1177,6 +1177,47 @@ app.get('/api/orders/:code', requireUser, (req, res) => {
   res.json(o);
 });
 
+
+/* Customer cancels their own order (before it ships). Restores stock,
+   cancels/reverses pending cashback, syncs book requests, notifies
+   admins and emails the customer the cancellation mail. */
+const CUSTOMER_CANCELLABLE = ['pending_payment', 'payment_verification', 'confirmed', 'processing'];
+app.post('/api/orders/:code/cancel', requireUser, (req, res) => {
+  const o = db.prepare('SELECT * FROM orders WHERE code = ? AND user_id = ?').get(req.params.code, req.user.id);
+  if (!o) return res.status(404).json({ error: 'Order not found' });
+  if (!CUSTOMER_CANCELLABLE.includes(o.status))
+    return res.status(400).json({ error: 'This order can no longer be cancelled online. Please contact support.' });
+  const reason = String(req.body?.reason || '').trim().slice(0, 300);
+  let done = false;
+  const run = db.transaction(() => {
+    const fresh = db.prepare('SELECT * FROM orders WHERE id = ?').get(o.id);
+    if (!CUSTOMER_CANCELLABLE.includes(fresh.status)) return;
+    const note = `Customer cancelled${reason ? ': ' + reason : ''}`;
+    db.prepare(`UPDATE orders SET status='cancelled',
+      admin_note=CASE WHEN admin_note IS NULL OR admin_note='' THEN ? ELSE admin_note || ' | ' || ? END,
+      updated_at=datetime('now') WHERE id=?`).run(note, note, o.id);
+    const items = db.prepare('SELECT * FROM order_items WHERE order_id=?').all(o.id);
+    for (const it of items) db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(it.qty, it.product_id);
+    const pend = db.prepare("SELECT status FROM wallet_transactions WHERE source_type='direct' AND source_id=? AND user_id=?").get(o.id, o.user_id);
+    if (pend) walletSetStatus('direct', o.id, o.user_id, pend.status === 'confirmed' ? 'reversed' : 'cancelled');
+    const br = db.prepare('SELECT id, status FROM book_requests WHERE order_id = ?').get(o.id);
+    if (br && br.status === 'ordered') {
+      db.prepare("UPDATE book_requests SET status='confirmed', updated_at=datetime('now') WHERE id=?").run(br.id);
+      bookRequestEvent(br.id, req.user.id, 'customer', 'ordered', 'confirmed', `Order ${o.code} cancelled by customer — can order again`);
+    }
+    done = true;
+  });
+  run();
+  if (!done) return res.status(400).json({ error: 'This order can no longer be cancelled online. Please contact support.' });
+  notify(o.user_id, 'Order cancelled', 'অর্ডার বাতিল', `Order ${o.code} has been cancelled. Cashback for this order is not payable.`, `অর্ডার ${o.code} বাতিল হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।`, `/dashboard/orders/${o.code}`);
+  notifyAdmins(`Order cancelled by customer ${o.code}`, `কাস্টমার অর্ডার বাতিল করেছেন ${o.code}`,
+    `Customer cancelled order ${o.code}${reason ? ' — ' + reason : ''}. Stock restored.`,
+    `কাস্টমার অর্ডার ${o.code} বাতিল করেছেন${reason ? ' — ' + reason : ''}। স্টক ফেরত গেছে।`, '/admin/orders');
+  audit(req.user.id, 'order.cancel.customer', 'order', o.id, { from: o.status, reason: reason || null });
+  emailCustomerOrder(o.id, 'cancelled');
+  res.json({ ok: true, status: 'cancelled', advance_amount: o.advance_amount || 0 });
+});
+
 /* ================================================================== */
 /* CUSTOMER — WALLET / REFERRAL / WITHDRAWALS                          */
 /* ================================================================== */

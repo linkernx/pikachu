@@ -1,11 +1,13 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, CreditCard, MapPin, Truck } from 'lucide-react';
+import { ArrowLeft, Clock, CreditCard, MapPin, Truck, XCircle } from 'lucide-react';
 import { api, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { ImageWithFallback, Spinner, StatusChip } from '../../components/ui';
 import CashbackTracker from '../../components/CashbackTracker';
 import { useSite } from '../../lib/site';
+import { useConfirm } from '../../components/ConfirmDialog';
+import { useToast } from '../../lib/store';
 
 const STEPS = ['payment_verification', 'confirmed', 'processing', 'shipped', 'delivered'];
 
@@ -15,14 +17,37 @@ export default function OrderDetail() {
   const site = useSite();
   const [o, setO] = useState<any | null>(null);
   const [err, setErr] = useState(false);
+  const [reason, setReason] = useState('');
+  const [cancelling, setCancelling] = useState(false);
+  const confirm = useConfirm();
+  const { push } = useToast();
+  const load = () => api.get(`/api/orders/${code}`).then(setO).catch(() => setErr(true));
 
-  useEffect(() => { api.get(`/api/orders/${code}`).then(setO).catch(() => setErr(true)); }, [code]);
+  useEffect(() => { load(); }, [code]); // eslint-disable-line
 
   if (err) return <div className="py-16 text-center text-sm font-semibold text-slate-500">{t('c.notFound')} · <Link to="/dashboard/orders" className="link">{t('dash.orders')}</Link></div>;
   if (!o) return <Spinner />;
 
   const stepIdx = o.status === 'delivered' ? 4 : o.status === 'returned' || o.status === 'cancelled' ? -1 : Math.max(0, STEPS.indexOf(o.status === 'pending_payment' ? 'payment_verification' : o.status));
   const returnDays = site?.settings.return_period_days ?? 7;
+  const cancellable = ['pending_payment', 'payment_verification', 'confirmed', 'processing'].includes(o.status);
+  const cancelOrder = async () => {
+    const ok = await confirm({
+      title: lang === 'bn' ? 'অর্ডার বাতিল করবেন?' : 'Cancel this order?',
+      message: lang === 'bn' ? 'বাতিল হলে এই অর্ডারের ক্যাশব্যাক পাওয়া যাবে না।' : 'Cashback for this order will not be payable after cancellation.',
+      confirmLabel: lang === 'bn' ? 'হ্যাঁ, বাতিল করুন' : 'Yes, cancel order',
+      cancelLabel: lang === 'bn' ? 'না' : 'No',
+    });
+    if (!ok) return;
+    setCancelling(true);
+    try {
+      await api.post(`/api/orders/${code}/cancel`, { reason: reason.trim() });
+      push(lang === 'bn' ? 'অর্ডার বাতিল হয়েছে' : 'Order cancelled');
+      await load();
+    } catch (e: any) {
+      push(e?.data?.error || e?.message || (lang === 'bn' ? 'বাতিল করা যায়নি' : 'Could not cancel'), 'error');
+    } finally { setCancelling(false); }
+  };
 
   return (
     <div className="space-y-4">
@@ -157,6 +182,25 @@ export default function OrderDetail() {
               </div>
             ))}
           </section>
+
+          {cancellable && (
+            <section className="rounded-2xl border border-amber-200 bg-gradient-to-b from-white to-amber-50/70 p-4 shadow-card">
+              <h2 className="mb-1 flex items-center gap-1.5 text-[13px] font-extrabold text-slate-900">
+                <XCircle size={15} className="text-[#a9822e]" /> {lang === 'bn' ? 'অর্ডার বাতিল' : 'Cancel Order'}
+              </h2>
+              <p className="text-[11.5px] text-slate-500">
+                {lang === 'bn' ? 'পণ্য পাঠানোর আগ পর্যন্ত বাতিল করা যাবে।' : 'You can cancel until the order is shipped.'}
+                {(o.advance_amount || 0) > 0 ? (lang === 'bn' ? ' অ্যাডভান্স দিয়ে থাকলে সাপোর্ট রিফান্ডের জন্য যোগাযোগ করবে।' : ' If you paid an advance, support will contact you about the refund.') : ''}
+              </p>
+              <input value={reason} onChange={e => setReason(e.target.value)} maxLength={300}
+                placeholder={lang === 'bn' ? 'বাতিলের কারণ (ঐচ্ছিক)' : 'Reason for cancelling (optional)'}
+                className="mt-2.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#c9a24b]" />
+              <button type="button" onClick={cancelOrder} disabled={cancelling}
+                className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#e0b95c] to-[#c9a24b] py-2 text-[12.5px] font-extrabold text-[#07402c] shadow-md shadow-amber-600/25 transition hover:brightness-110 active:scale-95 disabled:opacity-60">
+                <XCircle size={14} /> {cancelling ? (lang === 'bn' ? 'বাতিল হচ্ছে…' : 'Cancelling…') : (lang === 'bn' ? 'অর্ডার বাতিল করুন' : 'Cancel Order')}
+              </button>
+            </section>
+          )}
 
           {o.admin_note && (
             <section className="rounded-2xl border border-amber-100 bg-amber-50/60 p-4 text-[12px] text-amber-800">

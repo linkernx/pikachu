@@ -1,10 +1,12 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Package } from 'lucide-react';
+import { Package, XCircle } from 'lucide-react';
 import { api, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { EmptyState, Spinner, StatusChip } from '../../components/ui';
 import CashbackTracker from '../../components/CashbackTracker';
+import { useConfirm } from '../../components/ConfirmDialog';
+import { useToast } from '../../lib/store';
 
 export default function Orders() {
   const { t, lang, fmt } = useLang();
@@ -12,7 +14,27 @@ export default function Orders() {
   const [params] = useSearchParams();
   const [filter, setFilter] = useState(params.get('filter') || 'all');
 
-  useEffect(() => { api.get('/api/orders').then(setOrders).catch(() => setOrders([])); }, []);
+  const confirm = useConfirm();
+  const { push } = useToast();
+  const load = () => api.get('/api/orders').then(setOrders).catch(() => setOrders([]));
+  useEffect(() => { load(); }, []); // eslint-disable-line
+  const cancelOrder = async (e: React.MouseEvent, o: any) => {
+    e.preventDefault(); e.stopPropagation();
+    const ok = await confirm({
+      title: lang === 'bn' ? 'অর্ডার বাতিল করবেন?' : 'Cancel this order?',
+      message: lang === 'bn' ? `${o.code} বাতিল হলে ক্যাশব্যাক পাওয়া যাবে না।` : `Cashback for ${o.code} will not be payable after cancellation.`,
+      confirmLabel: lang === 'bn' ? 'হ্যাঁ, বাতিল করুন' : 'Yes, cancel order',
+      cancelLabel: lang === 'bn' ? 'না' : 'No',
+    });
+    if (!ok) return;
+    try {
+      await api.post(`/api/orders/${o.code}/cancel`, {});
+      push(lang === 'bn' ? 'অর্ডার বাতিল হয়েছে' : 'Order cancelled');
+      load();
+    } catch (err: any) {
+      push(err?.data?.error || err?.message || (lang === 'bn' ? 'বাতিল করা যায়নি' : 'Could not cancel'), 'error');
+    }
+  };
   /* Status groups match the account-panel tiles (To Pay / To Ship / …). */
   const GROUPS: Record<string, string[]> = {
     active: ['pending_payment', 'payment_verification', 'confirmed', 'processing', 'shipped'],
@@ -55,6 +77,14 @@ export default function Orders() {
                   <StatusChip status={o.status} />
                 </div>
               </div>
+              {['pending_payment', 'payment_verification', 'confirmed', 'processing'].includes(o.status) && (
+                <span className="mt-2 flex justify-end border-t border-slate-50 pt-2">
+                  <button type="button" onClick={e => cancelOrder(e, o)}
+                    className="flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#e0b95c] to-[#c9a24b] px-2.5 py-1 text-[11px] font-extrabold text-[#07402c] shadow transition hover:brightness-110 active:scale-95">
+                    <XCircle size={12} /> {lang === 'bn' ? 'অর্ডার বাতিল' : 'Cancel Order'}
+                  </button>
+                </span>
+              )}
               {o.cashback_state && (
                 <div className="mt-2 border-t border-slate-50 pt-2">
                   <CashbackTracker state={o.cashback_state} compact />

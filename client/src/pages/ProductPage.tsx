@@ -431,11 +431,11 @@ export default function ProductPage() {
                 </div>
                 <div className="mt-3 flex gap-2.5">
                   <button onClick={() => addToCart(false)} disabled={out}
-                    className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-50 px-2 py-3 text-[13px] font-extrabold text-emerald-800 ring-1 ring-inset ring-emerald-100 transition hover:bg-emerald-100 disabled:opacity-40">
+                    className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#0a7a4d] to-[#07402c] px-2 py-3 text-[13px] font-extrabold text-white shadow-md shadow-emerald-700/30 transition hover:brightness-110 disabled:opacity-40">
                     <ShoppingCart size={15} className="shrink-0" /> {t('c.addToCart')}
                   </button>
                   <button onClick={() => addToCart(true)} disabled={out}
-                    className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-2 py-3 text-[13px] font-extrabold text-white transition hover:bg-emerald-700 disabled:opacity-40">
+                    className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#e0b95c] to-[#c9a24b] px-2 py-3 text-[13px] font-extrabold text-[#07402c] shadow-md shadow-amber-600/25 transition hover:brightness-110 disabled:opacity-40">
                     {out ? t('c.outStock') : t('c.buyNow')}
                   </button>
                 </div>
@@ -605,10 +605,10 @@ export default function ProductPage() {
           <Link to="/help" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-slate-600">
             <MessageCircle size={19} /> {bn ? 'সাপোর্ট' : 'Support'}
           </Link>
-          <button onClick={() => addToCart(false)} disabled={out} className="flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-emerald-50 px-1 py-2.5 text-[12.5px] font-extrabold text-emerald-800 ring-1 ring-inset ring-emerald-100 disabled:opacity-40">
+          <button onClick={() => addToCart(false)} disabled={out} className="flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#0a7a4d] to-[#07402c] px-1 py-2.5 text-[12.5px] font-extrabold text-white shadow-md shadow-emerald-700/30 disabled:opacity-40">
             <ShoppingCart size={14} className="shrink-0" /> {t('c.addToCart')}
           </button>
-          <button onClick={() => addToCart(true)} disabled={out} className="min-w-0 flex-1 whitespace-nowrap rounded-lg bg-emerald-600 px-1 py-2.5 text-[12.5px] font-extrabold text-white disabled:opacity-40">
+          <button onClick={() => addToCart(true)} disabled={out} className="min-w-0 flex-1 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#e0b95c] to-[#c9a24b] px-1 py-2.5 text-[12.5px] font-extrabold text-[#07402c] shadow-md shadow-amber-600/25 disabled:opacity-40">
             {out ? t('c.outStock') : t('c.buyNow')}
           </button>
         </div>

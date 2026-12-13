@@ -20,10 +20,10 @@ export interface Product {
 
 /* Only the logo's two colours everywhere (Huzaif): green + gold.
    Cards alternate green / gold accents: coloured price, cashback pill
-   and filled gradient Add to Cart button on every card. */
+   and filled green Add to Cart button (same green everywhere) on every card. */
 export const CARD_COLORS = [
   { price: 'text-[#0a5a3c]', pill: 'bg-emerald-100 text-[#0a5a3c] ring-emerald-200', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30', card: 'border-emerald-200 bg-gradient-to-b from-white to-emerald-50/80 hover:border-[#c9a24b]', name: 'hover:text-[#0a5a3c]' },
-  { price: 'text-[#a9822e]', pill: 'bg-amber-100 text-[#8a6a1f] ring-amber-200', btn: 'from-[#e0b95c] to-[#c9a24b] shadow-amber-600/30', card: 'border-amber-200 bg-gradient-to-b from-white to-amber-50/80 hover:border-[#0a7a4d]', name: 'hover:text-[#a9822e]' },
+  { price: 'text-[#a9822e]', pill: 'bg-amber-100 text-[#8a6a1f] ring-amber-200', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30', card: 'border-amber-200 bg-gradient-to-b from-white to-amber-50/80 hover:border-[#0a7a4d]', name: 'hover:text-[#a9822e]' },
 ] as const;
 
 export default function ProductCard({ p, compact }: { p: Product; compact?: boolean }) {

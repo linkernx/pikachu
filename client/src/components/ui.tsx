@@ -11,25 +11,19 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
   const h = size === 'lg' ? 'h-12' : size === 'sm' ? 'h-8' : 'h-10';
   const text = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-xl';
   if (light) {
-    // Dark green backgrounds: white RL mark + white wordmark,
-    // matching the green footer (green/gold mark has poor
-    // contrast on green).
+    // Dark backgrounds (admin/footer): the NEW full RibhLife logo on a
+    // white pill so green+gold stay true (Huzaif 2026-12-13: admin e
+    // purono logo, notun logo boshao).
     return (
-      <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="RibhLife home">
-        <img src="/ribhlife-mark.webp" alt="" className={`${h} w-auto [filter:brightness(0)_invert(1)]`} aria-hidden="true" />
-        <span className="leading-none">
-          <span className={`${text} font-extrabold tracking-tight text-white`}>
-            RibhLife
-          </span>
-          <span className="mt-0.5 block text-[9px] font-semibold tracking-wide text-amber-100/70">Profit in Every Step</span>
-        </span>
+      <Link to="/" className="flex shrink-0 items-center rounded-lg bg-white px-2 py-1" aria-label="RibhLife home">
+        <img src="/ribhlife-logo-v2.png" alt="RibhLife — Profit in Every Step" className={`${h} w-auto`} />
       </Link>
     );
   }
   // Light backgrounds: the full lockup (RL mark + "RibhLife" wordmark + tagline).
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="RibhLife home">
-      <img src="/ribhlife-logo.webp" alt="RibhLife — Profit in Every Step" className={`${h} w-auto`} />
+      <img src="/ribhlife-logo-v2.png" alt="RibhLife — Profit in Every Step" className={`${h} w-auto`} />
     </Link>
   );
 }

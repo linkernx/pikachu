@@ -14,7 +14,7 @@ import { MaroonHero, HomeBanner, MaroonCategories, OurAndAffiliate, ReferBox, Em
 import ReviewsSection, { CustomerReview } from '../components/ReviewsSection';
 import FaqSection from '../components/FaqSection';
 import { EmptyState, SectionHead, Spinner, ImageWithFallback } from '../components/ui';
-import { Reveal, AppleStory } from '../components/motion';
+import { Reveal } from '../components/motion';
 import { getRecent } from '../lib/store';
 import { isBookProduct } from './Books';
 
@@ -650,7 +650,6 @@ export default function Home() {
       <Reveal delay={60}><MaroonCategories /></Reveal>
       <Reveal noBlur><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
       <Reveal><ReferBox /></Reveal>
-      <AppleStory lang={lang} maxPct={data.maxCashbackPct || 16} />
       <Reveal><MaroonTrust /></Reveal>
       <Reveal blur><ReviewsSection reviews={reviewsData?.reviews || []} /></Reveal>
       <AllProducts />

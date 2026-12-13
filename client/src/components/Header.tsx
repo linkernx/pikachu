@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  Bell, ChevronDown, Clock, Flame, Heart, LayoutGrid, LogOut, Menu, Search, ShoppingCart, TrendingUp, User, Wallet, X
+  Bell, BookOpen, ChevronDown, ChevronRight, Clock, Flame, Handshake, Heart, Home, Info, LayoutGrid, LogOut, MapPin, MoreVertical, Percent, Phone, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Store, Ticket, TrendingUp, Truck, User, Wallet, X
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth, useCart, useWishlist } from '../lib/store';
@@ -183,9 +183,6 @@ export default function Header() {
     <>
       <header className="sticky top-0 z-40 border-b border-emerald-900/10 bg-white/95 backdrop-blur">
         <div className="container-app flex h-16 items-center gap-2 sm:gap-4">
-          <button className="hidden rounded-lg p-2 text-slate-600 hover:bg-slate-100 md:block lg:hidden" onClick={() => setMobileMenu(true)} aria-label={t('nav.menu')}>
-            <Menu size={20} />
-          </button>
           <Logo />
           <div className="hidden flex-1 md:block">{searchBar}</div>
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1">
@@ -257,6 +254,10 @@ export default function Header() {
               <ShoppingCart size={20} />
               {cart.count > 0 && <span key={cart.count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-accent-500 px-1 text-[9px] font-bold text-white">{cart.count}</span>}
             </Link>
+            <button onClick={() => setMobileMenu(true)} aria-label={lang === 'bn' ? 'মেনু' : 'Menu'}
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#07402c] transition hover:bg-emerald-50 active:bg-emerald-100 lg:hidden">
+              <MoreVertical size={21} />
+            </button>
           </div>
         </div>
         {/* mobile search row */}
@@ -313,32 +314,129 @@ export default function Header() {
         </nav>
       </header>
 
-      {/* mobile drawer */}
+      {/* three-dot menu drawer (FabriLife-style, RibhLife green + gold) */}
       {mobileMenu && (
-        <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true">
+        <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label={lang === 'bn' ? 'মেনু' : 'Menu'}>
           <div className="absolute inset-0 bg-slate-900/50" onClick={() => setMobileMenu(false)} />
-          <div className="absolute inset-y-0 left-0 w-[84%] max-w-xs overflow-y-auto bg-white p-4 dz-drawer">
-            <div className="mb-4 flex items-center justify-between">
-              <Logo size="sm" />
-              <button onClick={() => setMobileMenu(false)} className="rounded-lg p-2 text-slate-500 hover:bg-slate-100" aria-label={t('c.close')}><X size={18} /></button>
+          <div className="absolute inset-y-0 left-0 flex w-[84%] max-w-sm flex-col bg-white shadow-2xl dz-drawer">
+            {/* profile header */}
+            <div className="relative shrink-0 bg-gradient-to-br from-[#07402c] via-[#0a5a3c] to-[#0d6b47] px-5 pb-5 pt-6 text-white">
+              <button onClick={() => setMobileMenu(false)} aria-label={t('c.close')}
+                className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25">
+                <X size={18} />
+              </button>
+              <div className="flex items-center gap-3.5 pr-10">
+                <span className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#e7cf8a] to-[#c9a24b] text-xl font-extrabold text-[#07402c] ring-2 ring-white/40">
+                  {user ? (user.full_name || 'R').trim().charAt(0).toUpperCase() : <User size={26} />}
+                </span>
+                <span className="min-w-0">
+                  <b className="block truncate text-[17px] font-extrabold leading-tight">{user ? user.full_name : 'RibhLife'}</b>
+                  <Link to={user ? '/dashboard/profile' : '/login'} onClick={() => setMobileMenu(false)}
+                    className="mt-0.5 block text-[13px] font-semibold text-[#e7cf8a]">
+                    {user ? (lang === 'bn' ? 'প্রোফাইল দেখুন' : 'View Profile') : t('nav.login')}
+                  </Link>
+                </span>
+              </div>
             </div>
-            <div className="space-y-0.5">
-              {navLinks.map(l => (
-                <Link key={l.to} to={l.to} onClick={() => setMobileMenu(false)} className="block rounded-lg px-3 py-2.5 text-sm font-semibold text-slate-700 hover:bg-brand-50">{l.label}</Link>
-              ))}
-            </div>
-            <p className="mb-2 mt-5 px-3 text-[11px] font-bold uppercase tracking-wider text-slate-400">{t('nav.categories')}</p>
-            <div className="space-y-0.5">
-              {(site?.categories || []).map(c => (
-                <Link key={c.slug} to={`/category/${c.slug}`} onClick={() => setMobileMenu(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] text-slate-600 hover:bg-slate-50">
-                  <span>{c.icon}</span> {pick(c, 'name')}
-                </Link>
-              ))}
-            </div>
-            <div className="mt-5 grid grid-cols-2 gap-2">
-              {!user && <Link to="/login" onClick={() => setMobileMenu(false)} className="rounded-xl border border-slate-200 py-2.5 text-center text-[13px] font-bold text-slate-700">{t('nav.login')}</Link>}
-              {!user && <Link to="/register" onClick={() => setMobileMenu(false)} className="rounded-xl bg-forest-900 py-2.5 text-center text-[13px] font-bold text-white">{t('nav.register')}</Link>}
-              {user && <Link to="/dashboard" onClick={() => setMobileMenu(false)} className="col-span-2 rounded-xl bg-forest-900 py-2.5 text-center text-[13px] font-bold text-white">{t('nav.dashboard')}</Link>}
+
+            <div className="min-h-0 flex-1 overflow-y-auto pb-6">
+              {/* main menu */}
+              <nav className="px-2 pt-2" aria-label={lang === 'bn' ? 'মেনু' : 'Menu'}>
+                {[
+                  { to: '/', icon: Home, label: lang === 'bn' ? 'হোম' : 'Home' },
+                  { to: '/products', icon: LayoutGrid, label: lang === 'bn' ? 'সব পণ্য' : 'Shop All' },
+                  { to: '/store', icon: Store, label: lang === 'bn' ? 'আমাদের স্টোর' : 'Our Store' },
+                  { to: '/products?sort=newest', icon: Sparkles, label: lang === 'bn' ? 'নতুন এসেছে' : 'New Arrivals', gold: true },
+                  { to: '/products?sort=popular', icon: Flame, label: lang === 'bn' ? 'সবচেয়ে বেশি বিক্রি' : 'Top Selling' },
+                  { to: '/partner-deals', icon: Handshake, label: lang === 'bn' ? 'পার্টনার ডিল' : 'Partner Deals' },
+                  { to: '/books', icon: BookOpen, label: lang === 'bn' ? 'বই' : 'Books' },
+                  { to: '/cashback', icon: Percent, label: lang === 'bn' ? 'ক্যাশব্যাক %' : 'Cashback %', gold: true },
+                  { to: '/vouchers', icon: Ticket, label: lang === 'bn' ? 'ভাউচার' : 'Vouchers' },
+                  { to: '/referral', icon: Share2, label: lang === 'bn' ? 'রেফার করে আয়' : 'Refer & Earn' }
+                ].map(l => (
+                  <Link key={l.to + l.label} to={l.to} onClick={() => setMobileMenu(false)}
+                    className="flex items-center gap-4 rounded-xl px-3 py-[13px] text-[15px] font-semibold text-slate-800 transition hover:bg-emerald-50 active:bg-emerald-100">
+                    <l.icon size={21} className={l.gold ? 'shrink-0 text-[#a9822e]' : 'shrink-0 text-[#0a5a3c]'} />
+                    {l.label}
+                  </Link>
+                ))}
+              </nav>
+
+              {/* categories */}
+              {(site?.categories || []).length > 0 && (
+                <>
+                  <div className="mx-5 my-3 border-t border-slate-100" />
+                  <p className="px-5 pb-1 pt-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{t('nav.categories')}</p>
+                  <nav className="px-2" aria-label={t('nav.categories')}>
+                    {(site?.categories || []).map(c => (
+                      <Link key={c.slug} to={`/category/${c.slug}`} onClick={() => setMobileMenu(false)}
+                        className="flex items-center gap-4 rounded-xl px-3 py-[13px] text-[15px] font-semibold text-slate-800 transition hover:bg-emerald-50 active:bg-emerald-100">
+                        <span className="grid h-[21px] w-[21px] shrink-0 place-items-center text-[17px] leading-none">{c.icon}</span>
+                        <span className="min-w-0 flex-1 truncate">{pick(c, 'name')}</span>
+                        <ChevronRight size={17} className="shrink-0 text-slate-300" />
+                      </Link>
+                    ))}
+                  </nav>
+                </>
+              )}
+
+              {/* my account */}
+              <div className="mx-5 my-3 border-t border-slate-100" />
+              <p className="px-5 pb-1 pt-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{lang === 'bn' ? 'আমার অ্যাকাউন্ট' : 'My Account'}</p>
+              <nav className="px-2" aria-label={lang === 'bn' ? 'আমার অ্যাকাউন্ট' : 'My Account'}>
+                {(user ? [
+                  { to: '/dashboard/profile', icon: User, label: lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile' },
+                  { to: '/dashboard/orders', icon: ShoppingBag, label: lang === 'bn' ? 'আমার অর্ডার' : 'My Orders' },
+                  { to: '/dashboard/addresses', icon: MapPin, label: lang === 'bn' ? 'আমার ঠিকানা' : 'My Addresses' },
+                  { to: '/wishlist', icon: Heart, label: lang === 'bn' ? 'আমার উইশলিস্ট' : 'My Wishlist' },
+                  { to: '/dashboard/wallet', icon: Wallet, label: lang === 'bn' ? 'ক্যাশব্যাক ওয়ালেট' : 'Cashback Wallet', gold: true },
+                  { to: '/partner-deals', icon: Ticket, label: lang === 'bn' ? 'পার্টনার ডিসকাউন্ট' : 'Partner Discount' }
+                ] : [
+                  { to: '/login', icon: User, label: t('nav.login') },
+                  { to: '/register', icon: Sparkles, label: t('nav.register'), gold: true },
+                  { to: '/wishlist', icon: Heart, label: lang === 'bn' ? 'আমার উইশলিস্ট' : 'My Wishlist' }
+                ]).map(l => (
+                  <Link key={l.to + l.label} to={l.to} onClick={() => setMobileMenu(false)}
+                    className="flex items-center gap-4 rounded-xl px-3 py-[13px] text-[15px] font-semibold text-slate-800 transition hover:bg-emerald-50 active:bg-emerald-100">
+                    <l.icon size={21} className={l.gold ? 'shrink-0 text-[#a9822e]' : 'shrink-0 text-[#0a5a3c]'} />
+                    {l.label}
+                  </Link>
+                ))}
+              </nav>
+
+              {/* support */}
+              <div className="mx-5 my-3 border-t border-slate-100" />
+              <nav className="px-2" aria-label={lang === 'bn' ? 'সাহায্য' : 'Help'}>
+                {[
+                  { to: user ? '/dashboard/orders' : '/login', icon: Truck, label: lang === 'bn' ? 'অর্ডার ট্র্যাক করুন' : 'Track Order' },
+                  { to: '/help', icon: Phone, label: lang === 'bn' ? 'যোগাযোগ করুন' : 'Contact Us' },
+                  { to: '/about', icon: Info, label: lang === 'bn' ? 'আমাদের সম্পর্কে' : 'About RibhLife' }
+                ].map(l => (
+                  <Link key={l.label} to={l.to} onClick={() => setMobileMenu(false)}
+                    className="flex items-center gap-4 rounded-xl px-3 py-[13px] text-[15px] font-semibold text-slate-800 transition hover:bg-emerald-50 active:bg-emerald-100">
+                    <l.icon size={21} className="shrink-0 text-[#0a5a3c]" />
+                    {l.label}
+                  </Link>
+                ))}
+                <button onClick={() => setLang(lang === 'bn' ? 'en' : 'bn')}
+                  className="flex w-full items-center gap-4 rounded-xl px-3 py-[13px] text-left text-[15px] font-semibold text-slate-800 transition hover:bg-emerald-50 active:bg-emerald-100">
+                  <span className="grid h-[21px] w-[21px] shrink-0 place-items-center text-[13px] font-extrabold text-[#a9822e]">{lang === 'bn' ? 'EN' : 'বাং'}</span>
+                  {lang === 'bn' ? 'English' : 'বাংলা'}
+                </button>
+              </nav>
+
+              {user && (
+                <>
+                  <div className="mx-5 my-3 border-t border-slate-100" />
+                  <div className="px-2">
+                    <button onClick={() => { logout(); setMobileMenu(false); }}
+                      className="flex w-full items-center gap-4 rounded-xl px-3 py-[13px] text-left text-[15px] font-semibold text-slate-800 transition hover:bg-red-50 active:bg-red-100">
+                      <LogOut size={21} className="shrink-0 text-red-500" />
+                      {t('nav.logout')}
+                    </button>
+                  </div>
+                </>
+              )}
             </div>
           </div>
         </div>

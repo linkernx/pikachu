@@ -7,11 +7,11 @@ import { PARTNER_STORES } from '../lib/storesData';
 
 /* Daraz-style colour per partner box (same palette as homepage). */
 const STORE_TINTS = [
-  'from-emerald-50 to-teal-50 ring-emerald-200', 'from-rose-50 to-pink-50 ring-rose-200',
-  'from-teal-50 to-cyan-50 ring-teal-200', 'from-violet-50 to-purple-50 ring-violet-200',
-  'from-lime-50 to-emerald-50 ring-lime-200', 'from-sky-50 to-blue-50 ring-sky-200',
-  'from-amber-50 to-yellow-50 ring-amber-200', 'from-indigo-50 to-blue-50 ring-indigo-200',
-  'from-orange-50 to-amber-50 ring-orange-200', 'from-cyan-50 to-sky-50 ring-cyan-200',
+  'from-emerald-50 to-emerald-50 ring-emerald-200', 'from-amber-50 to-amber-50 ring-amber-200',
+  'from-emerald-50 to-emerald-50 ring-emerald-200', 'from-emerald-50 to-emerald-50 ring-emerald-200',
+  'from-emerald-50 to-emerald-50 ring-emerald-200', 'from-emerald-50 to-emerald-50 ring-emerald-200',
+  'from-amber-50 to-yellow-50 ring-amber-200', 'from-emerald-50 to-emerald-50 ring-emerald-200',
+  'from-amber-50 to-amber-50 ring-amber-200', 'from-emerald-50 to-emerald-50 ring-emerald-200',
 ] as const;
 
 export default function Stores() {

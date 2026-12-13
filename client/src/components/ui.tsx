@@ -76,25 +76,25 @@ export function CashbackChip({ amount, price, pctOnly }: { amount: number; price
 const STATUS_STYLES: Record<string, string> = {
   pending: 'bg-amber-50 text-amber-700 ring-amber-600/15',
   pending_payment: 'bg-amber-50 text-amber-700 ring-amber-600/15',
-  payment_verification: 'bg-sky-50 text-sky-700 ring-sky-600/15',
+  payment_verification: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   submitted: 'bg-slate-100 text-slate-600 ring-slate-500/15',
   pending_verification: 'bg-amber-50 text-amber-700 ring-amber-600/15',
-  under_review: 'bg-sky-50 text-sky-700 ring-sky-600/15',
+  under_review: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
-  commission_confirmed: 'bg-teal-50 text-teal-700 ring-teal-600/15',
+  commission_confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   cashback_approved: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   cashback_credited: 'bg-emerald-100 text-emerald-800 ring-emerald-600/20',
-  processing: 'bg-indigo-50 text-indigo-700 ring-indigo-600/15',
-  shipped: 'bg-violet-50 text-violet-700 ring-violet-600/15',
+  processing: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
+  shipped: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   delivered: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   approved: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   paid: 'bg-emerald-100 text-emerald-800 ring-emerald-600/20',
   rejected: 'bg-red-50 text-red-600 ring-red-600/15',
   cancelled: 'bg-slate-100 text-slate-500 ring-slate-400/15',
-  returned: 'bg-orange-50 text-orange-700 ring-orange-600/15',
+  returned: 'bg-amber-50 text-amber-700 ring-amber-600/15',
   reversed: 'bg-red-50 text-red-600 ring-red-600/15',
   commission_reversed: 'bg-red-50 text-red-600 ring-red-600/15',
-  unable_to_verify: 'bg-orange-50 text-orange-700 ring-orange-600/15'
+  unable_to_verify: 'bg-amber-50 text-amber-700 ring-amber-600/15'
 };
 
 export function StatusChip({ status, label }: { status: string; label?: string }) {

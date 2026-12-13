@@ -152,7 +152,7 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
                   </td>
                   <td>
                     <div className="flex items-center gap-1">
-                      <button onClick={() => editSection(s)} className="rounded-lg bg-sky-50 px-2 py-1.5 text-[11px] font-bold text-sky-700">{lang === 'bn' ? 'সম্পাদনা' : 'Edit'}</button>
+                      <button onClick={() => editSection(s)} className="rounded-lg bg-emerald-50 px-2 py-1.5 text-[11px] font-bold text-emerald-700">{lang === 'bn' ? 'সম্পাদনা' : 'Edit'}</button>
                       <button onClick={() => delSection(s)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-red-500 hover:bg-red-50 hover:text-red-700"><Trash2 size={12} /> {t('c.delete')}</button>
                     </div>
                   </td>
@@ -173,7 +173,7 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
               <p className="text-[12.5px] font-bold text-slate-800">
                 {b.title_en}
                 {b.layout === 'image' && (
-                  <span className="ml-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-violet-600">image only</span>
+                  <span className="ml-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[9px] font-bold uppercase text-emerald-600">image only</span>
                 )}
               </p>
               <p className="font-bangla text-[11px] text-slate-400">{b.title_bn}</p>
@@ -181,7 +181,7 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
               <div className="mt-2 flex items-center justify-between text-[10.5px] text-slate-400">
                 <span>{b.link} · {lang === 'bn' ? 'অবস্থান' : 'Position'} {b.sort_order + 1}</span>
                 <div className="flex gap-1">
-                  <button onClick={() => editBanner(b)} className="rounded-lg bg-sky-50 px-2 py-1 text-[10px] font-bold text-sky-700">{lang === 'bn' ? 'সম্পাদনা' : 'Edit'}</button>
+                  <button onClick={() => editBanner(b)} className="rounded-lg bg-emerald-50 px-2 py-1 text-[10px] font-bold text-emerald-700">{lang === 'bn' ? 'সম্পাদনা' : 'Edit'}</button>
                   <button onClick={() => toggleBanner(b)} className={`rounded-lg px-2 py-1 text-[10px] font-bold ${b.enabled ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-700'}`}>{b.enabled ? (lang === 'bn' ? 'নিষ্ক্রিয়' : 'Disable') : (lang === 'bn' ? 'সক্রিয়' : 'Enable')}</button>
                   <button onClick={() => delBanner(b)} className="rounded-lg bg-red-50 px-2 py-1 text-[10px] font-bold text-red-600">{t('c.delete')}</button>
                 </div>
@@ -198,7 +198,7 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
             <tbody>
               {vouchers.map(v => (
                 <tr key={v.id}>
-                  <td className="font-mono text-[12px] font-extrabold text-violet-700">{v.code}</td>
+                  <td className="font-mono text-[12px] font-extrabold text-emerald-700">{v.code}</td>
                   <td>
                     <p className="text-[12px] text-slate-700">{v.title_en}</p>
                     <p className="font-bangla text-[10px] text-slate-400">{v.title_bn}</p>

@@ -368,8 +368,8 @@ export default function ProductPage() {
                   <p className="flex items-start gap-1.5 font-semibold"><ExternalLink size={13} className="mt-0.5 shrink-0" />{t('p.affiliateNotice', { m: p.merchant || 'FabriLife' })}</p>
                   <p className="mt-1 text-[11px] opacity-80">{t('p.priceNote')}</p>
                 </div>
-                <div className="rounded-lg border border-sky-200 bg-sky-50/60 p-3 text-[11.5px]">
-                  <p className="font-extrabold text-sky-900">{bn ? '✓ RibhLife স্যানিটি-চেক' : '✓ RibhLife Sanity-Check'}</p>
+                <div className="rounded-lg border border-emerald-200 bg-emerald-50/60 p-3 text-[11.5px]">
+                  <p className="font-extrabold text-emerald-900">{bn ? '✓ RibhLife স্যানিটি-চেক' : '✓ RibhLife Sanity-Check'}</p>
                   <p className="mt-1 text-slate-700">
                     <span className="font-semibold">{bn ? 'চেক করা দাম:' : 'Checked price:'}</span>{' '}
                     {(p.checked_price_bdt || p.price) > 0 ? fmt(p.checked_price_bdt || p.price) : (bn ? 'পার্টনার সাইটে' : 'at partner')}

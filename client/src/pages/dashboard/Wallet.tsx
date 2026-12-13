@@ -48,7 +48,7 @@ export default function Wallet() {
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {[
-          { l: t('dash.available'), v: fmt(s.available), cls: 'bg-gradient-to-br from-emerald-500 to-teal-600 text-white' },
+          { l: t('dash.available'), v: fmt(s.available), cls: 'bg-gradient-to-br from-emerald-500 to-emerald-600 text-white' },
           { l: t('dash.pendingCashback'), v: fmt(s.pending), cls: 'bg-amber-50 text-amber-800' },
           { l: t('dash.confirmedCashback'), v: fmt(s.confirmed), cls: 'bg-emerald-50 text-emerald-800' },
           { l: t('dash.paidCashback'), v: fmt(s.paid), cls: 'bg-slate-100 text-slate-700' }

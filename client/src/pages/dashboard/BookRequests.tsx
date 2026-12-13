@@ -195,7 +195,7 @@ export default function BookRequests() {
             {payMethod !== 'cod' && (
               <div className="space-y-3">
                 {payNum ? (
-                  <div className="rounded-xl bg-sky-50 p-3 text-[12px] leading-relaxed text-sky-800">
+                  <div className="rounded-xl bg-emerald-50 p-3 text-[12px] leading-relaxed text-emerald-800">
                     <p className="flex items-start gap-1.5"><Info size={14} className="mt-0.5 shrink-0" />
                       {t('co.payInstruction', { n: delivery, num: payNum, method: payMethod === 'bkash' ? t('co.bkash') : t('co.rocket') })}
                     </p>

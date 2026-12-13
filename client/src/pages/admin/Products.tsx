@@ -161,7 +161,7 @@ export default function Products() {
   const trBtn = (fromKey: string, toKey: string, fromLang: 'en' | 'bn', toLang: 'en' | 'bn') => (
     <button type="button" disabled={trBusy[toKey] || !String(form[fromKey] || '').trim()}
       onClick={() => translateInto(fromKey, toKey, fromLang, toLang, true)}
-      className="mt-1.5 flex items-center gap-1 rounded-lg bg-sky-50 px-2 py-1 text-[11px] font-bold text-sky-700 hover:bg-sky-100 disabled:opacity-50">
+      className="mt-1.5 flex items-center gap-1 rounded-lg bg-emerald-50 px-2 py-1 text-[11px] font-bold text-emerald-700 hover:bg-emerald-100 disabled:opacity-50">
       <Languages size={12} /> {trBusy[toKey] ? t('a.translating') : `${t('a.translate')} → ${toLang === 'bn' ? 'বাংলা' : 'English'}`}
     </button>
   );
@@ -257,7 +257,7 @@ export default function Products() {
                   <td><span className={`chip ${p.status === 'active' ? 'bg-emerald-50 text-emerald-700' : p.status === 'hidden' ? 'bg-slate-100 text-slate-500' : 'bg-amber-50 text-amber-700'}`}>{p.status}</span></td>
                   <td>
                     <div className="flex gap-1">
-                      <button onClick={() => openEdit(p)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-sky-600 hover:bg-sky-50 hover:text-sky-800"><Pencil size={12} /> {t('c.edit')}</button>
+                      <button onClick={() => openEdit(p)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-emerald-600 hover:bg-emerald-50 hover:text-emerald-800"><Pencil size={12} /> {t('c.edit')}</button>
                       <button onClick={() => del(p)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-red-500 hover:bg-red-50 hover:text-red-700"><Trash2 size={12} /> {t('c.delete')}</button>
                     </div>
                   </td>

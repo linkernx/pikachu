@@ -78,7 +78,7 @@ export default function Addresses() {
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-extrabold text-slate-900">{a.recipient_name}, {a.phone}</p>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">
-                    <span className="mr-1.5 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-sky-700">
+                    <span className="mr-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-emerald-700">
                       {a.category === 'office' ? (bn ? 'অফিস' : 'Office') : (bn ? 'বাসা' : 'Home')}
                     </span>
                     {addressLine(a)}

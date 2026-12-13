@@ -204,8 +204,8 @@ export default function BookRequests() {
             )}
 
             {detail.status === 'confirmed' && (
-              <div className="rounded-xl border border-sky-100 bg-sky-50/60 p-3">
-                <p className="mb-2 text-[11px] font-bold text-sky-800">{t('a.createOrder')} — {t('br.quotedPrice')}: {fmt(detail.quoted_price)} {detail.store_name ? `· ${detail.store_name}` : ''}{detail.cashback_amount > 0 ? ` · ${t('c.cashback')}: ${fmt(detail.cashback_amount)}` : ''}</p>
+              <div className="rounded-xl border border-emerald-100 bg-emerald-50/60 p-3">
+                <p className="mb-2 text-[11px] font-bold text-emerald-800">{t('a.createOrder')} — {t('br.quotedPrice')}: {fmt(detail.quoted_price)} {detail.store_name ? `· ${detail.store_name}` : ''}{detail.cashback_amount > 0 ? ` · ${t('c.cashback')}: ${fmt(detail.cashback_amount)}` : ''}</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <div>
                     <label className="label">{t('co.fullName')}</label>

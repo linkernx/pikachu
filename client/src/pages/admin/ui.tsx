@@ -21,7 +21,7 @@ export function KPI({ label, value, sub, tone = 'default', to }: { label: string
     green: 'bg-emerald-50 text-emerald-900 border-emerald-100',
     amber: 'bg-amber-50 text-amber-900 border-amber-100',
     red: 'bg-red-50 text-red-900 border-red-100',
-    blue: 'bg-sky-50 text-sky-900 border-sky-100'
+    blue: 'bg-emerald-50 text-emerald-900 border-emerald-100'
   };
   const inner = (<>
       <p className="text-[17px] font-extrabold leading-tight">{value}</p>

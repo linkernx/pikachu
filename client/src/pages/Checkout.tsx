@@ -149,7 +149,7 @@ export default function Checkout() {
   const cashbackTotal = cart.items.reduce((a, i) => a + i.cashback * i.qty, 0);
   const addrFilled = ship.name.trim() && ship.phone.trim() && ship.address.trim();
   const payRows = [
-    { v: 'cod' as const, label: t('co.cod'), sub: lang === 'bn' ? 'পণ্য হাতে পেয়ে টাকা দিন' : 'Pay when you receive', badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky-50 text-sky-600"><Banknote size={20} /></span> },
+    { v: 'cod' as const, label: t('co.cod'), sub: lang === 'bn' ? 'পণ্য হাতে পেয়ে টাকা দিন' : 'Pay when you receive', badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600"><Banknote size={20} /></span> },
     { v: 'bkash' as const, label: t('co.bkash'), sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e2136e] text-[10px] font-extrabold text-white">bKash</span> },
     { v: 'rocket' as const, label: t('co.rocket'), sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#8c3494] text-[9px] font-extrabold text-white">Rocket</span> },
   ];
@@ -174,7 +174,7 @@ export default function Checkout() {
                 <>
                   <p className="text-[14px] font-extrabold text-slate-900">{ship.name}{ship.phone ? `, ${ship.phone}` : ''}</p>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">
-                    <span className="mr-1.5 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-sky-700">{ship.category === 'office' ? (lang === 'bn' ? 'অফিস' : 'Office') : (lang === 'bn' ? 'বাসা' : 'Home')}</span>
+                    <span className="mr-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-emerald-700">{ship.category === 'office' ? (lang === 'bn' ? 'অফিস' : 'Office') : (lang === 'bn' ? 'বাসা' : 'Home')}</span>
                     {ship.address} · {ship.area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে' : 'Inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka')}
                   </p>
                 </>
@@ -183,7 +183,7 @@ export default function Checkout() {
               )}
             </div>
             {addrFilled && (
-              <button onClick={() => setEditAddr(v => !v)} className="shrink-0 text-[12px] font-extrabold uppercase tracking-wide text-sky-700">
+              <button onClick={() => setEditAddr(v => !v)} className="shrink-0 text-[12px] font-extrabold uppercase tracking-wide text-emerald-700">
                 {editAddr ? (lang === 'bn' ? 'বন্ধ' : 'Close') : 'Edit'}
               </button>
             )}
@@ -201,12 +201,12 @@ export default function Checkout() {
                           {!!a.is_default_shipping && <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">{lang === 'bn' ? 'ডিফল্ট' : 'Default'}</span>}
                         </span>
                         <span className="mt-0.5 block text-[12px] leading-relaxed text-slate-500">
-                          <span className="mr-1.5 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-sky-700">{a.category === 'office' ? (lang === 'bn' ? 'অফিস' : 'Office') : (lang === 'bn' ? 'বাসা' : 'Home')}</span>
+                          <span className="mr-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-emerald-700">{a.category === 'office' ? (lang === 'bn' ? 'অফিস' : 'Office') : (lang === 'bn' ? 'বাসা' : 'Home')}</span>
                           {addressLine(a)}
                         </span>
                       </button>
                       <button onClick={() => { setEditingAddrId(a.id); setAddrFormKey(k => k + 1); }}
-                        className="shrink-0 text-[11.5px] font-extrabold uppercase text-sky-700">Edit</button>
+                        className="shrink-0 text-[11.5px] font-extrabold uppercase text-emerald-700">Edit</button>
                     </div>
                   ))}
                   <button onClick={() => { setEditingAddrId(null); setAddrFormKey(k => k + 1); }}
@@ -310,12 +310,12 @@ export default function Checkout() {
           {payMethod !== 'cod' ? (
             <div className="mt-2 space-y-3">
               {payNum ? (
-                <div className="rounded-xl bg-sky-50 p-3 text-[12px] leading-relaxed text-sky-800">
+                <div className="rounded-xl bg-emerald-50 p-3 text-[12px] leading-relaxed text-emerald-800">
                   <p className="mb-1.5 flex flex-wrap items-baseline gap-1.5">
-                    <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-sky-700">
+                    <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-emerald-700">
                       {payMethod === 'bkash' ? t('co.bkash') : t('co.rocket')} {lang === 'bn' ? 'নম্বর' : 'number'}
                     </span>
-                    <span className="font-mono text-[15px] font-extrabold tracking-wide text-sky-900">{payNum}</span>
+                    <span className="font-mono text-[15px] font-extrabold tracking-wide text-emerald-900">{payNum}</span>
                   </p>
                   <p className="flex items-start gap-1.5"><Info size={14} className="mt-0.5 shrink-0" />
                     {t('co.payInstruction', { n: advance, num: payNum, method: payMethod === 'bkash' ? t('co.bkash') : t('co.rocket') })}

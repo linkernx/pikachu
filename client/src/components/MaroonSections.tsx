@@ -8,7 +8,7 @@ import { useLang } from '../i18n';
 import { api } from '../lib/api';
 import { useAuth, useCart, useToast } from '../lib/store';
 import { ImageWithFallback } from './ui';
-import type { Product } from './ProductCard';
+import { CARD_COLORS, type Product } from './ProductCard';
 
 /* Reference design (2026-12-13, Huzaif: "Puro design emon, ager sob bad"):
    clean white page, dark-green hero panel, 3 feature cards, featured
@@ -73,6 +73,65 @@ export function MaroonHero() {
   );
 }
 
+
+/* Homepage banner (Huzaif): green + gold only, faceless icons,
+   cashback shown as % only. 3 slides rotate automatically. */
+export function HomeBanner() {
+  const { lang } = useLang();
+  const bn = lang === 'bn';
+  const slides = [
+    { icon: ShoppingBag, to: '/store',
+      t: bn ? 'আমাদের স্টোরে ক্যাশব্যাক %' : 'Cashback % in Our Store',
+      d: bn ? 'প্রতিটি অর্ডারেই ওয়ালেটে ক্যাশব্যাক %' : 'Cashback % in your wallet on every order',
+      b: bn ? 'কিনুন' : 'Shop Now' },
+    { icon: Handshake, to: '/partner-deals',
+      t: bn ? 'পার্টনার ডিলে ক্যাশব্যাক %' : 'Cashback % on Partner Deals',
+      d: bn ? 'পার্টনার স্টোরে কিনুন, ক্যাশব্যাক % পান' : 'Shop partner stores, earn cashback %',
+      b: bn ? 'ডিল দেখুন' : 'See Deals' },
+    { icon: Gift, to: '/referral',
+      t: bn ? 'রেফার করুন, ক্যাশব্যাক % পান' : 'Refer & Earn Cashback %',
+      d: bn ? 'বন্ধুর কেনাকাটায়ও ক্যাশব্যাক %' : 'Cashback % on your friends\' shopping too',
+      b: bn ? 'রেফার করুন' : 'Refer Now' },
+  ];
+  const [i, setI] = useState(0);
+  useEffect(() => {
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => setI(v => (v + 1) % slides.length), 4500);
+    return () => clearInterval(id);
+  }, []); // eslint-disable-line
+  const s = slides[i];
+  const Icon = s.icon;
+  return (
+    <section className="container-app mt-4" aria-label={bn ? 'ক্যাশব্যাক ব্যানার' : 'Cashback banner'}>
+      <div key={i} className="feat-rot relative overflow-hidden rounded-2xl px-4 py-4 text-white sm:px-8 sm:py-6"
+        style={{ background: 'linear-gradient(110deg,#04281c 0%,#07402c 55%,#0a7a4d 100%)' }}>
+        <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 h-36 w-36 rounded-full border-[14px] border-[#c9a24b]/25" />
+        <span aria-hidden className="pointer-events-none absolute -bottom-12 right-24 h-28 w-28 rounded-full bg-[#c9a24b]/15" />
+        <div className="relative flex items-center gap-3 sm:gap-5">
+          <span aria-hidden className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#e0b95c] to-[#c9a24b] shadow-lg shadow-black/25 sm:h-[72px] sm:w-[72px]">
+            <Icon size={30} className="text-[#07402c]" strokeWidth={1.8} />
+            <span className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-white text-[12px] font-extrabold text-[#0a5a3c] shadow">%</span>
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-[16px] font-extrabold leading-tight sm:text-[24px]">{s.t}</h2>
+            <p className="mt-0.5 text-[11px] font-medium text-emerald-50/85 sm:text-[13px]">{s.d}</p>
+            <Link to={s.to} className="mt-2.5 inline-flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#e0b95c] to-[#c9a24b] px-3 py-1.5 text-[11.5px] font-extrabold text-[#07402c] shadow transition hover:brightness-110 active:scale-95 sm:px-4 sm:py-2 sm:text-[13px]">
+              {s.b} <ArrowRight size={13} />
+            </Link>
+          </div>
+          <Percent aria-hidden size={64} className="hidden shrink-0 text-[#e7cf8a]/70 sm:block" strokeWidth={2.2} />
+        </div>
+        <div className="relative mt-3 flex justify-center gap-1.5">
+          {slides.map((_, d) => (
+            <button key={d} type="button" aria-label={`${d + 1}`} onClick={() => setI(d)}
+              className={`h-1.5 rounded-full transition-all ${d === i ? 'w-6 bg-[#e0b95c]' : 'w-1.5 bg-white/40'}`} />
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
 /* 3 feature cards under the hero, like the reference */
 export function MaroonCategories() {
   const { lang } = useLang();
@@ -80,7 +139,7 @@ export function MaroonCategories() {
   const cards = [
     { to: '/store', icon: Store, chip: 'from-[#0a7a4d] to-[#07402c]', ring: 'hover:border-emerald-300', t: bn ? 'সরাসরি স্টোর' : 'Direct Store',
       d: bn ? 'সরাসরি কেনাকাটায় ক্যাশব্যাক % পান' : 'Earn cashback % on direct purchases' },
-    { to: '/partner-deals', icon: Handshake, chip: 'from-sky-400 to-blue-600', ring: 'hover:border-sky-300', t: bn ? 'পার্টনার ব্র্যান্ড' : 'Partner Brands',
+    { to: '/partner-deals', icon: Handshake, chip: 'from-emerald-400 to-emerald-600', ring: 'hover:border-emerald-300', t: bn ? 'পার্টনার ব্র্যান্ড' : 'Partner Brands',
       d: bn ? 'পার্টনার স্টোরে ক্যাশব্যাক %' : 'Cashback % across partner stores' },
     { to: '/referral', icon: Share2, chip: 'from-[#e0b95c] to-[#c9a24b]', ring: 'hover:border-amber-300', t: bn ? 'রেফার করে আয়' : 'Refer & Earn',
       d: bn ? 'বন্ধুদের কেনাকাটায় রিওয়ার্ড' : "Rewards on friends' spending" },
@@ -136,16 +195,16 @@ const AFF_TOP = [
    cashback pill and a filled gradient Shop & Earn button per brand,
    anchored on RibhLife green-gold. Full literal classes for Tailwind. */
 const AFF_COLORS = [
-  { card: 'from-emerald-50 to-teal-50 ring-emerald-200', bar: 'from-[#0a7a4d] to-[#c9a24b]', pill: 'bg-emerald-100 text-[#0a5a3c]', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-600/30' },
-  { card: 'from-rose-50 to-pink-50 ring-rose-200', bar: 'from-rose-400 to-pink-600', pill: 'bg-rose-100 text-rose-700', btn: 'from-rose-500 to-pink-600 shadow-rose-500/30' },
-  { card: 'from-teal-50 to-cyan-50 ring-teal-200', bar: 'from-teal-400 to-cyan-600', pill: 'bg-teal-100 text-teal-700', btn: 'from-teal-500 to-cyan-600 shadow-teal-500/30' },
-  { card: 'from-violet-50 to-purple-50 ring-violet-200', bar: 'from-violet-400 to-purple-600', pill: 'bg-violet-100 text-violet-700', btn: 'from-violet-500 to-purple-600 shadow-violet-500/30' },
-  { card: 'from-lime-50 to-emerald-50 ring-lime-200', bar: 'from-lime-400 to-emerald-600', pill: 'bg-lime-100 text-lime-700', btn: 'from-lime-500 to-emerald-600 shadow-lime-500/30' },
-  { card: 'from-sky-50 to-blue-50 ring-sky-200', bar: 'from-sky-400 to-blue-600', pill: 'bg-sky-100 text-sky-700', btn: 'from-sky-500 to-blue-600 shadow-sky-500/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-[#0a7a4d] to-[#c9a24b]', pill: 'bg-emerald-100 text-[#0a5a3c]', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-600/30' },
+  { card: 'from-amber-50 to-amber-50 ring-amber-200', bar: 'from-amber-400 to-amber-600', pill: 'bg-amber-100 text-amber-700', btn: 'from-amber-500 to-amber-600 shadow-amber-500/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
   { card: 'from-amber-50 to-yellow-50 ring-amber-200', bar: 'from-[#e0b95c] to-[#c9a24b]', pill: 'bg-amber-100 text-amber-700', btn: 'from-[#d9ad4e] to-[#b98a2e] shadow-amber-500/30' },
-  { card: 'from-indigo-50 to-blue-50 ring-indigo-200', bar: 'from-indigo-400 to-blue-600', pill: 'bg-indigo-100 text-indigo-700', btn: 'from-indigo-500 to-blue-600 shadow-indigo-500/30' },
-  { card: 'from-orange-50 to-amber-50 ring-orange-200', bar: 'from-amber-400 to-orange-500', pill: 'bg-orange-100 text-orange-700', btn: 'from-amber-500 to-orange-600 shadow-orange-500/30' },
-  { card: 'from-cyan-50 to-sky-50 ring-cyan-200', bar: 'from-cyan-400 to-sky-600', pill: 'bg-cyan-100 text-cyan-700', btn: 'from-cyan-500 to-sky-600 shadow-cyan-500/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
+  { card: 'from-amber-50 to-amber-50 ring-amber-200', bar: 'from-amber-400 to-amber-500', pill: 'bg-amber-100 text-amber-700', btn: 'from-amber-500 to-amber-600 shadow-amber-500/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
 ] as const;
 
 export function OurAndAffiliate({ products }: { products: Product[] }) {
@@ -269,10 +328,10 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
         <div key={rotShown} className="feat-rot grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4"
           onMouseEnter={() => { pausedRef.current = true; }} onMouseLeave={() => { pausedRef.current = false; }}
           onTouchStart={() => { pausedRef.current = true; }} onTouchEnd={() => { pausedRef.current = false; }}>
-          {items.map(p => {
+          {items.map((p, idx) => { const c = CARD_COLORS[idx % CARD_COLORS.length];
             const pct = p.cashback && p.price > 0 ? Math.round((p.cashback / p.price) * 100) : 0;
             return (
-              <div key={p.id} className="flex flex-col rounded-xl border border-slate-100 bg-white p-2 sm:p-3 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)]">
+              <div key={p.id} className={`flex flex-col rounded-xl border p-2 sm:p-3 transition hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
                 <div className="flex gap-2 sm:gap-3">
                   <Link to={`/product/${p.slug}`} className="block h-[86px] w-[68px] sm:h-[96px] sm:w-[96px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
                     <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover" />
@@ -281,13 +340,13 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
                     <Link to={`/product/${p.slug}`} className="line-2 min-h-[27px] text-[11.5px] font-bold sm:min-h-0 sm:text-[13px] leading-snug text-slate-900 hover:text-[#0a5a3c]">
                       {pick(p, 'name')}
                     </Link>
-                    <b className="mt-0.5 text-[12.5px] font-extrabold text-slate-900 sm:text-[14px]">{money(p.price)}</b>
+                    <b className={`mt-0.5 text-[12.5px] font-extrabold sm:text-[14px] ${c.price}`}>{money(p.price)}</b>
                   </div>
                 </div>
                 {/* Cashback pill on its own full-width row: inside the narrow
                     text column it overflowed the card edge on phones. */}
                 <span aria-hidden={pct <= 0}
-                  className={`mt-1.5 w-fit max-w-full whitespace-nowrap rounded bg-[#e3f4ea] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0a7a4d] sm:text-[11px] ${pct > 0 ? '' : 'invisible'}`}>
+                  className={`mt-1.5 w-fit max-w-full whitespace-nowrap rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ring-1 ring-inset sm:text-[11px] ${c.pill} ${pct > 0 ? '' : 'invisible'}`}>
                   {bn ? `${pct}% ক্যাশব্যাক পান` : `Earn ${pct}% Cashback`}
                 </span>
                 <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-slate-50 pt-2">
@@ -297,7 +356,7 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
                       </span>
                     : <span />}
                   <button type="button" onClick={() => add(p)}
-                    className="flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md border border-slate-200 px-2 py-1 text-[10px] font-extrabold text-slate-700 sm:px-2.5 sm:text-[11.5px] transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95">
+                    className={`flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md bg-gradient-to-r px-2 py-1 text-[10px] font-extrabold text-white shadow-md sm:px-2.5 sm:text-[11.5px] transition hover:brightness-110 active:scale-95 ${c.btn}`}>
                     <Plus size={11} /> {bn ? 'কার্টে যোগ' : 'Add to Cart'}
                   </button>
                 </div>
@@ -456,8 +515,8 @@ export function MaroonTrust() {
      icon sob ek, alada rongin icon koro") — was one HandCoins for all. */
   const items = [
     { icon: Banknote, chip: 'from-[#0a7a4d] to-[#07402c]', label: bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery' },
-    { icon: RotateCcw, chip: 'from-rose-400 to-pink-600', label: bn ? 'সহজ রিটার্ন' : 'Easy Returns' },
-    { icon: ShieldCheck, chip: 'from-sky-400 to-blue-600', label: bn ? 'নিরাপদ পেমেন্ট' : 'Safe Payment' },
+    { icon: RotateCcw, chip: 'from-amber-400 to-amber-600', label: bn ? 'সহজ রিটার্ন' : 'Easy Returns' },
+    { icon: ShieldCheck, chip: 'from-emerald-400 to-emerald-600', label: bn ? 'নিরাপদ পেমেন্ট' : 'Safe Payment' },
     { icon: Wallet, chip: 'from-[#e0b95c] to-[#c9a24b]', label: bn ? 'ক্যাশব্যাক % ওয়ালেটে' : 'Cashback % in Wallet' },
   ];
   return (

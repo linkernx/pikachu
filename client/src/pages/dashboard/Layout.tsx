@@ -53,9 +53,9 @@ export default function DashboardLayout() {
     }`;
   const CHIP: Record<string, string> = {
     green: 'from-[#0a7a4d] to-[#07402c]', gold: 'from-[#e0b95c] to-[#c9a24b]',
-    teal: 'from-teal-400 to-teal-600', sky: 'from-sky-400 to-blue-600',
-    rose: 'from-rose-400 to-pink-600', violet: 'from-violet-400 to-purple-600',
-    orange: 'from-amber-400 to-orange-500',
+    teal: 'from-emerald-400 to-emerald-600', sky: 'from-emerald-400 to-emerald-600',
+    rose: 'from-amber-400 to-amber-600', violet: 'from-emerald-400 to-emerald-600',
+    orange: 'from-amber-400 to-amber-500',
   };
   const tileIcon = (isActive: boolean, color = 'green') =>
     `grid h-8 w-8 shrink-0 place-items-center rounded-full text-white shadow-md transition lg:h-7 lg:w-7 bg-gradient-to-br ${

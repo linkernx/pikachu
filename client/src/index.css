@@ -233,25 +233,25 @@ button:active{transform:scale(.97)}
 }
 
 /* ==== Daraz SYSTEM v5 (reference video 2026-12-12) ====
-   Exact app system: grey canvas, white dense sections, orange (#f85606)
+   Exact app system: grey canvas, white dense sections, orange (#07402c)
    price/CTA, flash-sale orange header + black countdown boxes + rail,
    trust strip, category tiles, sticky Buy/Add bar, orange bottom nav. */
-:root{--dz-orange:#f85606;--dz-orange2:#ff7a1a}
+:root{--dz-orange:#07402c;--dz-orange2:#c9a24b}
 body{background:#eff0f5}
 .dz-section{background:#fff;border-radius:8px;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .dz-trust{display:flex;align-items:center;justify-content:space-between;gap:6px;background:#fff;border-radius:6px;padding:7px 10px;font-size:10.5px;font-weight:700;color:#374151;box-shadow:0 1px 2px rgba(0,0,0,.06)}
 .dz-trust span{display:flex;align-items:center;gap:4px;white-space:nowrap}
-.dz-flash-head{background:linear-gradient(90deg,#f85606,#ff7a1a 55%,#ffb25e);color:#fff}
+.dz-flash-head{background:linear-gradient(90deg,#07402c,#c9a24b 55%,#e0b95c);color:#fff}
 .dz-count{background:#212121;color:#fff;border-radius:3px;padding:1px 5px;font-family:ui-monospace,monospace;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .dz-rail{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:10px;-webkit-overflow-scrolling:touch}
 .dz-rail>*{scroll-snap-align:start}
-.dz-stockbar{height:14px;border-radius:999px;background:#ffd9c7;position:relative;overflow:hidden}
-.dz-stockbar>i{position:absolute;inset:0;right:auto;background:linear-gradient(90deg,#f85606,#ff9a3d);border-radius:999px}
+.dz-stockbar{height:14px;border-radius:999px;background:#eee3c2;position:relative;overflow:hidden}
+.dz-stockbar>i{position:absolute;inset:0;right:auto;background:linear-gradient(90deg,#07402c,#c9a24b);border-radius:999px}
 .dz-stockbar>b{position:absolute;inset:0;display:grid;place-items:center;font-size:9px;font-weight:800;color:#7c2d12;letter-spacing:.02em}
 .dz-price{color:var(--dz-orange)}
 .dz-buy{background:var(--dz-orange);color:#fff}
 .dz-buy:hover{background:#e04e05}
-.dz-addcart{background:#ffe9dd;color:#d94806;border:1px solid #ffc9a8}
+.dz-addcart{background:#f3ecd4;color:#d94806;border:1px solid #e8cf8f}
 .dz-stickybar{position:fixed;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));z-index:41;display:flex;gap:8px;background:#fff;padding:8px 10px;box-shadow:0 -4px 18px rgba(0,0,0,.14)}
 @media(min-width:640px){.dz-stickybar{display:none}}
 .dz-nav-active{color:var(--dz-orange)!important}
@@ -263,7 +263,7 @@ body{background:#eff0f5}
 @keyframes affHead{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
 @keyframes affGrad{0%,100%{background-position:0% 50%}50%{background-position:100% 50%}}
 @keyframes affGlow{0%,100%{box-shadow:0 4px 14px rgba(248,86,6,.18)}50%{box-shadow:0 8px 24px rgba(168,85,247,.28)}}
-.aff-head{background:linear-gradient(90deg,#f85606,#ec4899,#8b5cf6,#0ea5e9,#f85606);background-size:300% 100%;animation:affHead 7s ease-in-out infinite;color:#fff}
+.aff-head{background:linear-gradient(90deg,#07402c,#c9a24b,#0a7a4d,#07402c,#07402c);background-size:300% 100%;animation:affHead 7s ease-in-out infinite;color:#fff}
 .aff-card{position:relative;overflow:hidden;background-size:200% 200%!important;animation:affGrad 6s ease-in-out infinite;transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease}
 .aff-card:hover{transform:translateY(-3px) scale(1.04);animation:affGlow 1.6s ease-in-out infinite}
 .aff-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);transform:translateX(-120%);transition:transform .7s ease;pointer-events:none}

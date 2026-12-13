@@ -159,7 +159,7 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
 
   return (
     <div className="container-app py-5">
-      <div className={`mb-5 rounded-2xl p-4 sm:p-5 ${mode === 'affiliate' ? 'border border-accent-200 bg-gradient-to-r from-accent-50 to-amber-50/60' : 'border border-emerald-100 bg-gradient-to-r from-emerald-50 to-teal-50/60'}`}>
+      <div className={`mb-5 rounded-2xl p-4 sm:p-5 ${mode === 'affiliate' ? 'border border-accent-200 bg-gradient-to-r from-accent-50 to-amber-50/60' : 'border border-emerald-100 bg-gradient-to-r from-emerald-50 to-emerald-50/60'}`}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="mb-1 flex items-center gap-2">

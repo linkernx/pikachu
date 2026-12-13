@@ -194,7 +194,7 @@ export default function Header() {
                 header row still fits on a narrow phone. Delivery charges
                 are shown at checkout, not in the header. */}
             <Link to={user ? '/dashboard/notifications' : '/login'} aria-label={lang === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md transition hover:brightness-110">
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-400 to-amber-500 text-white shadow-md transition hover:brightness-110">
               <Bell size={17} />
             </Link>
             <Link to={user ? '/dashboard/wallet' : '/login'}
@@ -249,11 +249,11 @@ export default function Header() {
                 </div>
               )}
             </div>
-            <Link to="/wishlist" className="relative hidden rounded-full bg-gradient-to-br from-rose-400 to-pink-600 p-2 text-white shadow-md transition hover:brightness-110 min-[560px]:block" aria-label={t('nav.wishlist')}>
+            <Link to="/wishlist" className="relative hidden rounded-full bg-gradient-to-br from-amber-400 to-amber-600 p-2 text-white shadow-md transition hover:brightness-110 min-[560px]:block" aria-label={t('nav.wishlist')}>
               <Heart size={20} />
               {wish.ids.length > 0 && <span key={wish.ids.length} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-red-500 px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
-            <Link to="/cart" data-cart-target className="relative rounded-full bg-gradient-to-br from-sky-400 to-blue-600 p-2 text-white shadow-md transition hover:brightness-110" aria-label={t('nav.cart')}>
+            <Link to="/cart" data-cart-target className="relative rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 p-2 text-white shadow-md transition hover:brightness-110" aria-label={t('nav.cart')}>
               <ShoppingCart size={20} />
               {cart.count > 0 && <span key={cart.count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-accent-500 px-1 text-[9px] font-bold text-white">{cart.count}</span>}
             </Link>

@@ -43,7 +43,7 @@ export default function Withdrawals() {
                   <td><StatusChip status={w.status} /></td>
                   <td>
                     <div className="flex flex-wrap gap-1">
-                      {w.status === 'pending' && <button onClick={() => act(w.id, 'approve')} className="rounded-lg bg-sky-100 px-2 py-1 text-[10px] font-bold text-sky-800 hover:bg-sky-200">{t('a.approve')}</button>}
+                      {w.status === 'pending' && <button onClick={() => act(w.id, 'approve')} className="rounded-lg bg-emerald-100 px-2 py-1 text-[10px] font-bold text-emerald-800 hover:bg-emerald-200">{t('a.approve')}</button>}
                       {['pending', 'approved'].includes(w.status) && <button onClick={() => act(w.id, 'pay')} className="rounded-lg bg-emerald-600 px-2 py-1 text-[10px] font-bold text-white hover:bg-emerald-700">{lang === 'bn' ? 'পরিশোধ' : 'Mark paid'}</button>}
                       {w.status !== 'paid' && <button onClick={() => act(w.id, 'reject')} className="rounded-lg bg-red-50 px-2 py-1 text-[10px] font-bold text-red-600 hover:bg-red-100">{t('a.reject')}</button>}
                     </div>

@@ -10,7 +10,7 @@ import { api, voucherValue } from '../lib/api';
 import { useFetch } from '../lib/useFetch';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import HowCashbackWorks from '../components/HowCashbackWorks';
-import { MaroonHero, MaroonCategories, OurAndAffiliate, ReferBox, EmailUpdate, MaroonTrust } from '../components/MaroonSections';
+import { MaroonHero, HomeBanner, MaroonCategories, OurAndAffiliate, ReferBox, EmailUpdate, MaroonTrust } from '../components/MaroonSections';
 import ReviewsSection, { CustomerReview } from '../components/ReviewsSection';
 import FaqSection from '../components/FaqSection';
 import { EmptyState, SectionHead, Spinner, ImageWithFallback } from '../components/ui';
@@ -223,11 +223,11 @@ function Shortcuts() {
   const { t, lang } = useLang();
   const items = [
     { to: '/store', icon: Store, label: t('nav.store'), bg: 'bg-gradient-to-br from-[#0a7a4d] to-[#07402c] text-white' },
-    { to: '/partner-deals', icon: Flame, label: t('nav.partner'), bg: 'bg-gradient-to-br from-sky-400 to-blue-600 text-white' },
-    { to: '/dashboard/wallet', icon: HandCoins, label: t('nav.cashback'), bg: 'bg-gradient-to-br from-teal-400 to-teal-600 text-white' },
-    { to: '/products?sort=popular', icon: Percent, label: t('nav.hot'), bg: 'bg-gradient-to-br from-amber-400 to-orange-500 text-white' },
-    { to: '/vouchers', icon: TicketPercent, label: t('nav.vouchers'), bg: 'bg-gradient-to-br from-violet-400 to-purple-600 text-white' },
-    { to: '/referral', icon: Users, label: t('nav.referral'), bg: 'bg-gradient-to-br from-rose-400 to-pink-600 text-white' },
+    { to: '/partner-deals', icon: Flame, label: t('nav.partner'), bg: 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white' },
+    { to: '/dashboard/wallet', icon: HandCoins, label: t('nav.cashback'), bg: 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white' },
+    { to: '/products?sort=popular', icon: Percent, label: t('nav.hot'), bg: 'bg-gradient-to-br from-amber-400 to-amber-500 text-white' },
+    { to: '/vouchers', icon: TicketPercent, label: t('nav.vouchers'), bg: 'bg-gradient-to-br from-emerald-400 to-emerald-600 text-white' },
+    { to: '/referral', icon: Users, label: t('nav.referral'), bg: 'bg-gradient-to-br from-amber-400 to-amber-600 text-white' },
     { to: '/products', icon: LayoutGrid, label: t('nav.categories'), bg: 'bg-gradient-to-br from-[#e0b95c] to-[#c9a24b] text-white' }
   ];
   return (
@@ -246,7 +246,7 @@ function Shortcuts() {
 }
 
 
-const CAT_TINTS = ['bg-emerald-100 ring-emerald-200','bg-amber-100 ring-amber-200','bg-sky-100 ring-sky-200','bg-rose-100 ring-rose-200','bg-teal-100 ring-teal-200','bg-violet-100 ring-violet-200','bg-orange-100 ring-orange-200','bg-lime-100 ring-lime-200'];
+const CAT_TINTS = ['bg-emerald-100 ring-emerald-200','bg-amber-100 ring-amber-200','bg-emerald-100 ring-emerald-200','bg-amber-100 ring-amber-200','bg-emerald-100 ring-emerald-200','bg-emerald-100 ring-emerald-200','bg-amber-100 ring-amber-200','bg-emerald-100 ring-emerald-200'];
 function CategoryCircles() {
   const { pick, lang } = useLang();
   const site = useSite();
@@ -305,17 +305,17 @@ function VoucherRow({ vouchers }: { vouchers: Voucher[] }) {
       <SectionHead title={t('home.specialOffers')} link="/vouchers" />
       <div className="grid gap-2.5 sm:grid-cols-2">
         {vouchers.slice(0, 2).map(v => (
-          <div key={v.id} className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-dashed border-violet-200 bg-gradient-to-r from-violet-50 to-white p-4">
-            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-violet-600 text-white"><Gift size={20} /></span>
+          <div key={v.id} className="relative flex items-center gap-3 overflow-hidden rounded-2xl border border-dashed border-emerald-200 bg-gradient-to-r from-emerald-50 to-white p-4">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white"><Gift size={20} /></span>
             <div className="min-w-0 flex-1">
               <p className="truncate text-[13px] font-extrabold text-slate-800">{pick(v, 'title')}</p>
               <p className="line-2 text-[11px] text-slate-500">{pick(v, 'desc')}</p>
-              <p className="mt-0.5 text-[10px] font-semibold text-violet-600">
+              <p className="mt-0.5 text-[10px] font-semibold text-emerald-600">
                 {voucherValue(v)} {t('c.off')} · {lang === 'bn' ? 'সর্বনিম্ন' : 'Min'} ৳{v.min_spend}
                 {v.expires_at ? <> · {lang === 'bn' ? 'শেষ' : 'till'} {String(v.expires_at).slice(0, 10)}</> : null}
               </p>
             </div>
-            <button onClick={() => copy(v)} className="shrink-0 rounded-lg border border-violet-300 bg-white px-2.5 py-1.5 text-[11px] font-extrabold tracking-wide text-violet-700 transition hover:bg-violet-50">
+            <button onClick={() => copy(v)} className="shrink-0 rounded-lg border border-emerald-300 bg-white px-2.5 py-1.5 text-[11px] font-extrabold tracking-wide text-emerald-700 transition hover:bg-emerald-50">
               {copied === v.id ? t('c.copied') : v.code}
             </button>
           </div>
@@ -646,6 +646,7 @@ export default function Home() {
       {/* Reference order only — no duplicated old sections below. */}
       <MaroonHero />
       <Reveal delay={60}><MaroonCategories /></Reveal>
+      <Reveal><HomeBanner /></Reveal>
       <Reveal><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
       <Reveal><ReferBox /></Reveal>
       <Reveal><MaroonTrust /></Reveal>

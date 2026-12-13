@@ -16,9 +16,9 @@ export default function BottomNav() {
   /* Daraz-style colorful options, anchored in RibhLife green + gold. */
   const tabs = [
     { to: '/', label: bn ? 'হোম' : 'Home', icon: Home, end: true, chip: 'from-[#0a7a4d] to-[#07402c]', soft: 'bg-emerald-50 text-[#0a7a4d]', text: 'text-[#0a7a4d]', line: 'bg-[#0a7a4d]' },
-    { to: '/store', label: bn ? 'স্টোর' : 'Store', icon: Store, chip: 'from-amber-400 to-orange-500', soft: 'bg-orange-50 text-orange-500', text: 'text-orange-600', line: 'bg-orange-500' },
-    { to: '/partner-deals', label: bn ? 'পার্টনার' : 'Partners', icon: Handshake, chip: 'from-sky-400 to-blue-600', soft: 'bg-sky-50 text-sky-600', text: 'text-sky-600', line: 'bg-sky-500' },
-    { to: '/referral', label: bn ? 'রেফার' : 'Refer', icon: Share2, chip: 'from-rose-400 to-pink-600', soft: 'bg-rose-50 text-rose-500', text: 'text-rose-600', line: 'bg-rose-500' },
+    { to: '/store', label: bn ? 'স্টোর' : 'Store', icon: Store, chip: 'from-amber-400 to-amber-500', soft: 'bg-amber-50 text-amber-500', text: 'text-amber-600', line: 'bg-amber-500' },
+    { to: '/partner-deals', label: bn ? 'পার্টনার' : 'Partners', icon: Handshake, chip: 'from-emerald-400 to-emerald-600', soft: 'bg-emerald-50 text-emerald-600', text: 'text-emerald-600', line: 'bg-emerald-500' },
+    { to: '/referral', label: bn ? 'রেফার' : 'Refer', icon: Share2, chip: 'from-amber-400 to-amber-600', soft: 'bg-amber-50 text-amber-500', text: 'text-amber-600', line: 'bg-amber-500' },
     { to: user ? '/dashboard' : '/login', label: bn ? 'অ্যাকাউন্ট' : 'Account', icon: CircleUserRound, chip: 'from-[#e0b95c] to-[#c9a24b]', soft: 'bg-amber-50 text-[#a9822e]', text: 'text-[#a9822e]', line: 'bg-[#c9a24b]' },
   ];
 

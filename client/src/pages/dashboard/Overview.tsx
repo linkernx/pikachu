@@ -34,9 +34,9 @@ function Hero({ badge, title, sub, children }: any) {
 /* Daraz-style colorful option chips, anchored in RibhLife green + gold. */
 const CHIP = {
   green: 'from-[#0a7a4d] to-[#07402c]', gold: 'from-[#e0b95c] to-[#c9a24b]',
-  teal: 'from-teal-400 to-teal-600', sky: 'from-sky-400 to-blue-600',
-  rose: 'from-rose-400 to-pink-600', violet: 'from-violet-400 to-purple-600',
-  orange: 'from-amber-400 to-orange-500',
+  teal: 'from-emerald-400 to-emerald-600', sky: 'from-emerald-400 to-emerald-600',
+  rose: 'from-amber-400 to-amber-600', violet: 'from-emerald-400 to-emerald-600',
+  orange: 'from-amber-400 to-amber-500',
 } as const;
 function Row({ to, icon: Icon, title, sub, right, color = 'green' }: any) {
   const inner = (
@@ -206,7 +206,7 @@ export default function Overview() {
       {/* ---- Wishlist / Vouchers counts (real) ---- */}
       <div className="mt-3.5 grid grid-cols-2 gap-2.5">
         <Link to="/wishlist" className="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 ring-1 ring-slate-200/80 transition hover:ring-emerald-200">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-gradient-to-br from-rose-400 to-pink-600 text-white shadow-md"><Heart size={17} /></span>
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-gradient-to-br from-amber-400 to-amber-600 text-white shadow-md"><Heart size={17} /></span>
           <span className="text-[12.5px] font-bold text-slate-800">
             {wish.ids.length} {bn ? 'উইশলিস্ট' : 'Wishlist'}
           </span>

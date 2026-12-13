@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom';
 import { ExternalLink, Heart, ShoppingCart, Star, Store } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useCart, useToast, useWishlist } from '../lib/store';
-import { CashbackChip, ImageWithFallback, Price, TypeBadge } from './ui';
+import { ImageWithFallback, TypeBadge } from './ui';
 import { flyToCart } from '../lib/flyToCart';
 import { Reveal } from './motion';
 
@@ -18,6 +18,14 @@ export interface Product {
   cashback_eligible?: string;
 }
 
+/* Only the logo's two colours everywhere (Huzaif): green + gold.
+   Cards alternate green / gold accents: coloured price, cashback pill
+   and filled gradient Add to Cart button on every card. */
+export const CARD_COLORS = [
+  { price: 'text-[#0a5a3c]', pill: 'bg-emerald-100 text-[#0a5a3c] ring-emerald-200', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30', card: 'border-emerald-200 bg-gradient-to-b from-white to-emerald-50/80 hover:border-[#c9a24b]', name: 'hover:text-[#0a5a3c]' },
+  { price: 'text-[#a9822e]', pill: 'bg-amber-100 text-[#8a6a1f] ring-amber-200', btn: 'from-[#e0b95c] to-[#c9a24b] shadow-amber-600/30', card: 'border-amber-200 bg-gradient-to-b from-white to-amber-50/80 hover:border-[#0a7a4d]', name: 'hover:text-[#a9822e]' },
+] as const;
+
 export default function ProductCard({ p, compact }: { p: Product; compact?: boolean }) {
   const { t, pick, lang, fmt } = useLang();
   const cart = useCart();
@@ -27,6 +35,8 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   const out = isDirect && (p.stock ?? 0) <= 0;
   const img = p.images?.[0] || '';
   const off = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
+  const c = CARD_COLORS[Math.abs(p.id) % CARD_COLORS.length];
+  const cashPct = p.cashback && p.price > 0 ? Math.round((p.cashback / p.price) * 100) : 0;
 
   const addCart = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
@@ -46,26 +56,26 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   };
 
   return (
-    <div className="dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border border-slate-100 bg-white transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)]">
+    <div className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
       <Link to={`/product/${p.slug}`} className="relative block aspect-[4/5] overflow-hidden bg-slate-50">
         <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-cover"} />
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           <TypeBadge type={p.product_type} />
-          {off > 0 && <span className="chip w-fit rounded bg-[#07402c] px-1.5 text-white">-{off}%</span>}
+          {off > 0 && <span className="chip w-fit rounded bg-[#07402c] px-1.5 font-extrabold text-[#e8cf8f] shadow-md shadow-emerald-900/30">-{off}%</span>}
           {out && <span className="chip w-fit bg-slate-800 text-white">{t('c.outStock')}</span>}
         </div>
         <button
           onClick={toggleWish}
           aria-label={t('nav.wishlist')}
-          className={`absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white/95 shadow-card ${
-            wish.has(p.id) ? 'text-red-500' : 'text-slate-400'
+          className={`absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white/95 shadow-card ring-1 ring-amber-300 ${
+            wish.has(p.id) ? 'text-[#c9a24b]' : 'text-[#0a7a4d]'
           }`}
         >
           <span key={String(wish.has(p.id))} className="dz-heart grid place-items-center"><Heart size={13} fill={wish.has(p.id) ? 'currentColor' : 'none'} /></span>
         </button>
       </Link>
       <div className="flex flex-1 flex-col gap-1 p-2.5">
-        <Link to={`/product/${p.slug}`} className="line-2 min-h-[30px] text-[12px] font-semibold leading-snug text-slate-800 hover:text-brand-700">
+        <Link to={`/product/${p.slug}`} className={`line-2 min-h-[30px] text-[12px] font-semibold leading-snug text-slate-800 ${c.name}`}>
           {pick(p, 'name')}
         </Link>
         {(p.sold ?? 0) > 0 && (
@@ -76,37 +86,37 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           </p>
         )}
         {isDirect && !out && (
-          <p className="text-[10px] text-slate-400">
+          <p className="flex items-center gap-1 text-[10px] font-semibold text-[#0a7a4d]"><span className="h-1.5 w-1.5 rounded-full bg-[#c9a24b]" />
             {(p.stock ?? 0) <= 5 ? t('c.onlyLeft', { n: p.stock ?? 0 }) : t('c.inStock')}
           </p>
         )}
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-0.5">
-          {p.price > 0 ? <Price value={p.price} old={p.old_price} size="sm" /> : <span className="text-[11px] font-extrabold text-[#0a5a3c]">{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
+          {p.price > 0 ? (<span className="flex flex-wrap items-baseline gap-1.5"><span className={`text-sm font-extrabold ${c.price}`}>{fmt(p.price)}</span>{p.old_price && p.old_price > p.price ? <span className="text-[11px] font-semibold text-slate-400 line-through">{fmt(p.old_price)}</span> : null}</span>) : <span className={`text-[11px] font-extrabold ${c.price}`}>{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
         </div>
         {isDirect ? (
           <div className="flex flex-wrap gap-1">
-            {!!p.cashback && <CashbackChip amount={p.cashback} price={p.price} pctOnly />}
+            {cashPct > 0 && <span className={`w-fit whitespace-nowrap rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ring-1 ring-inset ${c.pill}`}>{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}% {t('c.cashback')}</span>}
           </div>
         ) : (
           <div className="flex flex-wrap items-center gap-1">
-            <span className="chip bg-amber-50 text-amber-800 ring-1 ring-inset ring-amber-200">
+            <span className="chip bg-amber-100 text-[#8a6a1f] ring-1 ring-inset ring-amber-200">
               <Store size={11} strokeWidth={2.5} /> {p.merchant}
             </span>
-            <span className="chip bg-accent-50 text-accent-700">💰 {t('p.commissionChip', { pct: p.affiliate_cashback_pct || 40 })}</span>
+            <span className="chip bg-emerald-100 text-[#0a5a3c] ring-1 ring-inset ring-emerald-200">💰 {t('p.commissionChip', { pct: p.affiliate_cashback_pct || 40 })}</span>
           </div>
         )}
         {isDirect ? (
           <button
             onClick={addCart}
             disabled={out}
-            className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200 py-1.5 text-[11px] font-extrabold text-slate-800 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400"
+            className={`mt-1 flex w-full items-center justify-center gap-1 rounded-lg bg-gradient-to-r py-1.5 text-[11px] font-extrabold text-white shadow-md transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-400 disabled:shadow-none ${c.btn}`}
           >
             <ShoppingCart size={12} /> {out ? t('c.outStock') : t('c.addToCart')}
           </button>
         ) : (
           <Link
             to={`/product/${p.slug}`}
-            className="mt-1 flex w-full items-center justify-center gap-1 rounded-lg border border-slate-200 py-1.5 text-[11px] font-extrabold text-slate-800 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c]"
+            className={`mt-1 flex w-full items-center justify-center gap-1 rounded-lg bg-gradient-to-r py-1.5 text-[11px] font-extrabold text-white shadow-md transition hover:brightness-110 active:scale-95 ${c.btn}`}
           >
             <ExternalLink size={12} /> {t('c.shopAtPartner')}
           </Link>

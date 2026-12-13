@@ -128,8 +128,8 @@ export function HomeBanner() {
     { icon: Percent, label: bn ? 'ক্যাশব্যাক %' : 'Cashback %' },
   ];
   return (
-    <section className="container-app mt-3" aria-label={bn ? 'ক্যাশব্যাক ব্যানার' : 'Cashback banner'}>
-      <motion.div key={i} className="relative flex min-h-[168px] items-center overflow-hidden rounded-2xl px-4 py-6 text-white sm:min-h-[220px] sm:px-8 sm:py-8"
+    <section className="container-app -mt-[62px] md:mt-3" aria-label={bn ? 'ক্যাশব্যাক ব্যানার' : 'Cashback banner'}>
+      <motion.div key={i} className="relative flex min-h-[230px] items-center overflow-hidden rounded-2xl px-4 pb-6 pt-[76px] text-white sm:px-8 md:min-h-[220px] md:py-8"
         initial={{ opacity: 0, x: 64 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6, ease: APPLE_EASE }}
@@ -144,7 +144,7 @@ export function HomeBanner() {
         style={{ background: 'linear-gradient(110deg,#04281c 0%,#07402c 55%,#0a7a4d 100%)' }}>
         <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 h-44 w-44 rounded-full border-[16px] border-[#c9a24b]/25" />
         {/* RibhLife logo stays on the banner (Huzaif: logo sorabe na) */}
-        <span className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-lg bg-white p-1 shadow"><LogoMark className="h-full w-auto" /></span>
+        <span className="absolute right-3 top-[70px] z-10 grid h-9 w-9 place-items-center rounded-lg bg-white p-1 shadow md:top-3"><LogoMark className="h-full w-auto" /></span>
         <span aria-hidden className="pointer-events-none absolute -bottom-14 right-24 h-32 w-32 rounded-full bg-[#c9a24b]/15" />
         <div className="relative flex w-full items-center gap-3.5 sm:gap-6">
           <motion.span aria-hidden className="relative grid h-[72px] w-[72px] shrink-0 place-items-center rounded-[22px] bg-gradient-to-br from-[#e0b95c] to-[#c9a24b] shadow-lg shadow-black/25 sm:h-24 sm:w-24"

@@ -94,7 +94,7 @@ export default function Header() {
   const searchBar = (
     <div ref={searchRef} className="relative w-full">
       <form onSubmit={submitSearch} role="search" className="relative">
-        <Search size={16} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
+        <Search size={17} strokeWidth={2.4} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-[#07402c]" />
         <input
           value={q}
           onChange={e => { setQ(e.target.value); setSearchOpen(true); }}
@@ -103,15 +103,15 @@ export default function Header() {
           role="combobox" aria-expanded={searchOpen} aria-controls="search-suggestions"
           placeholder={t('nav.searchPlaceholder')}
           aria-label={t('nav.searchPlaceholder')}
-          className="h-11 w-full rounded-lg border border-slate-200 bg-white pl-10 pr-10 text-sm text-slate-800 placeholder:text-slate-400 transition focus:border-[#0a5a3c] focus:outline-none focus:ring-2 focus:ring-emerald-100"
+          className="h-11 w-full rounded-full border border-white/80 bg-white/60 pl-10 pr-[92px] text-sm font-medium text-slate-900 shadow-[0_10px_30px_-12px_rgba(4,40,28,.55)] backdrop-blur-xl backdrop-saturate-150 transition placeholder:font-medium placeholder:text-slate-700/80 focus:border-[#c9a24b] focus:bg-white/85 focus:outline-none focus:ring-2 focus:ring-[#c9a24b]/50"
         />
         {q && (
-          <button type="button" onClick={() => { setQ(''); setSugs([]); }} className="absolute right-9 top-1/2 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100" aria-label={t('c.close')}>
+          <button type="button" onClick={() => { setQ(''); setSugs([]); }} className="absolute right-[84px] top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-slate-500 hover:bg-white/70" aria-label={t('c.close')}>
             <X size={14} />
           </button>
         )}
-        <button type="submit" aria-label={t('c.search')} className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1.5 text-slate-400 hover:text-[#0a5a3c]">
-          <Search size={16} />
+        <button type="submit" aria-label={t('c.search')} className="absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center gap-1 rounded-full bg-gradient-to-r from-[#0a7a4d] to-[#07402c] px-3.5 py-2 text-[12px] font-extrabold text-white shadow transition hover:brightness-110 active:scale-95">
+          <Search size={14} strokeWidth={2.6} />{t('c.search')}
         </button>
       </form>
       {searchOpen && (
@@ -188,7 +188,11 @@ export default function Header() {
 
   return (
     <>
-      <header className={`sticky top-0 z-40 border-b border-emerald-900/10 backdrop-blur transition-[background-color,box-shadow] duration-300 ${scrolled ? 'bg-white/85 shadow-[0_8px_24px_-16px_rgba(7,64,44,.45)]' : 'bg-white/95'}`}>
+      {/* Daraz-style: logo row stays solid, the search row below it is
+          transparent so the homepage banner shows through the glass
+          search bar (banner pulled up under it in HomeBanner). */}
+      <header className="sticky top-0 z-40">
+        <div className={`border-b border-emerald-900/10 backdrop-blur-xl backdrop-saturate-150 transition-[background-color,box-shadow] duration-300 ${scrolled ? 'bg-white/85 shadow-[0_8px_24px_-16px_rgba(7,64,44,.45)]' : 'bg-white/95'}`}>
         <motion.div className="container-app flex items-center gap-2 sm:gap-4"
           animate={{ height: scrolled ? 52 : 64 }}
           transition={{ duration: 0.35, ease: APPLE_EASE }}>
@@ -259,11 +263,13 @@ export default function Header() {
             </Link>
           </div>
         </motion.div>
-        {/* mobile search row */}
-        <div className="container-app pb-2.5 md:hidden">{searchBar}</div>
+        </div>
+        {/* mobile search row — transparent, glass search bar floats over
+            the banner below it (Daraz style), still clearly visible */}
+        <div className="container-app pb-2.5 pt-2 md:hidden">{searchBar}</div>
 
         {/* desktop category nav */}
-        <nav className="hidden border-t border-slate-100 lg:block" aria-label="Primary">
+        <nav className="hidden border-t border-slate-100 bg-white/95 backdrop-blur-xl lg:block" aria-label="Primary">
           <div className="container-app flex items-center gap-1">
             <div className="relative" onMouseEnter={() => setCatsOpen(true)} onMouseLeave={() => setCatsOpen(false)}>
               <button

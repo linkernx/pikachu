@@ -2235,6 +2235,75 @@ app.delete('/api/admin/media/:id', requireAdmin, (req, res) => {
   res.json({ ok: true });
 });
 
+/* ================================================================== */
+/* SEO (2026-12-13): dynamic robots.txt + sitemap.xml from the live DB
+   so Google/Bing always see every active product (the old static
+   sitemap was frozen at 860 URLs on 2026-12-11). Defined before the
+   static middleware so these win over client/public copies.        */
+/* ================================================================== */
+const SEO_STATIC_PAGES = [
+  ['/', '1.0'], ['/store', '0.9'], ['/products', '0.9'], ['/partner-deals', '0.9'],
+  ['/stores', '0.8'], ['/collections', '0.8'], ['/books', '0.8'], ['/cashback', '0.7'],
+  ['/vouchers', '0.7'], ['/referral', '0.7'], ['/help', '0.6'], ['/about', '0.6'],
+  ['/legal/terms', '0.3'], ['/legal/privacy', '0.3'], ['/legal/returns', '0.3']
+];
+app.get('/robots.txt', (_req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  res.send([
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin',
+    'Disallow: /dashboard',
+    'Disallow: /cart',
+    'Disallow: /checkout',
+    'Disallow: /wishlist',
+    'Disallow: /login',
+    'Disallow: /register',
+    'Disallow: /reset-password',
+    'Disallow: /search',
+    'Disallow: /api/',
+    'Disallow: /go/',
+    '',
+    `Sitemap: ${SITE_URL}/sitemap.xml`,
+    ''
+  ].join('\n'));
+});
+app.get('/sitemap.xml', (_req, res) => {
+  try {
+    const escXml = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    const today = new Date().toISOString().slice(0, 10);
+    const urls = SEO_STATIC_PAGES.map(([p, pr]) =>
+      `  <url><loc>${escXml(SITE_URL + p)}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`);
+    for (const c of db.prepare('SELECT slug FROM categories WHERE visible=1 ORDER BY sort_order, id').all()) {
+      urls.push(`  <url><loc>${escXml(`${SITE_URL}/category/${c.slug}`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
+    }
+    for (const s of Object.keys(PARTNER_STORE_URLS)) {
+      urls.push(`  <url><loc>${escXml(`${SITE_URL}/stores/${s}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
+    }
+    const products = db.prepare(
+      "SELECT slug, created_at FROM products WHERE status='active' ORDER BY id").all();
+    for (const p of products) {
+      const lastmod = String(p.created_at || today).slice(0, 10);
+      urls.push(`  <url><loc>${escXml(`${SITE_URL}/product/${p.slug}`)}</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>`);
+    }
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
+  } catch (e) {
+    console.error('sitemap error', e.message);
+    res.status(500).send('sitemap error');
+  }
+});
+
+/* IndexNow key file (Bing/Yandex instant indexing). Key is public by
+   design — it only proves domain ownership to IndexNow endpoints. */
+const INDEXNOW_KEY = 'ribhlife-indexnow-7f3a9c2e5b1d48a6';
+app.get(`/${INDEXNOW_KEY}.txt`, (_req, res) => {
+  res.setHeader('Content-Type', 'text/plain; charset=utf-8');
+  res.send(INDEXNOW_KEY);
+});
+
 app.use('/uploads', express.static(UPLOAD_DIR));
 app.use('/banners', express.static(path.join(CLIENT_DIST, 'banners'), {
   setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache, must-revalidate')
@@ -2287,22 +2356,33 @@ if (fs.existsSync(CLIENT_DIST)) {
     return `${proto}://${req.get('host')}`;
   };
 
+  const NOINDEX_PATHS = ['/admin', '/dashboard', '/cart', '/checkout', '/wishlist',
+    '/login', '/register', '/signup', '/reset-password', '/search', '/account', '/orders'];
+  const absUrl = (u) => (!u ? '' : (/^https?:\/\//.test(u) ? u : SITE_URL + (u.startsWith('/') ? u : '/' + u)));
+
   function renderShell(req, res, og) {
     if (!indexHtml) return res.status(500).send('Client build missing');
     const origin = SITE_URL;
+    const canonical = origin + (req.path === '/' ? '/' : req.path.replace(/\/$/, ''));
+    const image = absUrl(og.image);
+    const noindex = NOINDEX_PATHS.some(p => req.path === p || req.path.startsWith(p + '/'));
     const tags = [
+      `<meta name="description" content="${esc(og.description)}" />`,
+      `<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'}" />`,
       `<meta property="og:type" content="${esc(og.type || 'website')}" />`,
       `<meta property="og:site_name" content="RibhLife" />`,
+      `<meta property="og:locale" content="en_BD" />`,
       `<meta property="og:title" content="${esc(og.title)}" />`,
       `<meta property="og:description" content="${esc(og.description)}" />`,
-      `<meta property="og:url" content="${esc(origin + req.originalUrl)}" />`,
-      og.image ? `<meta property="og:image" content="${esc(origin + og.image)}" />` : '',
-      og.image ? `<meta property="og:image:alt" content="${esc(og.title)}" />` : '',
-      `<meta name="twitter:card" content="${og.image ? 'summary_large_image' : 'summary'}" />`,
+      `<meta property="og:url" content="${esc(canonical)}" />`,
+      image ? `<meta property="og:image" content="${esc(image)}" />` : '',
+      image ? `<meta property="og:image:alt" content="${esc(og.title)}" />` : '',
+      `<meta name="twitter:card" content="${image ? 'summary_large_image' : 'summary'}" />`,
       `<meta name="twitter:title" content="${esc(og.title)}" />`,
       `<meta name="twitter:description" content="${esc(og.description)}" />`,
-      og.image ? `<meta name="twitter:image" content="${esc(origin + og.image)}" />` : '',
-      `<link rel="canonical" href="${esc(origin + req.originalUrl)}" />`,
+      image ? `<meta name="twitter:image" content="${esc(image)}" />` : '',
+      `<link rel="canonical" href="${esc(canonical)}" />`,
+      og.schema ? `<script type="application/ld+json">${JSON.stringify(og.schema).replace(/</g, '\\u003c')}</script>` : '',
       `<title>${esc(og.title)}</title>`
     ].filter(Boolean).join('\n    ');
 
@@ -2310,6 +2390,7 @@ if (fs.existsSync(CLIENT_DIST)) {
     const html = indexHtml
       .replace(/<title>[\s\S]*?<\/title>/, '')
       .replace(/<link rel="canonical"[^>]*>\s*/g, '')
+      .replace(/<meta name="description"[^>]*>\s*/g, '')
       .replace(/<meta (?:property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\s*/g, '')
       .replace('</head>', `    ${tags}\n  </head>`);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
@@ -2328,13 +2409,41 @@ if (fs.existsSync(CLIENT_DIST)) {
       const imgs = parseImages(p);
       const first = imgs[0] || '';
       const desc = (p.desc_en || '').replace(/\s+/g, ' ').slice(0, 180);
+      const reviewAgg = db.prepare(
+        "SELECT COUNT(*) AS n, AVG(rating) AS avg FROM reviews WHERE product_id=? AND status='approved'").get(p.id);
+      const schema = {
+        '@context': 'https://schema.org',
+        '@type': 'Product',
+        name: p.name_en,
+        description: desc || p.name_en,
+        sku: p.slug,
+        brand: { '@type': 'Brand', name: 'RibhLife' },
+        ...(first ? { image: [absUrl(first)] } : {}),
+        offers: {
+          '@type': 'Offer',
+          url: `${SITE_URL}/product/${p.slug}`,
+          priceCurrency: 'BDT',
+          price: Number(p.price || 0),
+          availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+          itemCondition: 'https://schema.org/NewCondition',
+          seller: { '@type': 'Organization', name: 'RibhLife' }
+        },
+        ...(reviewAgg && reviewAgg.n > 0 ? {
+          aggregateRating: {
+            '@type': 'AggregateRating',
+            ratingValue: Number(reviewAgg.avg).toFixed(1),
+            reviewCount: reviewAgg.n
+          }
+        } : {})
+      };
       renderShell(req, res, {
         type: 'product',
         title: `${p.name_en} — ${money(p.price)} | RibhLife`,
         description: p.product_type === 'affiliate'
           ? `${desc} Partner deal via ${p.merchant || 'FabriLife'} — cashback is a share of the commission the merchant confirms, not a discount on the price.`
           : `${desc} Cash on delivery. Delivery ${money(getSetting('delivery_dhaka', 80))} in Dhaka, ${money(getSetting('delivery_outside', 130))} outside Dhaka.`,
-        image: first
+        image: first,
+        schema
       });
     } catch { next(); }
   });
@@ -2344,8 +2453,39 @@ if (fs.existsSync(CLIENT_DIST)) {
     const base = {
       title: 'RibhLife — Shop Smart, Earn Cashback',
       description: 'RibhLife — Profit in Every Step. Bangladesh hybrid shopping platform: buy direct with cash on delivery, or shop partner deals and earn tracked cashback in your wallet.',
-      image: '/banners/hero-partner.svg',
-      type: 'website'
+      image: '/banners/hero-banner.jpg',
+      type: 'website',
+      schema: [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'Organization',
+          name: 'RibhLife',
+          alternateName: 'RibhLife Bangladesh',
+          slogan: 'Profit in Every Step',
+          url: `${SITE_URL}/`,
+          logo: `${SITE_URL}/ribhlife-logo.webp`,
+          email: 'ribhlife@gmail.com',
+          areaServed: 'BD',
+          sameAs: [
+            'https://www.facebook.com/profile.php?id=61597288111447',
+            'https://www.instagram.com/ribhlife',
+            'https://www.tiktok.com/@ribhlife.com',
+            'https://whatsapp.com/channel/0029Vb9VxTB3gvWTqAyM0n2d'
+          ]
+        },
+        {
+          '@context': 'https://schema.org',
+          '@type': 'WebSite',
+          name: 'RibhLife',
+          url: `${SITE_URL}/`,
+          inLanguage: ['en', 'bn'],
+          potentialAction: {
+            '@type': 'SearchAction',
+            target: { '@type': 'EntryPoint', urlTemplate: `${SITE_URL}/search?q={search_term_string}` },
+            'query-input': 'required name=search_term_string'
+          }
+        }
+      ]
     };
     if (path_ === '/' || path_ === '') return renderShell(req, res, base);
     // /stores/<slug> must be matched before /store: startsWith('/store')
@@ -2360,6 +2500,19 @@ if (fs.existsSync(CLIENT_DIST)) {
     if (path_.startsWith('/partner-deals')) return renderShell(req, res, { ...base, title: 'Partner Deals with cashback | RibhLife' });
     if (path_.startsWith('/vouchers')) return renderShell(req, res, { ...base, title: 'Vouchers & offers | RibhLife' });
     if (path_.startsWith('/products')) return renderShell(req, res, { ...base, title: 'All products | RibhLife' });
+    if (path_.startsWith('/category/')) {
+      const catSlug = path_.split('/')[2] || '';
+      let catName = '';
+      try { catName = (db.prepare('SELECT name_en FROM categories WHERE slug=?').get(catSlug) || {}).name_en || ''; } catch { /* ignore */ }
+      return renderShell(req, res, { ...base, title: catName ? `${catName} — cash on delivery in Bangladesh | RibhLife` : 'Categories | RibhLife' });
+    }
+    if (path_.startsWith('/books')) return renderShell(req, res, { ...base, title: 'Books — order books online in Bangladesh | RibhLife' });
+    if (path_.startsWith('/cashback')) return renderShell(req, res, { ...base, title: 'How cashback works | RibhLife' });
+    if (path_.startsWith('/collections')) return renderShell(req, res, { ...base, title: 'Collections | RibhLife' });
+    if (path_.startsWith('/referral')) return renderShell(req, res, { ...base, title: 'Refer & Earn | RibhLife' });
+    if (path_.startsWith('/help')) return renderShell(req, res, { ...base, title: 'Help & Support | RibhLife' });
+    if (path_.startsWith('/about')) return renderShell(req, res, { ...base, title: 'About RibhLife — Profit in Every Step' });
+    if (path_.startsWith('/legal/')) return renderShell(req, res, { ...base, title: 'Legal | RibhLife' });
     return renderShell(req, res, base);
   });
 }

@@ -371,3 +371,16 @@ body{touch-action:pan-y}
    sits on both sides at every width; inner grid stretches full width. */
 .dash-ui{margin-left:auto!important;margin-right:auto!important;max-width:1100px!important}
 .dash-ui>*{margin-left:auto;margin-right:auto;width:100%}
+
+/* Sob jaygay maj borabor (2026-12-13) — Huzaif: "sob jaigai maj
+   borabor, bam side cole gese". Reserve scrollbar space on BOTH edges
+   (the one-sided scrollbar was shifting everything left), center the
+   root column, and keep header/main/footer + containers auto-margined
+   with identical left/right padding everywhere. */
+html{scrollbar-gutter:stable both-edges}
+body{margin-left:auto!important;margin-right:auto!important}
+#root{display:flex;flex-direction:column;align-items:center}
+#root>*{width:100%;margin-left:auto;margin-right:auto}
+header,main,footer{width:100%;max-width:100%;margin-left:auto!important;margin-right:auto!important}
+.container-app{padding-left:14px!important;padding-right:14px!important}
+@media(min-width:640px){.container-app{padding-left:20px!important;padding-right:20px!important}}

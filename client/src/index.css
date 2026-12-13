@@ -451,7 +451,7 @@ button,a{transition:transform .3s var(--saas-ease),box-shadow .35s ease,backgrou
 button:active{transform:scale(.97)}
 .dz-add:active{transform:scale(.97)}
 /* Header: frosted glass, soft shadow */
-header{-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);transition:box-shadow .45s ease,background .45s ease}
+header{-webkit-backdrop-filter:none;backdrop-filter:none;transition:box-shadow .45s ease,background .45s ease}
 /* Drawer / dropdown / modal: Apple sheet feel */
 @keyframes saasDrawer{from{transform:translateX(-100%)}to{transform:none}}
 .dz-drawer{animation:saasDrawer .45s var(--saas-ease) both}

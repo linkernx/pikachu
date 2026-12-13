@@ -87,31 +87,22 @@ export function MaroonHero() {
 }
 
 
-/* Homepage banner (Huzaif 2026-12-13, Daraz reference): big banner
-   directly under the search bar, 4 rotating slides with a Daraz-style
-   counter (1/4), swipe support, RibhLife logo kept on the banner, and
-   a dark trust bar under it: Safe Payment | Fast Delivery | Cashback.
-   Green + gold only, faceless icons, cashback % only. */
+/* Homepage banner (Huzaif 2026-12-13, Daraz reference): big Daraz-style
+   campaign banner directly under the search bar — large product photo,
+   bold offer text, Shop Now pill, 1/4 counter + dots, swipe support,
+   RibhLife logo kept, dark trust bar under it. No blur/glass under the
+   search bar. Green + gold, faceless product photos, cashback % only. */
 export function HomeBanner() {
   const { lang } = useLang();
   const bn = lang === 'bn';
   const slides = [
-    { icon: ShoppingBag, to: '/store',
-      t: bn ? 'আমাদের স্টোরে ক্যাশব্যাক %' : 'Cashback % in Our Store',
-      d: bn ? 'প্রতিটি অর্ডারেই ওয়ালেটে ক্যাশব্যাক %' : 'Cashback % in your wallet on every order',
-      b: bn ? 'কিনুন' : 'Shop Now' },
-    { icon: Truck, to: '/collections/free-delivery',
-      t: bn ? 'ফ্রি ডেলিভারি' : 'Free Delivery',
-      d: bn ? 'সারা দেশে ডেলিভারি চার্জ ছাড়াই' : 'No delivery charge, anywhere in Bangladesh',
-      b: bn ? 'দেখুন' : 'See Products' },
-    { icon: Handshake, to: '/partner-deals',
-      t: bn ? 'পার্টনার ডিলে ক্যাশব্যাক %' : 'Cashback % on Partner Deals',
-      d: bn ? 'পার্টনার স্টোরে কিনুন, ক্যাশব্যাক % পান' : 'Shop partner stores, earn cashback %',
-      b: bn ? 'ডিল দেখুন' : 'See Deals' },
-    { icon: Gift, to: '/referral',
-      t: bn ? 'রেফার করুন, ক্যাশব্যাক % পান' : 'Refer & Earn Cashback %',
-      d: bn ? 'বন্ধুর কেনাকাটায়ও ক্যাশব্যাক %' : 'Cashback % on your friends\' shopping too',
-      b: bn ? 'রেফার করুন' : 'Refer Now' },
+    { img: '/products/padding-jacket.jpg', to: '/collections/free-delivery',
+      tag: bn ? 'শীতের অফার' : 'WINTER OFFER',
+      t: bn ? 'জ্যাকেটে ফ্রি ডেলিভারি' : 'Free Delivery on Jackets',
+      d: bn ? 'ক্যাশব্যাক % + সারা দেশে ডেলিভারি চার্জ ছাড়াই' : 'Cashback % + no delivery charge anywhere',
+      offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY',
+      b: bn ? 'এখনই কিনুন' : 'Shop Now',
+      bg: 'linear-gradient(105deg,#04281c 0%,#07402c 58%,#0a7a4d 100%)' },
   ];
   const [i, setI] = useState(0);
   const touchX = useRef<number | null>(null);
@@ -121,15 +112,14 @@ export function HomeBanner() {
     return () => clearInterval(id);
   }, []); // eslint-disable-line
   const s = slides[i];
-  const Icon = s.icon;
   const trust = [
     { icon: ShieldCheck, label: bn ? 'নিরাপদ পেমেন্ট' : 'Safe Payment' },
     { icon: Truck, label: bn ? 'দ্রুত ডেলিভারি' : 'Fast Delivery' },
-    { icon: Percent, label: bn ? 'ক্যাশব্যাক %' : 'Cashback %' },
+    { icon: null, label: bn ? 'ক্যাশব্যাক %' : 'Cashback %' },
   ];
   return (
-    <section className="container-app -mt-[62px] md:mt-3" aria-label={bn ? 'ক্যাশব্যাক ব্যানার' : 'Cashback banner'}>
-      <motion.div key={i} className="relative flex min-h-[230px] items-center overflow-hidden rounded-2xl px-4 pb-6 pt-[76px] text-white sm:px-8 md:min-h-[220px] md:py-8"
+    <section className="container-app mt-3" aria-label={bn ? 'ক্যাশব্যাক ব্যানার' : 'Cashback banner'}>
+      <motion.div key={i} className="relative grid min-h-[196px] grid-cols-[1.08fr_.92fr] overflow-hidden rounded-2xl text-white shadow-[0_18px_36px_-20px_rgba(4,40,28,.65)] sm:min-h-[240px] md:min-h-[260px]"
         initial={{ opacity: 0, x: 64 }}
         animate={{ opacity: 1, x: 0 }}
         transition={{ duration: 0.6, ease: APPLE_EASE }}
@@ -141,41 +131,38 @@ export function HomeBanner() {
           if (Math.abs(dx) < 40) return;
           setI(v => (v + (dx < 0 ? 1 : slides.length - 1)) % slides.length);
         }}
-        style={{ background: 'linear-gradient(110deg,#04281c 0%,#07402c 55%,#0a7a4d 100%)' }}>
-        <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 h-44 w-44 rounded-full border-[16px] border-[#c9a24b]/25" />
-        {/* RibhLife logo stays on the banner (Huzaif: logo sorabe na) */}
-        <span className="absolute right-3 top-[70px] z-10 grid h-9 w-9 place-items-center rounded-lg bg-white p-1 shadow md:top-3"><LogoMark className="h-full w-auto" /></span>
-        <span aria-hidden className="pointer-events-none absolute -bottom-14 right-24 h-32 w-32 rounded-full bg-[#c9a24b]/15" />
-        <div className="relative flex w-full items-center gap-3.5 sm:gap-6">
-          <motion.span aria-hidden className="relative grid h-[72px] w-[72px] shrink-0 place-items-center rounded-[22px] bg-gradient-to-br from-[#e0b95c] to-[#c9a24b] shadow-lg shadow-black/25 sm:h-24 sm:w-24"
-            animate={{ y: [0, -7, 0], rotate: [0, -3, 0] }}
-            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}>
-            <Icon size={38} className="text-[#07402c] sm:h-12 sm:w-12" strokeWidth={1.8} />
-            <span className="absolute -right-2 -top-2 grid h-7 w-7 place-items-center rounded-full bg-white text-[13px] font-extrabold text-[#0a5a3c] shadow">%</span>
-          </motion.span>
-          <div className="min-w-0 flex-1">
-            <h2 className="text-[20px] font-extrabold leading-tight sm:text-[30px]">{s.t}</h2>
-            <p className="mt-1 text-[12px] font-medium text-emerald-50/85 sm:text-[14px]">{s.d}</p>
-            <Link to={s.to} className="mt-3 inline-flex items-center gap-1 rounded-full bg-gradient-to-r from-[#e0b95c] to-[#c9a24b] px-4 py-2 text-[12px] font-extrabold text-[#07402c] shadow transition hover:brightness-110 active:scale-95 sm:px-5 sm:py-2.5 sm:text-[13.5px]">
-              {s.b} <ArrowRight size={14} />
-            </Link>
-          </div>
-          <Percent aria-hidden size={84} className="hidden shrink-0 text-[#e7cf8a]/70 lg:block" strokeWidth={2.2} />
+        style={{ background: s.bg }}>
+        {/* offer text, Daraz campaign style */}
+        <div className="relative z-10 flex min-w-0 flex-col justify-center px-4 py-5 sm:px-8">
+          <span className="w-fit rounded-full border border-[#e0b95c]/80 bg-black/20 px-2.5 py-1 text-[10px] font-extrabold tracking-wide text-[#e7cf8a] sm:text-[11px]">{s.tag}</span>
+          <h2 className="mt-2 text-[23px] font-black leading-[1.08] tracking-tight sm:text-[38px]">{s.t}</h2>
+          <p className="mt-1.5 text-[12px] font-semibold leading-snug text-emerald-50/90 sm:text-[15px]">{s.d}</p>
+          <Link to={s.to} className="mt-3 inline-flex w-fit items-center gap-1 rounded-full bg-gradient-to-r from-[#e0b95c] to-[#c9a24b] px-4 py-2 text-[12.5px] font-extrabold text-[#07402c] shadow transition hover:brightness-110 active:scale-95 sm:px-5 sm:py-2.5 sm:text-[14px]">
+            {s.b} <ArrowRight size={15} />
+          </Link>
+        </div>
+        {/* big product photo */}
+        <div className="relative min-h-full">
+          <img src={s.img} alt="" className="absolute inset-0 h-full w-full object-cover" loading={i === 0 ? 'eager' : 'lazy'} />
+          <span aria-hidden className="absolute inset-y-0 left-0 w-10 bg-gradient-to-r from-[#07402c]/70 to-transparent" />
+          {/* RibhLife logo stays on the banner (Huzaif: logo sorabe na) */}
+          <span className="absolute right-3 top-3 z-10 grid h-9 w-9 place-items-center rounded-lg bg-white p-1 shadow"><LogoMark className="h-full w-auto" /></span>
+          <span className="absolute bottom-9 right-3 z-10 grid h-[68px] w-[68px] rotate-[-8deg] place-items-center rounded-full border-2 border-white/80 bg-[#c9a24b] px-1 text-center text-[10px] font-black leading-tight text-[#07402c] shadow-lg sm:h-20 sm:w-20 sm:text-[11px]">{s.offer}</span>
         </div>
         {/* Daraz-style dots + counter */}
-        <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 gap-1.5">
+        {slides.length > 1 && <div className="absolute bottom-3 left-4 z-10 flex gap-1.5 sm:left-8">
           {slides.map((_, d) => (
             <button key={d} type="button" aria-label={`${d + 1}`} onClick={() => setI(d)}
-              className={`h-1.5 rounded-full transition-all ${d === i ? 'w-6 bg-[#e0b95c]' : 'w-1.5 bg-white/40'}`} />
+              className={`h-1.5 rounded-full transition-all ${d === i ? 'w-6 bg-[#e0b95c]' : 'w-1.5 bg-white/50'}`} />
           ))}
-        </div>
-        <span className="absolute bottom-2.5 right-3 rounded-full bg-black/35 px-2 py-0.5 text-[10.5px] font-bold text-white">{i + 1}/{slides.length}</span>
+        </div>}
+        {slides.length > 1 && <span className="absolute bottom-2.5 right-3 z-10 rounded-full bg-black/45 px-2 py-0.5 text-[10.5px] font-bold text-white">{i + 1}/{slides.length}</span>}
       </motion.div>
       {/* Daraz-style dark trust bar under the banner */}
       <div className="mt-2 grid grid-cols-3 divide-x divide-white/15 rounded-xl bg-[#2b2b2b] py-2.5 text-white shadow">
         {trust.map(it => (
           <span key={it.label} className="flex items-center justify-center gap-1.5 px-1 text-center text-[11px] font-bold sm:text-[12.5px]">
-            <it.icon size={16} className="shrink-0 text-[#e0b95c]" strokeWidth={2.2} />{it.label}
+            {it.icon && <it.icon size={16} className="shrink-0 text-[#e0b95c]" strokeWidth={2.2} />}{it.label}
           </span>
         ))}
       </div>

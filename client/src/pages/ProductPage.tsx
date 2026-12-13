@@ -229,7 +229,7 @@ export default function ProductPage() {
               <div className="no-scrollbar flex gap-2 overflow-x-auto px-3 pb-3">
                 {images.map((im, i) => (
                   <button key={i} onClick={() => setImgIdx(i)} className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-white ${i === imgIdx ? 'ring-2 ring-emerald-600' : 'ring-1 ring-slate-200'}`}>
-                    <ImageWithFallback src={im} alt="" className="h-full w-full object-cover" />
+                    <ImageWithFallback src={im} alt="" className="product-thumb h-full w-full object-cover" />
                   </button>
                 ))}
               </div>

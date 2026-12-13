@@ -66,11 +66,14 @@ export function Reveal({
   children,
   delay = 0,
   blur = false,
+  noBlur = false,
   className = ''
 }: {
   children: React.ReactNode;
   delay?: number;
   blur?: boolean;
+  /* Product-showing areas (Huzaif 2026-12-13): rise/scale only, no blur. */
+  noBlur?: boolean;
   className?: string;
 }) {
   const reduce = useReducedMotion();
@@ -78,8 +81,8 @@ export function Reveal({
   return (
     <motion.div
       className={`reveal-wrap ${className}`}
-      initial={{ opacity: 0, y: 56, scale: 0.94, filter: blur ? 'blur(10px)' : 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: 56, scale: 0.94, ...(noBlur ? {} : { filter: blur ? 'blur(10px)' : 'blur(6px)' }) }}
+      whileInView={{ opacity: 1, y: 0, scale: 1, ...(noBlur ? {} : { filter: 'blur(0px)' }) }}
       viewport={{ once: true, margin: '-6% 0px -6% 0px' }}
       transition={{ duration: 0.9, delay: delay / 1000, ease: APPLE_EASE }}
     >

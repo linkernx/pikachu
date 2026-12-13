@@ -648,7 +648,7 @@ export default function Home() {
       <HomeBanner />
       <MaroonHero />
       <Reveal delay={60}><MaroonCategories /></Reveal>
-      <Reveal><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
+      <Reveal noBlur><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
       <Reveal><ReferBox /></Reveal>
       <AppleStory lang={lang} maxPct={data.maxCashbackPct || 16} />
       <Reveal><MaroonTrust /></Reveal>
@@ -665,7 +665,7 @@ function HomeGrid({ items }: { items: Product[] }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
       {items.map((p, i) => (
-        <Reveal key={p.id} delay={(i % 4) * 70} className="h-full">
+        <Reveal key={p.id} delay={(i % 4) * 70} noBlur className="h-full">
           <ProductCard p={p} />
         </Reveal>
       ))}

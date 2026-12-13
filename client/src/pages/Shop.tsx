@@ -222,7 +222,7 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
           ) : (
             <>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-4">
-                {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 90} className="h-full"><ProductCard p={p} compact /></Reveal>)}
+                {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 90} noBlur className="h-full"><ProductCard p={p} compact /></Reveal>)}
               </div>
               {hasMore && (
                 <div className="mt-6 text-center">

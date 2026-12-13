@@ -58,8 +58,8 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 56, scale: 0.94, filter: 'blur(6px)' }}
-      whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+      initial={{ opacity: 0, y: 56, scale: 0.94 }}
+      whileInView={{ opacity: 1, y: 0, scale: 1 }}
       viewport={{ once: true, margin: '-4% 0px -4% 0px' }}
       whileHover={{ y: -8, scale: 1.015 }}
       whileTap={{ scale: 0.95 }}
@@ -140,7 +140,7 @@ export function ProductGrid({ products, cols = 4 }: { products: Product[]; cols?
     : 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4';
   return (
     <div className={cls}>
-      {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 90} className="h-full"><ProductCard p={p} /></Reveal>)}
+      {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 90} noBlur className="h-full"><ProductCard p={p} /></Reveal>)}
     </div>
   );
 }

@@ -512,7 +512,7 @@ img{transition:transform .7s var(--saas-ease),opacity .5s ease}
 .rise-in-late{animation:riseIn .9s var(--saas-ease) .16s both}
 @keyframes riseIn{from{opacity:0;transform:translateY(42px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
 /* Featured rotation / affiliate expand: slide-rise, clearly seen */
-@keyframes featRotBig{from{opacity:0;transform:translateY(36px) scale(.95);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+@keyframes featRotBig{from{opacity:0;transform:translateY(36px) scale(.95)}to{opacity:1;transform:none}}
 .feat-rot{animation:featRotBig .7s var(--saas-ease) both}
 /* Cards: phone tap = big press + shine; desktop hover = 8px lift */
 .dz-card,.card,.aff-card{transition:transform .45s var(--saas-ease),box-shadow .45s ease}
@@ -661,3 +661,10 @@ main a.link:hover::after{transform:scaleX(1)}
  input[type=checkbox]:checked,input[type=radio]:checked{transform:none}
  select:focus,textarea:focus{transform:none}
 }
+
+/* Product showing: NO blur (Huzaif 2026-12-13) — product cards,
+   featured/affiliate rotation and product photos rise/zoom clear.
+   Other areas keep their blur. */
+@keyframes saasImgInClear{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:scale(1)}}
+.dz-card img,.feat-rot img,img.product-thumb{animation-name:saasImgInClear}
+.saas-reveal:has(.dz-card),.saas-reveal:has(.feat-rot){filter:none;transition:opacity .9s var(--saas-ease),transform .9s var(--saas-ease)}

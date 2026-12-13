@@ -474,6 +474,26 @@ CREATE TABLE IF NOT EXISTS reviews (
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+/* Saved shipping addresses (2026-12-13, reference form): recipient,
+   phone, region/city/district, address, optional landmark, Home/Office
+   category, default shipping/billing flags. Used by account panel and
+   checkout. */
+CREATE TABLE IF NOT EXISTS user_addresses (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  recipient_name TEXT NOT NULL,
+  phone TEXT NOT NULL,
+  region TEXT NOT NULL,
+  address TEXT NOT NULL,
+  landmark TEXT,
+  category TEXT NOT NULL DEFAULT 'home' CHECK (category IN ('home','office')),
+  is_default_shipping INTEGER NOT NULL DEFAULT 0,
+  is_default_billing INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS ix_user_addresses_user ON user_addresses(user_id, is_default_shipping DESC, id DESC);
+
 CREATE UNIQUE INDEX IF NOT EXISTS ix_reviews_user_product ON reviews(user_id, product_id);
 CREATE INDEX IF NOT EXISTS ix_reviews_product ON reviews(product_id, created_at);
 

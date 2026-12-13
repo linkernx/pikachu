@@ -7,6 +7,7 @@ import { useAuth, useCart } from '../lib/store';
 import { useSite } from '../lib/site';
 import { telHref, waHref, supportDisplay } from '../lib/phone';
 import { Field, ImageWithFallback, Price, Spinner } from '../components/ui';
+import AddressForm, { SavedAddress, addressLine, areaFromRegion, emptyAddress } from '../components/AddressForm';
 
 export default function Checkout() {
   const { t, fmt, lang } = useLang();
@@ -15,7 +16,29 @@ export default function Checkout() {
   const site = useSite();
   const nav = useNavigate();
 
-  const [ship, setShip] = useState({ name: user?.full_name || '', phone: user?.mobile || '', address: '', area: 'dhaka' });
+  const [ship, setShip] = useState({ name: user?.full_name || '', phone: user?.mobile || '', address: '', area: 'dhaka', region: '', landmark: '', category: 'home' as 'home' | 'office' });
+  const [addresses, setAddresses] = useState<SavedAddress[]>([]);
+  const [selectedAddrId, setSelectedAddrId] = useState<number | null>(null);
+  const [editingAddrId, setEditingAddrId] = useState<number | null>(null);
+  const [addrFormKey, setAddrFormKey] = useState(0);
+  const [editAddr, setEditAddr] = useState(true);
+
+  const applyAddress = (a: SavedAddress) => {
+    setSelectedAddrId(a.id);
+    setShip({ name: a.recipient_name, phone: a.phone, address: addressLine(a), area: areaFromRegion(a.region), region: a.region, landmark: a.landmark || '', category: a.category });
+    setEditAddr(false);
+  };
+  // Saved addresses from the account: default shipping one is pre-selected.
+  useEffect(() => {
+    if (!user) return;
+    api.get<any>('/api/addresses').then(r => {
+      const list: SavedAddress[] = r.addresses || [];
+      setAddresses(list);
+      const def = list.find(a => a.is_default_shipping) || list[0];
+      if (def) applyAddress(def);
+    }).catch(() => { /* checkout still works with the form */ });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [payMethod, setPayMethod] = useState<'bkash' | 'rocket' | 'cod'>('cod');
   const [trxId, setTrxId] = useState('');
   const [payNumber, setPayNumber] = useState(user?.pay_number || '');
@@ -47,7 +70,6 @@ export default function Checkout() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ code: string; status: string } | null>(null);
-  const [editAddr, setEditAddr] = useState(true);
 
   const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 80) : (site?.settings.delivery_outside ?? 130);
   const discount = voucherApplied?.discount || 0;
@@ -152,7 +174,7 @@ export default function Checkout() {
                 <>
                   <p className="text-[14px] font-extrabold text-slate-900">{ship.name}{ship.phone ? `, ${ship.phone}` : ''}</p>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">
-                    <span className="mr-1.5 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-sky-700">Home</span>
+                    <span className="mr-1.5 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-sky-700">{ship.category === 'office' ? (lang === 'bn' ? 'অফিস' : 'Office') : (lang === 'bn' ? 'বাসা' : 'Home')}</span>
                     {ship.address} · {ship.area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে' : 'Inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka')}
                   </p>
                 </>
@@ -169,16 +191,44 @@ export default function Checkout() {
 
           {(editAddr || !addrFilled) && (
             <div className="mt-4">
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={t('co.fullName')}><input className="input" value={ship.name} onChange={e => setShip(s => ({ ...s, name: e.target.value }))} /></Field>
-                <Field label={t('co.phone')}><input className="input" inputMode="tel" placeholder="01XXXXXXXXX" value={ship.phone} onChange={e => setShip(s => ({ ...s, phone: e.target.value }))} /></Field>
-              </div>
-              <div className="mt-3">
-                <Field label={t('co.address')}>
-                  <textarea className="input" rows={2} value={ship.address} onChange={e => setShip(s => ({ ...s, address: e.target.value }))} placeholder={lang === 'bn' ? 'বাসা, রোড, এলাকা, জেলা' : 'House, road, area, district'} />
-                </Field>
-              </div>
-              <div className="mt-3">
+              {addresses.length > 0 && (
+                <div className="mb-4 space-y-2">
+                  <p className="text-[13px] font-extrabold text-slate-900">{lang === 'bn' ? 'সেভ করা ঠিকানা' : 'Saved Addresses'}</p>
+                  {addresses.map(a => (
+                    <div key={a.id} className={`flex items-start gap-2 rounded-xl border p-3 ${selectedAddrId === a.id ? 'border-forest-800 bg-forest-50' : 'border-slate-200 bg-white'}`}>
+                      <button onClick={() => applyAddress(a)} className="min-w-0 flex-1 text-left">
+                        <span className="block text-[13px] font-extrabold text-slate-900">{a.recipient_name}, {a.phone}
+                          {!!a.is_default_shipping && <span className="ml-2 rounded-full bg-emerald-100 px-2 py-0.5 text-[10px] font-extrabold text-emerald-700">{lang === 'bn' ? 'ডিফল্ট' : 'Default'}</span>}
+                        </span>
+                        <span className="mt-0.5 block text-[12px] leading-relaxed text-slate-500">
+                          <span className="mr-1.5 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-sky-700">{a.category === 'office' ? (lang === 'bn' ? 'অফিস' : 'Office') : (lang === 'bn' ? 'বাসা' : 'Home')}</span>
+                          {addressLine(a)}
+                        </span>
+                      </button>
+                      <button onClick={() => { setEditingAddrId(a.id); setAddrFormKey(k => k + 1); }}
+                        className="shrink-0 text-[11.5px] font-extrabold uppercase text-sky-700">Edit</button>
+                    </div>
+                  ))}
+                  <button onClick={() => { setEditingAddrId(null); setAddrFormKey(k => k + 1); }}
+                    className="text-[12.5px] font-extrabold text-forest-800">
+                    + {lang === 'bn' ? 'নতুন ঠিকানা যোগ করুন' : 'Add Shipping Address'}
+                  </button>
+                </div>
+              )}
+              <p className="mb-3 text-[14px] font-extrabold text-slate-900">
+                {editingAddrId ? (lang === 'bn' ? 'ঠিকানা বদলান' : 'Edit Shipping Address') : (lang === 'bn' ? 'শিপিং ঠিকানা যোগ করুন' : 'Add Shipping Address')}
+              </p>
+              <AddressForm
+                key={addrFormKey + '-' + (editingAddrId || 'new')}
+                editingId={editingAddrId}
+                initial={(() => {
+                  const a = addresses.find(x => x.id === editingAddrId);
+                  if (a) return { recipient_name: a.recipient_name, phone: a.phone, region: a.region, address: a.address, landmark: a.landmark || '', category: a.category, is_default_shipping: !!a.is_default_shipping, is_default_billing: !!a.is_default_billing };
+                  return { ...emptyAddress(ship.name, ship.phone), region: ship.region, landmark: ship.landmark, category: ship.category };
+                })()}
+                onSaved={(list, saved) => { setAddresses(list); setEditingAddrId(null); if (saved) applyAddress(saved); }}
+              />
+              <div className="mt-4">
                 <p className="label">{t('co.area')}</p>
                 <div className="grid grid-cols-2 gap-2">
                   {([['dhaka', t('co.dhaka', { n: site?.settings.delivery_dhaka ?? 80 })], ['outside', t('co.outside', { n: site?.settings.delivery_outside ?? 130 })]] as const).map(([v, l]) => (
@@ -186,12 +236,16 @@ export default function Checkout() {
                       className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${ship.area === v ? 'border-forest-900 bg-forest-50 text-forest-900' : 'border-slate-200 text-slate-600'}`}>{l}</button>
                   ))}
                 </div>
+                <p className="mt-1.5 text-[11px] text-slate-400">{lang === 'bn' ? 'সেভ করলে ঠিকানাটা অ্যাকাউন্টে থাকবে, পরের অর্ডারে এক ট্যাপে ব্যবহার করা যাবে।' : 'Saving keeps this address in your account for one-tap use on the next order.'}</p>
               </div>
-              {addrFilled && (
-                <button onClick={() => setEditAddr(false)} className="mt-3 rounded-xl bg-forest-900 px-4 py-2 text-[12.5px] font-bold text-white">
-                  {lang === 'bn' ? 'ঠিকানা ঠিক আছে' : 'Use this address'}
-                </button>
-              )}
+            </div>
+          )}
+          {addrFilled && !editAddr && (
+            <div className="mt-3 grid grid-cols-2 gap-2">
+              {([['dhaka', t('co.dhaka', { n: site?.settings.delivery_dhaka ?? 80 })], ['outside', t('co.outside', { n: site?.settings.delivery_outside ?? 130 })]] as const).map(([v, l]) => (
+                <button key={v} onClick={() => setShip(s => ({ ...s, area: v }))}
+                  className={`rounded-xl border px-3 py-2 text-[12px] font-semibold transition ${ship.area === v ? 'border-forest-900 bg-forest-50 text-forest-900' : 'border-slate-200 text-slate-600'}`}>{l}</button>
+              ))}
             </div>
           )}
         </section>

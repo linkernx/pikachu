@@ -875,6 +875,62 @@ function emailAdminsNewOrder({ code, ship, total, items, pay_method }) {
   }
 }
 
+/* Saved shipping addresses — account panel + checkout (reference form). */
+function cleanAddress(body) {
+  const b = body || {};
+  const a = {
+    recipient_name: String(b.recipient_name || '').trim().slice(0, 120),
+    phone: String(b.phone || '').trim(),
+    region: String(b.region || '').trim().slice(0, 160),
+    address: String(b.address || '').trim().slice(0, 400),
+    landmark: String(b.landmark || '').trim().slice(0, 200) || null,
+    category: b.category === 'office' ? 'office' : 'home',
+    is_default_shipping: b.is_default_shipping ? 1 : 0,
+    is_default_billing: b.is_default_billing ? 1 : 0,
+  };
+  if (a.recipient_name.length < 3) return { error: "Enter the recipient's name" };
+  if (!validPhone(a.phone)) return { error: 'Enter a valid BD mobile number (01XXXXXXXXX)' };
+  if (!a.region) return { error: 'Enter region / city / district' };
+  if (!a.address) return { error: 'Enter the address' };
+  return { a };
+}
+function listAddresses(userId) {
+  return db.prepare(`SELECT * FROM user_addresses WHERE user_id = ?
+    ORDER BY is_default_shipping DESC, is_default_billing DESC, id DESC`).all(userId);
+}
+function applyAddressDefaults(userId, id, a) {
+  if (a.is_default_shipping) db.prepare('UPDATE user_addresses SET is_default_shipping = 0 WHERE user_id = ? AND id != ?').run(userId, id);
+  if (a.is_default_billing) db.prepare('UPDATE user_addresses SET is_default_billing = 0 WHERE user_id = ? AND id != ?').run(userId, id);
+}
+app.get('/api/addresses', requireUser, (req, res) => res.json({ addresses: listAddresses(req.user.id) }));
+app.post('/api/addresses', requireUser, (req, res) => {
+  const { a, error } = cleanAddress(req.body);
+  if (error) return res.status(400).json({ error });
+  const count = db.prepare('SELECT COUNT(*) c FROM user_addresses WHERE user_id = ?').get(req.user.id).c;
+  if (count >= 20) return res.status(400).json({ error: 'Too many saved addresses (max 20)' });
+  if (count === 0) { a.is_default_shipping = 1; a.is_default_billing = 1; }
+  const r = db.prepare(`INSERT INTO user_addresses(user_id,recipient_name,phone,region,address,landmark,category,is_default_shipping,is_default_billing)
+    VALUES(?,?,?,?,?,?,?,?,?)`).run(req.user.id, a.recipient_name, a.phone, a.region, a.address, a.landmark, a.category, a.is_default_shipping, a.is_default_billing);
+  applyAddressDefaults(req.user.id, r.lastInsertRowid, a);
+  res.json({ ok: true, addresses: listAddresses(req.user.id) });
+});
+app.put('/api/addresses/:id', requireUser, (req, res) => {
+  const row = db.prepare('SELECT * FROM user_addresses WHERE id = ? AND user_id = ?').get(num(req.params.id), req.user.id);
+  if (!row) return res.status(404).json({ error: 'Address not found' });
+  const { a, error } = cleanAddress(req.body);
+  if (error) return res.status(400).json({ error });
+  db.prepare(`UPDATE user_addresses SET recipient_name=?,phone=?,region=?,address=?,landmark=?,category=?,
+    is_default_shipping=?,is_default_billing=?,updated_at=datetime('now') WHERE id=? AND user_id=?`)
+    .run(a.recipient_name, a.phone, a.region, a.address, a.landmark, a.category, a.is_default_shipping, a.is_default_billing, row.id, req.user.id);
+  applyAddressDefaults(req.user.id, row.id, a);
+  res.json({ ok: true, addresses: listAddresses(req.user.id) });
+});
+app.delete('/api/addresses/:id', requireUser, (req, res) => {
+  const r = db.prepare('DELETE FROM user_addresses WHERE id = ? AND user_id = ?').run(num(req.params.id), req.user.id);
+  if (!r.changes) return res.status(404).json({ error: 'Address not found' });
+  res.json({ ok: true, addresses: listAddresses(req.user.id) });
+});
+
 app.post('/api/checkout', requireUser, (req, res) => {
   const { items, ship, pay_method, trx_id, pay_number, customer_note, voucher_code } = req.body || {};
   if (!Array.isArray(items) || !items.length) return res.status(400).json({ error: 'Your cart is empty' });

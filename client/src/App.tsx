@@ -39,6 +39,7 @@ import Withdrawals from './pages/dashboard/Withdrawals';
 import Notifications from './pages/dashboard/Notifications';
 import Profile from './pages/dashboard/Profile';
 import Security from './pages/dashboard/Security';
+import Addresses from './pages/dashboard/Addresses';
 
 /* admin (lazy so customers never download it) */
 const AdminApp = lazy(() => import('./pages/admin/AdminApp'));
@@ -136,6 +137,7 @@ export default function App() {
             <Route path="notifications" element={<Notifications />} />
             <Route path="profile" element={<Profile />} />
             <Route path="security" element={<Security />} />
+            <Route path="addresses" element={<Addresses />} />
           </Route>
 
           <Route path="/admin-denied" element={<AdminDenied />} />

@@ -4,7 +4,7 @@ import QRCode from 'qrcode';
 import {
   ArrowRight, BadgeCheck, Bell, BookOpen, ChartNoAxesColumnIncreasing, ChevronLeft, ChevronRight,
   CircleHelp, Copy, CreditCard, FileClock, Heart, LayoutDashboard, Link2, MailWarning, PackageCheck,
-  Pencil, RotateCcw, Settings, ShieldCheck, ShoppingBag, Sparkles, Star, TicketPercent, TrendingUp,
+  MapPin, Pencil, RotateCcw, Settings, ShieldCheck, ShoppingBag, Sparkles, Star, TicketPercent, TrendingUp,
   Truck, UserRound, Users, Wallet
 } from 'lucide-react';
 import { api, fmtDate } from '../../lib/api';
@@ -346,6 +346,7 @@ export default function Overview() {
       <h2 className="mb-2 mt-6 text-[15px] font-extrabold text-slate-900">{bn ? 'অ্যাকাউন্ট ও অর্ডার' : 'Account & Orders'}</h2>
       <div className="divide-y divide-slate-100 overflow-hidden rounded-[14px] bg-white ring-1 ring-slate-200/80">
         <Row to="/dashboard/profile" icon={UserRound} title={bn ? 'ব্যক্তিগত তথ্য' : 'Personal Information'} />
+        <Row to="/dashboard/addresses" icon={MapPin} title={bn ? 'আমার ঠিকানা' : 'My Addresses'} sub={bn ? 'সেভ করা শিপিং ঠিকানা' : 'Saved shipping addresses'} />
         <Row to="/dashboard/orders" icon={FileClock} title={bn ? 'অর্ডারের ইতিহাস ও ক্যাশব্যাক স্ট্যাটাস' : 'Order History & Cashback Status'} />
         <Row to="/dashboard/book-requests" icon={BookOpen} title={t('br.myRequests')} />
         <Row to="/dashboard/security" icon={Settings} title={bn ? 'সেটিংস ও সিকিউরিটি' : 'Settings & Security'} />

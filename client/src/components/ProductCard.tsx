@@ -65,72 +65,73 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
       whileTap={{ scale: 0.95 }}
       transition={{ duration: 0.85, delay: (Math.abs(p.id) % 6) * 0.07, ease: APPLE_EASE }}
       className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
-      <Link to={`/product/${p.slug}`} className="dz-shine relative block aspect-[3/4] overflow-hidden bg-[#f7f5f0]">
+      <Link to={`/product/${p.slug}`} className="dz-shine relative block aspect-square overflow-hidden bg-[#f7f5f0]">
         <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.12]"} />
-        <div className="absolute left-2 top-2 flex flex-col gap-1">
+        <div className="absolute left-1.5 top-1.5 flex flex-col gap-1">
           {off > 0 && <span className="chip w-fit rounded bg-[#07402c] px-1.5 font-extrabold text-[#e8cf8f] shadow-md shadow-emerald-900/30">-{off}%</span>}
           {out && <span className="chip w-fit bg-slate-800 text-white">{t('c.outStock')}</span>}
         </div>
         {isDirect && !out && (
-          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9.5px] font-extrabold text-[#0a5a3c] shadow-sm">
+          <span className="absolute bottom-1.5 left-1.5 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9.5px] font-extrabold text-[#0a5a3c] shadow-sm">
             <Truck size={11} />{lang === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery'}
           </span>
         )}
         <button
           onClick={toggleWish}
           aria-label={t('nav.wishlist')}
-          className={`absolute right-2 top-2 grid h-7 w-7 place-items-center rounded-full bg-white/90 shadow-sm ring-1 ring-slate-200 ${
+          className={`absolute right-1.5 top-1.5 grid h-6 w-6 place-items-center rounded-full bg-white/90 shadow-sm ring-1 ring-slate-200 ${
             wish.has(p.id) ? 'text-[#c9a24b]' : 'text-[#0a7a4d]'
           }`}
         >
-          <span key={String(wish.has(p.id))} className="dz-heart grid place-items-center"><Heart size={13} fill={wish.has(p.id) ? 'currentColor' : 'none'} /></span>
+          <span key={String(wish.has(p.id))} className="dz-heart grid place-items-center"><Heart size={12} fill={wish.has(p.id) ? 'currentColor' : 'none'} /></span>
         </button>
       </Link>
-      <div className="flex flex-1 flex-col gap-1 p-3">
-        <Link to={`/product/${p.slug}`} className={`line-2 min-h-[34px] text-[13px] font-medium leading-snug text-slate-800 ${c.name}`}>
+      {/* FabriLife shop-card style: short body — 2-line name, one price row
+          with a round black cart button, no full-width button bar. */}
+      <div className="flex flex-1 flex-col gap-0.5 p-2">
+        <Link to={`/product/${p.slug}`} className={`line-2 min-h-[28px] text-[12px] font-medium leading-tight text-slate-800 ${c.name}`}>
           {pick(p, 'name')}
         </Link>
-        {(p.sold ?? 0) > 0 && (
-          <p className="flex items-center gap-1 text-[10px] text-slate-500">
-            <Star size={11} className="fill-amber-400 text-amber-400" />
-            <b className="text-slate-700">{p.rating?.toFixed(1)}</b>
-            <span>· {p.sold} {lang === 'bn' ? 'বিক্রি' : 'sold'}</span>
-          </p>
-        )}
-        {isDirect && !out && (p.stock ?? 0) <= 5 && (
-          <p className="text-[10px] font-semibold text-[#a9822e]">{t('c.onlyLeft', { n: p.stock ?? 0 })}</p>
-        )}
-        <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-0.5">
-          {p.price > 0 ? (<span className="flex flex-wrap items-baseline gap-1.5"><span className="text-[15px] font-extrabold text-slate-900">{fmt(p.price)}</span>{p.old_price && p.old_price > p.price ? <span className="text-[11px] font-semibold text-slate-400 line-through">{fmt(p.old_price)}</span> : null}</span>) : <span className={`text-[11px] font-extrabold ${c.price}`}>{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
-        </div>
-        {isDirect ? (
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-[10.5px] font-bold text-[#0a7a4d]">
-            {cashPct > 0 && <span className="text-[#a9822e]">{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}% {t('c.cashback')}</span>}
-          </p>
-        ) : (
-          <div className="flex flex-wrap items-center gap-1">
-            <span className="chip bg-amber-100 text-[#8a6a1f] ring-1 ring-inset ring-amber-200">
-              <Store size={11} strokeWidth={2.5} /> {p.merchant}
-            </span>
-            <span className="chip bg-emerald-100 text-[#0a5a3c] ring-1 ring-inset ring-emerald-200">💰 {t('p.commissionChip', { pct: p.affiliate_cashback_pct || 40 })}</span>
+        <div className="mt-auto flex items-end justify-between gap-1.5">
+          <div className="min-w-0">
+            {p.price > 0 ? (
+              <span className="flex flex-wrap items-baseline gap-x-1.5">
+                <span className="text-[14px] font-extrabold leading-none text-slate-900">{fmt(p.price)}</span>
+                {p.old_price && p.old_price > p.price ? <span className="text-[10.5px] font-semibold text-slate-400 line-through">{fmt(p.old_price)}</span> : null}
+              </span>
+            ) : <span className={`text-[11px] font-extrabold ${c.price}`}>{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
+            <p className="mt-1 flex flex-wrap items-center gap-x-1.5 text-[10px] font-bold leading-none">
+              {isDirect && cashPct > 0 && <span className="text-[#a9822e]">{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}% {t('c.cashback')}</span>}
+              {!isDirect && <span className="inline-flex items-center gap-0.5 text-[#8a6a1f]"><Store size={10} strokeWidth={2.5} />{p.merchant}</span>}
+              {(p.sold ?? 0) > 0 && (
+                <span className="inline-flex items-center gap-0.5 font-semibold text-slate-500">
+                  <Star size={10} className="fill-amber-400 text-amber-400" />{p.rating?.toFixed(1)} ({p.sold})
+                </span>
+              )}
+              {isDirect && !out && (p.stock ?? 0) <= 5 && <span className="text-[#a9822e]">{t('c.onlyLeft', { n: p.stock ?? 0 })}</span>}
+            </p>
           </div>
-        )}
-        {isDirect ? (
-          <button
-            onClick={addCart}
-            disabled={out}
-            className={`dz-add mt-1.5 flex w-full items-center justify-center gap-1 rounded-lg bg-gradient-to-r py-2 text-[11.5px] font-extrabold text-white shadow-md transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-400 disabled:shadow-none ${c.btn}`}
-          >
-            <ShoppingCart size={12} /> {out ? t('c.outStock') : t('c.addToCart')}
-          </button>
-        ) : (
-          <Link
-            to={`/product/${p.slug}`}
-            className={`dz-add mt-1.5 flex w-full items-center justify-center gap-1 rounded-lg bg-gradient-to-r py-2 text-[11.5px] font-extrabold text-white shadow-md transition hover:brightness-110 active:scale-95 ${c.btn}`}
-          >
-            <ExternalLink size={12} /> {t('c.shopAtPartner')}
-          </Link>
-        )}
+          {isDirect ? (
+            <button
+              onClick={addCart}
+              disabled={out}
+              aria-label={out ? t('c.outStock') : t('c.addToCart')}
+              title={out ? t('c.outStock') : t('c.addToCart')}
+              className="dz-add grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-900 text-white shadow-md shadow-slate-900/25 transition hover:bg-black active:scale-90 disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+            >
+              <ShoppingCart size={14} />
+            </button>
+          ) : (
+            <Link
+              to={`/product/${p.slug}`}
+              aria-label={t('c.shopAtPartner')}
+              title={t('c.shopAtPartner')}
+              className="dz-add grid h-8 w-8 shrink-0 place-items-center rounded-full bg-slate-900 text-white shadow-md shadow-slate-900/25 transition hover:bg-black active:scale-90"
+            >
+              <ExternalLink size={14} />
+            </Link>
+          )}
+        </div>
       </div>
     </motion.div>
   );
@@ -138,8 +139,8 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
 
 export function ProductGrid({ products, cols = 4 }: { products: Product[]; cols?: 2 | 3 | 4 }) {
   const cls = cols === 2
-    ? 'grid grid-cols-2 gap-3'
-    : 'grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4';
+    ? 'grid grid-cols-2 gap-2'
+    : 'grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4';
   return (
     <div className={cls}>
       {products.map((p, i) => <Reveal key={p.id} delay={(i % 4) * 90} noBlur className="h-full"><ProductCard p={p} /></Reveal>)}
@@ -150,15 +151,15 @@ export function ProductGrid({ products, cols = 4 }: { products: Product[]; cols?
 /* Daraz-style shimmer skeleton while product grids load */
 export function ProductSkeletonGrid({ n = 8 }: { n?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4" aria-busy="true" aria-label="Loading products">
+    <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4" aria-busy="true" aria-label="Loading products">
       {Array.from({ length: n }).map((_, i) => (
         <div key={i} className="overflow-hidden rounded-2xl border border-slate-100 bg-white">
-          <div className="skeleton aspect-[3/4]" />
-          <div className="space-y-1.5 p-2.5">
+          <div className="skeleton aspect-square" />
+          <div className="space-y-1 p-2">
             <div className="skeleton h-3 w-4/5 rounded" />
             <div className="skeleton h-3 w-3/5 rounded" />
             <div className="skeleton h-4 w-2/5 rounded" />
-            <div className="skeleton h-8 w-full rounded-xl" />
+            <div className="skeleton h-4 w-2/5 rounded" />
           </div>
         </div>
       ))}

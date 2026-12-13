@@ -222,7 +222,7 @@ export const dict: Record<string, Entry> = {
   'p.cashbackAffiliate': { en: 'Cashback is up to {pct}% of the merchant-confirmed commission. It is only credited after verification — never guaranteed at purchase.', bn: 'ক্যাশব্যাক মার্চেন্ট-নিশ্চিত কমিশনের সর্বোচ্চ {pct}%। যাচাইয়ের পরে কেবল ক্রেডিট হয় — কেনার সময় গ্যারান্টি নয়।' },
   /* Partner cashback is a share of the confirmed commission, never a
      discount on the price — the card chip says so in plain words. */
-  'p.commissionChip': { en: 'Up to {pct}% of commission', bn: 'কমিশনের সর্বোচ্চ {pct}%' },
+  'p.commissionChip': { en: 'Cashback up to {pct}%', bn: 'ক্যাশব্যাক সর্বোচ্চ {pct}%' },
   'p.merchant': { en: 'Merchant', bn: 'মার্চেন্ট' },
   'p.originalPrice': { en: 'Merchant price', bn: 'মার্চেন্ট মূল্য' },
   'p.affiliateNotice': { en: 'You will complete this purchase on {m}\u2019s website, not on RibhLife. RibhLife may earn a commission; your cashback depends on the verified commission.', bn: 'এই কেনাকাটা রিবহলাইফে নয়, {m}-এর ওয়েবসাইটে সম্পন্ন হবে। রিবহলাইফ কমিশন পেতে পারে; আপনার ক্যাশব্যাক যাচাইকৃত কমিশনের উপর নির্ভর করে।' },

@@ -498,7 +498,7 @@ function AllProducts() {
   const PAGE = 60;
 
   useEffect(() => {
-    api.get(`/api/products?sort=newest&limit=${PAGE}&offset=0`)
+    api.get(`/api/products?type=direct&sort=newest&limit=${PAGE}&offset=0`)
       .then(d => {
         const list = ((d.products || d || []) as Product[]);
         setItems(list);
@@ -519,7 +519,7 @@ function AllProducts() {
   const more = async () => {
     setLoadingMore(true);
     try {
-      const d = await api.get(`/api/products?sort=newest&limit=${PAGE}&offset=${items.length}`);
+      const d = await api.get(`/api/products?type=direct&sort=newest&limit=${PAGE}&offset=${items.length}`);
       const list = ((d.products || d || []) as Product[]);
       setItems(prev => [...prev, ...list]);
       setHasMore(list.length === PAGE);

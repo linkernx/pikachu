@@ -48,7 +48,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   return (
     <div className="dz-card group relative flex h-full flex-col overflow-hidden rounded-[18px] border border-emerald-900/5 bg-white shadow-[0_10px_30px_-18px_rgba(7,64,44,.35)]">
       <Link to={`/product/${p.slug}`} className="dz-shine relative block aspect-square overflow-hidden bg-slate-50">
-        <ImageWithFallback src={img} alt={pick(p, 'name')} className="h-full w-full object-cover" />
+        <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-cover"} />
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           <TypeBadge type={p.product_type} />
           {off > 0 && <span className="chip dz-pulse w-fit rounded-full bg-[#ff6b5e] px-2 text-white">-{off}% {t('c.off')}</span>}
@@ -82,11 +82,6 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
         )}
         <div className="mt-auto flex flex-wrap items-center gap-1.5 pt-1">
           {p.price > 0 ? <Price value={p.price} old={p.old_price} size={compact ? 'sm' : 'md'} /> : <span className="text-[12px] font-extrabold text-[#0a5a3c]">{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
-          {p.old_price && p.old_price > p.price && (
-            <span className="rounded bg-red-50 px-1.5 py-0.5 text-[10px] font-extrabold text-red-600 ring-1 ring-inset ring-red-200">
-              {Math.round((1 - p.price / p.old_price) * 100)}% {t('c.off')}
-            </span>
-          )}
         </div>
         {p.old_price && p.old_price > p.price && (
           <p className="text-[10.5px] font-semibold text-[#0a5a3c]">

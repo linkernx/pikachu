@@ -148,16 +148,16 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           <button
             onClick={addCart}
             disabled={out}
-            className="dz-add mt-auto flex w-full items-center justify-center gap-2 rounded-full bg-slate-900 py-2.5 text-[13px] font-extrabold text-white shadow-md shadow-slate-900/25 transition hover:bg-black active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
+            className="dz-add mt-auto flex w-full items-center justify-center gap-1.5 rounded-full bg-slate-900 py-1.5 text-[11.5px] font-extrabold text-white shadow-sm shadow-slate-900/25 transition hover:bg-black active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-slate-300 disabled:shadow-none"
           >
-            <ShoppingCart size={16} />{out ? t('c.outStock') : t('c.addToCart')}
+            <ShoppingCart size={13} />{out ? t('c.outStock') : t('c.addToCart')}
           </button>
         ) : (
           <Link
             to={`/product/${p.slug}`}
-            className="dz-add mt-auto flex w-full items-center justify-center gap-2 rounded-full bg-slate-900 py-2.5 text-[13px] font-extrabold text-white shadow-md shadow-slate-900/25 transition hover:bg-black active:scale-[0.97]"
+            className="dz-add mt-auto flex w-full items-center justify-center gap-1.5 rounded-full bg-slate-900 py-1.5 text-[11.5px] font-extrabold text-white shadow-sm shadow-slate-900/25 transition hover:bg-black active:scale-[0.97]"
           >
-            <ExternalLink size={15} />{t('c.shopAtPartner')}
+            <ExternalLink size={12} />{t('c.shopAtPartner')}
           </Link>
         )}
       </div>

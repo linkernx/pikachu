@@ -45,10 +45,6 @@ export function MaroonHero() {
             {bn ? <>স্মার্ট কেনাকাটা, ক্যাশব্যাক %<br />আর একসাথে এগিয়ে চলা</>
                 : <>Shop Smart, Earn Cashback %<br />&amp; Grow Together</>}
           </motion.h1>
-          <motion.p variants={fadeUpItem} className="mt-1.5 max-w-[66%] text-[11px] sm:max-w-md sm:text-[12.5px] leading-relaxed text-emerald-50/85 sm:text-sm">
-            {bn ? 'বাংলাদেশের ই-কমার্স, অ্যাফিলিয়েট রিওয়ার্ড আর রেফারেল প্ল্যাটফর্ম। কেনাকাটা করুন, ক্যাশব্যাক % পান।'
-                : 'E-commerce, affiliate rewards, and referral platform in Bangladesh. Shop and earn cashback %.'}
-          </motion.p>
           <motion.div variants={fadeUpItem} className="relative z-10 mt-4 flex max-w-[76%] flex-wrap gap-2 sm:max-w-none sm:gap-2.5">
             <Link to="/store" className="flex items-center gap-1 rounded-lg bg-[#0a7a4d] px-2.5 py-2 text-[11px] font-extrabold text-white shadow transition hover:brightness-110 active:scale-95 sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-[12.5px]">
               <ShoppingCart size={14} /> {bn ? 'আমাদের স্টোরে কিনুন' : 'Shop Our Store'}

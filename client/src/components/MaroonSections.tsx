@@ -134,6 +134,7 @@ const AFF_TOP = [
 export function OurAndAffiliate({ products }: { products: Product[] }) {
   const { lang, pick } = useLang();
   const bn = lang === 'bn';
+  const [affAll, setAffAll] = useState(false);
   const money = (n: number) => '৳' + Number(n).toLocaleString(bn ? 'bn-BD' : 'en-US');
   const items = products.slice(0, 3);
   return (
@@ -180,8 +181,8 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
             title={bn ? 'অ্যাফিলিয়েট ডিল' : 'Affiliate Deals'}
             sub={bn ? 'পার্টনার স্টোরের সেরা ডিল ও ক্যাশব্যাক %' : 'Best deals from partner stores & cashback %'}
             link="/partner-deals" viewAll={bn ? 'সব দেখুন' : 'View All'} />
-          <div className="grid grid-cols-4 gap-1.5 p-2 sm:grid-cols-5 sm:gap-2 sm:p-2.5">
-            {AFF_TOP.map(b => (
+          <div className="grid grid-cols-4 gap-1.5 p-2 sm:gap-2 sm:p-2.5">
+            {(affAll ? AFF_TOP : AFF_TOP.slice(0, 4)).map(b => (
               <div key={b.name} className="flex flex-col items-center rounded-xl bg-[#f7f3e3] p-1.5 text-center ring-1 ring-amber-100 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-16px_rgba(169,130,46,.55)]">
                 <span className="grid h-7 w-full place-items-center overflow-hidden rounded-lg bg-white p-1 ring-1 ring-emerald-50">
                   <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full w-auto max-w-full object-contain" />
@@ -205,6 +206,10 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
               </div>
             ))}
           </div>
+          <button type="button" onClick={() => setAffAll(v => !v)}
+            className="mx-auto mb-2.5 flex items-center gap-1 rounded-full bg-[#07402c] px-4 py-1.5 text-[11px] font-extrabold text-white transition hover:bg-[#0d6b47] active:scale-95">
+            {affAll ? (bn ? 'কম দেখুন ↑' : 'See Less ↑') : (bn ? 'আরও দেখুন ↓' : 'See More ↓')}
+          </button>
         </div>
       </div>
     </section>

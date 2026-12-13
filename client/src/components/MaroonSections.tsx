@@ -102,7 +102,7 @@ export function HomeBanner() {
   const s = slides[i];
   const Icon = s.icon;
   return (
-    <section className="container-app mt-4" aria-label={bn ? 'ক্যাশব্যাক ব্যানার' : 'Cashback banner'}>
+    <section className="container-app mt-3" aria-label={bn ? 'ক্যাশব্যাক ব্যানার' : 'Cashback banner'}>
       <div key={i} className="feat-rot relative overflow-hidden rounded-2xl px-4 py-4 text-white sm:px-8 sm:py-6"
         style={{ background: 'linear-gradient(110deg,#04281c 0%,#07402c 55%,#0a7a4d 100%)' }}>
         <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 h-36 w-36 rounded-full border-[14px] border-[#c9a24b]/25" />

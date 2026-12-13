@@ -643,10 +643,11 @@ export default function Home() {
 
   return (
     <div className="pb-4">
-      {/* Reference order only — no duplicated old sections below. */}
+      {/* Banner first (Huzaif: "Banner koi" — it was hidden below the
+          fold under the hero + feature cards), then hero. */}
+      <HomeBanner />
       <MaroonHero />
       <Reveal delay={60}><MaroonCategories /></Reveal>
-      <Reveal><HomeBanner /></Reveal>
       <Reveal><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
       <Reveal><ReferBox /></Reveal>
       <Reveal><MaroonTrust /></Reveal>

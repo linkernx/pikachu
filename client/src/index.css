@@ -390,3 +390,12 @@ header,main,footer{width:100%;max-width:100%;margin-left:auto!important;margin-r
 footer{overflow-x:clip}
 footer .container-app{padding-left:20px!important;padding-right:20px!important}
 @media(min-width:640px){footer .container-app{padding-left:24px!important;padding-right:24px!important}}
+
+/* Phone left-shift fix (2026-12-13) — Huzaif: footer/page flush to
+   left edge on his phone. scrollbar-gutter both-edges can offset the
+   layout viewport on Android Chrome; drop it. Footer gets explicit
+   equal inline padding that cannot be overridden. */
+html{scrollbar-gutter:auto}
+body{touch-action:pan-y pinch-zoom}
+footer .container-app,footer>.container-app,footer>div>.container-app{box-sizing:border-box!important;padding-left:20px!important;padding-right:20px!important;padding-inline:20px!important;margin-left:auto!important;margin-right:auto!important}
+@media(min-width:640px){footer .container-app{padding-left:24px!important;padding-right:24px!important;padding-inline:24px!important}}

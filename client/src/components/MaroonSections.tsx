@@ -44,23 +44,23 @@ export function MaroonHero() {
             {bn ? 'বাংলাদেশের ই-কমার্স, অ্যাফিলিয়েট রিওয়ার্ড আর রেফারেল প্ল্যাটফর্ম। কেনাকাটা করুন, ক্যাশব্যাক % পান।'
                 : 'E-commerce, affiliate rewards, and referral platform in Bangladesh. Shop and earn cashback %.'}
           </p>
-          <div className="mt-4 flex flex-wrap gap-2.5">
-            <Link to="/store" className="flex items-center gap-1.5 rounded-lg bg-[#0a7a4d] px-3.5 py-2.5 text-[12.5px] font-extrabold text-white shadow transition hover:brightness-110 active:scale-95">
+          <div className="relative z-10 mt-4 flex max-w-[76%] flex-wrap gap-2 sm:max-w-none sm:gap-2.5">
+            <Link to="/store" className="flex items-center gap-1 rounded-lg bg-[#0a7a4d] px-2.5 py-2 text-[11px] font-extrabold text-white shadow transition hover:brightness-110 active:scale-95 sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-[12.5px]">
               <ShoppingCart size={14} /> {bn ? 'আমাদের স্টোরে কিনুন' : 'Shop Our Store'}
             </Link>
-            <Link to="/partner-deals" className="flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2.5 text-[12.5px] font-extrabold text-[#07402c] transition hover:bg-emerald-50 active:scale-95">
+            <Link to="/partner-deals" className="flex items-center gap-1 rounded-lg bg-white px-2.5 py-2 text-[11px] font-extrabold text-[#07402c] transition hover:bg-emerald-50 active:scale-95 sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-[12.5px]">
               <Coins size={14} className="text-[#c9a24b]" /> {bn ? 'পার্টনার ডিল' : 'Partner Deals'}
             </Link>
           </div>
         </div>
         {/* reference illustration: bags, coins, chart, gift — faceless */}
         <div aria-hidden className="pointer-events-none absolute bottom-3 right-3 flex items-end gap-1 sm:right-8">
-          <span className="relative grid h-16 w-12 place-items-center rounded-b-xl rounded-t-md bg-[#0a7a4d] shadow-lg sm:h-24 sm:w-[72px]">
-            <ShoppingBag size={30} className="text-emerald-100/80" strokeWidth={1.6} />
-            <Percent size={20} className="absolute -left-4 -top-4 text-[#e7cf8a]" strokeWidth={2.6} />
+          <span className="relative grid h-12 w-9 place-items-center rounded-b-xl rounded-t-md bg-[#0a7a4d] shadow-lg sm:h-24 sm:w-[72px]">
+            <ShoppingBag size={30} className="h-5 w-5 text-emerald-100/80 sm:h-[30px] sm:w-[30px]" strokeWidth={1.6} />
+            <Percent size={20} className="absolute -left-3 -top-3 h-4 w-4 text-[#e7cf8a] sm:-left-4 sm:-top-4 sm:h-5 sm:w-5" strokeWidth={2.6} />
           </span>
-          <span className="relative grid h-12 w-10 place-items-center rounded-b-lg rounded-t-md bg-[#c9a24b] shadow-lg sm:h-[72px] sm:w-14">
-            <ShoppingBag size={22} className="text-[#07402c]/70" strokeWidth={1.6} />
+          <span className="relative grid h-9 w-7 place-items-center rounded-b-lg rounded-t-md bg-[#c9a24b] shadow-lg sm:h-[72px] sm:w-14">
+            <ShoppingBag size={22} className="h-4 w-4 text-[#07402c]/70 sm:h-[22px] sm:w-[22px]" strokeWidth={1.6} />
             <span className="absolute -top-3 right-0 grid h-5 w-5 place-items-center rounded-full bg-[#e7cf8a] text-[10px] font-extrabold text-[#07402c] shadow">%</span>
           </span>
           <span className="hidden items-end gap-1 pb-1 min-[420px]:flex">
@@ -157,31 +157,33 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
           {items.map(p => {
             const pct = p.cashback && p.price > 0 ? Math.round((p.cashback / p.price) * 100) : 0;
             return (
-              <div key={p.id} className="flex gap-2 rounded-xl border border-slate-100 bg-white p-2 sm:gap-3 sm:p-3 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)]">
-                <Link to={`/product/${p.slug}`} className="block h-[64px] w-[52px] sm:h-[76px] sm:w-[76px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
-                  <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover" />
-                </Link>
-                <div className="flex min-w-0 flex-1 flex-col">
-                  <Link to={`/product/${p.slug}`} className="line-2 text-[11.5px] font-bold sm:text-[13px] leading-snug text-slate-900 hover:text-[#0a5a3c]">
-                    {pick(p, 'name')}
+              <div key={p.id} className="flex flex-col rounded-xl border border-slate-100 bg-white p-2 sm:p-3 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)]">
+                <div className="flex gap-2 sm:gap-3">
+                  <Link to={`/product/${p.slug}`} className="block h-[60px] w-[48px] sm:h-[76px] sm:w-[76px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
+                    <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover" />
                   </Link>
-                  <b className="mt-0.5 text-[12.5px] font-extrabold text-slate-900 sm:text-[14px]">{money(p.price)}</b>
-                  {pct > 0 && (
-                    <span className="mt-0.5 w-fit rounded bg-[#e3f4ea] px-1.5 py-px text-[9.5px] font-bold text-[#0a7a4d] sm:text-[11px]">
-                      {bn ? `${pct}% ক্যাশব্যাক পান` : `Earn ${pct}% Cashback`}
-                    </span>
-                  )}
-                  <span className="mt-auto flex items-center justify-between pt-1.5">
-                    {(p.sold ?? 0) > 0
-                      ? <span className="flex items-center gap-1 text-[11px] font-bold text-slate-600">
-                          <Star size={11} className="fill-[#c9a24b] text-[#c9a24b]" />{p.rating?.toFixed(1)}<span className="font-medium text-slate-400">({p.sold})</span>
-                        </span>
-                      : <span />}
-                    <button type="button" onClick={() => add(p)}
-                      className="flex items-center gap-0.5 whitespace-nowrap rounded-md border border-slate-200 px-1.5 py-1 text-[9.5px] font-extrabold text-slate-700 sm:px-2.5 sm:text-[11.5px] transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95">
-                      <Plus size={11} /> {bn ? 'কার্টে যোগ' : 'Add to Cart'}
-                    </button>
-                  </span>
+                  <div className="flex min-w-0 flex-1 flex-col">
+                    <Link to={`/product/${p.slug}`} className="line-2 min-h-[27px] text-[11.5px] font-bold sm:min-h-0 sm:text-[13px] leading-snug text-slate-900 hover:text-[#0a5a3c]">
+                      {pick(p, 'name')}
+                    </Link>
+                    <b className="mt-0.5 text-[12.5px] font-extrabold text-slate-900 sm:text-[14px]">{money(p.price)}</b>
+                    {pct > 0 && (
+                      <span className="mt-0.5 w-fit whitespace-nowrap rounded bg-[#e3f4ea] px-1 py-px text-[8.5px] font-bold text-[#0a7a4d] sm:px-1.5 sm:text-[11px]">
+                        {bn ? `${pct}% ক্যাশব্যাক পান` : `Earn ${pct}% Cashback`}
+                      </span>
+                    )}
+                  </div>
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-slate-50 pt-2">
+                  {(p.sold ?? 0) > 0
+                    ? <span className="flex shrink-0 items-center gap-0.5 text-[10.5px] font-bold text-slate-600 sm:text-[11px]">
+                        <Star size={11} className="fill-[#c9a24b] text-[#c9a24b]" />{p.rating?.toFixed(1)}<span className="font-medium text-slate-400">({p.sold})</span>
+                      </span>
+                    : <span />}
+                  <button type="button" onClick={() => add(p)}
+                    className="flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-md border border-slate-200 px-2 py-1 text-[10px] font-extrabold text-slate-700 sm:px-2.5 sm:text-[11.5px] transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95">
+                    <Plus size={11} /> {bn ? 'কার্টে যোগ' : 'Add to Cart'}
+                  </button>
                 </div>
               </div>
             );
@@ -196,26 +198,26 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
           title={bn ? 'সেরা অ্যাফিলিয়েট ও পার্টনার স্টোর' : 'Top Affiliate & Partner Stores'} />
         <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-5">
           {AFF_TOP.map(b => (
-            <div key={b.name} className="flex w-[44%] shrink-0 flex-col rounded-xl sm:w-auto border border-slate-100 bg-white p-3 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)] sm:p-3.5">
+            <div key={b.name} className="flex w-[42%] shrink-0 flex-col rounded-xl sm:w-auto border border-slate-100 bg-white p-2.5 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)] sm:p-3.5">
               <span className="flex min-w-0 items-center gap-2">
-                <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="h-7 w-9 shrink-0 object-contain sm:h-9 sm:w-12" />
-                <b className="truncate text-[12px] font-extrabold text-slate-900 sm:text-[13.5px]">{b.name}</b>
+                <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="h-6 w-7 shrink-0 object-contain sm:h-9 sm:w-12" />
+                <b className="min-w-0 break-words text-[11.5px] font-extrabold leading-tight text-slate-900 sm:text-[13.5px]">{b.name}</b>
               </span>
-              <span className="mt-0.5 text-[11.5px] font-bold text-[#0a5a3c]">
+              <span className="mt-1 text-[10.5px] font-bold leading-snug text-[#0a5a3c] sm:text-[11.5px]">
                 {b.pct ? (bn ? `সর্বোচ্চ ${b.pct} ক্যাশব্যাক` : `Up to ${b.pct} Cashback`)
                        : (bn ? 'নিজের দামে কিনুন' : 'Shop at your price')}
               </span>
               {b.coupon && (
                 <span className="mt-1.5 w-fit rounded border border-dashed border-emerald-300 bg-emerald-50 px-1.5 py-px text-[10px] font-extrabold tracking-wide text-[#0a5a3c]">{b.coupon}</span>
               )}
-              <span className="min-h-3 flex-1" />
+              <span className="min-h-2 flex-1" />
               {b.url ? (
                 <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
-                  className="block rounded-lg border border-slate-200 py-2 text-center text-[12px] font-extrabold text-slate-800 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95">
+                  className="mt-2 block rounded-lg border border-slate-200 py-1.5 text-center text-[11px] font-extrabold text-slate-800 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95 sm:py-2 sm:text-[12px]">
                   {bn ? 'কিনুন ও আয় করুন' : 'Shop & Earn'}
                 </a>
               ) : (
-                <span className="block rounded-lg bg-slate-50 py-2 text-center text-[12px] font-extrabold text-slate-400 ring-1 ring-slate-100">
+                <span className="mt-2 block rounded-lg bg-slate-50 py-1.5 text-center text-[11px] font-extrabold text-slate-400 ring-1 ring-slate-100 sm:py-2 sm:text-[12px]">
                   {bn ? 'শীঘ্রই আসছে' : 'Coming soon'}
                 </span>
               )}

@@ -95,6 +95,7 @@ export default function Collections() {
               ? (lang === 'bn' ? '৳৮০ ঢাকা / ৳১৩০ বাইরে' : '৳80 Dhaka / ৳130 outside')
               : (lang === 'bn' ? 'মার্চেন্ট ডেলিভারি' : 'Merchant delivery');
             const cb = Number(p.cashback || p.est_commission || 0);
+            const cbPct = cb > 0 && Number(p.price) > 0 ? Math.round((cb / Number(p.price)) * 100) : 0;
             return (
               <Link
                 key={p.id}
@@ -107,7 +108,7 @@ export default function Collections() {
                       {isDirect ? 'RibhLife Store' : (p.merchant || 'Partner Deal')}
                     </span>
                     <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-                      <Sparkles size={12} /> {cb > 0 ? `+${fmt(cb)} ${lang === 'bn' ? 'ক্যাশব্যাক' : 'cashback'}` : (lang === 'bn' ? 'ক্যাশব্যাকযোগ্য' : 'Cashback')}
+                      <Sparkles size={12} /> {cbPct > 0 ? `+${cbPct}% ${lang === 'bn' ? 'ক্যাশব্যাক' : 'cashback'}` : (lang === 'bn' ? 'ক্যাশব্যাকযোগ্য' : 'Cashback')}
                     </span>
                   </div>
                   <h2 className="mt-2.5 text-[14.5px] font-extrabold text-forest-900 line-clamp-2">

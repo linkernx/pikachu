@@ -281,7 +281,7 @@ export default function ProductPage() {
                         {lang === 'bn' ? 'এই অর্ডারে আপনার ক্যাশব্যাক' : 'Your cashback on this order'}
                       </p>
                       <p className="mt-0.5 text-[19px] font-extrabold leading-tight text-amber-300">
-                        {fmt(p.cashback)} <span className="text-[13px] font-bold text-amber-200/90">({cbPct}%)</span>
+                        {cbPct}% <span className="text-[13px] font-bold text-amber-200/90">{lang === 'bn' ? 'ক্যাশব্যাক' : 'cashback'}</span>
                       </p>
                     </div>
                     <span className="hidden shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wide text-amber-300 ring-1 ring-amber-300/50 sm:inline-block">
@@ -289,7 +289,7 @@ export default function ProductPage() {
                     </span>
                   </div>
                   <p className="mt-2.5 text-[11.5px] leading-relaxed text-emerald-100/85">
-                    {t('p.cashbackDirect', { n: fmt(p.cashback).replace('৳', ''), pct: cbPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US') })}
+                    {t('p.cashbackDirect', { pct: cbPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US') })}
                   </p>
                 </div>
               ) : !isDirect ? (
@@ -572,7 +572,7 @@ export default function ProductPage() {
               <span className="text-[26px] font-extrabold leading-none tracking-tight text-forest-950">{fmt(p.price * qty)}</span>
               {!!p.cashback && (
                 <span className="text-[12.5px] font-bold text-emerald-700">
-                  {lang === 'bn' ? `ক্যাশব্যাকের পর ${fmt(Math.max(0, p.price * qty - p.cashback * qty))}` : `${fmt(Math.max(0, p.price * qty - p.cashback * qty))} after cashback`}
+                  {lang === 'bn' ? `+${cbPct}% ক্যাশব্যাক` : `+${cbPct}% cashback`}
                 </span>
               )}
               {out && (

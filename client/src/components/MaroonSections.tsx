@@ -2,15 +2,16 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Banknote, Check, Copy, Gift, Handshake, Percent, Plus, RotateCcw, Share2, ShieldCheck, ShoppingBag, ShoppingCart, Coins,
-  Star, Store, TrendingUp, Wallet
+  Star, Store, TrendingUp, Truck, Wallet
 } from 'lucide-react';
 import { useLang } from '../i18n';
+import { useSite } from '../lib/site';
 import { api } from '../lib/api';
 import { useAuth, useCart, useToast } from '../lib/store';
 import { motion } from 'framer-motion';
 import { ImageWithFallback, LogoMark } from './ui';
 import { AnimatedCounter, APPLE_EASE, fadeUpItem, staggerParent } from './motion';
-import { CARD_COLORS, type Product } from './ProductCard';
+import ProductCard, { CARD_COLORS, type Product } from './ProductCard';
 
 /* Reference design (2026-12-13, Huzaif: "Puro design emon, ager sob bad"):
    clean white page, dark-green hero panel, 3 feature cards, featured
@@ -580,5 +581,133 @@ export function MaroonTrust() {
         ))}
       </div>
     </section>
+  );
+}
+
+/* FabriLife-style arrangement (Huzaif 2026-12-13): audience pills,
+   realistic category photo tiles, category poster + 7-product rail
+   with View More, separate Free Delivery section. Real photos and
+   real products only; cashback % only. */
+export function AudiencePills() {
+  const { lang } = useLang(); const bn = lang === 'bn';
+  const pills = [
+    { to: '/category/mens-fashion', t: bn ? 'পুরুষ' : 'Men' },
+    { to: '/category/womens-fashion', t: bn ? 'মহিলা' : 'Women' },
+    { to: '/category/kids-baby', t: bn ? 'কিডস' : 'Kids' },
+    { to: '/collections/free-delivery', t: bn ? 'ফ্রি ডেলিভারি' : 'Free Delivery' },
+    { to: '/partner-deals', t: bn ? 'পার্টনার ডিল' : 'Partner Deals' },
+    { to: '/products?sort=newest', t: bn ? 'নতুন এসেছে' : 'New Arrivals' },
+  ];
+  return (
+    <section className="container-app mt-3">
+      <div className="no-scrollbar -mx-3 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
+        {pills.map((pl, i) => (
+          <Link key={pl.to + pl.t} to={pl.to}
+            className={`shrink-0 rounded-full px-4 py-2 text-[12px] font-extrabold transition active:scale-95 ${i === 0 ? 'bg-slate-900 text-white' : 'bg-white text-slate-800 ring-1 ring-slate-200 hover:ring-[#c9a24b]'}`}>
+            {pl.t}
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+export function CategoryPhotoTiles() {
+  const { lang, pick } = useLang(); const bn = lang === 'bn';
+  const site = useSite();
+  const cats = ((site?.categories || []) as any[]).filter(c => c.image).slice(0, 8);
+  if (!cats.length) return null;
+  return (
+    <section className="container-app mt-5">
+      <SectionTitle title={bn ? 'ক্যাটাগরি অনুযায়ী কিনুন' : 'Shop by Category'} link="/products" bn={bn} />
+      <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-8 sm:gap-3">
+        {cats.map(c => (
+          <Link key={c.slug} to={`/category/${c.slug}`} className="group text-center">
+            <span className="block aspect-[3/4] overflow-hidden rounded-xl bg-[#f7f5f0] ring-1 ring-slate-100">
+              <img src={c.image} alt={pick(c, 'name')} loading="lazy"
+                className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+            </span>
+            <span className="mt-1.5 block text-[10.5px] font-bold leading-tight text-slate-700">{pick(c, 'name')}</span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function ProductRail({ items }: { items: Product[] }) {
+  return (
+    <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:px-0">
+      {items.map(p => (
+        <div key={p.id} className="w-[150px] shrink-0 sm:w-[180px]"><ProductCard p={p} /></div>
+      ))}
+    </div>
+  );
+}
+
+export function FreeDeliverySection() {
+  const { lang } = useLang(); const bn = lang === 'bn';
+  const [items, setItems] = useState<Product[]>([]);
+  useEffect(() => {
+    api.get('/api/products?type=direct&sort=popular&limit=8')
+      .then(d => setItems((d.products || d || []) as Product[])).catch(() => {});
+  }, []);
+  if (!items.length) return null;
+  return (
+    <section className="container-app mt-8">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="flex items-center gap-2 text-[16px] font-extrabold tracking-tight text-slate-900 sm:text-[19px]">
+          <span className="grid h-8 w-8 place-items-center rounded-full bg-[#07402c] text-[#e7cf8a]"><Truck size={16} /></span>
+          {bn ? 'ফ্রি ডেলিভারি' : 'Free Delivery'}
+        </h2>
+        <Link to="/collections/free-delivery" className="shrink-0 text-[12px] font-bold text-[#0a5a3c] hover:underline">
+          {bn ? 'আরও দেখুন →' : 'View More →'}
+        </Link>
+      </div>
+      <ProductRail items={items} />
+    </section>
+  );
+}
+
+export function CategoryPosterRails() {
+  const { lang, pick } = useLang(); const bn = lang === 'bn';
+  const site = useSite();
+  const cats = ((site?.categories || []) as any[]).filter(c => c.image).slice(0, 2);
+  const [rails, setRails] = useState<Record<string, Product[]>>({});
+  const slugs = cats.map(c => c.slug).join(',');
+  useEffect(() => {
+    if (!slugs) return;
+    slugs.split(',').forEach(slug => {
+      api.get(`/api/products?category=${encodeURIComponent(slug)}&type=direct&sort=popular&limit=7`)
+        .then(d => setRails(r => ({ ...r, [slug]: (d.products || d || []) as Product[] })))
+        .catch(() => {});
+    });
+  }, [slugs]);
+  if (!cats.length) return null;
+  return (
+    <>
+      {cats.map(c => {
+        const items = rails[c.slug] || [];
+        if (!items.length) return null;
+        return (
+          <section key={c.slug} className="container-app mt-8">
+            <SectionTitle title={pick(c, 'name')} link={`/category/${c.slug}`} bn={bn} />
+            <div className="flex gap-3">
+              <Link to={`/category/${c.slug}`} className="relative hidden w-[200px] shrink-0 overflow-hidden rounded-2xl sm:block">
+                <img src={c.image} alt={pick(c, 'name')} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+                <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
+                <span className="absolute bottom-3 left-3 right-3 text-white">
+                  <b className="block text-[16px] font-extrabold leading-tight">{pick(c, 'name')}</b>
+                  <span className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#e7cf8a]">
+                    {bn ? 'আরও দেখুন' : 'View More'} <ArrowRight size={12} />
+                  </span>
+                </span>
+              </Link>
+              <div className="min-w-0 flex-1"><ProductRail items={items} /></div>
+            </div>
+          </section>
+        );
+      })}
+    </>
   );
 }

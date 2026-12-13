@@ -506,10 +506,17 @@ app.get('/api/public/bootstrap', (_req, res) => {
   const pub = {};
   publicKeys.forEach(k => { if (s[k] !== undefined) pub[k] = s[k]; });
   // Only categories that are visible AND actually contain products reach the storefront.
-  const categories = db.prepare(`SELECT slug,name_en,name_bn,icon,banner,featured,is_offer,sort_order
+  const categories = db.prepare(`SELECT slug,name_en,name_bn,icon,banner,featured,is_offer,sort_order,
+      (SELECT p.images FROM products p WHERE p.category_id = c.id AND p.images IS NOT NULL AND p.images != '' ORDER BY p.sold DESC, p.id DESC LIMIT 1) AS _imgs
     FROM categories c
     WHERE c.visible = 1 AND EXISTS (SELECT 1 FROM products p WHERE p.category_id = c.id)
-    ORDER BY c.sort_order`).all();
+    ORDER BY c.sort_order`).all().map(c => {
+      // Realistic category tile: a real product photo from that category.
+      let image = c.banner || '';
+      try { const arr = JSON.parse(c._imgs || '[]'); if (Array.isArray(arr) && arr[0]) image = arr[0]; } catch { /* keep banner */ }
+      const { _imgs, ...rest } = c;
+      return { ...rest, image };
+    });
   res.json({ settings: pub, categories });
 });
 

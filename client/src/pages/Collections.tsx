@@ -1,16 +1,18 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { Sparkles, Tag } from 'lucide-react';
+import { Tag } from 'lucide-react';
 import { api } from '../lib/api';
 import { useLang } from '../i18n';
-import { LogoMark, Spinner } from '../components/ui';
+import { Spinner } from '../components/ui';
+import { ProductGrid } from '../components/ProductCard';
 
 interface CollectionDef {
   slug: string; title_en: string; title_bn: string;
-  maxPrice?: number | null; hasDiscount?: boolean; categorySlug?: string;
+  maxPrice?: number | null; hasDiscount?: boolean; categorySlug?: string; freeDelivery?: boolean;
 }
 
 export const BUDGET_COLLECTIONS: CollectionDef[] = [
+  { slug: 'free-delivery', title_en: 'Free Delivery', title_bn: 'ফ্রি ডেলিভারি', freeDelivery: true },
   { slug: 'under-299', title_en: 'Under ৳299', title_bn: '৳২৯৯-এর নিচে', maxPrice: 299 },
   { slug: 'under-499', title_en: 'Under ৳499', title_bn: '৳৪৯৯-এর নিচে', maxPrice: 499 },
   { slug: 'winter-essentials-under-999', title_en: 'Winter Essentials Under ৳999', title_bn: '৳৯৯৯-এর নিচে শীতের প্রয়োজনীয়', maxPrice: 999 },
@@ -25,7 +27,7 @@ export const BUDGET_COLLECTIONS: CollectionDef[] = [
 
 export default function Collections() {
   const { slug } = useParams();
-  const { lang, fmt, pick } = useLang();
+  const { lang } = useLang();
   const [products, setProducts] = useState<any[] | null>(null);
 
   useEffect(() => {
@@ -37,6 +39,7 @@ export default function Collections() {
   const items = useMemo(() => {
     if (!products) return [];
     const out = products.filter(p => {
+      if (active.freeDelivery) return p.product_type === 'direct';
       if (p.collection_tag && p.collection_tag === active.slug) return true;
       if (active.categorySlug) {
         const s = String(p.category?.slug || '').toLowerCase();
@@ -88,52 +91,7 @@ export default function Collections() {
           {lang === 'bn' ? 'এই কালেকশনে এখনও কোনো পণ্য নেই।' : 'No products in this collection yet.'}
         </div>
       ) : (
-        <div className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {items.map(p => {
-            const isDirect = p.product_type === 'direct';
-            const deliveryText = isDirect
-              ? (lang === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery')
-              : (lang === 'bn' ? 'মার্চেন্ট ডেলিভারি' : 'Merchant delivery');
-            const cb = Number(p.cashback || p.est_commission || 0);
-            const cbPct = cb > 0 && Number(p.price) > 0 ? Math.round((cb / Number(p.price)) * 100) : 0;
-            return (
-              <Link
-                key={p.id}
-                to={`/product/${p.slug}`}
-                className="flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
-              >
-                <div>
-                  <div className="flex items-center justify-between gap-2">
-                    <span className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[10.5px] font-bold ${isDirect ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-800'}`}>
-                      {isDirect && <LogoMark className="h-3 w-auto" />}{isDirect ? 'RibhLife Store' : (p.merchant || 'Partner Deal')}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[11px] font-bold text-emerald-700">
-                      <Sparkles size={12} /> {cbPct > 0 ? `+${cbPct}% ${lang === 'bn' ? 'ক্যাশব্যাক' : 'cashback'}` : (lang === 'bn' ? 'ক্যাশব্যাকযোগ্য' : 'Cashback')}
-                    </span>
-                  </div>
-                  <h2 className="mt-2.5 text-[14.5px] font-extrabold text-forest-900 line-clamp-2">
-                    {pick(p, 'name')}
-                  </h2>
-                </div>
-
-                <div className="mt-4 space-y-1 border-t border-slate-100 pt-3 text-[12px]">
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">{lang === 'bn' ? 'দাম' : 'Price'}</span>
-                    <span className="font-extrabold text-slate-900">{fmt(p.price)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">{lang === 'bn' ? 'ডেলিভারি' : 'Delivery'}</span>
-                    <span className="font-semibold text-slate-700">{deliveryText}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="text-slate-500">{lang === 'bn' ? 'ক্যাশব্যাক' : 'Cashback'}</span>
-                    <span className="font-bold text-emerald-700">{cb > 0 ? fmt(cb) : '—'}</span>
-                  </div>
-                </div>
-              </Link>
-            );
-          })}
-        </div>
+        <div className="mt-6"><ProductGrid products={items.slice(0, 60)} /></div>
       )}
     </div>
   );

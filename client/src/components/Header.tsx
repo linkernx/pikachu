@@ -346,7 +346,7 @@ export default function Header() {
                   { to: '/products', icon: LayoutGrid, label: lang === 'bn' ? 'সব পণ্য' : 'Shop All' },
                   { to: '/store', icon: Store, label: lang === 'bn' ? 'আমাদের স্টোর' : 'Our Store' },
                   { to: '/products?sort=newest', icon: Sparkles, label: lang === 'bn' ? 'নতুন এসেছে' : 'New Arrivals', gold: true },
-                  { to: '/store', icon: Truck, label: lang === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery', gold: true },
+                  { to: '/collections/free-delivery', icon: Truck, label: lang === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery', gold: true },
                   { to: '/products?sort=popular', icon: Flame, label: lang === 'bn' ? 'সবচেয়ে বেশি বিক্রি' : 'Top Selling' },
                   { to: '/category/winter-collection', icon: Snowflake, label: lang === 'bn' ? 'শীতকালীন কালেকশন (২০২৬-২৭)' : 'Winter Collection (2026-27)', gold: true },
                   { to: '/partner-deals', icon: Handshake, label: lang === 'bn' ? 'পার্টনার ডিল' : 'Partner Deals' },
@@ -378,7 +378,9 @@ export default function Header() {
                     {(site?.categories || []).map(c => (
                       <Link key={c.slug} to={`/category/${c.slug}`} onClick={() => setMobileMenu(false)}
                         className="flex items-center gap-4 rounded-xl px-3 py-[13px] text-[15px] font-semibold text-slate-800 transition hover:bg-emerald-50 active:bg-emerald-100">
-                        <span className="grid h-[21px] w-[21px] shrink-0 place-items-center text-[17px] leading-none">{c.icon}</span>
+                        {(c as any).image
+                          ? <img src={(c as any).image} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-slate-200" />
+                          : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-[17px] leading-none">{c.icon}</span>}
                         <span className="min-w-0 flex-1 truncate">{pick(c, 'name')}</span>
                         <ChevronRight size={17} className="shrink-0 text-slate-300" />
                       </Link>

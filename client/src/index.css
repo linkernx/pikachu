@@ -379,8 +379,14 @@ body{touch-action:pan-y}
    with identical left/right padding everywhere. */
 html{scrollbar-gutter:stable both-edges}
 body{margin-left:auto!important;margin-right:auto!important}
-#root{display:flex;flex-direction:column;align-items:center}
-#root>*{width:100%;margin-left:auto;margin-right:auto}
+#root>*{margin-left:auto;margin-right:auto}
 header,main,footer{width:100%;max-width:100%;margin-left:auto!important;margin-right:auto!important}
 .container-app{padding-left:14px!important;padding-right:14px!important}
 @media(min-width:640px){.container-app{padding-left:20px!important;padding-right:20px!important}}
+
+/* Footer prothom-er moto (2026-12-13) — footer content was flush to
+   the left edge on Huzaif's phone. Give the footer its own equal
+   side padding inside, like the original design. */
+footer{overflow-x:clip}
+footer .container-app{padding-left:20px!important;padding-right:20px!important}
+@media(min-width:640px){footer .container-app{padding-left:24px!important;padding-right:24px!important}}

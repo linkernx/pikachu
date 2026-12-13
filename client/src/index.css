@@ -409,3 +409,9 @@ footer .container-app,footer>.container-app,footer>div>.container-app{box-sizing
 .dash-ui h2{color:#0f172a}
 .dash-ui input:focus,.dash-ui select:focus,.dash-ui textarea:focus{border-color:#0a5a3c!important;box-shadow:0 0 0 3px rgba(10,90,60,.16)}
 .dash-ui{max-width:560px!important;margin-left:auto!important;margin-right:auto!important}
+
+/* Featured rotation + affiliate boxes show-up (2026-12-13): soft rise
+   when the featured page changes / affiliate boxes expand. */
+@keyframes featRot{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.feat-rot{animation:featRot .45s ease both}
+@media(prefers-reduced-motion:reduce){.feat-rot{animation:none}}

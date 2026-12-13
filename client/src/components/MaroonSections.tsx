@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   ArrowRight, Check, Copy, Gift, HandCoins, Handshake, Percent, Plus, Share2, ShoppingBag, ShoppingCart, Coins,
@@ -135,7 +135,37 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
   const cart = useCart();
   const { push } = useToast();
   const money = (n: number) => '৳' + Number(n).toLocaleString(bn ? 'bn-BD' : 'en-US');
-  const items = products.slice(0, 4);
+
+  /* Featured rotation (Huzaif 2026-12-13: "product rotate hobe, ekek
+     somoy ekek product, sob somoy ek na"): a bigger direct-store pool,
+     4 shown at a time, auto-advancing every 6s with a random start page
+     so it is never always the same 4. Pauses on hover/touch and for
+     reduced-motion users. */
+  const [pool, setPool] = useState<Product[]>(products);
+  const [page, setPage] = useState(() => Math.floor(Math.random() * 4));
+  const pausedRef = useRef(false);
+  useEffect(() => { if (products.length > pool.length) setPool(products); }, [products]); // eslint-disable-line
+  useEffect(() => {
+    let alive = true;
+    api.get<Product[]>('/api/products?type=direct&sort=sold&limit=24')
+      .then(r => {
+        const clean = (r || []).filter(x => (x.stock ?? 1) > 0 && x.images?.[0]);
+        if (alive && clean.length > 4) setPool(clean);
+      })
+      .catch(() => {});
+    return () => { alive = false; };
+  }, []);
+  const pageCount = Math.max(1, Math.ceil(pool.length / 4));
+  const curPage = page % pageCount;
+  useEffect(() => {
+    if (pageCount <= 1) return;
+    if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => { if (!pausedRef.current) setPage(pg => pg + 1); }, 6000);
+    return () => clearInterval(id);
+  }, [pageCount]);
+  const items = pool.slice(curPage * 4, curPage * 4 + 4);
+  const [affOpen, setAffOpen] = useState(false);
+  const affVisible = affOpen ? AFF_TOP : AFF_TOP.slice(0, 4);
 
   const add = (p: Product) => {
     cart.add({
@@ -153,13 +183,15 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
       <section className="container-app mt-6">
         <SectionTitle bn={bn} link="/store"
           title={bn ? 'আমাদের স্টোরের সেরা পণ্য' : 'Featured Products from Our Store'} />
-        <div className="grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4">
+        <div key={curPage} className="feat-rot grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4"
+          onMouseEnter={() => { pausedRef.current = true; }} onMouseLeave={() => { pausedRef.current = false; }}
+          onTouchStart={() => { pausedRef.current = true; }} onTouchEnd={() => { pausedRef.current = false; }}>
           {items.map(p => {
             const pct = p.cashback && p.price > 0 ? Math.round((p.cashback / p.price) * 100) : 0;
             return (
               <div key={p.id} className="flex flex-col rounded-xl border border-slate-100 bg-white p-2 sm:p-3 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)]">
                 <div className="flex gap-2 sm:gap-3">
-                  <Link to={`/product/${p.slug}`} className="block h-[60px] w-[48px] sm:h-[76px] sm:w-[76px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
+                  <Link to={`/product/${p.slug}`} className="block h-[86px] w-[68px] sm:h-[96px] sm:w-[96px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
                     <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover" />
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
@@ -190,15 +222,24 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
           })}
           {!items.length && <p className="col-span-full py-8 text-center text-[12px] font-semibold text-slate-400">{bn ? 'লোড হচ্ছে…' : 'Loading…'}</p>}
         </div>
+        {pageCount > 1 && (
+          <div className="mt-2.5 flex items-center justify-center gap-1.5" aria-label={bn ? 'ফিচার্ড প্রোডাক্ট পেজ' : 'Featured product pages'}>
+            {Array.from({ length: pageCount }).map((_, i) => (
+              <button key={i} type="button" aria-label={`${i + 1}`} onClick={() => setPage(i)}
+                className={`h-1.5 rounded-full transition-all ${i === curPage ? 'w-5 bg-[#0a7a4d]' : 'w-1.5 bg-slate-300 hover:bg-slate-400'}`} />
+            ))}
+          </div>
+        )}
       </section>
 
-      {/* Top affiliate & partner stores — rail like the reference */}
+      {/* Top affiliate & partner stores — grid so every box shows up
+          on the phone (no sideways rail hiding them); first 4 + See More */}
       <section className="container-app mt-7">
         <SectionTitle bn={bn} link="/partner-deals"
           title={bn ? 'সেরা অ্যাফিলিয়েট ও পার্টনার স্টোর' : 'Top Affiliate & Partner Stores'} />
-        <div className="no-scrollbar -mx-3 flex gap-2.5 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-3 sm:px-0 lg:grid-cols-5">
-          {AFF_TOP.map(b => (
-            <div key={b.name} className="flex w-[42%] shrink-0 flex-col rounded-xl sm:w-auto border border-slate-100 bg-white p-2.5 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)] sm:p-3.5">
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-5">
+          {affVisible.map(b => (
+            <div key={b.name} className="feat-rot flex flex-col rounded-xl border border-slate-100 bg-white p-2.5 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)] sm:p-3.5">
               <span className="flex min-w-0 items-center gap-2">
                 <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="h-6 w-7 shrink-0 object-contain sm:h-9 sm:w-12" />
                 <b className="min-w-0 break-words text-[11.5px] font-extrabold leading-tight text-slate-900 sm:text-[13.5px]">{b.name}</b>
@@ -224,6 +265,10 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
             </div>
           ))}
         </div>
+        <button type="button" onClick={() => setAffOpen(o => !o)}
+          className="mx-auto mt-3 flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-4 py-1.5 text-[12px] font-extrabold text-[#0a5a3c] transition hover:bg-emerald-50 active:scale-95">
+          {affOpen ? (bn ? 'কম দেখুন' : 'See Less') : (bn ? `আরও দেখুন (${AFF_TOP.length - 4})` : `See More (${AFF_TOP.length - 4})`)}
+        </button>
       </section>
     </>
   );

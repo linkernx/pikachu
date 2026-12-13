@@ -349,3 +349,14 @@ html,body{overscroll-behavior-x:none}
 body{position:relative;touch-action:pan-y pinch-zoom}
 .dz-rail,.overflow-x-auto,.aff-scroll{touch-action:pan-x pan-y}
 img,video,canvas,svg{max-width:100%}
+
+/* ==== Centered homepage (2026-12-13) — Huzaif: "maj borabor koro,
+   bam side besi chole geche". Content sat shifted to the left with a
+   bigger gap on the right. Force every container dead-center with
+   equal side padding, and stop pinch-pan drifting the page sideways. ==== */
+html,body,#root{margin-left:auto;margin-right:auto}
+main{width:100%;max-width:100%;margin-left:auto;margin-right:auto;overflow-x:clip}
+.container-app{box-sizing:border-box;width:100%;max-width:1240px;margin-left:auto!important;margin-right:auto!important;padding-left:12px!important;padding-right:12px!important}
+@media(min-width:640px){.container-app{padding-left:20px!important;padding-right:20px!important}}
+.container-app>*{max-width:100%}
+body{touch-action:pan-y}

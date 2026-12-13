@@ -5,6 +5,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
 import { DemoBanner, Spinner } from './components/ui';
+import { AutoReveal } from './components/motion';
 import { useAuth } from './lib/store';
 import { useLang } from './i18n';
 
@@ -86,6 +87,7 @@ export default function App() {
     <ConfirmProvider>
     <div className="flex min-h-screen flex-col">
       <ScrollTop />
+      <AutoReveal />
       {!isAdmin && <Header />}
       {!isAdmin && !isAuth && <DemoBanner />}
       <main key={pathname} className="flex-1 page-in">

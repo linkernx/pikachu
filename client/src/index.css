@@ -415,3 +415,78 @@ footer .container-app,footer>.container-app,footer>div>.container-app{box-sizing
 @keyframes featRot{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
 .feat-rot{animation:featRot .45s ease both}
 @media(prefers-reduced-motion:reduce){.feat-rot{animation:none}}
+
+/* ==== SaaS / Apple smooth motion everywhere (2026-12-13) ====
+   Huzaif: "Saas appal animetion deo sob jaigai", premium + halka.
+   One soft ease for the whole site, no bounce/overshoot, light moves:
+   content rises 22px and settles, pages fade-rise, cards lift 3px,
+   images breathe 1.04, buttons press .97. Transform/opacity only. */
+:root{--saas-ease:cubic-bezier(.22,1,.36,1)}
+html{scroll-behavior:smooth}
+/* Scroll reveal — both <Reveal> and the site-wide AutoReveal */
+.reveal,.saas-reveal{opacity:0;transform:translate3d(0,22px,0) scale(.99);transition:opacity .75s var(--saas-ease),transform .75s var(--saas-ease),filter .75s var(--saas-ease);will-change:opacity,transform}
+.reveal-blur{filter:blur(6px)}
+.reveal.is-visible,.saas-reveal.is-visible{opacity:1;transform:none;filter:none;will-change:auto}
+/* Page change: soft fade + rise */
+@keyframes saasPage{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.page-in{animation:saasPage .55s var(--saas-ease) both}
+/* Hero/banner: gentle slide-fade, slow push-in, no infinite zoom */
+.hero-zoom{animation:none}
+.hero-parallax{transform:none}
+@keyframes saasHero{from{opacity:.35;transform:scale(1.03)}to{opacity:1;transform:scale(1)}}
+.hero-reveal{animation:saasHero 1s var(--saas-ease) both}
+.rise-in{animation:riseIn .8s var(--saas-ease) both}
+.rise-in-late{animation:riseIn .8s var(--saas-ease) .12s both}
+/* Cards: light lift + soft shadow; image slow breathe */
+.dz-card,.card,.aff-card{transition:transform .45s var(--saas-ease),box-shadow .45s ease}
+@media(hover:hover){
+ .dz-card:hover,.card:hover{transform:translateY(-3px);box-shadow:0 18px 36px -20px rgba(7,64,44,.45)}
+ .dz-card:hover img{transform:scale(1.04)}
+ .aff-card:hover{transform:translateY(-3px);box-shadow:0 18px 36px -20px rgba(7,64,44,.45);animation:none}
+}
+.dz-card:active,.aff-card:active{transform:scale(.985)}
+.dz-card img{transition:transform .7s var(--saas-ease)}
+/* Buttons & links: smooth press, no jump */
+button,a{transition:transform .3s var(--saas-ease),box-shadow .35s ease,background-color .3s ease,color .3s ease,opacity .3s ease,border-color .3s ease}
+button:active{transform:scale(.97)}
+.dz-add:active{transform:scale(.97)}
+/* Header: frosted glass, soft shadow */
+header{-webkit-backdrop-filter:blur(14px) saturate(1.4);backdrop-filter:blur(14px) saturate(1.4);transition:box-shadow .45s ease,background .45s ease}
+/* Drawer / dropdown / modal: Apple sheet feel */
+@keyframes saasDrawer{from{transform:translateX(-100%)}to{transform:none}}
+.dz-drawer{animation:saasDrawer .45s var(--saas-ease) both}
+@keyframes saasDrop{from{opacity:0;transform:translateY(-6px) scale(.99)}to{opacity:1;transform:none}}
+.dz-drop{animation:saasDrop .32s var(--saas-ease) both}
+@keyframes saasSheet{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
+.anim-in{animation:saasSheet .45s var(--saas-ease) both}
+/* Badges/toast/heart/cart: one soft pop, no infinite pulse */
+@keyframes saasPop{0%{transform:scale(.7);opacity:0}100%{transform:scale(1);opacity:1}}
+.chip{animation:saasPop .4s var(--saas-ease) both}
+.dz-badge{animation:saasPop .4s var(--saas-ease) both}
+.dz-pulse,.aff-pct{animation:saasPop .4s var(--saas-ease) both}
+@keyframes saasToast{from{opacity:0;transform:translateY(-24px) scale(.97)}to{opacity:1;transform:none}}
+.dz-toast{animation:saasToast .45s var(--saas-ease) both}
+.dz-toast-icon{animation:saasPop .4s .1s var(--saas-ease) both}
+.dz-heart{animation:saasPop .4s var(--saas-ease) both}
+@keyframes saasCart{0%{transform:scale(1)}45%{transform:scale(1.18)}100%{transform:scale(1)}}
+.dz-cart-bump{animation:saasCart .5s var(--saas-ease) both}
+/* Affiliate header/orbs: very slow drift only */
+.aff-head{animation:affHead 14s ease-in-out infinite}
+.aff-icon{animation:none}
+.aff-orb{animation:affOrb 11s ease-in-out infinite}
+.aff-orb2{animation:affOrb 13s ease-in-out infinite reverse}
+/* Inputs, accordion, gallery, featured rotation */
+.input{transition:border-color .3s ease,box-shadow .35s ease,transform .35s var(--saas-ease)}
+.input:focus{transform:none}
+details[open]>*:not(summary){animation:saasPage .4s var(--saas-ease) both}
+.gallery-in{animation:saasHero .7s var(--saas-ease) both}
+.feat-rot{animation:saasPage .5s var(--saas-ease) both}
+img{transition:transform .7s var(--saas-ease),opacity .5s ease}
+@media(prefers-reduced-motion:reduce){
+ html{scroll-behavior:auto}
+ .reveal,.saas-reveal{opacity:1;transform:none;filter:none;transition:none}
+ .page-in,.hero-reveal,.rise-in,.rise-in-late,.anim-in,.dz-drawer,.dz-drop,.chip,.dz-badge,.dz-pulse,.aff-pct,.dz-toast,.dz-toast-icon,.dz-heart,.dz-cart-bump,.gallery-in,.feat-rot,.aff-head,.aff-orb,.aff-orb2{animation:none}
+ .dz-card,.card,.aff-card,.dz-card img,img,button,a{transition:none}
+ .dz-card:hover,.card:hover,.aff-card:hover,button:active{transform:none}
+ .dz-card:hover img{transform:none}
+}

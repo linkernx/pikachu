@@ -563,3 +563,22 @@ details[open]>*:not(summary){animation:featRotBig .55s var(--saas-ease) both}
  .dz-card:hover,.card:hover,.aff-card:hover,.dz-card:active,.aff-card:active,button:active{transform:none}
  .dz-card .dz-shine::after,.aff-card::after,.dz-add::after{display:none}
 }
+
+/* Apple SaaS extras (2026-12-13): glass, skeleton shimmer, badge shine,
+   link underline draw, input focus glow, marquee, image clip reveal. */
+.glass{background:rgba(255,255,255,.72);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6)}
+.skeleton{position:relative;overflow:hidden;background:#e8efe9}
+.skeleton::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.75) 50%,transparent 70%);animation:saasShimmer 1.4s ease-in-out infinite}
+@keyframes saasShimmer{from{transform:translateX(-120%)}to{transform:translateX(120%)}}
+.dz-badge,.aff-pct{position:relative;overflow:hidden}
+.dz-badge::after,.aff-pct::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);animation:saasBadgeShine 2.8s ease-in-out infinite}
+@keyframes saasBadgeShine{0%,55%{transform:translateX(-130%)}85%,100%{transform:translateX(130%)}}
+footer a,main a.underline-draw{position:relative}
+footer a::after{content:"";position:absolute;left:0;bottom:-2px;height:2px;width:100%;border-radius:999px;background:linear-gradient(90deg,#07402c,#c9a24b);transform:scaleX(0);transform-origin:left;transition:transform .45s var(--saas-ease)}
+footer a:hover::after{transform:scaleX(1)}
+.input:focus{outline:none;border-color:#0a7a4d;box-shadow:0 0 0 4px rgba(10,122,77,.16),0 10px 24px -14px rgba(7,64,44,.5);transform:translateY(-1px)}
+@keyframes saasMarquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.saas-marquee{display:flex;width:max-content;animation:saasMarquee 26s linear infinite}
+@keyframes saasClip{from{clip-path:inset(12% 8% 12% 8% round 24px);opacity:.4}to{clip-path:inset(0 0 0 0 round 24px);opacity:1}}
+.gallery-in{animation:saasClip .8s var(--saas-ease) both}
+@media(prefers-reduced-motion:reduce){.skeleton::after,.dz-badge::after,.aff-pct::after,.saas-marquee,.gallery-in{animation:none}footer a::after{transition:none}}

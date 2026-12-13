@@ -5,7 +5,7 @@ import Header from './components/Header';
 import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
 import { DemoBanner, Spinner } from './components/ui';
-import { AutoReveal } from './components/motion';
+import { AutoReveal, ScrollProgress } from './components/motion';
 import { MotionConfig, motion } from 'framer-motion';
 import { APPLE_EASE } from './components/motion';
 import { useAuth } from './lib/store';
@@ -91,6 +91,7 @@ export default function App() {
     <div className="flex min-h-screen flex-col">
       <ScrollTop />
       <AutoReveal />
+      {!isAdmin && <ScrollProgress />}
       {!isAdmin && <Header />}
       {!isAdmin && !isAuth && <DemoBanner />}
       {/* Page change: clearly visible Apple rise (Huzaif: animation

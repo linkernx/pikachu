@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { animate, motion, useInView, useMotionValue, useReducedMotion, type Variants } from 'framer-motion';
+import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type MotionValue, type Variants } from 'framer-motion';
 
 /* Framer Motion — Apple/SaaS feel (2026-12-13, Huzaif): one soft ease
    everywhere, light transform/opacity only, green + gold, cashback %
@@ -128,7 +128,7 @@ export function AutoReveal() {
     const tag = (root: ParentNode) => {
       root.querySelectorAll<HTMLElement>(AUTO_SELECTOR).forEach(el => {
         if (el.dataset.saasTagged) return;
-        if (el.closest('.reveal, .reveal-wrap, header, footer, nav')) return;
+        if (el.closest('.reveal, .reveal-wrap, .apple-story, header, footer, nav')) return;
         if (el.parentElement?.closest('[data-saas-tagged]')) return;
         // A transformed ancestor would drag fixed bars with it.
         if (el.querySelector('.dz-stickybar')) return;
@@ -162,4 +162,82 @@ export function AutoReveal() {
     };
   }, []);
   return null;
+}
+
+/* Gold scroll-progress bar, every page (Apple reading-progress feel). */
+export function ScrollProgress() {
+  const { scrollYProgress } = useScroll();
+  const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
+  return <motion.div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-[#07402c] via-[#0a7a4d] to-[#c9a24b]" style={{ scaleX }} />;
+}
+
+function StoryBeat({ p, range, icon, title, sub }: { p: MotionValue<number>; range: [number, number]; icon: string; title: string; sub: string }) {
+  const [a, b] = range;
+  const mid = (a + b) / 2;
+  const opacity = useTransform(p, [a, a + 0.08, b - 0.08, b], [0, 1, 1, 0]);
+  const y = useTransform(p, [a, mid, b], [70, 0, -70]);
+  const scale = useTransform(p, [a, mid, b], [0.92, 1, 0.94]);
+  const filter = useTransform(p, [a, a + 0.08, b - 0.08, b], ['blur(10px)', 'blur(0px)', 'blur(0px)', 'blur(10px)']);
+  return (
+    <motion.div className="absolute inset-0 flex flex-col items-center justify-center px-6 text-center" style={{ opacity, y, scale, filter }}>
+      <span className="grid h-20 w-20 place-items-center rounded-[26px] bg-white/15 text-4xl shadow-2xl ring-1 ring-white/40 backdrop-blur-xl">{icon}</span>
+      <h3 className="mt-5 text-3xl font-extrabold tracking-tight text-white sm:text-5xl">{title}</h3>
+      <p className="mt-2 max-w-md text-sm font-medium text-emerald-50/85 sm:text-base">{sub}</p>
+    </motion.div>
+  );
+}
+
+/* Apple pinned scroll-story (Huzaif: "ja ja hoi sob koro"): the section
+   pins (sticky) while scroll scrubs three beats — Shop -> Cashback % ->
+   Wallet — over parallax glass orbs, a tilting glass wallet card with a
+   shine sweep, a counting cashback % and a gold progress line.
+   Cashback is % only. Light: transform/opacity/filter, no images. */
+export function AppleStory({ lang, maxPct = 16 }: { lang: string; maxPct?: number }) {
+  const ref = useRef<HTMLElement>(null);
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+  const p = useSpring(scrollYProgress, { stiffness: 90, damping: 26, mass: 0.5 });
+  const orbY = useTransform(p, [0, 1], [-60, 90]);
+  const orb2Y = useTransform(p, [0, 1], [80, -70]);
+  const cardRotate = useTransform(p, [0, 0.5, 1], [-7, 0, 7]);
+  const cardY = useTransform(p, [0, 0.5, 1], [46, 0, -46]);
+  const shineX = useTransform(p, [0, 1], ['-130%', '130%']);
+  const bn = lang === 'bn';
+  const beats = bn
+    ? [
+        { icon: '🛍️', title: 'কেনাকাটা করুন', sub: 'নিজের স্টোর আর পার্টনার ডিল — এক জায়গায় সব পণ্য' },
+        { icon: '💸', title: 'ক্যাশব্যাক % পান', sub: 'প্রতিটা অর্ডারেই ক্যাশব্যাক %, ডেলিভারির পর ওয়ালেটে' },
+        { icon: '👛', title: 'ওয়ালেটে জমা', sub: 'বন্ধুকে রেফার করুন, আরও ক্যাশব্যাক % আয় করুন' }
+      ]
+    : [
+        { icon: '🛍️', title: 'Shop', sub: 'Our store and partner deals — everything in one place' },
+        { icon: '💸', title: 'Earn Cashback %', sub: 'Cashback % on every order, credited after delivery' },
+        { icon: '👛', title: 'Wallet grows', sub: 'Refer friends and earn even more cashback %' }
+      ];
+  return (
+    <section ref={ref} className="apple-story relative mt-10 h-[240vh]" aria-label={bn ? 'রিবহলাইফ কীভাবে কাজ করে' : 'How RibhLife works'}>
+      <div className="sticky top-16 flex h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-gradient-to-b from-[#07402c] via-[#064e3b] to-[#022c22] sm:top-20">
+        <motion.span aria-hidden className="absolute -left-16 top-10 h-64 w-64 rounded-full bg-[#c9a24b]/25 blur-3xl" style={{ y: orbY }} />
+        <motion.span aria-hidden className="absolute -right-16 bottom-10 h-72 w-72 rounded-full bg-emerald-400/25 blur-3xl" style={{ y: orb2Y }} />
+        {/* Tilting glass wallet card behind the beats */}
+        <motion.div aria-hidden className="absolute h-56 w-[86%] max-w-md overflow-hidden rounded-[32px] bg-white/10 shadow-2xl ring-1 ring-white/30 backdrop-blur-2xl sm:h-64"
+          style={{ rotate: cardRotate, y: cardY }}>
+          <motion.span className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent" style={{ x: shineX }} />
+          <span className="absolute left-6 top-6 text-sm font-extrabold tracking-wide text-white/90">RibhLife Wallet</span>
+          <span className="absolute bottom-6 left-6 rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 px-3 py-1 text-sm font-extrabold text-[#07402c] shadow">
+            <AnimatedCounter value={maxPct} format={n => `${Math.round(n)}%`} /> {bn ? 'পর্যন্ত ক্যাশব্যাক' : 'cashback'}
+          </span>
+        </motion.div>
+        {beats.map((b, i) => (
+          <StoryBeat key={b.title} p={p} range={[i / 3, (i + 1) / 3]} {...b} />
+        ))}
+        {/* Gold progress line + dots */}
+        <div className="absolute bottom-10 left-1/2 w-44 -translate-x-1/2">
+          <div className="h-1 overflow-hidden rounded-full bg-white/20">
+            <motion.div className="h-full origin-left rounded-full bg-gradient-to-r from-amber-300 to-yellow-500" style={{ scaleX: p }} />
+          </div>
+          <p className="mt-2 text-center text-[11px] font-bold text-emerald-50/70">{bn ? 'স্ক্রল করুন ↓' : 'Scroll ↓'}</p>
+        </div>
+      </div>
+    </section>
+  );
 }

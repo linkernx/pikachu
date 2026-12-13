@@ -612,7 +612,7 @@ export function makeReferralCode() {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
   let s = '';
   for (let i = 0; i < 6; i++) s += chars[crypto.randomInt(chars.length)];
-  return 'LNX' + s;
+  return 'RIBH' + s;
 }
 export function makeClickCode() {
   const d = new Date();
@@ -1018,7 +1018,7 @@ export function seed() {
   return { seeded: true };
 }
 
-export const bootstrapDb = () => { seed(); migrateFreeDelivery(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); };
+export const bootstrapDb = () => { seed(); migrateFreeDelivery(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); };
 
 /* ------------------------------------------------------------------ */
 /* RENAME SUPPLIER (2026-12-08, Huzaif) — the seed supplier was named */
@@ -1401,4 +1401,12 @@ export function migrateFreeDelivery() {
     tx();
     console.log('migrateFreeDelivery: +80 folded into direct prices, delivery now free');
   } catch (e) { console.error('migrateFreeDelivery error', e.message); }
+}
+
+/* Referral codes start with RIBH (Huzaif 2026-12-13): new codes are
+   RIBH+6, existing LNX codes keep their suffix under RIBH. Idempotent. */
+export function migrateReferralCodeRibh() {
+  try {
+    db.prepare("UPDATE users SET referral_code = 'RIBH' || substr(referral_code, 4) WHERE referral_code LIKE 'LNX%'").run();
+  } catch (e) { console.error('migrateReferralCodeRibh error', e.message); }
 }

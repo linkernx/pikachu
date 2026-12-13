@@ -23,66 +23,6 @@ import ProductCard, { CARD_COLORS, type Product } from './ProductCard';
 const GREEN = '#07402c';
 const GOLD = '#c9a24b';
 
-export function MaroonHero() {
-  const { lang } = useLang();
-  const bn = lang === 'bn';
-  return (
-    <section className="container-app mt-3">
-      <div className="relative overflow-hidden rounded-2xl px-4 py-5 text-white sm:px-8 sm:py-9"
-        style={{ background: 'linear-gradient(115deg,#04281c 0%,#07402c 55%,#0d6b47 100%)' }}>
-        {/* decorative chart / coins, faceless */}
-        <div aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-44 w-44 rounded-full bg-emerald-300/10" />
-        <div aria-hidden className="pointer-events-none absolute bottom-0 right-24 hidden items-end gap-1.5 opacity-70 sm:flex">
-          {[26, 40, 34, 56, 72].map((h, i) => (
-            <motion.span key={i} className="w-3 origin-bottom rounded-t" style={{ height: h, background: i === 4 ? GOLD : 'rgba(255,255,255,.28)' }}
-              initial={{ scaleY: 0 }} animate={{ scaleY: 1 }}
-              transition={{ type: 'spring', stiffness: 160, damping: 14, delay: 0.4 + i * 0.12 }} />
-          ))}
-        </div>
-        <TrendingUp aria-hidden className="absolute right-6 top-6 hidden text-[#e7cf8a] sm:block" size={30} />
-        <motion.div className="relative max-w-xl" variants={staggerParent} initial="hidden" animate="show">
-          <motion.h1 variants={fadeUpItem} className="text-[20px] font-extrabold max-w-[68%] sm:max-w-none leading-tight tracking-tight sm:text-[32px]">
-            {bn ? <>স্মার্ট কেনাকাটা, ক্যাশব্যাক %<br />আর একসাথে এগিয়ে চলা</>
-                : <>Shop Smart, Earn Cashback %<br />&amp; Grow Together</>}
-          </motion.h1>
-          <motion.div variants={fadeUpItem} className="relative z-10 mt-4 flex max-w-[76%] flex-wrap gap-2 sm:max-w-none sm:gap-2.5">
-            <Link to="/store" className="flex items-center gap-1 rounded-lg bg-[#0a7a4d] px-2.5 py-2 text-[11px] font-extrabold text-white shadow transition hover:brightness-110 active:scale-95 sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-[12.5px]">
-              <ShoppingCart size={14} /> {bn ? 'আমাদের স্টোরে কিনুন' : 'Shop Our Store'}
-            </Link>
-            <Link to="/partner-deals" className="flex items-center gap-1 rounded-lg bg-white px-2.5 py-2 text-[11px] font-extrabold text-[#07402c] transition hover:bg-emerald-50 active:scale-95 sm:gap-1.5 sm:px-3.5 sm:py-2.5 sm:text-[12.5px]">
-              <Coins size={14} className="text-[#c9a24b]" /> {bn ? 'পার্টনার ডিল' : 'Partner Deals'}
-            </Link>
-          </motion.div>
-        </motion.div>
-        {/* reference illustration: bags, coins, chart, gift — faceless */}
-        <motion.div aria-hidden className="pointer-events-none absolute bottom-3 right-3 flex items-end gap-1 sm:right-8"
-          initial={{ opacity: 0, y: 48, scale: 0.8, rotate: -4 }}
-          animate={{ opacity: 1, y: [0, -9, 0], scale: 1, rotate: [0, 1.5, 0] }}
-          transition={{
-            opacity: { duration: 0.7, delay: 0.35, ease: APPLE_EASE },
-            scale: { duration: 0.7, delay: 0.35, ease: APPLE_EASE },
-            y: { duration: 3.2, delay: 1.1, repeat: Infinity, ease: 'easeInOut' },
-            rotate: { duration: 3.2, delay: 1.1, repeat: Infinity, ease: 'easeInOut' }
-          }}>
-          <span className="relative grid h-12 w-9 place-items-center rounded-b-xl rounded-t-md bg-[#0a7a4d] shadow-lg sm:h-24 sm:w-[72px]">
-            <ShoppingBag size={30} className="h-5 w-5 text-emerald-100/80 sm:h-[30px] sm:w-[30px]" strokeWidth={1.6} />
-            <Percent size={20} className="absolute -left-3 -top-3 h-4 w-4 text-[#e7cf8a] sm:-left-4 sm:-top-4 sm:h-5 sm:w-5" strokeWidth={2.6} />
-          </span>
-          <span className="relative grid h-9 w-7 place-items-center rounded-b-lg rounded-t-md bg-[#c9a24b] shadow-lg sm:h-[72px] sm:w-14">
-            <ShoppingBag size={22} className="h-4 w-4 text-[#07402c]/70 sm:h-[22px] sm:w-[22px]" strokeWidth={1.6} />
-            <span className="absolute -top-3 right-0 grid h-5 w-5 place-items-center rounded-full bg-[#e7cf8a] text-[10px] font-extrabold text-[#07402c] shadow">%</span>
-          </span>
-          <span className="hidden items-end gap-1 pb-1 min-[420px]:flex">
-            {[18,30,24,42].map((h,i)=>(<span key={i} className="w-2 rounded-t" style={{height:h,background:i===3?'#e7cf8a':'rgba(255,255,255,.35)'}}/>))}
-          </span>
-          <Gift size={26} className="mb-1 hidden text-[#e7cf8a] min-[420px]:block" strokeWidth={1.7} />
-        </motion.div>
-      </div>
-    </section>
-  );
-}
-
-
 /* Homepage banner (Huzaif 2026-12-13, Daraz reference screenshot
    15348_10_xcx0.jpg): Daraz banners are NOT a text-left/photo-right
    card with a paragraph. Each slide is ONE campaign: full-bleed
@@ -99,7 +39,7 @@ export function HomeBanner() {
   const bn = lang === 'bn';
   const slides = [
     { img: '/products/padding-jacket.jpg', to: '/collections/free-delivery', camp: bn ? 'উইন্টার সেল লাইভ' : 'WINTER SALE LIVE', t: bn ? 'প্যাডিং জ্যাকেট' : 'Padding Jacket', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#07402c 52%,#0d6b47 100%)' },
-    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/store', camp: 'Shop Smart, Earn Cashback % & Grow Together', t: bn ? 'স্মার্ট ওয়াচ' : 'Smart Watch', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#07402c 0%,#0a5a3c 52%,#c9a24b 145%)' },
+    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/store', camp: bn ? 'স্মার্ট ওয়াচ সেল লাইভ' : 'SMART WATCH SALE LIVE', t: bn ? 'স্মার্ট ওয়াচ' : 'Smart Watch', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#07402c 0%,#0a5a3c 52%,#c9a24b 145%)' },
     { img: '/products/comforter-set.jpg', to: '/category/home-kitchen', camp: bn ? 'হোম সেল লাইভ' : 'HOME SALE LIVE', t: bn ? 'কমফোর্টার সেট' : 'Comforter Set', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#0a5a3c 55%,#07402c 100%)' },
     { img: '/products/kids-hoodie.jpg', to: '/category/kids-baby', camp: bn ? 'কিডস সেল লাইভ' : 'KIDS SALE LIVE', t: bn ? 'কিডস হুডি' : 'Kids Hoodie', big: bn ? 'ক্যাশব্যাক' : 'CASHBACK', big2: '%', bg: 'linear-gradient(100deg,#0a5a3c 0%,#07402c 55%,#04281c 100%)' },
     { img: '/products/winter-hoodie.jpg', to: '/category/winter-collection', camp: bn ? 'উইন্টার কালেকশন' : 'WINTER COLLECTION', t: bn ? 'উইন্টার হুডি' : 'Winter Hoodie', big: bn ? 'ফ্রি' : 'FREE', big2: bn ? 'ডেলিভারি' : 'DELIVERY', bg: 'linear-gradient(100deg,#04281c 0%,#07402c 50%,#c9a24b 150%)' },
@@ -502,7 +442,7 @@ export function ReferBox() {
     <section className="container-app mt-7">
       <div className="rounded-2xl border border-emerald-100 bg-[#eef8f1] p-4 sm:p-5">
         <h2 className="flex items-center gap-2 text-[15px] font-extrabold text-slate-900 sm:text-[17px]">
-          <Gift size={20} className="text-[#c9a24b]" />
+          <motion.span animate={{ rotate: [0,-8,8,0], y: [0,-2,0] }} transition={{ duration: 2, repeat: Infinity, ease: "easeInOut" }} className="inline-flex"><Gift size={20} className="text-[#c9a24b]" /></motion.span>
           {bn ? 'রেফার করে ক্যাশব্যাক আয় করুন' : 'Refer & Earn Cashback'}
         </h2>
         <p className="ml-7 mt-0.5 text-[11.5px] font-medium text-slate-500">{bn ? 'প্রতিটি আমন্ত্রণে রিওয়ার্ড পান' : 'Earn rewards per invite'}</p>
@@ -516,16 +456,27 @@ export function ReferBox() {
             viewport={{ once: true, margin: '-40px' }}
             transition={{ duration: 1.1, ease: APPLE_EASE }} />
           <div className="relative flex justify-between">
-            {[bn ? 'আমন্ত্রণ' : 'Invite', bn ? 'বন্ধু কিনবে' : 'Friend shops', bn ? 'ক্যাশব্যাক % ওয়ালেটে' : 'Cashback % wallet'].map((label, i) => (
-              <motion.span key={label} className="flex flex-col items-center gap-1.5"
-                initial={{ opacity: 0, scale: 0.6 }} whileInView={{ opacity: 1, scale: 1 }}
+            {[{ icon: Share2, label: bn ? 'আমন্ত্রণ পাঠান' : 'Send invite' },
+              { icon: ShoppingBag, label: bn ? 'বন্ধু কিনবে' : 'Friend shops' },
+              { icon: Wallet, label: bn ? 'ক্যাশব্যাক % ওয়ালেটে' : 'Cashback % wallet' }].map((step, i) => (
+              <motion.span key={step.label} className="flex w-1/3 flex-col items-center gap-1.5 text-center"
+                initial={{ opacity: 0, y: 18, scale: 0.6 }} whileInView={{ opacity: 1, y: 0, scale: 1 }}
                 viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.45, delay: 0.15 + i * 0.4, ease: APPLE_EASE }}>
-                <span className={`grid h-[13px] w-[13px] place-items-center rounded-full ring-2 ring-white ${i === 2 ? 'bg-[#c9a24b]' : 'bg-[#0a7a4d]'}`} />
-                <span className="text-[10px] font-extrabold text-[#07402c]">{label}</span>
+                transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.15 + i * 0.4 }}>
+                <motion.span className={`grid h-10 w-10 place-items-center rounded-full text-white shadow-md ring-2 ring-white ${i === 2 ? 'bg-[#c9a24b]' : 'bg-[#0a7a4d]'}`}
+                  animate={{ y: [0, -5, 0] }}
+                  transition={{ duration: 1.6, delay: i * 0.35, repeat: Infinity, ease: 'easeInOut' }}>
+                  <step.icon size={17} strokeWidth={2.2} />
+                </motion.span>
+                <span className="text-[10px] font-extrabold leading-tight text-[#07402c]">{step.label}</span>
               </motion.span>
             ))}
           </div>
+          <motion.p className="mt-3 text-center text-[11.5px] font-bold text-[#0a5a3c]"
+            initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }}
+            transition={{ duration: 0.5, delay: 1.2 }}>
+            {bn ? 'লিংক শেয়ার করুন → বন্ধু অর্ডার করলেই রিওয়ার্ড আপনার ওয়ালেটে' : 'Share your link → reward lands in your wallet when a friend orders'}
+          </motion.p>
         </div>
         <div className="mt-3 flex items-center gap-2 rounded-lg border border-emerald-100 bg-white py-1.5 pl-3 pr-1.5">
           <span className="min-w-0 flex-1 truncate text-[12.5px] font-medium text-slate-700">{link}</span>

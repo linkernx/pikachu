@@ -215,7 +215,7 @@ export default function Header() {
             >
               {lang === 'bn' ? 'EN' : 'বাংলা'}
             </button>
-            <div className="relative hidden min-[560px]:block" ref={accountRef}>
+            <div className="relative block" ref={accountRef}>
               <button
                 onClick={() => setAccountOpen(o => !o)}
                 className="flex items-center gap-1.5 rounded-xl px-2 py-2 text-slate-600 hover:bg-slate-100"

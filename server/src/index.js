@@ -650,7 +650,6 @@ app.post('/api/newsletter', (req, res) => {  const email = String(req.body?.emai
    can be linked to a customer account. */
 const PARTNER_STORE_URLS = {
   fabrilife: ['FabriLife', 'https://fabrilife.com/r/LINKERNX10'],
-  ebooksheba: ['EbookSheba', 'https://www.ebooksheba.com/r/GVJNGYYF'],
   w3space: ['W3Space', 'https://eportal.w3space.net/aff.php?aff=199'],
   rokomari: ['Rokomari', 'https://www.rokomari.com'],
   othoba: ['Othoba', 'https://www.othoba.com'],

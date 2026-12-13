@@ -176,7 +176,6 @@ function SectionTitle({ title, link, bn }: { title: string; link: string; bn: bo
 const AFF_TOP = [
   { name: 'FabriLife', logo: '/logos/fabrilife.png', pct: '5%', url: 'https://fabrilife.com/r/LINKERNX10', coupon: 'LINKERNX10' },
   { name: 'eB2b', logo: '/logos/eb2b.png', pct: null, url: 'https://eb2b.ltd/', coupon: null },
-  { name: 'EbookSheba', logo: '/logos/ebooksheba.png', pct: '10%', url: 'https://www.ebooksheba.com/r/GVJNGYYF', coupon: null },
   { name: 'W3Space', logo: '/logos/w3space.png', pct: '25%', url: 'https://eportal.w3space.net/aff.php?aff=199', coupon: null },
   { name: 'Brrikkho', logo: '/logos/brrikkho.png', pct: '6–12%', url: null, coupon: null },
   { name: 'CareerKor', logo: '/logos/careerkor.png', pct: '35%', url: null, coupon: null },

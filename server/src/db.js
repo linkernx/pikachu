@@ -1224,7 +1224,7 @@ export function migrateFabriLife() {
 /* ------------------------------------------------------------------ */
 /* AFFILIATE PROGRAMS (2026-12-13, Huzaif) — products from the other  */
 /* opened affiliate programs, FabriLife-style, ONLY where a real      */
-/* approved link exists: EbookSheba referral link + W3Space affiliate */
+/* approved link exists: W3Space affiliate (EbookSheba removed Huzaif 2026-12-13) */
 /* link. Pending programs (Brrikkho, CareerKor, inLantern, Axxis,     */
 /* Shohor, Instructory) get NO products and NO invented links — they  */
 /* show as "coming soon" on the homepage only. eB2b has no public     */
@@ -1232,26 +1232,6 @@ export function migrateFabriLife() {
 /* Idempotent, runs on EVERY boot.                                    */
 /* ------------------------------------------------------------------ */
 const AFFILIATE_PROGRAM_PRODUCTS = [
-  { slug: 'ebooksheba-one-person-business-with-ai', merchant: 'EbookSheba', cat: 'books', est: 10,
-    name_en: 'ONE-PERSON BUSINESS WITH AI (English Version) — Ebook', name_bn: 'ওয়ান-পারসন বিজনেস উইথ এআই (ইংরেজি) — ইবুক',
-    price: 72, old: 80, img: 'https://www.ebooksheba.com/storage/covers/g9eFb8z9JTLKLBW7nUbmjq7zBfecSKVVLV13rnfK.webp',
-    url: 'https://www.ebooksheba.com/ebooks/one-person-business-with-ai-2ycqpf', track: 'https://www.ebooksheba.com/r/GVJNGYYF' },
-  { slug: 'ebooksheba-ai-revolution-2030', merchant: 'EbookSheba', cat: 'books', est: 10,
-    name_en: 'AI Revolution 2030: How Bangladesh Can Win — Ebook', name_bn: 'এআই রেভোলিউশন ২০৩০ — ইবুক',
-    price: 156, old: 260, img: 'https://www.ebooksheba.com/storage/covers/h9vPgtY19Oi7rOx0ld4j0oybnIc6HIvEUUkwoNLk.webp',
-    url: 'https://www.ebooksheba.com/ebooks/ai-revolution-2030-how-bangladesh-can-win-the-global-ai-economy-um78jd', track: 'https://www.ebooksheba.com/r/GVJNGYYF' },
-  { slug: 'ebooksheba-ai-ebook-master-guide', merchant: 'EbookSheba', cat: 'books', est: 10,
-    name_en: 'এআই দিয়ে ই-বুক লেখার মাস্টার গাইড (Bangla) — Ebook', name_bn: 'এআই দিয়ে ই-বুক লেখার মাস্টার গাইড — ইবুক',
-    price: 80, old: 100, img: 'https://www.ebooksheba.com/storage/covers/ShKYZgWGp6PCDdhR8MXd0K92fGZq1q2vdnQqyplI.webp',
-    url: 'https://www.ebooksheba.com/ebooks/eai-dize-i-buk-lekhar-mastar-gaid-j8azil', track: 'https://www.ebooksheba.com/r/GVJNGYYF' },
-  { slug: 'ebooksheba-ai-ekjoner-bebsa', merchant: 'EbookSheba', cat: 'books', est: 10,
-    name_en: 'এআই দিয়ে একজনের ব্যবসা (Bangla) — Ebook', name_bn: 'এআই দিয়ে একজনের ব্যবসা — ইবুক',
-    price: 81, old: 90, img: '/logos/ebooksheba.png',
-    url: 'https://www.ebooksheba.com/ebooks/eai-dize-ekjner-bzbsa-qddl2s', track: 'https://www.ebooksheba.com/r/GVJNGYYF' },
-  { slug: 'ebooksheba-ai-skills-for-the-future', merchant: 'EbookSheba', cat: 'books', est: 10,
-    name_en: 'AI Skills for the Future (English Version) — Ebook', name_bn: 'এআই স্কিলস ফর দ্য ফিউচার (ইংরেজি) — ইবুক',
-    price: 102, old: 120, img: '/logos/ebooksheba.png',
-    url: 'https://www.ebooksheba.com/ebooks/ai-skills-for-the-future-english-version', track: 'https://www.ebooksheba.com/r/GVJNGYYF' },
   /* W3Space prices are USD on their site — price 0 = "see price at
      W3Space", never an invented taka conversion. */
   { slug: 'w3space-cloud-hosting', merchant: 'W3Space', cat: 'electronics', est: 25,
@@ -1269,9 +1249,12 @@ const AFFILIATE_PROGRAM_PRODUCTS = [
 ];
 export function migrateAffiliatePrograms() {
   try {
+    // EbookSheba bad (Huzaif 2026-12-13): remove its products + merchant
+    // everywhere, incl. admin panel; seed above no longer re-adds them.
+    db.prepare("DELETE FROM products WHERE merchant='EbookSheba'").run();
+    db.prepare("DELETE FROM affiliate_merchants WHERE slug='ebooksheba'").run();
     const catBySlug = slug => db.prepare('SELECT id FROM categories WHERE slug=?').get(slug);
     const merchants = [
-      ['EbookSheba', 'ebooksheba', 'https://www.ebooksheba.com/r/GVJNGYYF', 'Affiliate registered 2026-12-12, code GVJNGYYF, up to 10% within 30 days.'],
       ['W3Space', 'w3space', 'https://eportal.w3space.net/aff.php?aff=199', 'Affiliate active, ID 199, up to 25% recurring.'],
       ['eB2b', 'eb2b', 'https://eb2b.ltd/', 'Reseller account approved; no public catalog or referral link, so no products listed.'],
     ];

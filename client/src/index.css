@@ -365,3 +365,9 @@ body{touch-action:pan-y}
 .dash-ui .rounded-2xl.border{border-color:#eee3c2;border-radius:20px;box-shadow:0 14px 30px -22px rgba(7,64,44,.5)}
 .dash-ui h2{color:#07402c}
 .dash-ui input:focus,.dash-ui select:focus,.dash-ui textarea:focus{border-color:#c9a24b!important;box-shadow:0 0 0 3px rgba(201,162,75,.22)}
+
+/* Dashboard dead-center (2026-12-13) — Huzaif: "majhe borabor hoini".
+   Customer dashboard shell is capped and auto-margined so equal space
+   sits on both sides at every width; inner grid stretches full width. */
+.dash-ui{margin-left:auto!important;margin-right:auto!important;max-width:1100px!important}
+.dash-ui>*{margin-left:auto;margin-right:auto;width:100%}

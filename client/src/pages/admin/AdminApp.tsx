@@ -72,10 +72,10 @@ export default function AdminApp() {
   );
 
   return (
-    <div className="min-h-screen bg-slate-50/80">
+    <div className="mx-auto min-h-screen w-full max-w-[1440px] bg-slate-50/80">
       {/* top bar */}
       <header className="sticky top-0 z-40 border-b border-slate-800 bg-forest-950 text-white">
-        <div className="flex h-14 items-center gap-3 px-3 sm:px-5">
+        <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-3 sm:px-5">
           <button onClick={() => setOpen(true)} className="rounded-lg p-1.5 hover:bg-white/10 lg:hidden" aria-label={t('nav.menu')}><Menu size={19} /></button>
           <Logo size="sm" light />
           <span className="hidden rounded-md bg-brand-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-brand-300 sm:block">Admin</span>
@@ -87,7 +87,7 @@ export default function AdminApp() {
         </div>
       </header>
 
-      <div className="flex">
+      <div className="mx-auto flex w-full max-w-[1440px] justify-center">
         <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto bg-forest-950 p-3 lg:block">
           {sidebar}
           <div className="mt-4 rounded-xl bg-white/5 p-3 text-[10px] leading-relaxed text-emerald-100/50 ring-1 ring-white/10">
@@ -109,7 +109,7 @@ export default function AdminApp() {
           </div>
         )}
 
-        <main className="min-w-0 flex-1 p-3 sm:p-5" key={loc.pathname}>
+        <main className="mx-auto min-w-0 w-full max-w-[1180px] flex-1 p-3 sm:p-5" key={loc.pathname}>
           <Routes>
             <Route index element={<Overview />} />
             <Route path="orders" element={<Orders />} />

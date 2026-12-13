@@ -99,8 +99,8 @@ export default function Overview() {
         ))}
       </div>
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="overflow-hidden rounded-[20px] bg-white shadow-[0_14px_30px_-22px_rgba(7,64,44,.5)] ring-1 ring-[#eee3c2]">
+      <div className="grid gap-4">
+        <section className="w-full overflow-hidden rounded-[20px] bg-white shadow-[0_14px_30px_-22px_rgba(7,64,44,.5)] ring-1 ring-[#eee3c2]">
           <div className="flex items-center justify-between border-b border-[#f3ecd4] bg-gradient-to-r from-[#fbf6e3] to-white px-4 py-3.5">
             <h2 className="flex items-center gap-2 text-[14px] font-extrabold text-[#07402c]">
               <span className="grid h-7 w-7 place-items-center rounded-full bg-gradient-to-br from-[#0a5a3c] to-[#07402c] text-[#e8cf8f]"><Package size={14} /></span>

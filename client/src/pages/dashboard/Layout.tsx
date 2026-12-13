@@ -63,8 +63,8 @@ export default function DashboardLayout() {
   );
 
   return (
-    <div className="container-app dash-ui py-5">
-      <div className="grid min-w-0 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+    <div className="container-app dash-ui mx-auto w-full max-w-[1100px] py-5">
+      <div className="mx-auto grid w-full min-w-0 justify-center gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
         <aside className="min-w-0">
           <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_18px_40px_-24px_rgba(7,64,44,.45)] ring-1 ring-[#eee3c2]">
             {/* Profile header — deep green with gold glow */}

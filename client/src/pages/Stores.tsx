@@ -104,7 +104,7 @@ export default function Stores() {
                 if (!user) nav(`/login?next=${encodeURIComponent(dest)}&reason=affiliate_login`);
                 else window.location.href = dest;
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-forest-900 px-6 py-3 text-sm font-extrabold text-white shadow-sm transition hover:bg-forest-800"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0a7a4d] to-[#07402c] px-6 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-700/30 transition hover:brightness-110"
             >
               {lang === 'bn' ? 'শপে যান ও ক্যাশব্যাক পান' : 'GO TO SHOP'} <ExternalLink size={16} />
             </button>

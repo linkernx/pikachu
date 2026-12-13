@@ -192,19 +192,20 @@ const AFF_TOP = [
 
 /* Daraz-style colour per partner box (Huzaif 2026-12-13: "affiliate
    box e color nai rongin koro") — tinted card, coloured top bar,
-   cashback pill and a filled gradient Shop & Earn button per brand,
+   cashback pill per brand; the Shop & Earn button is the SAME
+   green gradient everywhere (Huzaif: "Shop & Earn eta o ek color deo"),
    anchored on RibhLife green-gold. Full literal classes for Tailwind. */
 const AFF_COLORS = [
-  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-[#0a7a4d] to-[#c9a24b]', pill: 'bg-emerald-100 text-[#0a5a3c]', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-600/30' },
-  { card: 'from-amber-50 to-amber-50 ring-amber-200', bar: 'from-amber-400 to-amber-600', pill: 'bg-amber-100 text-amber-700', btn: 'from-amber-500 to-amber-600 shadow-amber-500/30' },
-  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
-  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
-  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
-  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
-  { card: 'from-amber-50 to-yellow-50 ring-amber-200', bar: 'from-[#e0b95c] to-[#c9a24b]', pill: 'bg-amber-100 text-amber-700', btn: 'from-[#d9ad4e] to-[#b98a2e] shadow-amber-500/30' },
-  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
-  { card: 'from-amber-50 to-amber-50 ring-amber-200', bar: 'from-amber-400 to-amber-500', pill: 'bg-amber-100 text-amber-700', btn: 'from-amber-500 to-amber-600 shadow-amber-500/30' },
-  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-emerald-500 to-emerald-600 shadow-emerald-500/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-[#0a7a4d] to-[#c9a24b]', pill: 'bg-emerald-100 text-[#0a5a3c]', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30' },
+  { card: 'from-amber-50 to-amber-50 ring-amber-200', bar: 'from-amber-400 to-amber-600', pill: 'bg-amber-100 text-amber-700', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30' },
+  { card: 'from-amber-50 to-yellow-50 ring-amber-200', bar: 'from-[#e0b95c] to-[#c9a24b]', pill: 'bg-amber-100 text-amber-700', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30' },
+  { card: 'from-amber-50 to-amber-50 ring-amber-200', bar: 'from-amber-400 to-amber-500', pill: 'bg-amber-100 text-amber-700', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30' },
+  { card: 'from-emerald-50 to-emerald-50 ring-emerald-200', bar: 'from-emerald-400 to-emerald-600', pill: 'bg-emerald-100 text-emerald-700', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-700/30' },
 ] as const;
 
 export function OurAndAffiliate({ products }: { products: Product[] }) {

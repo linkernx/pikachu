@@ -378,7 +378,7 @@ export default function ProductPage() {
                   {p.deal_note && <p className="mt-0.5 text-slate-700"><span className="font-semibold">{bn ? 'নোট:' : 'Deal note:'}</span> {p.deal_note}</p>}
                 </div>
                 <button onClick={goPartner} disabled={redirecting}
-                  className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-emerald-600 px-4 py-3 text-[13.5px] font-extrabold text-white transition hover:bg-emerald-700 disabled:opacity-60">
+                  className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#0a7a4d] to-[#07402c] px-4 py-3 text-[13.5px] font-extrabold text-white shadow-md shadow-emerald-700/30 transition hover:brightness-110 disabled:opacity-60">
                   <ExternalLink size={15} className="shrink-0" /> {redirecting ? t('c.loading') : (bn ? `${p.merchant || 'FabriLife'}-এ যান` : `Continue to ${p.merchant || 'FabriLife'}`)}
                 </button>
                 <p className="text-center text-[10.5px] font-semibold text-slate-500">{bn ? '↗ আপনি রিবহলাইফ থেকে বেরিয়ে যাবেন' : '↗ Opens the merchant site — you are leaving RibhLife'}</p>
@@ -617,7 +617,7 @@ export default function ProductPage() {
           <Link to="/partner-deals" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-slate-600">
             <Store size={19} /> {bn ? 'পার্টনার' : 'Partners'}
           </Link>
-          <button onClick={goPartner} disabled={redirecting} className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-emerald-600 px-2 py-2.5 text-[12.5px] font-extrabold text-white disabled:opacity-60">
+          <button onClick={goPartner} disabled={redirecting} className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#0a7a4d] to-[#07402c] px-2 py-2.5 text-[12.5px] font-extrabold text-white shadow-md shadow-emerald-700/30 disabled:opacity-60">
             <ExternalLink size={14} className="shrink-0" /> {redirecting ? t('c.loading') : (bn ? `${p.merchant || 'FabriLife'}-এ যান` : `Continue to ${p.merchant || 'FabriLife'}`)}
           </button>
         </div>

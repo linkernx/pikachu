@@ -339,3 +339,13 @@ body{background:linear-gradient(180deg,#fbf8ee 0,#fdfcf6 320px,#f7f4e8 100%)}
 .dz-nav-active{color:#0a5a3c!important}
 .section-title{color:#0a2e22}
 .skeleton{background:linear-gradient(90deg,#f0ead2 25%,#eef6f0 50%,#f0ead2 75%);background-size:800px 100%}
+
+/* ==== No horizontal shake (2026-12-13) — page must never move side to side.
+   overflow-x was only on body; html/#root could still pan on phones.
+   Lock all three, stop overscroll chaining, vertical pan only on page;
+   intentional rails (.dz-rail / overflow-x-auto) keep horizontal swipe. ==== */
+html,body,#root{width:100%;max-width:100%;overflow-x:clip}
+html,body{overscroll-behavior-x:none}
+body{position:relative;touch-action:pan-y pinch-zoom}
+.dz-rail,.overflow-x-auto,.aff-scroll{touch-action:pan-x pan-y}
+img,video,canvas,svg{max-width:100%}

@@ -175,31 +175,30 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
         </div>
 
         {/* Affiliate Deals — deep green panel like reference */}
-        <div className="overflow-hidden rounded-[26px] bg-white shadow-[0_20px_44px_-22px_rgba(2,44,34,.6)] ring-1 ring-[#c9a24b]/50">
+        <div className="overflow-hidden rounded-[20px] bg-white shadow-[0_18px_40px_-22px_rgba(2,44,34,.55)] ring-1 ring-emerald-900/10">
           <PanelHead dark="linear-gradient(90deg,#07402c,#a9822e)" icon={Percent}
             title={bn ? 'অ্যাফিলিয়েট ডিল' : 'Affiliate Deals'}
             sub={bn ? 'পার্টনার স্টোরের সেরা ডিল ও ক্যাশব্যাক %' : 'Best deals from partner stores & cashback %'}
             link="/partner-deals" viewAll={bn ? 'সব দেখুন' : 'View All'} />
           <div className="grid grid-cols-3 gap-2 p-2.5 sm:grid-cols-5 sm:gap-2.5 sm:p-3">
             {AFF_TOP.map(b => (
-              <div key={b.name} className="relative flex flex-col items-center overflow-hidden rounded-b-[18px] rounded-t-[40px] bg-gradient-to-b from-[#e7f3ea] via-white to-[#fbf3d9] p-2.5 pt-3.5 text-center ring-1 ring-[#c9a24b]/50 transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_34px_-18px_rgba(169,130,46,.6)]" style={{ boxShadow: 'inset 0 0 0 3px #fff' }}>
-                <span aria-hidden className="absolute inset-x-4 top-1.5 h-8 rounded-t-[32px] border border-b-0 border-[#c9a24b]/40" />
-                <span className="relative grid h-14 w-14 place-items-center overflow-hidden rounded-full bg-white p-1.5 ring-2 ring-[#c9a24b]/70" style={{ boxShadow: '0 10px 20px -12px rgba(7,64,44,.7)' }}>
-                  <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full w-auto max-w-full rounded-full object-contain" />
+              <div key={b.name} className="flex flex-col items-center rounded-2xl bg-[#f7f3e3] p-2.5 text-center ring-1 ring-amber-100 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(169,130,46,.55)]">
+                <span className="grid h-10 w-full place-items-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-emerald-50">
+                  <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full w-auto max-w-full object-contain" />
                 </span>
                 <b className="mt-2 text-[12px] font-black leading-tight text-[#07402c]">{b.name}</b>
-                <span className="mt-1.5 rounded-full bg-gradient-to-r from-[#e7cf8a] to-[#c9a24b] px-2 py-1 text-[11px] font-black leading-none text-[#07402c] sm:text-[13px]">
+                <span className="mt-1 text-[13px] font-black leading-none text-[#065f46] sm:text-[16px]">
                   {b.pct ? `${bn ? 'সর্বোচ্চ' : 'Up to'} ${b.pct}` : (bn ? 'নিজের দামে' : 'Your Price')}
                 </span>
                 <span className="mt-0.5 text-[9.5px] font-semibold text-slate-500">{b.pct ? (bn ? 'ক্যাশব্যাক %' : 'Cashback %') : (bn ? 'লাভ আপনার' : 'Profit is yours')}</span>
                 {b.coupon && <span className="mt-1.5 rounded-full border border-dashed border-emerald-300 bg-white px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-emerald-700">{b.coupon}</span>}
                 {b.url ? (
                 <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
-                  className="mt-auto w-full rounded-full bg-[#07402c] px-2 py-1.5 text-[10.5px] font-extrabold text-white ring-1 ring-[#c9a24b]/60 transition hover:bg-[#a9822e] active:scale-95 [margin-top:auto]">
+                  className="mt-auto w-full rounded-lg bg-[#a9822e] px-2 py-1.5 text-[10.5px] font-extrabold text-white transition hover:bg-[#07402c] active:scale-95 [margin-top:auto]">
                   <span className="block pt-0">{bn ? `${b.name}-এ কিনুন` : `Shop on ${b.name}`} ↗</span>
                 </a>
                 ) : (
-                <span className="mt-auto w-full rounded-full bg-slate-100 px-2 py-1.5 text-[10.5px] font-extrabold text-slate-400 ring-1 ring-slate-200 [margin-top:auto]">
+                <span className="mt-auto w-full rounded-lg bg-slate-100 px-2 py-1.5 text-[10.5px] font-extrabold text-slate-400 ring-1 ring-slate-200 [margin-top:auto]">
                   {bn ? 'শীঘ্রই আসছে' : 'Coming soon'}
                 </span>
                 )}

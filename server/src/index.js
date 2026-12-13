@@ -2009,9 +2009,29 @@ app.delete('/api/admin/media/:id', requireAdmin, (req, res) => {
 });
 
 app.use('/uploads', express.static(UPLOAD_DIR));
-app.use('/banners', express.static(path.join(CLIENT_DIST, 'banners')));
+app.use('/banners', express.static(path.join(CLIENT_DIST, 'banners'), {
+  setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache, must-revalidate')
+}));
 if (fs.existsSync(CLIENT_DIST)) {
-  app.use(express.static(CLIENT_DIST));
+  /* Cache-bust (2026-12-13): Huzaif's phone kept serving the old design
+     because the HTML shell had no Cache-Control, so mobile Chrome
+     heuristically cached index.html and kept loading the old hashed
+     JS/CSS. HTML must never be cached; hashed /assets are immutable;
+     everything else (logos, banners, favicon) revalidates. */
+  app.use(express.static(CLIENT_DIST, {
+    index: false,
+    setHeaders: (res, filePath) => {
+      if (filePath.endsWith('index.html')) {
+        res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+        res.setHeader('Pragma', 'no-cache');
+        res.setHeader('Expires', '0');
+      } else if (filePath.includes(`${path.sep}assets${path.sep}`)) {
+        res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
+      } else {
+        res.setHeader('Cache-Control', 'no-cache, must-revalidate');
+      }
+    }
+  }));
 
   /*
    * SPA shell with per-page OpenGraph tags.
@@ -2024,6 +2044,11 @@ if (fs.existsSync(CLIENT_DIST)) {
    */
   let indexHtml = '';
   try { indexHtml = fs.readFileSync(path.join(CLIENT_DIST, 'index.html'), 'utf8'); } catch { indexHtml = ''; }
+  /* Per-deploy build id appended to asset URLs so a phone holding an old
+     index.html in cache still requests fresh JS/CSS after each deploy. */
+  const BUILD_ID = (process.env.RENDER_GIT_COMMIT || '').slice(0, 8)
+    || (() => { try { return String(Math.floor(fs.statSync(path.join(CLIENT_DIST, 'index.html')).mtimeMs)); } catch { return '1'; } })();
+  indexHtml = indexHtml.replace(/(\/assets\/[^"'\s]+\.(?:js|css))/g, `$1?v=${BUILD_ID}`);
 
   const esc = (v) => String(v == null ? '' : v)
     .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -2061,6 +2086,9 @@ if (fs.existsSync(CLIENT_DIST)) {
       .replace(/<meta (?:property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\s*/g, '')
       .replace('</head>', `    ${tags}\n  </head>`);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
     res.send(html);
   }
 

@@ -399,3 +399,5 @@ html{scrollbar-gutter:auto}
 body{touch-action:pan-y pinch-zoom}
 footer .container-app,footer>.container-app,footer>div>.container-app{box-sizing:border-box!important;padding-left:20px!important;padding-right:20px!important;padding-inline:20px!important;margin-left:auto!important;margin-right:auto!important}
 @media(min-width:640px){footer .container-app{padding-left:24px!important;padding-right:24px!important;padding-inline:24px!important}}
+
+/* cache-bust 2026-12-13: force fresh CSS hash for phones */

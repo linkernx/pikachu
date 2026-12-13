@@ -710,7 +710,7 @@ app.post('/api/auth/register', (req, res) => {
 
   let referredBy = null;
   if (referral_code) {
-    const ref = db.prepare('SELECT id FROM users WHERE referral_code = ?').get(String(referral_code).toUpperCase().trim());
+    const ref = db.prepare('SELECT id FROM users WHERE referral_code = ? COLLATE NOCASE').get(String(referral_code).trim());
     if (!ref) return res.status(400).json({ errors: { referral_code: 'Invalid referral code' } });
     referredBy = ref.id;
   }

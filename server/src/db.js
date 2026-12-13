@@ -609,10 +609,8 @@ export function makeOrderCode() {
   return 'LNX-' + String(nextCounter('order')).padStart(6, '0');
 }
 export function makeReferralCode() {
-  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
-  let s = '';
-  for (let i = 0; i < 6; i++) s += chars[crypto.randomInt(chars.length)];
-  return 'RIBH' + s;
+  // Huzaif 2026-12-13: RibhLife + songkha (digits only), boro hater na.
+  return 'RibhLife' + String(crypto.randomInt(100000, 1000000));
 }
 export function makeClickCode() {
   const d = new Date();
@@ -1403,10 +1401,11 @@ export function migrateFreeDelivery() {
   } catch (e) { console.error('migrateFreeDelivery error', e.message); }
 }
 
-/* Referral codes start with RIBH (Huzaif 2026-12-13): new codes are
-   RIBH+6, existing LNX codes keep their suffix under RIBH. Idempotent. */
+/* Referral codes: RibhLife + digits only, not all-uppercase
+   (Huzaif 2026-12-13). Existing codes become RibhLife(100000+id),
+   unique per user. Idempotent: codes already in the new format stay. */
 export function migrateReferralCodeRibh() {
   try {
-    db.prepare("UPDATE users SET referral_code = 'RIBH' || substr(referral_code, 4) WHERE referral_code LIKE 'LNX%'").run();
+    db.prepare("UPDATE users SET referral_code = 'RibhLife' || (100000 + id) WHERE referral_code IS NOT NULL AND referral_code NOT GLOB 'RibhLife[0-9][0-9][0-9][0-9][0-9][0-9]'").run();
   } catch (e) { console.error('migrateReferralCodeRibh error', e.message); }
 }

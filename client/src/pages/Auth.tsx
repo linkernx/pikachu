@@ -17,7 +17,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
 
   const [form, setForm] = useState({
     full_name: '', email: '', mobile: '', password: '', confirm_password: '',
-    pay_number: '', confirm_pay_number: '', pay_type: 'bkash', referral_code: ''
+    pay_number: '', confirm_pay_number: '', pay_type: 'bkash', referral_code: sp.get('ref') || ''
   });
   const [errs, setErrs] = useState<Record<string, string>>({});
   const [err, setErr] = useState('');
@@ -236,7 +236,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
                 </div>
               </div>
               <Field label={t('auth.referralOpt')} error={errs.referral_code}>
-                <input className={`input uppercase ${errs.referral_code ? 'input-err' : ''}`} value={form.referral_code} onChange={e => set('referral_code', e.target.value.toUpperCase())} placeholder="LNXXXXXX" />
+                <input className={`input ${errs.referral_code ? 'input-err' : ''}`} value={form.referral_code} onChange={e => set('referral_code', e.target.value.trim())} placeholder="RibhLife123456" />
               </Field>
               <p className="text-[11px] text-slate-400">{t('auth.onePerMobile')}</p>
               {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}

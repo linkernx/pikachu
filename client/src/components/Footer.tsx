@@ -1,6 +1,30 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, Instagram, ShieldCheck, MessageCircle } from 'lucide-react';
+import { Facebook, ShieldCheck, MessageCircle } from 'lucide-react';
+
+/* Real Instagram logo: gradient squircle with the white camera glyph.
+   (Lucide's outline icon filled solid white, so it did not look like
+   the Instagram logo at all.) */
+function InstagramIcon({ size = 32 }: { size?: number }) {
+  const gid = React.useId();
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden>
+      <defs>
+        <linearGradient id={gid} x1="0%" y1="100%" x2="100%" y2="0%">
+          <stop offset="0%" stopColor="#feda75" />
+          <stop offset="35%" stopColor="#fa7e1e" />
+          <stop offset="60%" stopColor="#d62976" />
+          <stop offset="85%" stopColor="#962fbf" />
+          <stop offset="100%" stopColor="#4f5bd5" />
+        </linearGradient>
+      </defs>
+      <rect x="1" y="1" width="22" height="22" rx="6" fill={`url(#${gid})`} />
+      <rect x="6" y="6" width="12" height="12" rx="3.6" fill="none" stroke="#fff" strokeWidth="1.7" />
+      <circle cx="12" cy="12" r="3.1" fill="none" stroke="#fff" strokeWidth="1.7" />
+      <circle cx="15.9" cy="8.1" r="1.15" fill="#fff" />
+    </svg>
+  );
+}
 
 /* TikTok brand mark (lucide has no TikTok icon) */
 function TikTokIcon({ size = 15 }: { size?: number }) {
@@ -46,9 +70,9 @@ export default function Footer() {
 
   // Real RibhLife social accounts, each in its own brand colour.
   const socials = [
-    { href: 'https://www.facebook.com/linkernx', label: 'Facebook', Icon: Facebook, bg: '#1877F2' },
-    { href: 'https://www.instagram.com/ribhlife/', label: 'Instagram', Icon: Instagram, bg: 'linear-gradient(45deg,#f09433 0%,#e6683c 25%,#dc2743 50%,#cc2366 75%,#bc1888 100%)' },
-    { href: 'https://www.tiktok.com/@ribhlife.com', label: 'TikTok', Icon: TikTokIcon, bg: '#000000' }
+    { href: 'https://www.facebook.com/linkernx', label: 'Facebook', Icon: Facebook, bg: '#1877F2', bare: false },
+    { href: 'https://www.instagram.com/ribhlife/', label: 'Instagram', Icon: InstagramIcon, bg: 'transparent', bare: true },
+    { href: 'https://www.tiktok.com/@ribhlife.com', label: 'TikTok', Icon: TikTokIcon, bg: '#000000', bare: false }
   ];
 
   return (
@@ -117,17 +141,17 @@ export default function Footer() {
             {lang === 'bn' ? 'ফলো করুন' : 'Follow Us'}
           </h4>
           <div className="flex items-center gap-3">
-            {socials.map(({ href, label, Icon, bg }) => (
+            {socials.map(({ href, label, Icon, bg, bare }) => (
               <a
                 key={label}
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid h-9 w-9 place-items-center rounded-full text-white shadow-sm transition hover:scale-105"
+                className={`grid h-9 w-9 place-items-center text-white transition hover:scale-105 ${bare ? '' : 'rounded-full shadow-sm'}`}
                 style={{ background: bg }}
               >
-                <Icon size={15} fill="currentColor" />
+                <Icon size={bare ? 36 : 15} fill="currentColor" />
               </a>
             ))}
           </div>
@@ -178,17 +202,17 @@ export default function Footer() {
             {`© RibhLife ${new Date().getFullYear()}`}
           </p>
           <div className="flex items-center justify-center gap-2">
-            {socials.map(({ href, label, Icon, bg }) => (
+            {socials.map(({ href, label, Icon, bg, bare }) => (
               <a
                 key={`b-${label}`}
                 href={href}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid h-8 w-8 place-items-center rounded-full text-white shadow-sm transition hover:scale-105"
+                className={`grid h-8 w-8 place-items-center text-white transition hover:scale-105 ${bare ? '' : 'rounded-full shadow-sm'}`}
                 style={{ background: bg }}
               >
-                <Icon size={15} fill="currentColor" />
+                <Icon size={bare ? 32 : 15} fill="currentColor" />
               </a>
             ))}
           </div>

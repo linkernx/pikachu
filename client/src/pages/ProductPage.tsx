@@ -7,7 +7,7 @@ import { api, ApiError } from '../lib/api';
 import { useLang } from '../i18n';
 import { useAuth, useCart, useToast, useWishlist, pushRecent } from '../lib/store';
 import { flyToCart } from '../lib/flyToCart';
-import { ImageWithFallback, Spinner } from '../components/ui';
+import { ImageWithFallback, LogoMark, Spinner } from '../components/ui';
 import ProductCard, { Product } from '../components/ProductCard';
 import { useSite } from '../lib/site';
 import { specForSlug } from '../lib/specs';
@@ -199,7 +199,7 @@ export default function ProductPage() {
             <div className="relative bg-white">
               <ImageWithFallback src={images[imgIdx]} alt={pick(p, 'name')} className="gallery-in aspect-[4/3] w-full object-contain sm:aspect-square" />
               <span className="absolute left-3 top-3 flex items-center gap-1 rounded-md border border-slate-200 bg-white/95 px-2 py-1 text-[10.5px] font-bold text-slate-700 shadow-sm">
-                <Store size={12} className="text-emerald-700" /> {isDirect ? 'RibhLife Store' : (p.merchant || 'Partner Store')}
+                {isDirect ? <LogoMark /> : <Store size={12} className="text-emerald-700" />} {isDirect ? 'RibhLife Store' : (p.merchant || 'Partner Store')}
               </span>
               <div className="absolute right-3 top-3 flex flex-col gap-2">
                 <button onClick={() => { const added = wish.toggle(p.id); push(added ? (bn ? 'উইশলিস্টে যোগ' : 'Added to wishlist') : (bn ? 'সরানো হয়েছে' : 'Removed'), 'info'); }}

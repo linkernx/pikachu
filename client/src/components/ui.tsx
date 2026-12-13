@@ -32,6 +32,10 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
   );
 }
 
+export function LogoMark({ className = 'h-3.5 w-auto' }: { className?: string }) {
+  return <img src="/ribhlife-mark.webp" alt="" aria-hidden="true" className={`${className} shrink-0 object-contain`} />;
+}
+
 export function Price({ value, old, size = 'md' }: { value: number; old?: number | null; size?: 'sm' | 'md' | 'lg' }) {
   const { fmt } = useLang();
   const cls = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-sm' : 'text-base';
@@ -48,7 +52,7 @@ export function TypeBadge({ type }: { type: 'direct' | 'affiliate' | string }) {
   if (type === 'direct') {
     return (
       <span className="chip bg-forest-50 text-forest-800 ring-1 ring-inset ring-forest-600/15">
-        <Store size={11} strokeWidth={2.5} /> {t('home.labelStore')}
+        <LogoMark /> {t('home.labelStore')}
       </span>
     );
   }

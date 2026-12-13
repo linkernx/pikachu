@@ -10,7 +10,7 @@ import {
 import { api, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { getRecent, useAuth, useToast, useWishlist } from '../../lib/store';
-import { StatusChip } from '../../components/ui';
+import { LogoMark, StatusChip } from '../../components/ui';
 
 /* Premium green + gold hero shared by admin view. */
 function Hero({ badge, title, sub, children }: any) {
@@ -151,7 +151,7 @@ export default function Overview() {
         <span aria-hidden className="pointer-events-none absolute -bottom-28 right-16 h-52 w-52 rounded-full bg-[#c9a24b]/15" />
         <div className="relative flex items-center justify-between gap-2">
           <p className="flex items-center gap-1.5 text-[13px] font-bold">
-            <ChartNoAxesColumnIncreasing size={16} className="text-[#e8cf8f]" />
+            <span className="grid h-6 w-6 place-items-center rounded-md bg-white p-0.5"><LogoMark className="h-full w-auto" /></span>
             {bn ? 'RibhLife মেম্বার আইডি' : 'RibhLife Member ID'}
           </p>
           <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold ring-1 ring-white/25">

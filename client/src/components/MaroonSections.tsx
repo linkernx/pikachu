@@ -7,7 +7,7 @@ import {
 import { useLang } from '../i18n';
 import { api } from '../lib/api';
 import { useAuth, useCart, useToast } from '../lib/store';
-import { ImageWithFallback } from './ui';
+import { ImageWithFallback, LogoMark } from './ui';
 import { CARD_COLORS, type Product } from './ProductCard';
 
 /* Reference design (2026-12-13, Huzaif: "Puro design emon, ager sob bad"):
@@ -106,6 +106,7 @@ export function HomeBanner() {
       <div key={i} className="feat-rot relative overflow-hidden rounded-2xl px-4 py-4 text-white sm:px-8 sm:py-6"
         style={{ background: 'linear-gradient(110deg,#04281c 0%,#07402c 55%,#0a7a4d 100%)' }}>
         <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 h-36 w-36 rounded-full border-[14px] border-[#c9a24b]/25" />
+        <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-lg bg-white p-1 shadow"><LogoMark className="h-full w-auto" /></span>
         <span aria-hidden className="pointer-events-none absolute -bottom-12 right-24 h-28 w-28 rounded-full bg-[#c9a24b]/15" />
         <div className="relative flex items-center gap-3 sm:gap-5">
           <span aria-hidden className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#e0b95c] to-[#c9a24b] shadow-lg shadow-black/25 sm:h-[72px] sm:w-[72px]">
@@ -334,8 +335,9 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
             return (
               <div key={p.id} className={`flex flex-col rounded-xl border p-2 sm:p-3 transition hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
                 <div className="flex gap-2 sm:gap-3">
-                  <Link to={`/product/${p.slug}`} className="block h-[86px] w-[68px] sm:h-[96px] sm:w-[96px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
+                  <Link to={`/product/${p.slug}`} className="relative block h-[86px] w-[68px] sm:h-[96px] sm:w-[96px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
                     <ImageWithFallback src={p.images?.[0]} alt={pick(p, 'name')} className="h-full w-full object-cover" />
+                    <span className="absolute left-1 top-1 grid h-5 w-5 place-items-center rounded-md bg-white/95 p-0.5 shadow"><LogoMark className="h-full w-auto" /></span>
                   </Link>
                   <div className="flex min-w-0 flex-1 flex-col">
                     <Link to={`/product/${p.slug}`} className="line-2 min-h-[27px] text-[11.5px] font-bold sm:min-h-0 sm:text-[13px] leading-snug text-slate-900 hover:text-[#0a5a3c]">

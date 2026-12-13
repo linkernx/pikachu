@@ -6,7 +6,7 @@ import { useLang } from '../i18n';
 import { useAuth, useCart } from '../lib/store';
 import { useSite } from '../lib/site';
 import { telHref, waHref, supportDisplay } from '../lib/phone';
-import { Field, ImageWithFallback, Price, Spinner } from '../components/ui';
+import { Field, ImageWithFallback, LogoMark, Price, Spinner } from '../components/ui';
 import AddressForm, { SavedAddress, addressLine, areaFromRegion, emptyAddress } from '../components/AddressForm';
 
 export default function Checkout() {
@@ -252,7 +252,7 @@ export default function Checkout() {
 
         {/* items */}
         <section className="border-x border-b border-slate-100 bg-white p-4 shadow-card sm:p-5">
-          <p className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-slate-900"><Store size={16} className="text-forest-800" /> RibhLife Store</p>
+          <p className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-slate-900"><LogoMark className="h-5 w-auto" /> RibhLife Store</p>
           <div className="divide-y divide-slate-50">
             {cart.items.map(it => {
               const key = Object.values(it.variant || {}).join(',');

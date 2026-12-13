@@ -1,5 +1,5 @@
 import React from 'react';
-import { NavLink, Outlet } from 'react-router-dom';
+import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
   Bell, BookOpen, Gift, HandCoins, Home, LayoutDashboard, Package, ShieldCheck, Sparkles, UserRound, Wallet
 } from 'lucide-react';
@@ -9,7 +9,12 @@ import { useAuth } from '../../lib/store';
 export default function DashboardLayout() {
   const { t, lang, fmt } = useLang();
   const { user } = useAuth();
+  const { pathname } = useLocation();
   const isAdmin = user?.role === 'admin';
+  /* Customer panel home (/dashboard) is the reference My Profile panel —
+     single column, no sidebar tiles duplicating its rows. Other dashboard
+     pages keep the sidebar. */
+  const panelHome = !isAdmin && pathname === '/dashboard';
 
   /* Admins don't shop here — they get a link to the admin panel plus the
      account pages they still need (profile, security). No orders, wallet,
@@ -64,7 +69,8 @@ export default function DashboardLayout() {
 
   return (
     <div className="container-app dash-ui mx-auto w-full max-w-[1100px] py-5">
-      <div className="mx-auto grid w-full min-w-0 justify-center gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+      <div className={`mx-auto grid w-full min-w-0 justify-center gap-5 ${panelHome ? '' : 'lg:grid-cols-[260px_minmax(0,1fr)]'}`}>
+        {!panelHome && (
         <aside className="min-w-0">
           <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_18px_40px_-24px_rgba(7,64,44,.45)] ring-1 ring-[#eee3c2]">
             {/* Profile header — deep green with gold glow */}
@@ -122,6 +128,7 @@ export default function DashboardLayout() {
             </div>
           )}
         </aside>
+        )}
         <div className="min-w-0 overflow-hidden"><Outlet /></div>
       </div>
     </div>

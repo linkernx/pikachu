@@ -81,10 +81,10 @@ export function Reveal({
   return (
     <motion.div
       className={`reveal-wrap ${className}`}
-      initial={{ opacity: 0, y: 56, scale: 0.94, ...(noBlur ? {} : { filter: blur ? 'blur(10px)' : 'blur(6px)' }) }}
-      whileInView={{ opacity: 1, y: 0, scale: 1, ...(noBlur ? {} : { filter: 'blur(0px)' }) }}
+      initial={{ opacity: 0 }}
+      whileInView={{ opacity: 1 }}
       viewport={{ once: true, margin: '-6% 0px -6% 0px' }}
-      transition={{ duration: 0.9, delay: delay / 1000, ease: APPLE_EASE }}
+      transition={{ duration: 0.35, delay: Math.min(delay, 120) / 1000, ease: APPLE_EASE }}
     >
       {children}
     </motion.div>
@@ -130,7 +130,7 @@ export function AutoReveal() {
             window.setTimeout(() => {
               el.style.transitionDelay = '';
               el.classList.add('saas-done');
-            }, 1400);
+            }, 450);
           }
         }
       },
@@ -154,7 +154,7 @@ export function AutoReveal() {
               c => (c as HTMLElement).dataset?.saasTagged
             )
           : [];
-        el.style.transitionDelay = `${Math.min(siblings.length, 6) * 110}ms`;
+        el.style.transitionDelay = '0ms'; void siblings;
         el.classList.add('saas-reveal');
         io.observe(el);
       });

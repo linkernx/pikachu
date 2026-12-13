@@ -166,13 +166,12 @@ export function MaroonCategories() {
   return (
     <section className="container-app mt-3">
       <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-        {cards.map((c, ci) => (
+        {cards.map((c) => (
           <motion.div key={c.to}
-            initial={{ opacity: 0, y: 44, scale: 0.92 }}
-            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            initial={{ opacity: 0 }}
+            whileInView={{ opacity: 1 }}
             viewport={{ once: true, margin: '-6% 0px' }}
-            transition={{ duration: 0.75, delay: ci * 0.13, ease: APPLE_EASE }}
-            whileTap={{ scale: 0.94 }}>
+            transition={{ duration: 0.35, ease: APPLE_EASE }}>
           <Link to={c.to}
             className={`flex h-full items-start gap-1.5 rounded-xl border border-slate-100 bg-white p-2.5 transition ${c.ring} hover:shadow-[0_12px_28px_-18px_rgba(7,64,44,.45)] sm:gap-2.5 sm:p-3.5`}>
             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-gradient-to-br ${c.chip} text-white shadow-md sm:h-10 sm:w-10`}>

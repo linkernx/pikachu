@@ -668,3 +668,21 @@ main a.link:hover::after{transform:scaleX(1)}
 @keyframes saasImgInClear{from{opacity:0;transform:scale(1.08)}to{opacity:1;transform:scale(1)}}
 .dz-card img,.feat-rot img,img.product-thumb{animation-name:saasImgInClear}
 .saas-reveal:has(.dz-card),.saas-reveal:has(.feat-rot){filter:none;transition:opacity .9s var(--saas-ease),transform .9s var(--saas-ease)}
+
+/* Stable scroll (Huzaif 2026-12-13: "scroll korar shomoy emon lore
+   eta bondho"): scroll entrances no longer move/scale/blur — that
+   56px rise made cards/sections shake and paint over neighbours
+   while scrolling. Gentle opacity fade only, everything stays in
+   its place. Tap/hover feedback elsewhere is unchanged. */
+.saas-reveal,.reveal{opacity:0;transform:none!important;filter:none!important;transition:opacity .35s ease!important;will-change:auto}
+.saas-reveal.is-visible,.reveal.is-visible{opacity:1;transform:none!important;filter:none!important}
+.saas-reveal:has(.dz-card),.saas-reveal:has(.feat-rot){transition:opacity .35s ease!important}
+/* Images + list/table rows: no zoom/rise while scrolling */
+main img,footer img{animation:none!important}
+main li,footer li,main tbody tr{animation:none!important}
+/* Featured/affiliate rotation: fade in place, no slide over neighbours */
+@keyframes featRotStable{from{opacity:0}to{opacity:1}}
+.feat-rot{animation:featRotStable .35s ease both}
+/* Cards must not lift/shrink over neighbours on touch scroll */
+.dz-card:active,.aff-card:active,.card:active{transform:none}
+@media(hover:hover){.dz-card:hover,.card:hover,.aff-card:hover{transform:none}}

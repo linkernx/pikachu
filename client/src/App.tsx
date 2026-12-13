@@ -97,9 +97,9 @@ export default function App() {
       {/* Page change: clearly visible Apple rise (Huzaif: animation
           dekha jay na) — 40px + scale + fade, Framer Motion. */}
       <motion.main key={pathname} className="flex-1"
-        initial={{ opacity: 0, y: 40, scale: 0.985 }}
-        animate={{ opacity: 1, y: 0, scale: 1 }}
-        transition={{ duration: 0.7, ease: APPLE_EASE }}>
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.3, ease: APPLE_EASE }}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/store" element={<Shop mode="direct" />} />

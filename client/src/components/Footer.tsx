@@ -7,9 +7,11 @@ import { telHref, waHref, supportDisplay } from '../lib/phone';
 import { Logo } from './ui';
 
 /*
- * Footer: deep green sampled from the reference design (#04281c → #052e20,
- * bottom bar #031c13) with a white logo. Same content as before (links,
- * support, copyright); long-form legal copy lives on the /legal/* pages.
+ * Footer: clean white / mint to match the new white homepage design
+ * (2026-12-13, Huzaif: footer color change, new white design moto).
+ * White -> mint gradient, dark green headings, slate links, gold script.
+ * Same content as before (links, support, copyright); long-form legal
+ * copy lives on the /legal/* pages.
  */
 export default function Footer() {
   const { t, pick, lang } = useLang();
@@ -41,29 +43,29 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="mt-14 text-emerald-50/80" style={{ background: 'linear-gradient(180deg,#04281c 0%,#063626 55%,#052e20 100%)' }}>
+    <footer className="mt-14 border-t border-emerald-100 text-slate-600" style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f0fdf4 55%,#ecfdf5 100%)' }}>
       {/* ---- main footer: four airy columns ---- */}
       <div className="container-app grid grid-cols-1 gap-x-10 gap-y-10 py-8 sm:grid-cols-2 lg:grid-cols-5 lg:py-14">
         <div>
-          <Logo light />
-          <p className="mt-3 max-w-[220px] text-[12px] leading-relaxed text-emerald-50/60">
+          <Logo />
+          <p className="mt-3 max-w-[220px] text-[12px] leading-relaxed text-slate-500">
             {lang === 'bn' ? 'প্রিমিয়াম পণ্য, দারুণ ডিল আর ক্যাশব্যাক % এক জায়গায়।' : 'Premium products, amazing deals and cashback % in one place.'}
           </p>
-          <p className="brand-script mt-4 text-[22px] text-amber-200">Shop Smart, Live Better.</p>
-          <p className="mt-3 flex items-center gap-2 text-[12px] font-bold text-white">
-            <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#006a4e] text-[13px] ring-2 ring-white/30">🔴</span>
+          <p className="brand-script mt-4 text-[22px] text-[#a9822e]">Shop Smart, Live Better.</p>
+          <p className="mt-3 flex items-center gap-2 text-[12px] font-bold text-[#07402c]">
+            <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#006a4e] text-[13px] ring-2 ring-emerald-100">🔴</span>
             {lang === 'bn' ? 'বাংলাদেশের বিশ্বস্ত শপিং প্ল্যাটফর্ম' : "Bangladesh's Trusted Shopping Platform"}
           </p>
         </div>
         {/* Customer Service */}
         <div>
-          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-white">
+          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-[#07402c]">
             {t('ft.customerService')}
           </h4>
           <ul className="space-y-3.5 text-[12px] leading-none">
             {serviceLinks.map(l => (
               <li key={l.to}>
-                <Link to={l.to} className="text-emerald-50/70 transition hover:text-white">
+                <Link to={l.to} className="text-slate-500 transition hover:text-[#07402c]">
                   {l.label}
                 </Link>
               </li>
@@ -73,13 +75,13 @@ export default function Footer() {
 
         {/* Popular categories — desktop only, keeps the mobile footer short */}
         <div className="hidden sm:block">
-          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-white">
+          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-[#07402c]">
             {t('ft.popularCategories')}
           </h4>
           <ul className="space-y-3.5 text-[12px] leading-none">
             {cats.map(c => (
               <li key={c.slug}>
-                <Link to={`/category/${c.slug}`} className="text-emerald-50/70 transition hover:text-white">
+                <Link to={`/category/${c.slug}`} className="text-slate-500 transition hover:text-[#07402c]">
                   {pick(c, 'name')}
                 </Link>
               </li>
@@ -89,7 +91,7 @@ export default function Footer() {
 
         {/* Payment methods — desktop only, keeps the mobile footer short */}
         <div className="hidden sm:block">
-          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-white">
+          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-[#07402c]">
             {lang === 'bn' ? 'পেমেন্ট' : 'Payment Methods'}
           </h4>
           <div className="flex flex-col items-start gap-3">
@@ -103,14 +105,14 @@ export default function Footer() {
               </span>
             ))}
           </div>
-          <p className="mt-4 text-[11px] leading-relaxed text-emerald-50/50">
+          <p className="mt-4 text-[11px] leading-relaxed text-slate-400">
             {lang === 'bn' ? 'সব পেমেন্ট ম্যানুয়ালি যাচাই করা হয়।' : 'All payments are verified manually.'}
           </p>
         </div>
 
         {/* Follow us — desktop only, keeps the mobile footer short */}
         <div className="hidden sm:block">
-          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-white">
+          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-[#07402c]">
             {lang === 'bn' ? 'ফলো করুন' : 'Follow Us'}
           </h4>
           <div className="flex items-center gap-3">
@@ -121,13 +123,13 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid h-9 w-9 place-items-center rounded-full bg-slate-100 text-emerald-50/60 ring-1 ring-slate-200 transition hover:bg-emerald-50 hover:text-[#04281c]"
+                className="grid h-9 w-9 place-items-center rounded-full bg-emerald-50 text-[#07402c] ring-1 ring-emerald-100 transition hover:bg-emerald-100"
               >
                 <Icon size={15} />
               </a>
             ))}
           </div>
-          <p className="mt-4 max-w-[190px] text-[11px] leading-relaxed text-emerald-50/50">
+          <p className="mt-4 max-w-[190px] text-[11px] leading-relaxed text-slate-400">
             {lang === 'bn'
               ? 'নতুন অফার ও ক্যাশব্যাক আপডেট পেতে ফলো করুন।'
               : 'Follow for new offers and cashback updates.'}
@@ -136,9 +138,9 @@ export default function Footer() {
       </div>
 
       {/* ---- support strip: real numbers only if the admin set them ---- */}
-      <div className="container-app border-t border-white/10 py-5">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11.5px] text-emerald-50/60">
-          <span className="font-bold text-white">{lang === 'bn' ? 'সাপোর্ট' : 'Support'}</span>
+      <div className="container-app border-t border-emerald-100 py-5">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11.5px] text-slate-500">
+          <span className="font-bold text-[#07402c]">{lang === 'bn' ? 'সাপোর্ট' : 'Support'}</span>
           {(() => {
             const c: any = site?.settings?.contact || {};
             const num = supportDisplay(c);
@@ -147,19 +149,19 @@ export default function Footer() {
             const wa = c.whatsapp || c.phone || num;
             return (
               <>
-                {num && <a href={telHref(c.phone || num)} className="font-semibold text-white hover:text-amber-200">☎ {num}</a>}
+                {num && <a href={telHref(c.phone || num)} className="font-semibold text-[#07402c] hover:text-[#a9822e]">☎ {num}</a>}
                 {num && (
-                  <a href={waHref(wa)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 font-semibold text-white hover:text-amber-200">
+                  <a href={waHref(wa)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 font-semibold text-[#07402c] hover:text-[#a9822e]">
                     <MessageCircle size={11} /> WhatsApp
                   </a>
                 )}
                 {email && (
-                  <a href={`mailto:${email}`} className="font-semibold text-white hover:text-amber-200">✉ {email}</a>
+                  <a href={`mailto:${email}`} className="font-semibold text-[#07402c] hover:text-[#a9822e]">✉ {email}</a>
                 )}
               </>
             );
           })()}
-          <span className="text-emerald-50/50">
+          <span className="text-slate-400">
             {lang === 'bn'
               ? (site?.settings?.contact?.hours_bn || 'শনি–বৃহস্পতি, সকাল ১০টা – রাত ৮টা')
               : (site?.settings?.contact?.hours_en || 'Sat–Thu, 10:00 AM – 8:00 PM')}
@@ -168,9 +170,9 @@ export default function Footer() {
       </div>
 
       {/* ---- bottom bar: white, hairline divider ---- */}
-      <div className="border-t border-white/10 bg-[#031c13]">
+      <div className="border-t border-emerald-100 bg-white/70">
         <div className="container-app flex flex-col items-center justify-between gap-3 py-4 sm:flex-row">
-          <p className="text-[11.5px] font-semibold text-emerald-50/60">
+          <p className="text-[11.5px] font-semibold text-slate-500">
             {`© RibhLife ${new Date().getFullYear()}`}
           </p>
           <div className="flex items-center gap-2">
@@ -181,7 +183,7 @@ export default function Footer() {
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={label}
-                className="grid h-7 w-7 place-items-center rounded-full text-emerald-50/50 transition hover:bg-white/10 hover:text-white"
+                className="grid h-7 w-7 place-items-center rounded-full text-slate-400 transition hover:bg-emerald-50 hover:text-[#07402c]"
               >
                 <Icon size={13} />
               </a>

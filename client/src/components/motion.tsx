@@ -1,20 +1,27 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { animate, useInView, useMotionValue, useReducedMotion, type Variants } from 'framer-motion';
+import { animate, motion, useInView, useMotionValue, useReducedMotion, type Variants } from 'framer-motion';
 
 /* Framer Motion — Apple/SaaS feel (2026-12-13, Huzaif): one soft ease
    everywhere, light transform/opacity only, green + gold, cashback %
    only in public copy. Reduced-motion is honoured by MotionConfig
    (App) plus explicit checks in the counter below. */
-export const APPLE_EASE = [0.22, 1, 0.36, 1] as const;
+export const APPLE_EASE = [0.16, 1, 0.3, 1] as const;
 
+/* VISIBLE premium (2026-12-13, Huzaif: "animation dekha jay na"):
+   the old 18-22px / 3px moves were invisible on a phone. Now every
+   entrance travels 40-60px with scale + blur and a long Apple ease,
+   so it is clearly seen, yet still smooth — no cartoon bounce. */
 export const staggerParent: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.09, delayChildren: 0.05 } }
+  show: { transition: { staggerChildren: 0.14, delayChildren: 0.08 } }
 };
 
 export const fadeUpItem: Variants = {
-  hidden: { opacity: 0, y: 18 },
-  show: { opacity: 1, y: 0, transition: { duration: 0.55, ease: APPLE_EASE } }
+  hidden: { opacity: 0, y: 42, scale: 0.97, filter: 'blur(6px)' },
+  show: {
+    opacity: 1, y: 0, scale: 1, filter: 'blur(0px)',
+    transition: { duration: 0.85, ease: APPLE_EASE }
+  }
 };
 
 /* Wallet counter: counts up smoothly when scrolled into view (and when
@@ -50,10 +57,11 @@ export function AnimatedCounter({
   return <span ref={ref}>{format(display)}</span>;
 }
 
-/* Premium scroll reveal (Apple / SaaS style): content rises, scales a
-   touch and settles with a long, soft ease as it enters the viewport.
-   Runs once per element, then unobserves. Honours prefers-reduced-motion
-   (content is shown immediately, no transform). */
+/* Premium scroll reveal — real Framer Motion (2026-12-13, Huzaif:
+   "animation dekha jay na"). Content rises 56px, scales .94 -> 1 and
+   un-blurs over .9s with the Apple ease as it enters the viewport, so
+   the motion is unmistakable on a phone. Once only. Reduced-motion
+   users get the content immediately (MotionConfig + check below). */
 export function Reveal({
   children,
   delay = 0,
@@ -65,42 +73,18 @@ export function Reveal({
   blur?: boolean;
   className?: string;
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    if (
-      typeof IntersectionObserver === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
-    ) {
-      setVisible(true);
-      return;
-    }
-    const io = new IntersectionObserver(
-      entries => {
-        // Once only: never toggle back off. Repeating reveal on scroll
-        // in/out caused visible flicker, especially around product rails.
-        if (entries.some(entry => entry.isIntersecting)) {
-          setVisible(true);
-          io.disconnect();
-        }
-      },
-      { threshold: 0.05, rootMargin: '0px 0px 60px 0px' }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
-
+  const reduce = useReducedMotion();
+  if (reduce) return <div className={`reveal-wrap ${className}`}>{children}</div>;
   return (
-    <div
-      ref={ref}
-      className={`reveal ${blur ? 'reveal-blur' : ''} ${visible ? 'is-visible' : ''} ${className}`}
-      style={{ transitionDelay: visible ? `${delay}ms` : '0ms' }}
+    <motion.div
+      className={`reveal-wrap ${className}`}
+      initial={{ opacity: 0, y: 56, scale: 0.94, filter: blur ? 'blur(10px)' : 'blur(6px)' }}
+      whileInView={{ opacity: 1, y: 0, scale: 1, filter: 'blur(0px)' }}
+      viewport={{ once: true, margin: '-6% 0px -6% 0px' }}
+      transition={{ duration: 0.9, delay: delay / 1000, ease: APPLE_EASE }}
     >
       {children}
-    </div>
+    </motion.div>
   );
 }
 
@@ -112,7 +96,7 @@ export function Reveal({
    wrapped in <Reveal>, fixed/sticky bars, and header/footer/nav.
    Transform/opacity only; honours prefers-reduced-motion. */
 const AUTO_SELECTOR =
-  'main section, main .card, main .dz-section, main form, main h1, main h2, .dash-ui .rounded-2xl';
+  'main section, main .card, main .dz-section, main form, main h1, main h2, main .dz-cat-tile, main .aff-card, .dash-ui .rounded-2xl';
 
 export function AutoReveal() {
   useEffect(() => {
@@ -126,18 +110,26 @@ export function AutoReveal() {
       entries => {
         for (const entry of entries) {
           if (entry.isIntersecting) {
-            (entry.target as HTMLElement).classList.add('is-visible');
-            io.unobserve(entry.target);
+            const el = entry.target as HTMLElement;
+            el.classList.add('is-visible');
+            io.unobserve(el);
+            // Clear the stagger delay + will-change after the entrance
+            // so hover/press transitions are never delayed afterwards.
+            window.setTimeout(() => {
+              el.style.transitionDelay = '';
+              el.classList.add('saas-done');
+            }, 1400);
           }
         }
       },
-      { threshold: 0.04, rootMargin: '0px 0px 40px 0px' }
+      { threshold: 0.03, rootMargin: '0px 0px -6% 0px' }
     );
 
     const tag = (root: ParentNode) => {
       root.querySelectorAll<HTMLElement>(AUTO_SELECTOR).forEach(el => {
         if (el.dataset.saasTagged) return;
-        if (el.closest('.reveal, header, footer, nav')) return;
+        if (el.closest('.reveal, .reveal-wrap, header, footer, nav')) return;
+        if (el.parentElement?.closest('[data-saas-tagged]')) return;
         // A transformed ancestor would drag fixed bars with it.
         if (el.querySelector('.dz-stickybar')) return;
         el.dataset.saasTagged = '1';
@@ -147,7 +139,7 @@ export function AutoReveal() {
               c => (c as HTMLElement).dataset?.saasTagged
             )
           : [];
-        el.style.transitionDelay = `${Math.min(siblings.length, 5) * 60}ms`;
+        el.style.transitionDelay = `${Math.min(siblings.length, 6) * 110}ms`;
         el.classList.add('saas-reveal');
         io.observe(el);
       });

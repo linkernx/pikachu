@@ -35,7 +35,7 @@ export function MaroonHero() {
           {[26, 40, 34, 56, 72].map((h, i) => (
             <motion.span key={i} className="w-3 origin-bottom rounded-t" style={{ height: h, background: i === 4 ? GOLD : 'rgba(255,255,255,.28)' }}
               initial={{ scaleY: 0 }} animate={{ scaleY: 1 }}
-              transition={{ duration: 0.7, delay: 0.35 + i * 0.09, ease: APPLE_EASE }} />
+              transition={{ type: 'spring', stiffness: 160, damping: 14, delay: 0.4 + i * 0.12 }} />
           ))}
         </div>
         <TrendingUp aria-hidden className="absolute right-6 top-6 hidden text-[#e7cf8a] sm:block" size={30} />
@@ -59,8 +59,14 @@ export function MaroonHero() {
         </motion.div>
         {/* reference illustration: bags, coins, chart, gift — faceless */}
         <motion.div aria-hidden className="pointer-events-none absolute bottom-3 right-3 flex items-end gap-1 sm:right-8"
-          initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.65, delay: 0.3, ease: APPLE_EASE }}>
+          initial={{ opacity: 0, y: 48, scale: 0.8, rotate: -4 }}
+          animate={{ opacity: 1, y: [0, -9, 0], scale: 1, rotate: [0, 1.5, 0] }}
+          transition={{
+            opacity: { duration: 0.7, delay: 0.35, ease: APPLE_EASE },
+            scale: { duration: 0.7, delay: 0.35, ease: APPLE_EASE },
+            y: { duration: 3.2, delay: 1.1, repeat: Infinity, ease: 'easeInOut' },
+            rotate: { duration: 3.2, delay: 1.1, repeat: Infinity, ease: 'easeInOut' }
+          }}>
           <span className="relative grid h-12 w-9 place-items-center rounded-b-xl rounded-t-md bg-[#0a7a4d] shadow-lg sm:h-24 sm:w-[72px]">
             <ShoppingBag size={30} className="h-5 w-5 text-emerald-100/80 sm:h-[30px] sm:w-[30px]" strokeWidth={1.6} />
             <Percent size={20} className="absolute -left-3 -top-3 h-4 w-4 text-[#e7cf8a] sm:-left-4 sm:-top-4 sm:h-5 sm:w-5" strokeWidth={2.6} />
@@ -109,16 +115,21 @@ export function HomeBanner() {
   const Icon = s.icon;
   return (
     <section className="container-app mt-3" aria-label={bn ? 'ক্যাশব্যাক ব্যানার' : 'Cashback banner'}>
-      <div key={i} className="feat-rot relative overflow-hidden rounded-2xl px-4 py-4 text-white sm:px-8 sm:py-6"
+      <motion.div key={i} className="relative overflow-hidden rounded-2xl px-4 py-4 text-white sm:px-8 sm:py-6"
+        initial={{ opacity: 0, x: 64, scale: 0.96, filter: 'blur(6px)' }}
+        animate={{ opacity: 1, x: 0, scale: 1, filter: 'blur(0px)' }}
+        transition={{ duration: 0.75, ease: APPLE_EASE }}
         style={{ background: 'linear-gradient(110deg,#04281c 0%,#07402c 55%,#0a7a4d 100%)' }}>
         <span aria-hidden className="pointer-events-none absolute -right-6 -top-10 h-36 w-36 rounded-full border-[14px] border-[#c9a24b]/25" />
         <span className="absolute right-3 top-3 grid h-8 w-8 place-items-center rounded-lg bg-white p-1 shadow"><LogoMark className="h-full w-auto" /></span>
         <span aria-hidden className="pointer-events-none absolute -bottom-12 right-24 h-28 w-28 rounded-full bg-[#c9a24b]/15" />
         <div className="relative flex items-center gap-3 sm:gap-5">
-          <span aria-hidden className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#e0b95c] to-[#c9a24b] shadow-lg shadow-black/25 sm:h-[72px] sm:w-[72px]">
+          <motion.span aria-hidden className="relative grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#e0b95c] to-[#c9a24b] shadow-lg shadow-black/25 sm:h-[72px] sm:w-[72px]"
+            animate={{ y: [0, -7, 0], rotate: [0, -3, 0] }}
+            transition={{ duration: 2.8, repeat: Infinity, ease: 'easeInOut' }}>
             <Icon size={30} className="text-[#07402c]" strokeWidth={1.8} />
             <span className="absolute -right-2 -top-2 grid h-6 w-6 place-items-center rounded-full bg-white text-[12px] font-extrabold text-[#0a5a3c] shadow">%</span>
-          </span>
+          </motion.span>
           <div className="min-w-0 flex-1">
             <h2 className="text-[16px] font-extrabold leading-tight sm:text-[24px]">{s.t}</h2>
             <p className="mt-0.5 text-[11px] font-medium text-emerald-50/85 sm:text-[13px]">{s.d}</p>
@@ -134,7 +145,7 @@ export function HomeBanner() {
               className={`h-1.5 rounded-full transition-all ${d === i ? 'w-6 bg-[#e0b95c]' : 'w-1.5 bg-white/40'}`} />
           ))}
         </div>
-      </div>
+      </motion.div>
     </section>
   );
 }
@@ -154,9 +165,15 @@ export function MaroonCategories() {
   return (
     <section className="container-app mt-3">
       <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
-        {cards.map(c => (
-          <Link key={c.to} to={c.to}
-            className={`flex items-start gap-1.5 rounded-xl border border-slate-100 bg-white p-2.5 transition ${c.ring} hover:shadow-[0_12px_28px_-18px_rgba(7,64,44,.45)] sm:gap-2.5 sm:p-3.5`}>
+        {cards.map((c, ci) => (
+          <motion.div key={c.to}
+            initial={{ opacity: 0, y: 44, scale: 0.92 }}
+            whileInView={{ opacity: 1, y: 0, scale: 1 }}
+            viewport={{ once: true, margin: '-6% 0px' }}
+            transition={{ duration: 0.75, delay: ci * 0.13, ease: APPLE_EASE }}
+            whileTap={{ scale: 0.94 }}>
+          <Link to={c.to}
+            className={`flex h-full items-start gap-1.5 rounded-xl border border-slate-100 bg-white p-2.5 transition ${c.ring} hover:shadow-[0_12px_28px_-18px_rgba(7,64,44,.45)] sm:gap-2.5 sm:p-3.5`}>
             <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-gradient-to-br ${c.chip} text-white shadow-md sm:h-10 sm:w-10`}>
               <c.icon size={17} strokeWidth={2} className="sm:size-[20px]" />
             </span>
@@ -165,6 +182,7 @@ export function MaroonCategories() {
               <span className="mt-0.5 block text-[9px] leading-snug text-slate-500 sm:text-[11px]">{c.d}</span>
             </span>
           </Link>
+          </motion.div>
         ))}
       </div>
     </section>

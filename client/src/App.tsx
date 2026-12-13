@@ -6,7 +6,8 @@ import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
 import { DemoBanner, Spinner } from './components/ui';
 import { AutoReveal } from './components/motion';
-import { MotionConfig } from 'framer-motion';
+import { MotionConfig, motion } from 'framer-motion';
+import { APPLE_EASE } from './components/motion';
 import { useAuth } from './lib/store';
 import { useLang } from './i18n';
 
@@ -92,7 +93,12 @@ export default function App() {
       <AutoReveal />
       {!isAdmin && <Header />}
       {!isAdmin && !isAuth && <DemoBanner />}
-      <main key={pathname} className="flex-1 page-in">
+      {/* Page change: clearly visible Apple rise (Huzaif: animation
+          dekha jay na) — 40px + scale + fade, Framer Motion. */}
+      <motion.main key={pathname} className="flex-1"
+        initial={{ opacity: 0, y: 40, scale: 0.985 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        transition={{ duration: 0.7, ease: APPLE_EASE }}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/store" element={<Shop mode="direct" />} />
@@ -149,7 +155,7 @@ export default function App() {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
-      </main>
+      </motion.main>
       {!isAdmin && <Footer />}
       {/* Mobile bottom nav (sm and below only) + spacer so it never covers
           the footer or page content on phones. */}

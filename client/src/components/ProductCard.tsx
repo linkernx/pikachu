@@ -58,12 +58,12 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
 
   return (
     <motion.div
-      whileHover={{ y: -4 }}
-      whileTap={{ scale: 0.99 }}
-      transition={{ duration: 0.35, ease: APPLE_EASE }}
+      whileHover={{ y: -8, scale: 1.015 }}
+      whileTap={{ scale: 0.95 }}
+      transition={{ duration: 0.45, ease: APPLE_EASE }}
       className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
-      <Link to={`/product/${p.slug}`} className="relative block aspect-[4/5] overflow-hidden bg-slate-50">
-        <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.05]"} />
+      <Link to={`/product/${p.slug}`} className="dz-shine relative block aspect-[4/5] overflow-hidden bg-slate-50">
+        <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.12]"} />
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           <TypeBadge type={p.product_type} />
           {off > 0 && <span className="chip w-fit rounded bg-[#07402c] px-1.5 font-extrabold text-[#e8cf8f] shadow-md shadow-emerald-900/30">-{off}%</span>}
@@ -114,14 +114,14 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           <button
             onClick={addCart}
             disabled={out}
-            className={`mt-1 flex w-full items-center justify-center gap-1 rounded-lg bg-gradient-to-r py-1.5 text-[11px] font-extrabold text-white shadow-md transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-400 disabled:shadow-none ${c.btn}`}
+            className={`dz-add mt-1 flex w-full items-center justify-center gap-1 rounded-lg bg-gradient-to-r py-1.5 text-[11px] font-extrabold text-white shadow-md transition hover:brightness-110 active:scale-95 disabled:cursor-not-allowed disabled:from-slate-300 disabled:to-slate-400 disabled:shadow-none ${c.btn}`}
           >
             <ShoppingCart size={12} /> {out ? t('c.outStock') : t('c.addToCart')}
           </button>
         ) : (
           <Link
             to={`/product/${p.slug}`}
-            className={`mt-1 flex w-full items-center justify-center gap-1 rounded-lg bg-gradient-to-r py-1.5 text-[11px] font-extrabold text-white shadow-md transition hover:brightness-110 active:scale-95 ${c.btn}`}
+            className={`dz-add mt-1 flex w-full items-center justify-center gap-1 rounded-lg bg-gradient-to-r py-1.5 text-[11px] font-extrabold text-white shadow-md transition hover:brightness-110 active:scale-95 ${c.btn}`}
           >
             <ExternalLink size={12} /> {t('c.shopAtPartner')}
           </Link>

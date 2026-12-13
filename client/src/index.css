@@ -490,3 +490,76 @@ img{transition:transform .7s var(--saas-ease),opacity .5s ease}
  .dz-card:hover,.card:hover,.aff-card:hover,button:active{transform:none}
  .dz-card:hover img{transform:none}
 }
+
+/* ==== VISIBLE premium Apple SaaS v8 (2026-12-13) ====
+   Huzaif: "animation dekha jay na / eta ki animation holo".
+   Old moves (22px rise, 3px hover) were invisible on a phone, and
+   hover does not exist on touch. Now: 56px scroll rise + scale +
+   blur, big tap/press feedback, floating hero elements, shine
+   sweeps, springy drawer/toast/badges, animated gold underline.
+   Green + gold only. Transform/opacity/filter only. */
+:root{--saas-ease:cubic-bezier(.16,1,.3,1)}
+/* Scroll reveal (AutoReveal) — big, clearly seen */
+.saas-reveal{opacity:0;transform:translate3d(0,56px,0) scale(.94);filter:blur(6px);transition:opacity .9s var(--saas-ease),transform .9s var(--saas-ease),filter .9s var(--saas-ease);will-change:opacity,transform,filter}
+.saas-reveal.is-visible{opacity:1;transform:none;filter:none}
+.saas-reveal.saas-done{will-change:auto;filter:none}
+/* Hero / banner: slide + scale + un-blur on every slide change */
+@keyframes saasHeroBig{from{opacity:0;transform:translateX(56px) scale(1.06);filter:blur(8px)}to{opacity:1;transform:none;filter:none}}
+.hero-reveal{animation:saasHeroBig .85s var(--saas-ease) both}
+@keyframes saasZoomSlow{from{transform:scale(1)}to{transform:scale(1.1)}}
+.hero-zoom{animation:saasZoomSlow 6s ease-in-out infinite alternate}
+.rise-in{animation:riseIn .9s var(--saas-ease) both}
+.rise-in-late{animation:riseIn .9s var(--saas-ease) .16s both}
+@keyframes riseIn{from{opacity:0;transform:translateY(42px) scale(.97);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+/* Featured rotation / affiliate expand: slide-rise, clearly seen */
+@keyframes featRotBig{from{opacity:0;transform:translateY(36px) scale(.95);filter:blur(5px)}to{opacity:1;transform:none;filter:none}}
+.feat-rot{animation:featRotBig .7s var(--saas-ease) both}
+/* Cards: phone tap = big press + shine; desktop hover = 8px lift */
+.dz-card,.card,.aff-card{transition:transform .45s var(--saas-ease),box-shadow .45s ease}
+@media(hover:hover){
+ .dz-card:hover,.card:hover,.aff-card:hover{transform:translateY(-8px) scale(1.015);box-shadow:0 26px 48px -18px rgba(7,64,44,.55)}
+ .dz-card:hover img{transform:scale(1.12)}
+}
+.dz-card:active,.aff-card:active,.card:active{transform:scale(.95)}
+.dz-card img{transition:transform .7s var(--saas-ease)}
+.dz-card .dz-shine{position:relative}
+.dz-card .dz-shine::after,.aff-card::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.5) 50%,transparent 70%);transform:translateX(-130%);pointer-events:none;z-index:2}
+@media(hover:hover){.dz-card:hover .dz-shine::after,.aff-card:hover::after{transform:translateX(130%);transition:transform .8s ease}}
+.dz-card:active .dz-shine::after,.aff-card:active::after{transform:translateX(130%);transition:transform .55s ease}
+/* Buttons: strong tactile press + shine on primary actions */
+button:active{transform:scale(.93)}
+.dz-add{position:relative;overflow:hidden}
+.dz-add::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.4) 50%,transparent 70%);transform:translateX(-130%);pointer-events:none}
+.dz-add:active{transform:scale(.92)}
+.dz-add:active::after{transform:translateX(130%);transition:transform .5s ease}
+@media(hover:hover){.dz-add:hover::after{transform:translateX(130%);transition:transform .65s ease}}
+/* Section titles: gold line draws in */
+.section-title{position:relative;padding-bottom:6px}
+.section-title::after{content:"";position:absolute;left:0;bottom:0;height:3px;width:44px;border-radius:999px;background:linear-gradient(90deg,#07402c,#c9a24b);transform-origin:left;animation:saasLine 1s var(--saas-ease) both}
+@keyframes saasLine{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+/* Drawer / dropdown / sheet: springy Apple slide */
+@keyframes saasDrawerBig{from{transform:translateX(-104%)}to{transform:none}}
+.dz-drawer{animation:saasDrawerBig .55s cubic-bezier(.32,1.25,.4,1) both}
+@keyframes saasDropBig{from{opacity:0;transform:translateY(-14px) scale(.95)}to{opacity:1;transform:none}}
+.dz-drop{animation:saasDropBig .45s var(--saas-ease) both}
+@keyframes saasSheetBig{from{opacity:0;transform:translateY(48px) scale(.94)}to{opacity:1;transform:none}}
+.anim-in{animation:saasSheetBig .6s var(--saas-ease) both}
+/* Badges / toast / heart / cart: big soft pop, toast drops in */
+@keyframes saasPopBig{0%{transform:scale(.3) rotate(-10deg);opacity:0}60%{transform:scale(1.35) rotate(3deg);opacity:1}100%{transform:scale(1);opacity:1}}
+.chip,.dz-badge,.dz-pulse,.aff-pct{animation:saasPopBig .55s cubic-bezier(.22,1.4,.36,1) both}
+@keyframes saasToastBig{0%{opacity:0;transform:translateY(-72px) scale(.88)}60%{opacity:1;transform:translateY(8px) scale(1.04)}100%{opacity:1;transform:none}}
+.dz-toast{animation:saasToastBig .6s cubic-bezier(.22,1.3,.36,1) both}
+.dz-heart{animation:saasPopBig .5s cubic-bezier(.22,1.4,.36,1) both}
+@keyframes saasCartBig{0%{transform:scale(1)}35%{transform:scale(1.5) rotate(-10deg)}65%{transform:scale(1.18) rotate(6deg)}100%{transform:scale(1)}}
+.dz-cart-bump{animation:saasCartBig .65s cubic-bezier(.22,1.4,.36,1) both}
+/* Affiliate icons float; header frosted; gallery cross-zoom */
+@keyframes affFloatBig{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-6px) rotate(3deg)}}
+.aff-icon{animation:affFloatBig 3s ease-in-out infinite}
+.gallery-in{animation:saasHeroBig .75s var(--saas-ease) both}
+details[open]>*:not(summary){animation:featRotBig .55s var(--saas-ease) both}
+@media(prefers-reduced-motion:reduce){
+ .saas-reveal{opacity:1;transform:none;filter:none;transition:none}
+ .hero-reveal,.hero-zoom,.rise-in,.rise-in-late,.feat-rot,.dz-drawer,.dz-drop,.anim-in,.chip,.dz-badge,.dz-pulse,.aff-pct,.dz-toast,.dz-heart,.dz-cart-bump,.aff-icon,.gallery-in,.section-title::after{animation:none}
+ .dz-card:hover,.card:hover,.aff-card:hover,.dz-card:active,.aff-card:active,button:active{transform:none}
+ .dz-card .dz-shine::after,.aff-card::after,.dz-add::after{display:none}
+}

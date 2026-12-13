@@ -3,6 +3,7 @@ import { NavLink } from 'react-router-dom';
 import { CircleUserRound, Handshake, Home, Share2, Store } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth } from '../lib/store';
+import { motion } from 'framer-motion';
 
 /* Mobile bottom navigation — reference style (2026-12-13):
    flat white bar, top border, green active tab with top line.
@@ -41,10 +42,19 @@ export default function BottomNav() {
           >
             {({ isActive }) => (
               <>
-                {isActive && <span aria-hidden className={`absolute inset-x-4 top-0 h-[2.5px] rounded-full ${line}`} />}
-                <span className={`grid h-[30px] w-[38px] place-items-center rounded-full transition ${isActive ? `bg-gradient-to-br ${chip} text-white shadow-md` : soft}`}>
-                  <Icon size={18} strokeWidth={isActive ? 2.3 : 2} />
-                </span>
+                {isActive && <motion.span aria-hidden layoutId="bottom-nav-line" className={`absolute inset-x-4 top-0 h-[3px] rounded-full ${line}`}
+                  transition={{ type: 'spring', stiffness: 420, damping: 30 }} />}
+                <motion.span whileTap={{ scale: 0.82 }} transition={{ type: 'spring', stiffness: 500, damping: 22 }}
+                  className={`relative grid h-[32px] w-[42px] place-items-center rounded-full ${isActive ? 'text-white' : soft}`}>
+                  {isActive && <motion.span aria-hidden layoutId="bottom-nav-pill"
+                    className={`absolute inset-0 rounded-full bg-gradient-to-br ${chip} shadow-lg`}
+                    transition={{ type: 'spring', stiffness: 420, damping: 30 }} />}
+                  <motion.span className="relative grid place-items-center"
+                    animate={{ scale: isActive ? 1.18 : 1, y: isActive ? -1 : 0 }}
+                    transition={{ type: 'spring', stiffness: 460, damping: 20 }}>
+                    <Icon size={18} strokeWidth={isActive ? 2.3 : 2} />
+                  </motion.span>
+                </motion.span>
                 <span className="w-full truncate text-center">{label}</span>
               </>
             )}

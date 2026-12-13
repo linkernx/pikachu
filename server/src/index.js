@@ -571,6 +571,24 @@ app.get('/api/categories', (_req, res) => {
 
 app.get('/api/products', (req, res) => res.json(listProducts(req.query)));
 
+/* Featured rotation (Huzaif 2026-12-13: "puro website ja product ase sob
+   ekta kore ghure asbe"): EVERY in-stock direct-store product takes a
+   turn on the homepage, not just a top-24 pool. The client pages through
+   this endpoint in batches (offset/limit) until it has shown `total`
+   products, then starts a new cycle. A stable hash order mixes the
+   catalogue so consecutive pages are not all the same category/batch,
+   while offset paging still visits each product exactly once per cycle. */
+app.get('/api/products/rotation', (req, res) => {
+  const limit = Math.min(120, Math.max(4, num(req.query.limit, 48)));
+  const offset = Math.max(0, num(req.query.offset, 0));
+  const where = `status = 'active' AND product_type = 'direct' AND stock > 0
+    AND images IS NOT NULL AND images <> '' AND images <> '[]'`;
+  const total = db.prepare(`SELECT COUNT(*) n FROM products WHERE ${where}`).get().n;
+  const rows = db.prepare(`SELECT * FROM products WHERE ${where}
+    ORDER BY ((id * 2654435761) % 4294967296), id LIMIT ? OFFSET ?`).all(limit, offset);
+  res.json({ total, offset, items: rows.map(r => publicProduct(r)) });
+});
+
 app.get('/api/products/:slug', (req, res) => {
   const p = db.prepare("SELECT * FROM products WHERE slug = ? AND status = 'active'").get(req.params.slug);
   if (!p) return res.status(404).json({ error: 'Product not found' });

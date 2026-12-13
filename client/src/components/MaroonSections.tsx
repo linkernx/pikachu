@@ -136,34 +136,98 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
   const { push } = useToast();
   const money = (n: number) => '৳' + Number(n).toLocaleString(bn ? 'bn-BD' : 'en-US');
 
-  /* Featured rotation (Huzaif 2026-12-13: "product rotate hobe, ekek
-     somoy ekek product, sob somoy ek na"): a bigger direct-store pool,
-     4 shown at a time, auto-advancing every 6s with a random start page
-     so it is never always the same 4. Pauses on hover/touch and for
-     reduced-motion users. */
-  const [pool, setPool] = useState<Product[]>(products);
-  const [page, setPage] = useState(() => Math.floor(Math.random() * 4));
+  /* Featured rotation (Huzaif 2026-12-13: "puro website ja product ase
+     sob ekta kore ghure asbe"): EVERY in-stock direct-store product
+     takes a turn here, 4 at a time every 6s — not a top-24 pool. The
+     client pages /api/products/rotation in batches of 48 from a random
+     starting batch, wraps to the beginning, and only starts a fresh
+     cycle after all `total` products have been shown. Shown batches
+     are trimmed from memory; the next batch is prefetched 3 pages
+     ahead. Pauses on hover/touch and for reduced-motion users. */
+  const PAGE = 4, BATCH = 48;
+  const [items, setItems] = useState<Product[]>(() => products.slice(0, PAGE));
+  const [rotTotal, setRotTotal] = useState(0);
+  const [rotShown, setRotShown] = useState(0);
   const pausedRef = useRef(false);
-  useEffect(() => { if (products.length > pool.length) setPool(products); }, [products]); // eslint-disable-line
+  const rotRef = useRef({ pool: [] as Product[], pos: 0, shownBase: 0, fetched: 0, total: 0, nextOffset: 0, loading: false, started: false });
+
+  const showCurrent = () => {
+    const r = rotRef.current;
+    setItems(r.pool.slice(r.pos, r.pos + PAGE));
+    setRotShown(Math.min(r.total || Number.MAX_SAFE_INTEGER,
+      r.shownBase + r.pos + Math.min(PAGE, Math.max(0, r.pool.length - r.pos))));
+  };
+  const fetchBatch = async () => {
+    const r = rotRef.current;
+    if (r.loading) return;
+    r.loading = true;
+    try {
+      const res = await api.get<{ total: number; items: Product[] }>(
+        `/api/products/rotation?limit=${BATCH}&offset=${r.nextOffset}`);
+      r.total = res.total || r.total;
+      setRotTotal(r.total);
+      const seen = new Set(r.pool.map(p => p.id));
+      r.pool = [...r.pool, ...(res.items || []).filter(p => !seen.has(p.id))];
+      r.fetched += (res.items || []).length;
+      r.nextOffset += BATCH;
+      if (r.nextOffset >= r.total) r.nextOffset = 0;
+      if (r.pos === 0 && r.shownBase === 0) showCurrent();
+    } catch { /* keep showing what we have; next advance retries */ }
+    finally { r.loading = false; }
+  };
+  const maybePrefetch = () => {
+    const r = rotRef.current;
+    if (r.total && r.fetched < r.total && r.pool.length - r.pos <= PAGE * 3) void fetchBatch();
+  };
+  const startCycle = async () => {
+    const r = rotRef.current;
+    try {
+      const head = await api.get<{ total: number }>('/api/products/rotation?limit=4&offset=0');
+      const total = head.total || 0;
+      if (!total) return;
+      const batches = Math.ceil(total / BATCH);
+      r.pool = []; r.pos = 0; r.shownBase = 0; r.fetched = 0; r.total = total;
+      r.nextOffset = Math.floor(Math.random() * batches) * BATCH;
+      setRotTotal(total);
+      await fetchBatch();
+      showCurrent();
+      maybePrefetch();
+    } catch {
+      /* Offline/API down: rotate the products already on the page. */
+      r.pool = products; r.pos = 0; r.shownBase = 0;
+      r.total = products.length; r.fetched = products.length;
+      setRotTotal(products.length);
+      showCurrent();
+    }
+  };
+  const advance = () => {
+    const r = rotRef.current;
+    if (!r.pool.length) return;
+    if (r.pos + PAGE < r.pool.length) {
+      r.pos += PAGE;
+    } else if (r.fetched < r.total) {
+      void fetchBatch().then(() => {
+        if (r.pos + PAGE < r.pool.length) { r.pos += PAGE; showCurrent(); maybePrefetch(); }
+      });
+      return;
+    } else {
+      void startCycle();
+      return;
+    }
+    if (r.pos >= BATCH) { r.pool = r.pool.slice(r.pos); r.shownBase += r.pos; r.pos = 0; }
+    showCurrent();
+    maybePrefetch();
+  };
   useEffect(() => {
-    let alive = true;
-    api.get<Product[]>('/api/products?type=direct&sort=sold&limit=24')
-      .then(r => {
-        const clean = (r || []).filter(x => (x.stock ?? 1) > 0 && x.images?.[0]);
-        if (alive && clean.length > 4) setPool(clean);
-      })
-      .catch(() => {});
-    return () => { alive = false; };
-  }, []);
-  const pageCount = Math.max(1, Math.ceil(pool.length / 4));
-  const curPage = page % pageCount;
+    if (rotRef.current.started) return;
+    rotRef.current.started = true;
+    void startCycle();
+  }, []); // eslint-disable-line
   useEffect(() => {
-    if (pageCount <= 1) return;
     if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
-    const id = setInterval(() => { if (!pausedRef.current) setPage(pg => pg + 1); }, 6000);
+    const id = setInterval(() => { if (!pausedRef.current) advance(); }, 6000);
     return () => clearInterval(id);
-  }, [pageCount]);
-  const items = pool.slice(curPage * 4, curPage * 4 + 4);
+  }, []); // eslint-disable-line
   const [affOpen, setAffOpen] = useState(false);
   const affVisible = affOpen ? AFF_TOP : AFF_TOP.slice(0, 4);
 
@@ -183,7 +247,7 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
       <section className="container-app mt-6">
         <SectionTitle bn={bn} link="/store"
           title={bn ? 'আমাদের স্টোরের সেরা পণ্য' : 'Featured Products from Our Store'} />
-        <div key={curPage} className="feat-rot grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4"
+        <div key={rotShown} className="feat-rot grid grid-cols-2 gap-2 sm:gap-2.5 lg:grid-cols-4"
           onMouseEnter={() => { pausedRef.current = true; }} onMouseLeave={() => { pausedRef.current = false; }}
           onTouchStart={() => { pausedRef.current = true; }} onTouchEnd={() => { pausedRef.current = false; }}>
           {items.map(p => {
@@ -222,12 +286,16 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
           })}
           {!items.length && <p className="col-span-full py-8 text-center text-[12px] font-semibold text-slate-400">{bn ? 'লোড হচ্ছে…' : 'Loading…'}</p>}
         </div>
-        {pageCount > 1 && (
-          <div className="mt-2.5 flex items-center justify-center gap-1.5" aria-label={bn ? 'ফিচার্ড প্রোডাক্ট পেজ' : 'Featured product pages'}>
-            {Array.from({ length: pageCount }).map((_, i) => (
-              <button key={i} type="button" aria-label={`${i + 1}`} onClick={() => setPage(i)}
-                className={`h-1.5 rounded-full transition-all ${i === curPage ? 'w-5 bg-[#0a7a4d]' : 'w-1.5 bg-slate-300 hover:bg-slate-400'}`} />
-            ))}
+        {rotTotal > PAGE && (
+          <div className="mt-2.5 flex items-center justify-center gap-2"
+            aria-label={bn ? 'সব পণ্য ঘুরে আসছে' : 'All products rotate here'}>
+            <span className="h-1.5 w-24 overflow-hidden rounded-full bg-slate-200">
+              <span className="block h-full rounded-full bg-[#0a7a4d] transition-all duration-500"
+                style={{ width: `${Math.min(100, (rotShown / rotTotal) * 100)}%` }} />
+            </span>
+            <span className="text-[10px] font-bold text-slate-400">
+              {rotShown.toLocaleString(bn ? 'bn-BD' : 'en-US')} / {rotTotal.toLocaleString(bn ? 'bn-BD' : 'en-US')} {bn ? 'পণ্য' : 'products'}
+            </span>
           </div>
         )}
       </section>

@@ -360,3 +360,8 @@ main{width:100%;max-width:100%;margin-left:auto;margin-right:auto;overflow-x:cli
 @media(min-width:640px){.container-app{padding-left:20px!important;padding-right:20px!important}}
 .container-app>*{max-width:100%}
 body{touch-action:pan-y}
+
+/* Dashboard (customer + admin) premium green/gold finish (2026-12-13) */
+.dash-ui .rounded-2xl.border{border-color:#eee3c2;border-radius:20px;box-shadow:0 14px 30px -22px rgba(7,64,44,.5)}
+.dash-ui h2{color:#07402c}
+.dash-ui input:focus,.dash-ui select:focus,.dash-ui textarea:focus{border-color:#c9a24b!important;box-shadow:0 0 0 3px rgba(201,162,75,.22)}

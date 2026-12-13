@@ -1,7 +1,7 @@
 import React from 'react';
-import { NavLink, Outlet, Link } from 'react-router-dom';
+import { NavLink, Outlet } from 'react-router-dom';
 import {
-  Bell, BookOpen, Gift, HandCoins, Home, IdCard, LayoutDashboard, Package, Radar, ShieldCheck, UserRound, Wallet, ArrowRightLeft
+  Bell, BookOpen, Gift, HandCoins, Home, LayoutDashboard, Package, ShieldCheck, Sparkles, UserRound, Wallet
 } from 'lucide-react';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
@@ -35,66 +35,91 @@ export default function DashboardLayout() {
     { to: '/dashboard/security', icon: ShieldCheck, label: t('dash.security') }
   ];
 
-  /* Mobile (< lg): 3-column tile grid so all 8 options are visible at once,
-     no sideways scrolling. Desktop (lg+): the vertical sidebar list, unchanged. */
+  /* Mobile (< lg): 3-column tile grid so all options are visible at once,
+     no sideways scrolling. Desktop (lg+): the vertical sidebar list. */
   const tile = (isActive: boolean) =>
-    `flex flex-col items-center justify-center gap-1 rounded-xl px-1 py-2.5 text-center text-[11px] font-semibold leading-tight transition lg:flex-row lg:items-center lg:justify-start lg:gap-2.5 lg:whitespace-nowrap lg:px-3 lg:text-left lg:text-[12.5px] ${
-      isActive ? 'bg-forest-900 text-white' : 'text-slate-600 hover:bg-slate-50'
+    `group flex flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-3 text-center text-[11px] font-bold leading-tight transition-all duration-200 lg:flex-row lg:items-center lg:justify-start lg:gap-3 lg:whitespace-nowrap lg:px-3 lg:py-2.5 lg:text-left lg:text-[12.5px] ${
+      isActive
+        ? 'bg-gradient-to-br from-[#0a5a3c] via-[#07402c] to-[#04281c] text-white shadow-[0_8px_20px_-8px_rgba(7,64,44,.65)] ring-1 ring-[#c9a24b]/60'
+        : 'bg-[#fbf6e3]/70 text-slate-600 ring-1 ring-[#eee3c2] hover:bg-[#f3ecd4] hover:text-[#07402c] lg:bg-transparent lg:ring-0'
+    }`;
+  const tileIcon = (isActive: boolean) =>
+    `grid h-8 w-8 shrink-0 place-items-center rounded-full transition lg:h-7 lg:w-7 ${
+      isActive
+        ? 'bg-gradient-to-br from-[#e8cf8f] to-[#c9a24b] text-[#04281c] shadow-[0_4px_10px_-4px_rgba(201,162,75,.9)]'
+        : 'bg-white text-[#0a5a3c] ring-1 ring-[#d8e6cf] group-hover:ring-[#c9a24b]/60'
     }`;
 
-  return (
-    <div className="container-app py-5">
-      <div className="grid min-w-0 gap-5 lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="min-w-0">
-          <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card">
-            <div className="mb-3 flex items-center gap-2.5 border-b border-slate-100 pb-3">
-              <span className="grid h-10 w-10 place-items-center rounded-full bg-forest-900 text-sm font-extrabold text-white">
-                {user?.full_name?.charAt(0).toUpperCase()}
-              </span>
-              <div className="min-w-0">
-                <p className="truncate text-[13px] font-extrabold text-slate-800">{user?.full_name}</p>
-                <p className="truncate text-[11px] text-slate-400">{user?.email}</p>
-              </div>
-            </div>
-            {!isAdmin && (
-            <div className="mb-3 grid grid-cols-2 gap-2">
-              <div className="rounded-xl bg-emerald-50 p-2.5">
-                <p className="text-[9px] font-bold uppercase tracking-wide text-emerald-600">{lang === 'bn' ? 'উপলব্ধ' : 'Available'}</p>
-                <p className="text-[13px] font-extrabold text-emerald-800">{fmt(user?.wallet?.available ?? 0)}</p>
-              </div>
-              <div className="rounded-xl bg-amber-50 p-2.5">
-                <p className="text-[9px] font-bold uppercase tracking-wide text-amber-600">{t('c.pending')}</p>
-                <p className="text-[13px] font-extrabold text-amber-800">{fmt(user?.wallet?.pending ?? 0)}</p>
-              </div>
-            </div>
-            )}
-            <nav className="no-scrollbar -mx-1 grid grid-cols-3 gap-1.5 px-1 pb-1 lg:block lg:space-y-0.5 lg:overflow-visible">
-              {links.map(({ to, end, icon: Icon, label }) => (
-                <NavLink key={to} to={to} end={end}
-                  className={({ isActive }) => tile(isActive)}>
-                  <Icon size={15} /> {label}
-                </NavLink>
-              ))}
+  const navItem = ({ to, end, icon: Icon, label }: any) => (
+    <NavLink key={to} to={to} end={end} className={({ isActive }) => tile(isActive)}>
+      {({ isActive }) => (
+        <>
+          <span className={tileIcon(isActive)}><Icon size={15} /></span>
+          <span>{label}</span>
+          {isActive && <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-[#c9a24b] lg:block" />}
+        </>
+      )}
+    </NavLink>
+  );
 
-              <div className="my-2 hidden border-t border-slate-100 lg:block" />
-              <p className="col-span-3 mb-1 mt-2 px-1 text-[9.5px] font-bold uppercase tracking-wider text-slate-400 lg:mb-1 lg:mt-3 lg:px-3">
-                {lang === 'bn' ? 'অ্যাকাউন্ট' : 'Account'}
-              </p>
-              {accountLinks.map(({ to, icon: Icon, label }) => (
-                <NavLink key={to} to={to}
-                  className={({ isActive }) => tile(isActive)}>
-                  <Icon size={15} /> {label}
-                </NavLink>
-              ))}
+  return (
+    <div className="container-app dash-ui py-5">
+      <div className="grid min-w-0 gap-5 lg:grid-cols-[260px_minmax(0,1fr)]">
+        <aside className="min-w-0">
+          <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_18px_40px_-24px_rgba(7,64,44,.45)] ring-1 ring-[#eee3c2]">
+            {/* Profile header — deep green with gold glow */}
+            <div className="relative overflow-hidden bg-gradient-to-br from-[#0a5a3c] via-[#07402c] to-[#04281c] px-4 pb-4 pt-5 text-white">
+              <span aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-[#c9a24b]/25 blur-xl" />
+              <span aria-hidden className="pointer-events-none absolute -bottom-12 -left-6 h-24 w-24 rounded-full bg-[#c9a24b]/15 blur-xl" />
+              <div className="relative flex items-center gap-3">
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#e8cf8f] to-[#c9a24b] text-base font-extrabold text-[#04281c] shadow-[0_6px_16px_-6px_rgba(201,162,75,.95)] ring-2 ring-white/70">
+                  {user?.full_name?.charAt(0).toUpperCase()}
+                </span>
+                <div className="min-w-0">
+                  <p className="truncate text-[14px] font-extrabold leading-tight">{user?.full_name}</p>
+                  <p className="truncate text-[11px] text-[#e8cf8f]">{user?.email}</p>
+                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#f3ecd4] ring-1 ring-white/20">
+                    <Sparkles size={10} className="text-[#c9a24b]" />
+                    {isAdmin ? (lang === 'bn' ? 'অ্যাডমিন' : 'Admin') : 'RibhLife'}
+                  </span>
+                </div>
+              </div>
+              {!isAdmin && (
+                <div className="relative mt-4 grid grid-cols-2 gap-2">
+                  <div className="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-[#e8cf8f]">{lang === 'bn' ? 'উপলব্ধ' : 'Available'}</p>
+                    <p className="mt-0.5 text-[15px] font-extrabold leading-tight">{fmt(user?.wallet?.available ?? 0)}</p>
+                  </div>
+                  <div className="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
+                    <p className="text-[9px] font-bold uppercase tracking-wider text-[#e8cf8f]">{t('c.pending')}</p>
+                    <p className="mt-0.5 text-[15px] font-extrabold leading-tight">{fmt(user?.wallet?.pending ?? 0)}</p>
+                  </div>
+                </div>
+              )}
+            </div>
+
+            <nav className="grid grid-cols-3 gap-2 p-3 lg:block lg:space-y-1 lg:p-3">
+              {links.map(navItem)}
+
+              <div className="col-span-3 mt-1 flex items-center gap-2 px-1 lg:mt-3 lg:px-2">
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#c9a24b]/50 to-transparent" />
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#a9822e]">
+                  {lang === 'bn' ? 'অ্যাকাউন্ট' : 'Account'}
+                </p>
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#c9a24b]/50 to-transparent" />
+              </div>
+              {accountLinks.map(navItem)}
             </nav>
           </div>
           {!isAdmin && (
-          <div className="mt-3 hidden rounded-2xl border border-emerald-100 bg-emerald-50/60 p-3.5 text-[11.5px] leading-relaxed text-emerald-800 lg:block">
-            <HandCoins size={16} className="mb-1.5" />
-            {lang === 'bn'
-              ? 'পেন্ডিং ক্যাশব্যাক উইথড্র করা যায় না — যোগ্যতা পূরণ হলে নিশ্চিত হয়।'
-              : 'Pending cashback is not withdrawable — it confirms when eligibility is met.'}
-          </div>
+            <div className="mt-3 hidden rounded-[20px] bg-gradient-to-br from-[#fbf6e3] to-[#f3ecd4] p-4 text-[11.5px] leading-relaxed text-[#07402c] ring-1 ring-[#eee3c2] lg:block">
+              <span className="mb-2 grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#0a5a3c] to-[#07402c] text-[#e8cf8f]">
+                <HandCoins size={16} />
+              </span>
+              {lang === 'bn'
+                ? 'পেন্ডিং ক্যাশব্যাক উইথড্র করা যায় না — যোগ্যতা পূরণ হলে নিশ্চিত হয়।'
+                : 'Pending cashback is not withdrawable — it confirms when eligibility is met.'}
+            </div>
           )}
         </aside>
         <div className="min-w-0 overflow-hidden"><Outlet /></div>

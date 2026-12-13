@@ -5,6 +5,15 @@ import { useLang } from '../i18n';
 import { useAuth } from '../lib/store';
 import { PARTNER_STORES } from '../lib/storesData';
 
+/* Daraz-style colour per partner box (same palette as homepage). */
+const STORE_TINTS = [
+  'from-emerald-50 to-teal-50 ring-emerald-200', 'from-rose-50 to-pink-50 ring-rose-200',
+  'from-teal-50 to-cyan-50 ring-teal-200', 'from-violet-50 to-purple-50 ring-violet-200',
+  'from-lime-50 to-emerald-50 ring-lime-200', 'from-sky-50 to-blue-50 ring-sky-200',
+  'from-amber-50 to-yellow-50 ring-amber-200', 'from-indigo-50 to-blue-50 ring-indigo-200',
+  'from-orange-50 to-amber-50 ring-orange-200', 'from-cyan-50 to-sky-50 ring-cyan-200',
+] as const;
+
 export default function Stores() {
   const { slug } = useParams();
   const { lang } = useLang();
@@ -184,8 +193,9 @@ export default function Stores() {
             <Link
               key={s.slug}
               to={`/stores/${s.slug}`}
-              className="group flex flex-col justify-between rounded-2xl border border-slate-100 bg-white p-5 shadow-card transition hover:-translate-y-0.5 hover:shadow-lift"
+              className={`group relative flex flex-col justify-between overflow-hidden rounded-2xl bg-gradient-to-br p-5 pt-6 shadow-card ring-1 transition hover:-translate-y-0.5 hover:shadow-lift ${STORE_TINTS[PARTNER_STORES.indexOf(s) % STORE_TINTS.length]}`}
             >
+              <span className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${s.color}`} />
               <div>
                 <div className="flex items-start justify-between gap-3">
                   <div className="relative grid h-12 w-12 place-items-center">
@@ -200,7 +210,7 @@ export default function Stores() {
                       onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                     />
                   </div>
-                  <span className="rounded-full bg-emerald-50 px-3 py-1 text-[12px] font-extrabold text-emerald-700 ring-1 ring-emerald-200">
+                  <span className="rounded-full bg-white/80 px-3 py-1 text-[12px] font-extrabold text-emerald-700 shadow-sm ring-1 ring-emerald-200">
                     {s.rate}% {lang === 'bn' ? 'ক্যাশব্যাক' : 'Cashback'}
                   </span>
                 </div>

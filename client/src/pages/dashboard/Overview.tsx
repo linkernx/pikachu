@@ -231,8 +231,8 @@ export default function Overview() {
       <div className="rounded-[14px] bg-white px-2 py-3.5 ring-1 ring-slate-200/80">
         <div className="grid grid-cols-5">
           {[
-            { icon: Wallet, label: bn ? 'পেমেন্ট বাকি' : 'To Pay', filter: 'to_pay', statuses: ['pending_payment', 'payment_verification'] },
-            { icon: ShoppingBag, label: bn ? 'পাঠানো হবে' : 'To Ship', filter: 'to_ship', statuses: ['confirmed', 'processing'] },
+            { icon: Wallet, color: 'orange', label: bn ? 'পেমেন্ট বাকি' : 'To Pay', filter: 'to_pay', statuses: ['pending_payment', 'payment_verification'] },
+            { icon: ShoppingBag, color: 'sky', label: bn ? 'পাঠানো হবে' : 'To Ship', filter: 'to_ship', statuses: ['confirmed', 'processing'] },
             { icon: Truck, color: 'teal', label: bn ? 'পাবেন' : 'To Receive', filter: 'to_receive', statuses: ['shipped'] },
             { icon: PackageCheck, color: 'green', label: bn ? 'ডেলিভার্ড' : 'Delivered', filter: 'delivered', statuses: ['delivered'] },
             { icon: RotateCcw, color: 'rose', label: bn ? 'রিটার্ন ও বাতিল' : 'Returns & Cancellations', filter: 'returns', statuses: ['returned', 'cancelled'] }
@@ -240,7 +240,7 @@ export default function Overview() {
             const n = orders == null ? 0 : orders.filter(o => s.statuses.includes(o.status)).length;
             return (
               <Link key={s.filter} to={`/dashboard/orders?filter=${s.filter}`} className="flex flex-col items-center gap-1.5 px-1 text-center">
-                <span className={`relative grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br ${CHIP[s.color as keyof typeof CHIP]} text-white shadow-md`}>
+                <span className={`relative grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br ${CHIP[s.color as keyof typeof CHIP] || CHIP.green} text-white shadow-md`}>
                   <s.icon size={21} />
                   {n > 0 && (
                     <span className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#c9a24b] px-1 text-[10px] font-extrabold text-[#04281c] ring-2 ring-white">{n}</span>
@@ -308,7 +308,7 @@ export default function Overview() {
           { icon: TicketPercent, color: 'orange', label: bn ? 'ভাউচার' : 'Vouchers', to: '/vouchers' }
         ].map(s => (
           <Link key={s.label} to={s.to} className="flex flex-col items-center gap-1.5 rounded-[14px] bg-white px-1 py-3.5 text-center ring-1 ring-slate-200/80 transition hover:ring-emerald-200">
-            <span className={`grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br ${CHIP[s.color as keyof typeof CHIP]} text-white shadow-md`}><s.icon size={19} /></span>
+            <span className={`grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br ${CHIP[s.color as keyof typeof CHIP] || CHIP.green} text-white shadow-md`}><s.icon size={19} /></span>
             <span className="text-[10.5px] font-semibold leading-tight text-slate-600">{s.label}</span>
           </Link>
         ))}

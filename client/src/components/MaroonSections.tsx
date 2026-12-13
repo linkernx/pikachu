@@ -131,6 +131,23 @@ const AFF_TOP = [
   { name: 'Instructory', logo: '/logos/instructory.png', pct: '50%', url: null, coupon: null },
 ] as const;
 
+/* Daraz-style colour per partner box (Huzaif 2026-12-13: "affiliate
+   box e color nai rongin koro") — tinted card, coloured top bar,
+   cashback pill and a filled gradient Shop & Earn button per brand,
+   anchored on RibhLife green-gold. Full literal classes for Tailwind. */
+const AFF_COLORS = [
+  { card: 'from-emerald-50 to-teal-50 ring-emerald-200', bar: 'from-[#0a7a4d] to-[#c9a24b]', pill: 'bg-emerald-100 text-[#0a5a3c]', btn: 'from-[#0a7a4d] to-[#07402c] shadow-emerald-600/30' },
+  { card: 'from-rose-50 to-pink-50 ring-rose-200', bar: 'from-rose-400 to-pink-600', pill: 'bg-rose-100 text-rose-700', btn: 'from-rose-500 to-pink-600 shadow-rose-500/30' },
+  { card: 'from-teal-50 to-cyan-50 ring-teal-200', bar: 'from-teal-400 to-cyan-600', pill: 'bg-teal-100 text-teal-700', btn: 'from-teal-500 to-cyan-600 shadow-teal-500/30' },
+  { card: 'from-violet-50 to-purple-50 ring-violet-200', bar: 'from-violet-400 to-purple-600', pill: 'bg-violet-100 text-violet-700', btn: 'from-violet-500 to-purple-600 shadow-violet-500/30' },
+  { card: 'from-lime-50 to-emerald-50 ring-lime-200', bar: 'from-lime-400 to-emerald-600', pill: 'bg-lime-100 text-lime-700', btn: 'from-lime-500 to-emerald-600 shadow-lime-500/30' },
+  { card: 'from-sky-50 to-blue-50 ring-sky-200', bar: 'from-sky-400 to-blue-600', pill: 'bg-sky-100 text-sky-700', btn: 'from-sky-500 to-blue-600 shadow-sky-500/30' },
+  { card: 'from-amber-50 to-yellow-50 ring-amber-200', bar: 'from-[#e0b95c] to-[#c9a24b]', pill: 'bg-amber-100 text-amber-700', btn: 'from-[#d9ad4e] to-[#b98a2e] shadow-amber-500/30' },
+  { card: 'from-indigo-50 to-blue-50 ring-indigo-200', bar: 'from-indigo-400 to-blue-600', pill: 'bg-indigo-100 text-indigo-700', btn: 'from-indigo-500 to-blue-600 shadow-indigo-500/30' },
+  { card: 'from-orange-50 to-amber-50 ring-orange-200', bar: 'from-amber-400 to-orange-500', pill: 'bg-orange-100 text-orange-700', btn: 'from-amber-500 to-orange-600 shadow-orange-500/30' },
+  { card: 'from-cyan-50 to-sky-50 ring-cyan-200', bar: 'from-cyan-400 to-sky-600', pill: 'bg-cyan-100 text-cyan-700', btn: 'from-cyan-500 to-sky-600 shadow-cyan-500/30' },
+] as const;
+
 export function OurAndAffiliate({ products }: { products: Product[] }) {
   const { lang, pick } = useLang();
   const bn = lang === 'bn';
@@ -309,32 +326,38 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
         <SectionTitle bn={bn} link="/partner-deals"
           title={bn ? 'সেরা অ্যাফিলিয়েট ও পার্টনার স্টোর' : 'Top Affiliate & Partner Stores'} />
         <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 sm:gap-2.5 lg:grid-cols-5">
-          {affVisible.map(b => (
-            <div key={b.name} className="feat-rot flex flex-col rounded-xl border border-slate-100 bg-white p-2.5 transition hover:border-emerald-200 hover:shadow-[0_14px_30px_-20px_rgba(7,64,44,.5)] sm:p-3.5">
+          {affVisible.map(b => {
+            const c = AFF_COLORS[AFF_TOP.indexOf(b) % AFF_COLORS.length];
+            return (
+            <div key={b.name} className={`feat-rot relative flex flex-col overflow-hidden rounded-xl bg-gradient-to-br p-2.5 pt-3.5 ring-1 transition hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] sm:p-3.5 sm:pt-4 ${c.card}`}>
+              <span className={`absolute inset-x-0 top-0 h-1 bg-gradient-to-r ${c.bar}`} />
               <span className="flex min-w-0 items-center gap-2">
-                <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="h-6 w-7 shrink-0 object-contain sm:h-9 sm:w-12" />
+                <span className="grid h-8 w-9 shrink-0 place-items-center rounded-lg bg-white p-1 shadow-sm ring-1 ring-black/5 sm:h-10 sm:w-12">
+                  <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full max-w-full object-contain" />
+                </span>
                 <b className="min-w-0 break-words text-[11.5px] font-extrabold leading-tight text-slate-900 sm:text-[13.5px]">{b.name}</b>
               </span>
-              <span className="mt-1 text-[10.5px] font-bold leading-snug text-[#0a5a3c] sm:text-[11.5px]">
+              <span className={`mt-2 w-fit rounded-full px-2 py-0.5 text-[10.5px] font-extrabold leading-snug sm:text-[11.5px] ${c.pill}`}>
                 {b.pct ? (bn ? `সর্বোচ্চ ${b.pct} ক্যাশব্যাক` : `Up to ${b.pct} Cashback`)
                        : (bn ? 'নিজের দামে কিনুন' : 'Shop at your price')}
               </span>
               {b.coupon && (
-                <span className="mt-1.5 w-fit rounded border border-dashed border-emerald-300 bg-emerald-50 px-1.5 py-px text-[10px] font-extrabold tracking-wide text-[#0a5a3c]">{b.coupon}</span>
+                <span className="mt-1.5 w-fit rounded border border-dashed border-emerald-300 bg-white/80 px-1.5 py-px text-[10px] font-extrabold tracking-wide text-[#0a5a3c]">{b.coupon}</span>
               )}
               <span className="min-h-2 flex-1" />
               {b.url ? (
                 <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
-                  className="mt-2 block rounded-lg border border-slate-200 py-1.5 text-center text-[11px] font-extrabold text-slate-800 transition hover:border-[#0a5a3c] hover:text-[#0a5a3c] active:scale-95 sm:py-2 sm:text-[12px]">
+                  className={`mt-2 block rounded-lg bg-gradient-to-r py-1.5 text-center text-[11px] font-extrabold text-white shadow-md transition hover:brightness-110 active:scale-95 sm:py-2 sm:text-[12px] ${c.btn}`}>
                   {bn ? 'কিনুন ও আয় করুন' : 'Shop & Earn'}
                 </a>
               ) : (
-                <span className="mt-2 block rounded-lg bg-slate-50 py-1.5 text-center text-[11px] font-extrabold text-slate-400 ring-1 ring-slate-100 sm:py-2 sm:text-[12px]">
+                <span className={`mt-2 block rounded-lg bg-white/70 py-1.5 text-center text-[11px] font-extrabold ring-1 ring-black/5 sm:py-2 sm:text-[12px] ${c.pill}`}>
                   {bn ? 'শীঘ্রই আসছে' : 'Coming soon'}
                 </span>
               )}
             </div>
-          ))}
+            );
+          })}
         </div>
         <button type="button" onClick={() => setAffOpen(o => !o)}
           className="mx-auto mt-3 flex items-center gap-1 rounded-full border border-emerald-200 bg-white px-4 py-1.5 text-[12px] font-extrabold text-[#0a5a3c] transition hover:bg-emerald-50 active:scale-95">

@@ -180,26 +180,26 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
             title={bn ? 'অ্যাফিলিয়েট ডিল' : 'Affiliate Deals'}
             sub={bn ? 'পার্টনার স্টোরের সেরা ডিল ও ক্যাশব্যাক %' : 'Best deals from partner stores & cashback %'}
             link="/partner-deals" viewAll={bn ? 'সব দেখুন' : 'View All'} />
-          <div className="grid grid-cols-3 gap-2 p-2.5 sm:grid-cols-5 sm:gap-2.5 sm:p-3">
+          <div className="grid grid-cols-4 gap-1.5 p-2 sm:grid-cols-5 sm:gap-2 sm:p-2.5">
             {AFF_TOP.map(b => (
-              <div key={b.name} className="flex flex-col items-center rounded-2xl bg-[#f7f3e3] p-2.5 text-center ring-1 ring-amber-100 transition duration-300 hover:-translate-y-1 hover:shadow-[0_16px_32px_-18px_rgba(169,130,46,.55)]">
-                <span className="grid h-10 w-full place-items-center overflow-hidden rounded-xl bg-white p-1.5 ring-1 ring-emerald-50">
+              <div key={b.name} className="flex flex-col items-center rounded-xl bg-[#f7f3e3] p-1.5 text-center ring-1 ring-amber-100 transition duration-300 hover:-translate-y-0.5 hover:shadow-[0_12px_24px_-16px_rgba(169,130,46,.55)]">
+                <span className="grid h-7 w-full place-items-center overflow-hidden rounded-lg bg-white p-1 ring-1 ring-emerald-50">
                   <img src={b.logo} alt={`${b.name} logo`} loading="lazy" className="max-h-full w-auto max-w-full object-contain" />
                 </span>
-                <b className="mt-2 text-[12px] font-black leading-tight text-[#07402c]">{b.name}</b>
-                <span className="mt-1 text-[13px] font-black leading-none text-[#065f46] sm:text-[16px]">
+                <b className="mt-1 w-full truncate text-[10px] font-black leading-tight text-[#07402c]">{b.name}</b>
+                <span className="mt-0.5 text-[11px] font-black leading-none text-[#065f46] sm:text-[13px]">
                   {b.pct ? `${bn ? 'সর্বোচ্চ' : 'Up to'} ${b.pct}` : (bn ? 'নিজের দামে' : 'Your Price')}
                 </span>
-                <span className="mt-0.5 text-[9.5px] font-semibold text-slate-500">{b.pct ? (bn ? 'ক্যাশব্যাক %' : 'Cashback %') : (bn ? 'লাভ আপনার' : 'Profit is yours')}</span>
-                {b.coupon && <span className="mt-1.5 rounded-full border border-dashed border-emerald-300 bg-white px-2 py-0.5 text-[9px] font-extrabold tracking-wide text-emerald-700">{b.coupon}</span>}
+                <span className="mt-0.5 text-[8.5px] font-semibold leading-none text-slate-500">{b.pct ? (bn ? 'ক্যাশব্যাক %' : 'Cashback %') : (bn ? 'লাভ আপনার' : 'Profit is yours')}</span>
+                {b.coupon && <span className="mt-1 rounded-full border border-dashed border-emerald-300 bg-white px-1.5 py-px text-[8px] font-extrabold tracking-wide text-emerald-700">{b.coupon}</span>}
                 {b.url ? (
                 <a href={b.url} target="_blank" rel="sponsored noopener noreferrer"
-                  className="mt-auto w-full rounded-lg bg-[#a9822e] px-2 py-1.5 text-[10.5px] font-extrabold text-white transition hover:bg-[#07402c] active:scale-95 [margin-top:auto]">
-                  <span className="block pt-0">{bn ? `${b.name}-এ কিনুন` : `Shop on ${b.name}`} ↗</span>
+                  className="mt-auto w-full rounded-md bg-[#a9822e] px-1 py-1 text-[9px] font-extrabold leading-tight text-white transition hover:bg-[#07402c] active:scale-95 [margin-top:auto]">
+                  <span className="block pt-0.5">{bn ? 'কিনুন' : 'Shop'} ↗</span>
                 </a>
                 ) : (
-                <span className="mt-auto w-full rounded-lg bg-slate-100 px-2 py-1.5 text-[10.5px] font-extrabold text-slate-400 ring-1 ring-slate-200 [margin-top:auto]">
-                  {bn ? 'শীঘ্রই আসছে' : 'Coming soon'}
+                <span className="mt-auto w-full rounded-md bg-slate-100 px-1 py-1 text-[9px] font-extrabold leading-tight text-slate-400 ring-1 ring-slate-200 [margin-top:auto]">
+                  <span className="block pt-0.5">{bn ? 'শীঘ্রই আসছে' : 'Coming soon'}</span>
                 </span>
                 )}
               </div>

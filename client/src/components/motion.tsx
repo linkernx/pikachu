@@ -233,12 +233,36 @@ export function AppleStory({ lang, maxPct = 16 }: { lang: string; maxPct?: numbe
       <div className="sticky top-16 flex h-[calc(100vh-4rem)] items-center justify-center overflow-hidden bg-gradient-to-b from-[#07402c] via-[#064e3b] to-[#022c22] sm:top-20">
         <motion.span aria-hidden className="absolute -left-16 top-10 h-64 w-64 rounded-full bg-[#c9a24b]/25 blur-3xl" style={{ y: orbY }} />
         <motion.span aria-hidden className="absolute -right-16 bottom-10 h-72 w-72 rounded-full bg-emerald-400/25 blur-3xl" style={{ y: orb2Y }} />
-        {/* Tilting glass wallet card behind the beats */}
-        <motion.div aria-hidden className="absolute h-56 w-[86%] max-w-md overflow-hidden rounded-[32px] bg-white/10 shadow-2xl ring-1 ring-white/30 backdrop-blur-2xl sm:h-64"
+        {/* Small premium wallet card behind the beats (Huzaif: aro chuto
+            + unique) — credit-card ratio, deep-green foil with gold
+            guilloche rings, RL mark, gold chip, contactless arcs. */}
+        <motion.div aria-hidden className="absolute aspect-[1.58] w-[70%] max-w-[320px] overflow-hidden rounded-[22px] bg-gradient-to-br from-[#0a7a4d]/70 via-[#07402c]/80 to-[#022c22]/90 shadow-[0_24px_50px_-12px_rgba(0,0,0,0.55)] ring-1 ring-[#c9a24b]/60 backdrop-blur-2xl"
           style={{ rotate: cardRotate, y: cardY }}>
-          <motion.span className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/35 to-transparent" style={{ x: shineX }} />
-          <span className="absolute left-6 top-6 text-sm font-extrabold tracking-wide text-white/90">RibhLife Wallet</span>
-          <span className="absolute bottom-6 left-6 rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 px-3 py-1 text-sm font-extrabold text-[#07402c] shadow">
+          {/* Gold guilloche rings, top-right */}
+          <span className="absolute -right-10 -top-14 h-40 w-40 rounded-full border border-[#c9a24b]/35" />
+          <span className="absolute -right-4 -top-8 h-28 w-28 rounded-full border border-[#c9a24b]/25" />
+          <span className="absolute right-2 top-0 h-16 w-16 rounded-full border border-[#c9a24b]/20" />
+          <span className="absolute -bottom-16 -left-10 h-36 w-36 rounded-full bg-[#c9a24b]/15 blur-2xl" />
+          <motion.span className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/30 to-transparent" style={{ x: shineX }} />
+          {/* Top row: RL mark + name, contactless arcs */}
+          <span className="absolute left-4 top-3.5 flex items-center gap-2">
+            <img src="/ribhlife-mark.webp" alt="" className="h-7 w-7 rounded-full bg-white/95 object-contain p-0.5 ring-1 ring-[#c9a24b]/70" />
+            <span className="leading-tight">
+              <span className="block text-[13px] font-extrabold tracking-wide text-white">RibhLife Wallet</span>
+              <span className="block text-[8px] font-bold uppercase tracking-[0.18em] text-[#e8cf8f]">Profit in Every Step</span>
+            </span>
+          </span>
+          <svg className="absolute right-4 top-4 h-5 w-5 text-[#e8cf8f]/90" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+            <path d="M6 8.5a5 5 0 0 1 0 7" /><path d="M9.5 6a9 9 0 0 1 0 12" /><path d="M13 3.5a13 13 0 0 1 0 17" />
+          </svg>
+          {/* Gold chip */}
+          <span className="absolute left-4 top-[44%] grid h-7 w-10 place-items-center overflow-hidden rounded-md bg-gradient-to-br from-amber-200 via-[#c9a24b] to-amber-600 shadow-inner ring-1 ring-amber-900/30">
+            <span className="h-px w-full bg-amber-900/40" />
+            <span className="absolute h-full w-px bg-amber-900/40" />
+          </span>
+          {/* Bottom row: masked number + cashback pill */}
+          <span className="absolute bottom-3.5 left-4 text-[11px] font-bold tracking-[0.22em] text-white/75">•••• RL</span>
+          <span className="absolute bottom-3 right-3 rounded-full bg-gradient-to-r from-amber-300 to-yellow-500 px-2.5 py-0.5 text-[12px] font-extrabold text-[#07402c] shadow">
             <AnimatedCounter value={maxPct} format={n => `${Math.round(n)}%`} /> {bn ? 'পর্যন্ত ক্যাশব্যাক' : 'cashback'}
           </span>
         </motion.div>

@@ -100,13 +100,13 @@ export default function Overview() {
   const totalCashback = (user?.wallet?.available ?? 0) + (user?.wallet?.pending ?? 0);
   const friends = referral?.referred_signups?.length;
   const stats = [
-    { icon: Wallet, value: fmt(totalCashback), label: bn ? 'মোট ক্যাশব্যাক' : 'Total Cashback', to: '/dashboard/wallet' },
+    { icon: Wallet, value: fmt(totalCashback, 2), label: bn ? 'মোট ক্যাশব্যাক' : 'Total Cashback', to: '/dashboard/wallet' },
     { icon: Users, value: friends == null ? '—' : `${friends} ${bn ? 'জন' : 'Friends'}`, label: bn ? 'মোট রেফারেল' : 'Total Referrals', to: '/dashboard/referral' },
     { icon: ShoppingBag, value: orders == null ? '—' : `${orders.length} ${bn ? 'টি' : 'Orders'}`, label: bn ? 'সরাসরি অর্ডার' : 'Direct Orders', to: '/dashboard/orders' }
   ];
 
   return (
-    <div className="mx-auto w-full max-w-[560px]">
+    <div className="w-full">
       {/* ---- top bar: back / My Profile / edit / bell ---- */}
       <div className="flex items-center gap-2 pb-4">
         <Link to="/" aria-label={bn ? 'হোমে ফিরুন' : 'Back to home'} className="grid h-9 w-9 place-items-center rounded-full text-slate-700 transition hover:bg-emerald-50">
@@ -122,7 +122,7 @@ export default function Overview() {
       </div>
 
       {/* ---- Member ID card (real user data) ---- */}
-      <div className="relative overflow-hidden rounded-[18px] bg-gradient-to-br from-[#0d7a52] via-[#07402c] to-[#04281c] p-4 text-white shadow-[0_18px_38px_-20px_rgba(7,64,44,.75)] sm:p-5">
+      <div className="relative overflow-hidden rounded-[18px] bg-gradient-to-br from-[#0e8a5f] via-[#076b4a] to-[#04382e] p-4 text-white shadow-[0_18px_38px_-20px_rgba(7,64,44,.75)] sm:p-5">
         <span aria-hidden className="pointer-events-none absolute -bottom-20 -right-8 h-52 w-52 rounded-full bg-white/10" />
         <span aria-hidden className="pointer-events-none absolute -bottom-28 right-16 h-52 w-52 rounded-full bg-[#c9a24b]/15" />
         <div className="relative flex items-center justify-between gap-2">
@@ -144,7 +144,7 @@ export default function Overview() {
             <p className="truncate text-[17px] font-extrabold leading-tight">{user?.full_name}</p>
             <p className="mt-1 text-[11.5px] text-emerald-50/85">{bn ? 'মেম্বার আইডি' : 'Member ID'}: {memberId}</p>
             <p className="text-[11.5px] text-emerald-50/85">
-              {bn ? 'যোগ দিয়েছেন' : 'Join Date'}: {fmtDate(user?.created_at || '', lang)}
+              {bn ? 'যোগ দিয়েছেন' : 'Join Date'}: {user?.created_at ? `${bn ? '' : 'Since '}${new Date(user.created_at).toLocaleDateString(bn ? 'bn-BD' : 'en-US', { month: 'long', year: 'numeric' })}` : '—'}
             </p>
           </div>
           {qr && (

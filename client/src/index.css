@@ -401,3 +401,11 @@ footer .container-app,footer>.container-app,footer>div>.container-app{box-sizing
 @media(min-width:640px){footer .container-app{padding-left:24px!important;padding-right:24px!important;padding-inline:24px!important}}
 
 /* cache-bust 2026-12-13: force fresh CSS hash for phones */
+
+/* Customer panel hubhuo reference (2026-12-13) — white page, plain white
+   list cards with light slate border, black headings, green focus.
+   Old cream/gold dashboard finish bad. */
+.dash-ui .rounded-2xl.border{border-color:#e2e8f0;border-radius:14px;box-shadow:none}
+.dash-ui h2{color:#0f172a}
+.dash-ui input:focus,.dash-ui select:focus,.dash-ui textarea:focus{border-color:#0a5a3c!important;box-shadow:0 0 0 3px rgba(10,90,60,.16)}
+.dash-ui{max-width:560px!important;margin-left:auto!important;margin-right:auto!important}

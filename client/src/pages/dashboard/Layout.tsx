@@ -1,7 +1,7 @@
 import React from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  Bell, BookOpen, Gift, HandCoins, Home, LayoutDashboard, Package, ShieldCheck, Sparkles, UserRound, Wallet
+  Bell, BookOpen, ChevronLeft, Gift, HandCoins, Home, LayoutDashboard, Package, ShieldCheck, Sparkles, UserRound, Wallet
 } from 'lucide-react';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
@@ -11,10 +11,12 @@ export default function DashboardLayout() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const isAdmin = user?.role === 'admin';
-  /* Customer panel home (/dashboard) is the reference My Profile panel —
-     single column, no sidebar tiles duplicating its rows. Other dashboard
-     pages keep the sidebar. */
-  const panelHome = !isAdmin && pathname === '/dashboard';
+  /* Customer panel = reference My Profile design on EVERY customer page:
+     single centered column, NO old sidebar / tile grid anywhere (Huzaif
+     2026-12-13: "mile na, old sidebar bad"). Navigation is the profile
+     rows + bottom nav. Only admin keeps a sidebar. */
+  const customerPanel = !isAdmin;
+  const panelHome = customerPanel && pathname === '/dashboard';
 
   /* Admins don't shop here — they get a link to the admin panel plus the
      account pages they still need (profile, security). No orders, wallet,
@@ -68,9 +70,9 @@ export default function DashboardLayout() {
   );
 
   return (
-    <div className="container-app dash-ui mx-auto w-full max-w-[1100px] py-5">
-      <div className={`mx-auto grid w-full min-w-0 justify-center gap-5 ${panelHome ? '' : 'lg:grid-cols-[260px_minmax(0,1fr)]'}`}>
-        {!panelHome && (
+    <div className={`container-app dash-ui mx-auto w-full py-5 ${customerPanel ? 'max-w-[560px]' : 'max-w-[1100px]'}`}>
+      <div className={`mx-auto grid w-full min-w-0 justify-center gap-5 ${customerPanel ? '' : 'lg:grid-cols-[260px_minmax(0,1fr)]'}`}>
+        {!customerPanel && (
         <aside className="min-w-0">
           <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_18px_40px_-24px_rgba(7,64,44,.45)] ring-1 ring-[#eee3c2]">
             {/* Profile header — deep green with gold glow */}
@@ -129,7 +131,14 @@ export default function DashboardLayout() {
           )}
         </aside>
         )}
-        <div className="min-w-0 overflow-hidden"><Outlet /></div>
+        <div className="min-w-0">
+          {customerPanel && !panelHome && (
+            <Link to="/dashboard" className="mb-3 inline-flex items-center gap-1 text-[13px] font-bold text-slate-700 transition hover:text-[#07402c]">
+              <ChevronLeft size={18} /> {lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile'}
+            </Link>
+          )}
+          <Outlet />
+        </div>
       </div>
     </div>
   );

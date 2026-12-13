@@ -43,26 +43,26 @@ export default function Footer() {
   ];
 
   return (
-    <footer className="mt-14 border-t border-emerald-100 text-slate-600" style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f0fdf4 55%,#ecfdf5 100%)' }}>
+    <footer className="mt-8 border-t border-emerald-100 text-slate-600" style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f0fdf4 55%,#ecfdf5 100%)' }}>
       {/* ---- main footer: four airy columns ---- */}
-      <div className="container-app grid grid-cols-1 gap-x-10 gap-y-10 py-8 sm:grid-cols-2 lg:grid-cols-5 lg:py-14">
+      <div className="container-app grid grid-cols-1 gap-x-8 gap-y-5 py-5 sm:grid-cols-2 lg:grid-cols-5 lg:py-9">
         <div>
           <Logo />
-          <p className="mt-3 max-w-[220px] text-[12px] leading-relaxed text-slate-500">
+          <p className="mt-2 max-w-[220px] text-[11.5px] leading-relaxed text-slate-500">
             {lang === 'bn' ? 'প্রিমিয়াম পণ্য, দারুণ ডিল আর ক্যাশব্যাক % এক জায়গায়।' : 'Premium products, amazing deals and cashback % in one place.'}
           </p>
-          <p className="brand-script mt-4 text-[22px] text-[#a9822e]">Shop Smart, Live Better.</p>
-          <p className="mt-3 flex items-center gap-2 text-[12px] font-bold text-[#07402c]">
-            <span aria-hidden className="grid h-8 w-8 place-items-center rounded-full bg-[#006a4e] text-[13px] ring-2 ring-emerald-100">🔴</span>
+          <p className="brand-script mt-2 text-[17px] text-[#a9822e]">Shop Smart, Live Better.</p>
+          <p className="mt-2 flex items-center gap-2 text-[11.5px] font-bold text-[#07402c]">
+            <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-[#006a4e] text-[10px] ring-2 ring-emerald-100">🔴</span>
             {lang === 'bn' ? 'বাংলাদেশের বিশ্বস্ত শপিং প্ল্যাটফর্ম' : "Bangladesh's Trusted Shopping Platform"}
           </p>
         </div>
         {/* Customer Service */}
         <div>
-          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-[#07402c]">
+          <h4 className="mb-2.5 text-[13.5px] font-bold tracking-wide text-[#07402c]">
             {t('ft.customerService')}
           </h4>
-          <ul className="space-y-3.5 text-[12px] leading-none">
+          <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11.5px] leading-none sm:block sm:space-y-2.5">
             {serviceLinks.map(l => (
               <li key={l.to}>
                 <Link to={l.to} className="text-slate-500 transition hover:text-[#07402c]">
@@ -75,10 +75,10 @@ export default function Footer() {
 
         {/* Popular categories — desktop only, keeps the mobile footer short */}
         <div className="hidden sm:block">
-          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-[#07402c]">
+          <h4 className="mb-2.5 text-[13.5px] font-bold tracking-wide text-[#07402c]">
             {t('ft.popularCategories')}
           </h4>
-          <ul className="space-y-3.5 text-[12px] leading-none">
+          <ul className="space-y-2.5 text-[11.5px] leading-none">
             {cats.map(c => (
               <li key={c.slug}>
                 <Link to={`/category/${c.slug}`} className="text-slate-500 transition hover:text-[#07402c]">
@@ -91,28 +91,28 @@ export default function Footer() {
 
         {/* Payment methods — desktop only, keeps the mobile footer short */}
         <div className="hidden sm:block">
-          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-[#07402c]">
+          <h4 className="mb-2.5 text-[13.5px] font-bold tracking-wide text-[#07402c]">
             {lang === 'bn' ? 'পেমেন্ট' : 'Payment Methods'}
           </h4>
-          <div className="flex flex-col items-start gap-3">
+          <div className="flex flex-col items-start gap-2">
             {payBadges.map(b => (
               <span
                 key={b.key}
-                className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[10.5px] font-bold leading-none text-white shadow-sm ${b.color}`}
+                className={`inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-[10px] font-bold leading-none text-white shadow-sm ${b.color}`}
               >
                 <ShieldCheck size={11} className="shrink-0 opacity-90" />
                 {b.label || (lang === 'bn' ? b.labelBn : b.labelEn)}
               </span>
             ))}
           </div>
-          <p className="mt-4 text-[11px] leading-relaxed text-slate-400">
+          <p className="mt-2.5 text-[10.5px] leading-relaxed text-slate-400">
             {lang === 'bn' ? 'সব পেমেন্ট ম্যানুয়ালি যাচাই করা হয়।' : 'All payments are verified manually.'}
           </p>
         </div>
 
         {/* Follow us — desktop only, keeps the mobile footer short */}
         <div className="hidden sm:block">
-          <h4 className="mb-5 text-[15px] font-bold tracking-wide text-[#07402c]">
+          <h4 className="mb-2.5 text-[13.5px] font-bold tracking-wide text-[#07402c]">
             {lang === 'bn' ? 'ফলো করুন' : 'Follow Us'}
           </h4>
           <div className="flex items-center gap-3">
@@ -129,7 +129,7 @@ export default function Footer() {
               </a>
             ))}
           </div>
-          <p className="mt-4 max-w-[190px] text-[11px] leading-relaxed text-slate-400">
+          <p className="mt-2.5 max-w-[190px] text-[10.5px] leading-relaxed text-slate-400">
             {lang === 'bn'
               ? 'নতুন অফার ও ক্যাশব্যাক আপডেট পেতে ফলো করুন।'
               : 'Follow for new offers and cashback updates.'}
@@ -138,8 +138,8 @@ export default function Footer() {
       </div>
 
       {/* ---- support strip: real numbers only if the admin set them ---- */}
-      <div className="container-app border-t border-emerald-100 py-5">
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-2 text-[11.5px] text-slate-500">
+      <div className="container-app border-t border-emerald-100 py-3">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
           <span className="font-bold text-[#07402c]">{lang === 'bn' ? 'সাপোর্ট' : 'Support'}</span>
           {(() => {
             const c: any = site?.settings?.contact || {};
@@ -171,7 +171,7 @@ export default function Footer() {
 
       {/* ---- bottom bar: white, hairline divider ---- */}
       <div className="border-t border-emerald-100 bg-white/70">
-        <div className="container-app flex flex-col items-center justify-between gap-3 py-4 sm:flex-row">
+        <div className="container-app flex items-center justify-between gap-3 py-2.5">
           <p className="text-[11.5px] font-semibold text-slate-500">
             {`© RibhLife ${new Date().getFullYear()}`}
           </p>

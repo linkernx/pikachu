@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  Bell, BookOpen, ChevronDown, ChevronRight, Clock, Flame, Handshake, Heart, Home, Info, LayoutGrid, LogOut, MapPin, MoreVertical, Percent, Phone, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Store, Ticket, TrendingUp, Truck, User, Wallet, X
+  Bell, BookOpen, ChevronDown, ChevronRight, Clock, Flame, Handshake, Heart, Home, Info, LayoutGrid, LogOut, MapPin, Menu, Percent, Phone, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Store, Ticket, TrendingUp, Truck, User, Wallet, X
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth, useCart, useWishlist } from '../lib/store';
@@ -256,7 +256,7 @@ export default function Header() {
             </Link>
             <button onClick={() => setMobileMenu(true)} aria-label={lang === 'bn' ? 'মেনু' : 'Menu'}
               className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#07402c] transition hover:bg-emerald-50 active:bg-emerald-100 lg:hidden">
-              <MoreVertical size={21} />
+              <Menu size={22} strokeWidth={2.4} />
             </button>
           </div>
         </div>
@@ -314,7 +314,7 @@ export default function Header() {
         </nav>
       </header>
 
-      {/* three-dot menu drawer (FabriLife-style, RibhLife green + gold) */}
+      {/* hamburger menu drawer (FabriLife-style, RibhLife green + gold) */}
       {mobileMenu && (
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label={lang === 'bn' ? 'মেনু' : 'Menu'}>
           <div className="absolute inset-0 bg-slate-900/50" onClick={() => setMobileMenu(false)} />

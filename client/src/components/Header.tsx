@@ -25,6 +25,7 @@ export default function Header() {
   const [mobileMenu, setMobileMenu] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
+  const [drawerCatsOpen, setDrawerCatsOpen] = useState(false);
   const [activeSug, setActiveSug] = useState(-1);
   const [recent, setRecent] = useState<string[]>(() => { try { return JSON.parse(localStorage.getItem('lnx_recent_search') || '[]'); } catch { return []; } });
   const searchRef = useRef<HTMLDivElement>(null);
@@ -242,9 +243,9 @@ export default function Header() {
               <Heart size={20} />
               {wish.ids.length > 0 && <span key={wish.ids.length} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-red-500 px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
-            <Link to="/cart" data-cart-target className="relative rounded-full bg-gradient-to-br from-emerald-400 to-emerald-600 p-2 text-white shadow-md transition hover:brightness-110" aria-label={t('nav.cart')}>
-              <ShoppingCart size={20} />
-              {cart.count > 0 && <span key={cart.count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-accent-500 px-1 text-[9px] font-bold text-white">{cart.count}</span>}
+            <Link to="/cart" data-cart-target className="relative grid h-11 w-11 place-items-center rounded-full bg-gradient-to-br from-[#0d6b47] via-[#07402c] to-[#052e20] text-white shadow-[0_6px_16px_rgba(7,64,44,0.35)] ring-2 ring-[#c9a24b]/70 transition hover:scale-105 hover:ring-[#c9a24b] active:scale-95" aria-label={t('nav.cart')}>
+              <ShoppingCart size={21} strokeWidth={2.2} />
+              {cart.count > 0 && <span key={cart.count} className="absolute -right-1 -top-1 grid h-5 min-w-5 place-items-center rounded-full dz-badge bg-gradient-to-br from-[#e7cf8a] to-[#c9a24b] px-1 text-[10px] font-extrabold text-[#07402c] shadow ring-2 ring-white">{cart.count}</span>}
             </Link>
           </div>
         </div>
@@ -356,7 +357,13 @@ export default function Header() {
               {(site?.categories || []).length > 0 && (
                 <>
                   <div className="mx-5 my-3 border-t border-slate-100" />
-                  <p className="px-5 pb-1 pt-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{t('nav.categories')}</p>
+                  <button onClick={() => setDrawerCatsOpen(v => !v)} aria-expanded={drawerCatsOpen}
+                    className="flex w-full items-center gap-4 px-5 py-[13px] text-left text-[15px] font-semibold text-slate-800 transition hover:bg-emerald-50 active:bg-emerald-100">
+                    <LayoutGrid size={21} className="shrink-0 text-[#0a5a3c]" />
+                    <span className="min-w-0 flex-1">{t('nav.categories')}</span>
+                    <ChevronDown size={18} className={`shrink-0 text-slate-400 transition-transform ${drawerCatsOpen ? 'rotate-180' : ''}`} />
+                  </button>
+                  {drawerCatsOpen && (
                   <nav className="px-2" aria-label={t('nav.categories')}>
                     {(site?.categories || []).map(c => (
                       <Link key={c.slug} to={`/category/${c.slug}`} onClick={() => setMobileMenu(false)}
@@ -367,6 +374,7 @@ export default function Header() {
                       </Link>
                     ))}
                   </nav>
+                  )}
                 </>
               )}
 

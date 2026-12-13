@@ -612,6 +612,62 @@ export function AudiencePills() {
   );
 }
 
+/* Category pictures rotate through ALL products of the category
+   (Huzaif 2026-12-13: "ei picture gulo sobsomoy je eki na thake,
+   ghure ghure sob product asbe"). One shared fetch of
+   /api/categories/images; each tile starts at a random product and
+   advances every ~3s (staggered per tile), crossfading with no blur.
+   Pauses while the tab is hidden; respects reduced-motion. */
+let catImagesPromise: Promise<Record<string, string[]>> | null = null;
+function fetchCategoryImages(): Promise<Record<string, string[]>> {
+  if (!catImagesPromise) {
+    catImagesPromise = api.get('/api/categories/images').catch(() => ({}));
+  }
+  return catImagesPromise;
+}
+
+function RotatingCategoryImage({ slug, fallback, alt, index = 0, className = '' }:
+  { slug: string; fallback: string; alt: string; index?: number; className?: string }) {
+  const [list, setList] = useState<string[]>(fallback ? [fallback] : []);
+  const [pos, setPos] = useState(0);
+  const [prev, setPrev] = useState('');
+  useEffect(() => {
+    let live = true;
+    fetchCategoryImages().then(map => {
+      const imgs = (map && map[slug]) || [];
+      if (live && imgs.length) {
+        setList(imgs);
+        setPos(Math.floor(Math.random() * imgs.length));
+      }
+    });
+    return () => { live = false; };
+  }, [slug]);
+  useEffect(() => {
+    if (list.length < 2) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = window.setInterval(() => {
+      if (document.hidden) return;
+      setPos(p => {
+        setPrev(list[p]);
+        const next = (p + 1) % list.length;
+        const pre = new Image(); pre.src = list[(next + 1) % list.length];
+        return next;
+      });
+    }, 3000 + index * 400);
+    return () => window.clearInterval(id);
+  }, [list, index]);
+  const src = list[pos] || fallback;
+  return (
+    <span className={`relative block overflow-hidden ${className}`}>
+      {prev && prev !== src && (
+        <img src={prev} alt="" aria-hidden loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+      )}
+      <img key={src} src={src} alt={alt} loading="lazy"
+        className="gallery-in absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105" />
+    </span>
+  );
+}
+
 export function CategoryPhotoTiles() {
   const { lang, pick } = useLang(); const bn = lang === 'bn';
   const site = useSite();
@@ -621,12 +677,10 @@ export function CategoryPhotoTiles() {
     <section className="container-app mt-5">
       <SectionTitle title={bn ? 'ক্যাটাগরি অনুযায়ী কিনুন' : 'Shop by Category'} link="/products" bn={bn} />
       <div className="grid grid-cols-4 gap-2.5 sm:grid-cols-8 sm:gap-3">
-        {cats.map(c => (
+        {cats.map((c, i) => (
           <Link key={c.slug} to={`/category/${c.slug}`} className="group text-center">
-            <span className="block aspect-[3/4] overflow-hidden rounded-xl bg-[#f7f5f0] ring-1 ring-slate-100">
-              <img src={c.image} alt={pick(c, 'name')} loading="lazy"
-                className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />
-            </span>
+            <RotatingCategoryImage slug={c.slug} fallback={c.image} alt={pick(c, 'name')} index={i}
+              className="aspect-[3/4] rounded-xl bg-[#f7f5f0] ring-1 ring-slate-100" />
             <span className="mt-1.5 block text-[10.5px] font-bold leading-tight text-slate-700">{pick(c, 'name')}</span>
           </Link>
         ))}
@@ -693,8 +747,9 @@ export function CategoryPosterRails() {
           <section key={c.slug} className="container-app mt-8">
             <SectionTitle title={pick(c, 'name')} link={`/category/${c.slug}`} bn={bn} />
             <div className="flex gap-3">
-              <Link to={`/category/${c.slug}`} className="relative hidden w-[200px] shrink-0 overflow-hidden rounded-2xl sm:block">
-                <img src={c.image} alt={pick(c, 'name')} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />
+              <Link to={`/category/${c.slug}`} className="group relative hidden w-[200px] shrink-0 overflow-hidden rounded-2xl sm:block">
+                <RotatingCategoryImage slug={c.slug} fallback={c.image} alt={pick(c, 'name')} index={3}
+                  className="absolute inset-0 h-full w-full" />
                 <span className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
                 <span className="absolute bottom-3 left-3 right-3 text-white">
                   <b className="block text-[16px] font-extrabold leading-tight">{pick(c, 'name')}</b>

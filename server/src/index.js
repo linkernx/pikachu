@@ -576,6 +576,28 @@ app.get('/api/categories', (_req, res) => {
     FROM categories c WHERE c.visible = 1 ORDER BY c.sort_order`).all());
 });
 
+/* Category tile rotation (Huzaif 2026-12-13: "ei picture gulo sobsomoy
+   je eki na thake, ghure ghure sob product asbe"): every active
+   product's main photo, grouped by category slug, in a stable hash
+   order so the homepage tiles cycle through ALL products of that
+   category instead of always showing the same top seller. */
+app.get('/api/categories/images', (_req, res) => {
+  const rows = db.prepare(`SELECT c.slug, p.images FROM products p
+    JOIN categories c ON c.id = p.category_id
+    WHERE c.visible = 1 AND p.status = 'active' AND p.images IS NOT NULL AND p.images != '' AND p.images != '[]'
+    ORDER BY c.sort_order, ((p.id * 2654435761) % 4294967296)`).all();
+  const out = {};
+  for (const r of rows) {
+    let img = '';
+    try { const arr = JSON.parse(r.images || '[]'); if (Array.isArray(arr) && arr[0]) img = String(arr[0]); } catch { /* skip bad json */ }
+    if (!img) continue;
+    if (!out[r.slug]) out[r.slug] = [];
+    if (!out[r.slug].includes(img)) out[r.slug].push(img);
+  }
+  res.set('Cache-Control', 'public, max-age=300');
+  res.json(out);
+});
+
 app.get('/api/products', (req, res) => res.json(listProducts(req.query)));
 
 /* Featured rotation (Huzaif 2026-12-13: "puro website ja product ase sob

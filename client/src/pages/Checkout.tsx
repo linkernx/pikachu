@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { CheckCircle2, Info, ShieldCheck } from 'lucide-react';
+import { Banknote, CheckCircle2, ChevronRight, Info, MapPin, Minus, Plus, ShieldCheck, Store, Truck } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { useLang } from '../i18n';
 import { useAuth, useCart } from '../lib/store';
 import { useSite } from '../lib/site';
 import { telHref, waHref, supportDisplay } from '../lib/phone';
-import { Field, Price, Spinner } from '../components/ui';
+import { Field, ImageWithFallback, Price, Spinner } from '../components/ui';
 
 export default function Checkout() {
   const { t, fmt, lang } = useLang();
@@ -47,6 +47,7 @@ export default function Checkout() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ code: string; status: string } | null>(null);
+  const [editAddr, setEditAddr] = useState(true);
 
   const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 80) : (site?.settings.delivery_outside ?? 130);
   const discount = voucherApplied?.discount || 0;
@@ -123,111 +124,179 @@ export default function Checkout() {
     </div>;
   }
 
+  const cashbackTotal = cart.items.reduce((a, i) => a + i.cashback * i.qty, 0);
+  const addrFilled = ship.name.trim() && ship.phone.trim() && ship.address.trim();
+  const payRows = [
+    { v: 'cod' as const, label: t('co.cod'), sub: lang === 'bn' ? 'পণ্য হাতে পেয়ে টাকা দিন' : 'Pay when you receive', badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sky-50 text-sky-600"><Banknote size={20} /></span> },
+    { v: 'bkash' as const, label: t('co.bkash'), sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e2136e] text-[10px] font-extrabold text-white">bKash</span> },
+    { v: 'rocket' as const, label: t('co.rocket'), sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#8c3494] text-[9px] font-extrabold text-white">Rocket</span> },
+  ];
+
   return (
-    <div className="container-app py-6">
-      <h1 className="mb-5 text-xl font-extrabold text-forest-900 sm:text-2xl">{t('co.title')}</h1>
-      <div className="grid gap-5 lg:grid-cols-[1fr_360px]">
-        <div className="space-y-4">
-          <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card sm:p-5">
-            <h2 className="mb-4 text-base font-extrabold text-slate-900">{t('co.shipping')}</h2>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <Field label={t('co.fullName')}><input className="input" value={ship.name} onChange={e => setShip(s => ({ ...s, name: e.target.value }))} /></Field>
-              <Field label={t('co.phone')}><input className="input" inputMode="tel" placeholder="01XXXXXXXXX" value={ship.phone} onChange={e => setShip(s => ({ ...s, phone: e.target.value }))} /></Field>
-            </div>
-            <div className="mt-3">
-              <Field label={t('co.address')}>
-                <textarea className="input" rows={2} value={ship.address} onChange={e => setShip(s => ({ ...s, address: e.target.value }))} placeholder={lang === 'bn' ? 'বাসা, রোড, এলাকা, জেলা' : 'House, road, area, district'} />
-              </Field>
-            </div>
-            <div className="mt-3">
-              <p className="label">{t('co.area')}</p>
-              <div className="grid grid-cols-2 gap-2">
-                {([['dhaka', t('co.dhaka', { n: site?.settings.delivery_dhaka ?? 80 })], ['outside', t('co.outside', { n: site?.settings.delivery_outside ?? 130 })]] as const).map(([v, l]) => (
-                  <button key={v} onClick={() => setShip(s => ({ ...s, area: v }))}
-                    className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${ship.area === v ? 'border-forest-900 bg-forest-50 text-forest-900' : 'border-slate-200 text-slate-600'}`}>{l}</button>
-                ))}
-              </div>
-            </div>
-          </section>
+    <div className="container-app py-4 sm:py-6">
+      <div className="mx-auto max-w-[820px]">
+        <h1 className="mb-3 text-xl font-extrabold text-forest-900 sm:text-2xl">{t('co.title')}</h1>
 
-          <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card sm:p-5">
-            <h2 className="mb-3 text-base font-extrabold text-slate-900">{t('co.payment')}</h2>
-            <div className="grid gap-2 sm:grid-cols-3">
-              {([
-                ['cod', t('co.cod'), 'border-emerald-600 bg-emerald-600 text-white', 'border-emerald-200 text-emerald-700'],
-                ['bkash', t('co.bkash'), 'border-[#e2136e] bg-[#e2136e] text-white', 'border-amber-200 text-[#e2136e]'],
-                ['rocket', t('co.rocket'), 'border-[#8c3494] bg-[#8c3494] text-white', 'border-purple-200 text-[#8c3494]']
-              ] as const).map(([v, l, on, off]) => (
-                <button key={v} onClick={() => setPayMethod(v)}
-                  className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-bold transition ${payMethod === v ? on : `border-slate-200 bg-white ${off}`}`}>{l}</button>
-              ))}
-            </div>
+        {/* trust bar — only claims the site actually offers */}
+        <p className="mb-3 flex items-center gap-2 rounded-xl bg-forest-900 px-4 py-2.5 text-[12px] font-bold text-white">
+          <ShieldCheck size={16} className="shrink-0 text-gold-300" />
+          <span className="truncate">{lang === 'bn' ? 'ক্যাশ অন ডেলিভারি • ৭ দিনের রিটার্ন • নিরাপদ পেমেন্ট' : 'Cash on Delivery • 7-Day Return • Safe Payment'}</span>
+        </p>
 
-            {payMethod !== 'cod' ? (
-              <div className="mt-3 space-y-3">
-                {payNum ? (
-                  <div className="rounded-xl bg-sky-50 p-3 text-[12px] leading-relaxed text-sky-800">
-                    <p className="mb-1.5 flex flex-wrap items-baseline gap-1.5">
-                      <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-sky-700">
-                        {payMethod === 'bkash' ? t('co.bkash') : t('co.rocket')} {lang === 'bn' ? 'নম্বর' : 'number'}
-                      </span>
-                      <span className="font-mono text-[15px] font-extrabold tracking-wide text-sky-900">{payNum}</span>
-                    </p>
-                    <p className="flex items-start gap-1.5"><Info size={14} className="mt-0.5 shrink-0" />
-                      {t('co.payInstruction', { n: advance, num: payNum, method: payMethod === 'bkash' ? t('co.bkash') : t('co.rocket') })}
-                    </p>
-                  </div>
-                ) : (
-                  <div className="rounded-xl bg-amber-50 p-3 text-[12px] leading-relaxed text-amber-800">
-                    <p className="flex items-start gap-1.5"><Info size={14} className="mt-0.5 shrink-0" />
-                      {lang === 'bn'
-                        ? 'মোবাইল ব্যাংকিং নম্বর এখনো সেট করা হয়নি। অর্ডার করার পর আপনার ড্যাশবোর্ডে পেমেন্ট নির্দেশনা পাবেন, অথবা ক্যাশ অন ডেলিভারি বেছে নিন।'
-                        : 'Mobile-banking numbers have not been published yet. Choose Cash on Delivery, or place the order and you will receive payment instructions in your dashboard.'}
-                    </p>
-                  </div>
-                )}
-                <div className="grid gap-3 sm:grid-cols-2">
-                  <Field label={t('co.trxId')}><input className="input font-mono" value={trxId} onChange={e => setTrxId(e.target.value)} placeholder="e.g. 8N7A2K9XYZ" /></Field>
-                  <Field label={t('auth.payName') + ' (' + t('c.optional') + ')'}><input className="input" inputMode="tel" value={payNumber} onChange={e => setPayNumber(e.target.value)} /></Field>
-                </div>
-                <p className="text-[11px] text-amber-700">⚠ {lang === 'bn' ? 'পেমেন্ট ম্যানুয়ালি যাচাই করা হয়। কোনো স্বয়ংক্রিয় পেমেন্ট গেটওয়ে সংযুক্ত নেই।' : 'Payments are verified manually. No automated payment gateway is connected.'}</p>
-              </div>
-            ) : (
-              <p className="mt-3 rounded-xl bg-emerald-50 p-3 text-[12px] text-emerald-800">{t('co.codNote')}</p>
+        {/* delivery address */}
+        <section className="rounded-t-2xl border border-slate-100 bg-white p-4 shadow-card sm:p-5">
+          <div className="flex items-start gap-2">
+            <MapPin size={18} className="mt-0.5 shrink-0 text-forest-800" />
+            <div className="min-w-0 flex-1">
+              {addrFilled && !editAddr ? (
+                <>
+                  <p className="text-[14px] font-extrabold text-slate-900">{ship.name}{ship.phone ? `, ${ship.phone}` : ''}</p>
+                  <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">
+                    <span className="mr-1.5 rounded bg-sky-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-sky-700">Home</span>
+                    {ship.address} · {ship.area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে' : 'Inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka')}
+                  </p>
+                </>
+              ) : (
+                <p className="text-[14px] font-extrabold text-slate-900">{t('co.shipping')}</p>
+              )}
+            </div>
+            {addrFilled && (
+              <button onClick={() => setEditAddr(v => !v)} className="shrink-0 text-[12px] font-extrabold uppercase tracking-wide text-sky-700">
+                {editAddr ? (lang === 'bn' ? 'বন্ধ' : 'Close') : 'Edit'}
+              </button>
             )}
+          </div>
 
-            <div className="mt-3">
-              <Field label={t('co.note')}>
-                <textarea className="input" rows={2} value={note} onChange={e => setNote(e.target.value)} />
-              </Field>
-            </div>
-          </section>
-
-          {/* trust line — only claims the site actually offers */}
-          <p className="flex flex-wrap items-center justify-center gap-x-2 gap-y-1 rounded-2xl border border-slate-100 bg-white px-4 py-3 text-center text-[12px] font-bold text-slate-600 shadow-card">
-            <ShieldCheck size={15} className="text-emerald-700" />
-            {lang === 'bn' ? 'নিরাপদ পেমেন্ট • সহজ রিটার্ন • ৭ দিনের রিটার্ন' : 'Safe and Secure Payments • Easy Returns • 7-Day Return'}
-          </p>
-        </div>
-
-        <div className="h-fit rounded-2xl border border-slate-100 bg-white p-4 shadow-card lg:sticky lg:top-36">
-          <h2 className="mb-3 text-base font-extrabold text-slate-900">{t('co.summary')}</h2>
-          <div className="space-y-1.5 border-b border-slate-100 pb-3 text-[12.5px]">
-            {cart.items.map(it => (
-              <div key={it.productId + Object.values(it.variant || {}).join(',')} className="flex items-start justify-between gap-2">
-                <div className="min-w-0">
-                  <span className="line-2 text-slate-600">{lang === 'bn' ? it.name_bn : it.name_en} × {it.qty}</span>
-                  {it.variant && Object.keys(it.variant).length > 0 && (
-                    <span className="mt-0.5 block truncate text-[11.5px] font-semibold text-forest-700">
-                      {Object.entries(it.variant).map(([k, v]) => `${k}: ${v}`).join(' · ')}
-                    </span>
-                  )}
-                </div>
-                <span className="shrink-0 font-semibold">{fmt(it.price * it.qty)}</span>
+          {(editAddr || !addrFilled) && (
+            <div className="mt-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label={t('co.fullName')}><input className="input" value={ship.name} onChange={e => setShip(s => ({ ...s, name: e.target.value }))} /></Field>
+                <Field label={t('co.phone')}><input className="input" inputMode="tel" placeholder="01XXXXXXXXX" value={ship.phone} onChange={e => setShip(s => ({ ...s, phone: e.target.value }))} /></Field>
               </div>
+              <div className="mt-3">
+                <Field label={t('co.address')}>
+                  <textarea className="input" rows={2} value={ship.address} onChange={e => setShip(s => ({ ...s, address: e.target.value }))} placeholder={lang === 'bn' ? 'বাসা, রোড, এলাকা, জেলা' : 'House, road, area, district'} />
+                </Field>
+              </div>
+              <div className="mt-3">
+                <p className="label">{t('co.area')}</p>
+                <div className="grid grid-cols-2 gap-2">
+                  {([['dhaka', t('co.dhaka', { n: site?.settings.delivery_dhaka ?? 80 })], ['outside', t('co.outside', { n: site?.settings.delivery_outside ?? 130 })]] as const).map(([v, l]) => (
+                    <button key={v} onClick={() => setShip(s => ({ ...s, area: v }))}
+                      className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${ship.area === v ? 'border-forest-900 bg-forest-50 text-forest-900' : 'border-slate-200 text-slate-600'}`}>{l}</button>
+                  ))}
+                </div>
+              </div>
+              {addrFilled && (
+                <button onClick={() => setEditAddr(false)} className="mt-3 rounded-xl bg-forest-900 px-4 py-2 text-[12.5px] font-bold text-white">
+                  {lang === 'bn' ? 'ঠিকানা ঠিক আছে' : 'Use this address'}
+                </button>
+              )}
+            </div>
+          )}
+        </section>
+
+        {/* items */}
+        <section className="border-x border-b border-slate-100 bg-white p-4 shadow-card sm:p-5">
+          <p className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-slate-900"><Store size={16} className="text-forest-800" /> RibhLife Store</p>
+          <div className="divide-y divide-slate-50">
+            {cart.items.map(it => {
+              const key = Object.values(it.variant || {}).join(',');
+              return (
+                <div key={it.productId + key} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                  <Link to={`/product/${it.slug}`} className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
+                    <ImageWithFallback src={it.image} alt={lang === 'bn' ? it.name_bn : it.name_en} className="h-full w-full object-cover" />
+                  </Link>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-start justify-between gap-2">
+                      <Link to={`/product/${it.slug}`} className="line-2 text-[13px] font-semibold leading-snug text-slate-800">{lang === 'bn' ? it.name_bn : it.name_en}</Link>
+                      <span className="shrink-0 text-[13.5px] font-extrabold text-slate-900">{fmt(it.price * it.qty)}</span>
+                    </div>
+                    {it.variant && Object.keys(it.variant).length > 0 && (
+                      <p className="mt-0.5 truncate text-[11.5px] text-slate-400">{Object.entries(it.variant).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>
+                    )}
+                    <div className="mt-1.5 flex items-center justify-end">
+                      <div className="flex items-center rounded-lg bg-slate-50">
+                        <button onClick={() => cart.setQty(it.productId, key, it.qty - 1)} className="px-2.5 py-1.5 text-slate-500" aria-label="Decrease"><Minus size={12} /></button>
+                        <span className="w-7 text-center text-[12.5px] font-bold">{it.qty}</span>
+                        <button onClick={() => cart.setQty(it.productId, key, it.qty + 1)} className="px-2.5 py-1.5 text-slate-500" aria-label="Increase"><Plus size={12} /></button>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+          <div className="mt-3 flex items-center justify-between border-t border-slate-100 pt-3 text-[13px]">
+            <span className="flex items-center gap-1.5 font-semibold text-slate-700"><Truck size={15} className="text-forest-800" />
+              {ship.area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে ডেলিভারি' : 'Delivery inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে ডেলিভারি' : 'Delivery outside Dhaka')}
+            </span>
+            <span className="flex items-center gap-1 font-extrabold text-slate-900">{fmt(delivery)} <ChevronRight size={14} className="text-slate-300" /></span>
+          </div>
+        </section>
+
+        {/* payment methods */}
+        <section className="border-x border-b border-slate-100 bg-white p-4 shadow-card sm:p-5">
+          <h2 className="mb-1 text-[15px] font-extrabold text-slate-900">{lang === 'bn' ? 'পেমেন্ট পদ্ধতি' : 'Payment Methods'}</h2>
+          <div className="divide-y divide-slate-50">
+            {payRows.map(r => (
+              <button key={r.v} onClick={() => setPayMethod(r.v)} className="flex w-full items-center gap-3 py-3 text-left">
+                {r.badge}
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[13.5px] font-bold text-slate-900">{r.label}</span>
+                  <span className="block text-[11.5px] text-slate-400">{r.sub}</span>
+                </span>
+                <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${payMethod === r.v ? 'border-forest-800 bg-forest-800' : 'border-slate-300 bg-white'}`}>
+                  {payMethod === r.v && <span className="h-2 w-2 rounded-full bg-white" />}
+                </span>
+              </button>
             ))}
           </div>
+
+          {payMethod !== 'cod' ? (
+            <div className="mt-2 space-y-3">
+              {payNum ? (
+                <div className="rounded-xl bg-sky-50 p-3 text-[12px] leading-relaxed text-sky-800">
+                  <p className="mb-1.5 flex flex-wrap items-baseline gap-1.5">
+                    <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-sky-700">
+                      {payMethod === 'bkash' ? t('co.bkash') : t('co.rocket')} {lang === 'bn' ? 'নম্বর' : 'number'}
+                    </span>
+                    <span className="font-mono text-[15px] font-extrabold tracking-wide text-sky-900">{payNum}</span>
+                  </p>
+                  <p className="flex items-start gap-1.5"><Info size={14} className="mt-0.5 shrink-0" />
+                    {t('co.payInstruction', { n: advance, num: payNum, method: payMethod === 'bkash' ? t('co.bkash') : t('co.rocket') })}
+                  </p>
+                </div>
+              ) : (
+                <div className="rounded-xl bg-amber-50 p-3 text-[12px] leading-relaxed text-amber-800">
+                  <p className="flex items-start gap-1.5"><Info size={14} className="mt-0.5 shrink-0" />
+                    {lang === 'bn'
+                      ? 'মোবাইল ব্যাংকিং নম্বর এখনো সেট করা হয়নি। অর্ডার করার পর আপনার ড্যাশবোর্ডে পেমেন্ট নির্দেশনা পাবেন, অথবা ক্যাশ অন ডেলিভারি বেছে নিন।'
+                      : 'Mobile-banking numbers have not been published yet. Choose Cash on Delivery, or place the order and you will receive payment instructions in your dashboard.'}
+                  </p>
+                </div>
+              )}
+              <div className="grid gap-3 sm:grid-cols-2">
+                <Field label={t('co.trxId')}><input className="input font-mono" value={trxId} onChange={e => setTrxId(e.target.value)} placeholder="e.g. 8N7A2K9XYZ" /></Field>
+                <Field label={t('auth.payName') + ' (' + t('c.optional') + ')'}><input className="input" inputMode="tel" value={payNumber} onChange={e => setPayNumber(e.target.value)} /></Field>
+              </div>
+              <p className="text-[11px] text-amber-700">⚠ {lang === 'bn' ? 'পেমেন্ট ম্যানুয়ালি যাচাই করা হয়। কোনো স্বয়ংক্রিয় পেমেন্ট গেটওয়ে সংযুক্ত নেই।' : 'Payments are verified manually. No automated payment gateway is connected.'}</p>
+            </div>
+          ) : (
+            <p className="mt-2 rounded-xl bg-emerald-50 p-3 text-[12px] text-emerald-800">{t('co.codNote')}</p>
+          )}
+
           <div className="mt-3">
+            <Field label={t('co.note')}>
+              <textarea className="input" rows={2} value={note} onChange={e => setNote(e.target.value)} />
+            </Field>
+          </div>
+        </section>
+
+        {/* order summary */}
+        <section className="rounded-b-2xl border-x border-b border-slate-100 bg-white p-4 shadow-card sm:p-5">
+          <h2 className="mb-3 text-[15px] font-extrabold text-slate-900">{t('co.summary')}</h2>
+          <div>
             <p className="label">{t('cart.voucher')}</p>
             <div className="flex gap-2">
               <input className="input py-1.5 text-[12.5px] uppercase" value={voucher} onChange={e => { setVoucher(e.target.value); setVoucherErr(''); }} placeholder={lang === 'bn' ? 'ভাউচার কোড লিখুন' : 'Enter voucher code'} />
@@ -237,15 +306,15 @@ export default function Checkout() {
             {voucherApplied && <p className="mt-1 text-[11px] font-semibold text-emerald-600">{t('cart.voucherApplied', { c: voucherApplied.code })} (−{fmt(voucherApplied.discount)})</p>}
           </div>
           <dl className="mt-3 space-y-1.5 text-[13px]">
-            <div className="flex justify-between"><dt className="text-slate-500">{t('c.subtotal')}</dt><dd className="font-semibold">{fmt(cart.subtotal)}</dd></div>
+            <div className="flex justify-between"><dt className="text-slate-500">{lang === 'bn' ? 'পণ্যের দাম' : 'Merchandise Subtotal'}</dt><dd className="font-semibold">{fmt(cart.subtotal)}</dd></div>
             {discount > 0 && <div className="flex justify-between text-emerald-600"><dt>{t('c.discount')}</dt><dd className="font-semibold">−{fmt(discount)}</dd></div>}
-            <div className="flex justify-between"><dt className="text-slate-500">{t('c.delivery')}</dt><dd className="font-semibold">{fmt(delivery)}</dd></div>
-            <div className="flex justify-between border-t border-slate-100 pt-2 text-base"><dt className="font-extrabold">{t('c.total')}</dt><dd className="font-extrabold text-forest-900">{fmt(total)}</dd></div>
-            {cart.items.reduce((a, i) => a + i.cashback * i.qty, 0) > 0 && (
+            <div className="flex justify-between"><dt className="text-slate-500">{lang === 'bn' ? 'ডেলিভারি চার্জ' : 'Shipping Fee Total'}</dt><dd className="font-semibold">{fmt(delivery)}</dd></div>
+            {discount > 0 && <div className="flex justify-between text-[12px] font-bold text-emerald-600"><dt>{lang === 'bn' ? 'মোট সাশ্রয়' : 'Total Saving'}</dt><dd>{fmt(discount)}</dd></div>}
+            {cashbackTotal > 0 && (
               <div className="mt-1 rounded-lg bg-emerald-50 px-2.5 py-2">
                 <div className="flex justify-between text-[12px] font-bold text-emerald-700">
                   <dt>💰 {lang === 'bn' ? 'ক্যাশব্যাক পাবেন' : 'Cashback you will earn'}</dt>
-                  <dd>{fmt(cart.items.reduce((a, i) => a + i.cashback * i.qty, 0))}</dd>
+                  <dd>{fmt(cashbackTotal)}</dd>
                 </div>
                 <p className="mt-0.5 text-[10.5px] leading-snug text-emerald-600">
                   {lang === 'bn'
@@ -256,13 +325,7 @@ export default function Checkout() {
             )}
             {payMethod !== 'cod' && <div className="flex justify-between text-[11.5px] text-amber-700"><dt>{t('co.advance')}</dt><dd className="font-bold">{fmt(advance)}</dd></div>}
           </dl>
-          {err && <p className="mt-2 rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
-          <button onClick={placeOrder} disabled={busy}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-forest-900 py-3 text-sm font-bold text-white transition hover:bg-forest-800 disabled:opacity-60">
-            <ShieldCheck size={16} /> {busy ? t('c.loading') : t('co.placeOrder')}
-          </button>
 
-          {/* help line — owner's real support number, never a placeholder */}
           {(() => {
             const c: any = site?.settings?.contact || {};
             const num = supportDisplay(c);
@@ -276,6 +339,17 @@ export default function Checkout() {
               </p>
             );
           })()}
+        </section>
+
+        {err && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
+
+        {/* sticky place-order bar, reference style */}
+        <div className="sticky bottom-[68px] z-30 mt-3 lg:bottom-4">
+          <button onClick={placeOrder} disabled={busy}
+            className="flex w-full items-center justify-between rounded-xl bg-forest-900 px-5 py-3.5 text-[15px] font-extrabold text-white shadow-lg transition hover:bg-forest-800 disabled:opacity-60">
+            <span className="flex items-center gap-2"><ShieldCheck size={17} className="text-gold-300" /> {busy ? t('c.loading') : t('co.placeOrder')}</span>
+            <span>{fmt(total)}</span>
+          </button>
         </div>
       </div>
     </div>

@@ -113,8 +113,7 @@ const CARD_LIKE = '.card, .rounded-2xl, .rounded-3xl, [class*="rounded-[1"], [cl
 export function AutoReveal() {
   useEffect(() => {
     if (
-      typeof IntersectionObserver === 'undefined' ||
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+      typeof IntersectionObserver === 'undefined'
     ) {
       return;
     }

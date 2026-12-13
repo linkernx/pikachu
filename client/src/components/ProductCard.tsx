@@ -60,11 +60,11 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
 
   return (
     <motion.div
-      initial={{ opacity: 0 }}
-      whileInView={{ opacity: 1 }}
+      initial={{ opacity: 0, y: 16 }}
+      whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-4% 0px -4% 0px' }}
       
-      transition={{ duration: 0.35, ease: APPLE_EASE }}
+      transition={{ duration: 0.55, ease: APPLE_EASE }}
       className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
       <div className="dz-shine group/img relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
         <Link to={`/product/${p.slug}`} className="block h-full w-full" aria-label={pick(p, 'name')}>

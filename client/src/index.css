@@ -686,3 +686,15 @@ main li,footer li,main tbody tr{animation:none!important}
 /* Cards must not lift/shrink over neighbours on touch scroll */
 .dz-card:active,.aff-card:active,.card:active{transform:none}
 @media(hover:hover){.dz-card:hover,.card:hover,.aff-card:hover{transform:none}}
+
+
+/* Mobile-visible stable motion (Huzaif 2026-12-13): animation must show
+   on phone too and not switch off with reduced-motion; gentle 14px
+   rise + fade only — no scale/blur/stagger shake while scrolling. */
+.saas-reveal,.reveal{opacity:0;transform:translate3d(0,14px,0)!important;filter:none!important;transition:opacity .55s var(--saas-ease),transform .55s var(--saas-ease)!important;will-change:opacity,transform}
+.saas-reveal.is-visible,.reveal.is-visible{opacity:1;transform:none!important;filter:none!important;will-change:auto}
+@media(prefers-reduced-motion:reduce){
+ .saas-reveal,.reveal{opacity:0;transform:translate3d(0,14px,0)!important;filter:none!important;transition:opacity .55s var(--saas-ease),transform .55s var(--saas-ease)!important}
+ .saas-reveal.is-visible,.reveal.is-visible{opacity:1;transform:none!important}
+ .page-in,.hero-reveal,.rise-in,.rise-in-late,.anim-in,.dz-drawer,.dz-drop,.chip,.dz-badge,.dz-toast,.dz-heart,.feat-rot{animation-duration:.45s}
+}

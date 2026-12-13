@@ -86,7 +86,7 @@ export default function App() {
   const isAdmin = pathname.startsWith('/admin');
   const isAuth = pathname === '/login' || pathname === '/register' || pathname === '/signup';
   return (
-    <MotionConfig reducedMotion="user">
+    <MotionConfig reducedMotion="never">
     <ConfirmProvider>
     <div className="flex min-h-screen flex-col">
       <ScrollTop />
@@ -97,9 +97,9 @@ export default function App() {
       {/* Page change: clearly visible Apple rise (Huzaif: animation
           dekha jay na) — 40px + scale + fade, Framer Motion. */}
       <motion.main key={pathname} className="flex-1"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ duration: 0.3, ease: APPLE_EASE }}>
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.45, ease: APPLE_EASE }}>
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/store" element={<Shop mode="direct" />} />

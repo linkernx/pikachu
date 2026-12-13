@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import { Package } from 'lucide-react';
 import { api, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
@@ -9,10 +9,19 @@ import CashbackTracker from '../../components/CashbackTracker';
 export default function Orders() {
   const { t, lang, fmt } = useLang();
   const [orders, setOrders] = useState<any[] | null>(null);
-  const [filter, setFilter] = useState('all');
+  const [params] = useSearchParams();
+  const [filter, setFilter] = useState(params.get('filter') || 'all');
 
   useEffect(() => { api.get('/api/orders').then(setOrders).catch(() => setOrders([])); }, []);
-  const list = (orders || []).filter(o => filter === 'all' ? true : filter === 'active' ? ['pending_payment', 'payment_verification', 'confirmed', 'processing', 'shipped'].includes(o.status) : o.status === filter);
+  /* Status groups match the account-panel tiles (To Pay / To Ship / …). */
+  const GROUPS: Record<string, string[]> = {
+    active: ['pending_payment', 'payment_verification', 'confirmed', 'processing', 'shipped'],
+    to_pay: ['pending_payment', 'payment_verification'],
+    to_ship: ['confirmed', 'processing'],
+    to_receive: ['shipped'],
+    returns: ['returned', 'cancelled']
+  };
+  const list = (orders || []).filter(o => filter === 'all' ? true : GROUPS[filter] ? GROUPS[filter].includes(o.status) : o.status === filter);
 
   return (
     <div className="space-y-4">

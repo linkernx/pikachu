@@ -3,12 +3,14 @@ import { Link, useNavigate } from 'react-router-dom';
 import QRCode from 'qrcode';
 import {
   ArrowRight, BadgeCheck, Bell, BookOpen, ChartNoAxesColumnIncreasing, ChevronLeft, ChevronRight,
-  CircleHelp, Copy, FileClock, LayoutDashboard, Link2, MailWarning, Pencil, Settings,
-  ShieldCheck, ShoppingBag, Sparkles, TrendingUp, UserRound, Users, Wallet
+  CircleHelp, Copy, CreditCard, FileClock, Heart, LayoutDashboard, Link2, MailWarning, PackageCheck,
+  Pencil, RotateCcw, Settings, ShieldCheck, ShoppingBag, Sparkles, Star, TicketPercent, TrendingUp,
+  Truck, UserRound, Users, Wallet
 } from 'lucide-react';
 import { api, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
-import { useAuth, useToast } from '../../lib/store';
+import { getRecent, useAuth, useToast, useWishlist } from '../../lib/store';
+import { StatusChip } from '../../components/ui';
 
 /* Premium green + gold hero shared by admin view. */
 function Hero({ badge, title, sub, children }: any) {
@@ -45,13 +47,16 @@ function Row({ to, icon: Icon, title, sub, right }: any) {
 }
 
 export default function Overview() {
-  const { t, lang, fmt } = useLang();
+  const { t, lang, fmt, pick } = useLang();
   const { user, logout } = useAuth();
+  const wish = useWishlist();
   const { push } = useToast();
   const navigate = useNavigate();
   const [orders, setOrders] = useState<any[] | null>(null);
   const [referral, setReferral] = useState<any | null>(null);
   const [qr, setQr] = useState('');
+  const [voucherCount, setVoucherCount] = useState<number | null>(null);
+  const [recent, setRecent] = useState<any[]>([]);
 
   const bn = lang === 'bn';
   const referralLink = user ? `${window.location.origin}/register?ref=${user.referral_code}` : '';
@@ -60,6 +65,16 @@ export default function Overview() {
     if (user?.role === 'admin') { setOrders([]); return; }
     api.get('/api/orders').then(setOrders).catch(() => setOrders([]));
     api.get('/api/referral').then(setReferral).catch(() => setReferral(null));
+    /* Real voucher count from the same source as the Vouchers page. */
+    api.get<any>('/api/home')
+      .then(d => setVoucherCount((d.sections?.find((x: any) => x.kind === 'vouchers')?.items || []).length))
+      .catch(() => setVoucherCount(null));
+    /* Recently viewed: real products this device actually opened. */
+    const slugs = getRecent().slice(0, 8);
+    if (slugs.length) {
+      Promise.all(slugs.map(s => api.get(`/api/products/${s}`).catch(() => null)))
+        .then(items => setRecent(items.filter(Boolean)));
+    }
   }, [user?.role]);
 
   /* Real QR of the customer's own referral link — scan to refer. */
@@ -175,6 +190,117 @@ export default function Overview() {
             <s.icon size={20} className="text-[#0a5a3c]" />
             <p className="mt-2 truncate text-[15px] font-extrabold tracking-tight text-slate-900">{s.value}</p>
             <p className="mt-0.5 text-[10.5px] leading-snug text-slate-400">{s.label}</p>
+          </Link>
+        ))}
+      </div>
+
+      {/* ---- Wishlist / Vouchers counts (real) ---- */}
+      <div className="mt-3.5 grid grid-cols-2 gap-2.5">
+        <Link to="/wishlist" className="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 ring-1 ring-slate-200/80 transition hover:ring-emerald-200">
+          <Heart size={19} className="shrink-0 text-[#0a5a3c]" />
+          <span className="text-[12.5px] font-bold text-slate-800">
+            {wish.ids.length} {bn ? 'উইশলিস্ট' : 'Wishlist'}
+          </span>
+          <ChevronRight size={16} className="ml-auto shrink-0 text-slate-300" />
+        </Link>
+        <Link to="/vouchers" className="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 ring-1 ring-slate-200/80 transition hover:ring-emerald-200">
+          <TicketPercent size={19} className="shrink-0 text-[#0a5a3c]" />
+          <span className="text-[12.5px] font-bold text-slate-800">
+            {voucherCount == null ? '—' : voucherCount} {bn ? 'ভাউচার' : 'Vouchers'}
+          </span>
+          <ChevronRight size={16} className="ml-auto shrink-0 text-slate-300" />
+        </Link>
+      </div>
+
+      {/* ---- My Orders by status (real counts, Daraz-style tiles) ---- */}
+      <div className="mb-2 mt-6 flex items-center justify-between">
+        <h2 className="text-[15px] font-extrabold text-slate-900">{bn ? 'আমার অর্ডার' : 'My Orders'}</h2>
+        <Link to="/dashboard/orders" className="flex items-center gap-0.5 text-[12px] font-bold text-[#0a5a3c]">
+          {bn ? 'সব অর্ডার' : 'View All Orders'} <ChevronRight size={14} />
+        </Link>
+      </div>
+      <div className="rounded-[14px] bg-white px-2 py-3.5 ring-1 ring-slate-200/80">
+        <div className="grid grid-cols-5">
+          {[
+            { icon: Wallet, label: bn ? 'পেমেন্ট বাকি' : 'To Pay', filter: 'to_pay', statuses: ['pending_payment', 'payment_verification'] },
+            { icon: ShoppingBag, label: bn ? 'পাঠানো হবে' : 'To Ship', filter: 'to_ship', statuses: ['confirmed', 'processing'] },
+            { icon: Truck, label: bn ? 'পাবেন' : 'To Receive', filter: 'to_receive', statuses: ['shipped'] },
+            { icon: PackageCheck, label: bn ? 'ডেলিভার্ড' : 'Delivered', filter: 'delivered', statuses: ['delivered'] },
+            { icon: RotateCcw, label: bn ? 'রিটার্ন ও বাতিল' : 'Returns & Cancellations', filter: 'returns', statuses: ['returned', 'cancelled'] }
+          ].map(s => {
+            const n = orders == null ? 0 : orders.filter(o => s.statuses.includes(o.status)).length;
+            return (
+              <Link key={s.filter} to={`/dashboard/orders?filter=${s.filter}`} className="flex flex-col items-center gap-1.5 px-1 text-center">
+                <span className="relative grid h-11 w-11 place-items-center rounded-2xl bg-emerald-50 text-[#0a5a3c]">
+                  <s.icon size={21} />
+                  {n > 0 && (
+                    <span className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#c9a24b] px-1 text-[10px] font-extrabold text-[#04281c] ring-2 ring-white">{n}</span>
+                  )}
+                </span>
+                <span className="text-[10.5px] font-semibold leading-tight text-slate-600">{s.label}</span>
+              </Link>
+            );
+          })}
+        </div>
+        {orders && orders.length > 0 && (
+          <Link to={`/dashboard/orders/${orders[0].code}`} className="mt-3.5 flex items-center gap-2.5 rounded-[10px] bg-slate-50 px-3 py-2.5 transition hover:bg-emerald-50/60">
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12.5px] font-bold text-slate-800">
+                {bn ? 'সর্বশেষ অর্ডার' : 'Latest order'} {orders[0].code}
+              </span>
+              <span className="block text-[11px] text-slate-400">{fmtDate(orders[0].created_at, lang)} · {fmt(orders[0].total)}</span>
+            </span>
+            <StatusChip status={orders[0].status} />
+            <ChevronRight size={16} className="shrink-0 text-slate-300" />
+          </Link>
+        )}
+      </div>
+
+      {/* ---- Recently Viewed (real products opened on this device) ---- */}
+      {recent.length > 0 && (
+        <>
+          <div className="mb-2 mt-6 flex items-center justify-between">
+            <h2 className="text-[15px] font-extrabold text-slate-900">{bn ? 'সম্প্রতি দেখা' : 'Recently Viewed'}</h2>
+            <Link to="/store" className="flex items-center gap-0.5 text-[12px] font-bold text-[#0a5a3c]">
+              {bn ? 'আরও দেখুন' : 'View More'} <ChevronRight size={14} />
+            </Link>
+          </div>
+          <div className="-mx-1 flex gap-2.5 overflow-x-auto px-1 pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {recent.map((p: any) => {
+              const pct = p.price > 0 && p.cashback ? Math.round((p.cashback / p.price) * 100) : 0;
+              return (
+                <Link key={p.id} to={`/product/${p.slug}`} className="w-[118px] shrink-0 overflow-hidden rounded-[14px] bg-white ring-1 ring-slate-200/80 transition hover:ring-emerald-200">
+                  <span className="relative block aspect-square bg-slate-50">
+                    {p.images?.[0] && <img src={p.images[0]} alt={pick(p, 'name')} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
+                    {pct > 0 && (
+                      <span className="absolute left-1.5 top-1.5 rounded-md bg-[#0a5a3c] px-1.5 py-0.5 text-[9.5px] font-extrabold text-white">{pct}% {bn ? 'ক্যাশব্যাক' : 'Cashback'}</span>
+                    )}
+                  </span>
+                  <span className="block p-2.5">
+                    <span className="line-clamp-2 min-h-[28px] text-[11px] font-semibold leading-snug text-slate-700">{pick(p, 'name')}</span>
+                    <span className="mt-1 block text-[12.5px] font-extrabold text-[#0a5a3c]">
+                      {p.price > 0 ? fmt(p.price) : (bn ? 'দাম পার্টনার সাইটে' : 'Price at partner')}
+                      {p.old_price > p.price && <span className="ml-1 text-[10px] font-semibold text-slate-400 line-through">{fmt(p.old_price)}</span>}
+                    </span>
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </>
+      )}
+
+      {/* ---- Quick shortcuts: Help / Reviews / Payment / Vouchers ---- */}
+      <div className="mt-6 grid grid-cols-4 gap-2.5">
+        {[
+          { icon: CircleHelp, label: bn ? 'হেল্প সেন্টার' : 'Help Center', to: '/help' },
+          { icon: Star, label: bn ? 'আমার রিভিউ' : 'My Reviews', to: '/dashboard/orders?filter=delivered' },
+          { icon: CreditCard, label: bn ? 'পেমেন্ট অপশন' : 'Payment Options', to: '/dashboard/wallet' },
+          { icon: TicketPercent, label: bn ? 'ভাউচার' : 'Vouchers', to: '/vouchers' }
+        ].map(s => (
+          <Link key={s.label} to={s.to} className="flex flex-col items-center gap-1.5 rounded-[14px] bg-white px-1 py-3.5 text-center ring-1 ring-slate-200/80 transition hover:ring-emerald-200">
+            <span className="grid h-10 w-10 place-items-center rounded-2xl bg-emerald-50 text-[#0a5a3c]"><s.icon size={19} /></span>
+            <span className="text-[10.5px] font-semibold leading-tight text-slate-600">{s.label}</span>
           </Link>
         ))}
       </div>

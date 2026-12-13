@@ -70,6 +70,20 @@ export default function Checkout() {
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ code: string; status: string } | null>(null);
+  // All gallery photos per checkout product, so the customer can see
+  // exactly what they are ordering (Huzaif: checkout sob chobi gallery).
+  const [galleries, setGalleries] = useState<Record<string, string[]>>({});
+  const [picked, setPicked] = useState<Record<string, string>>({});
+  useEffect(() => {
+    const slugs = [...new Set(cart.items.map(i => i.slug).filter(Boolean))];
+    slugs.forEach(slug => {
+      api.get<any>(`/api/products/${slug}`).then(r => {
+        const imgs = [...new Set([...(r.images || []), r.image].filter(Boolean))];
+        if (imgs.length) setGalleries(g => ({ ...g, [slug]: imgs }));
+      }).catch(() => {});
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart.items.map(i => i.slug).join(',')]);
 
   const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 0) : (site?.settings.delivery_outside ?? 0);
   const discount = voucherApplied?.discount || 0;
@@ -258,9 +272,23 @@ export default function Checkout() {
               const key = Object.values(it.variant || {}).join(',');
               return (
                 <div key={it.productId + key} className="flex gap-3 py-3 first:pt-0 last:pb-0">
-                  <Link to={`/product/${it.slug}`} className="h-[72px] w-[72px] shrink-0 overflow-hidden rounded-lg bg-slate-50">
-                    <ImageWithFallback src={it.image} alt={lang === 'bn' ? it.name_bn : it.name_en} className="h-full w-full object-cover" />
-                  </Link>
+                  <div className="w-[92px] shrink-0">
+                    <Link to={`/product/${it.slug}`} className="block h-[92px] w-[92px] overflow-hidden rounded-lg bg-slate-50">
+                      <ImageWithFallback src={picked[it.slug] || it.image} alt={lang === 'bn' ? it.name_bn : it.name_en} className="h-full w-full object-cover" />
+                    </Link>
+                    {(galleries[it.slug]?.length || 0) > 1 && (
+                      <div className="mt-1.5 flex gap-1 overflow-x-auto pb-0.5" aria-label={lang === 'bn' ? 'সব ছবি' : 'All photos'}>
+                        {galleries[it.slug].map((src, gi) => (
+                          <button key={src + gi} type="button" onClick={() => setPicked(pk => ({ ...pk, [it.slug]: src }))}
+                            className={`h-9 w-9 shrink-0 overflow-hidden rounded-md border-2 ${(picked[it.slug] || it.image) === src ? 'border-[#07402c]' : 'border-transparent'}`}
+                            aria-label={`${gi + 1}/${galleries[it.slug].length}`}>
+                            <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
+                          </button>
+                        ))}
+                      </div>
+                    )}
+                    {(galleries[it.slug]?.length || 0) > 1 && <p className="mt-0.5 text-[10px] font-semibold text-slate-400">{lang === 'bn' ? `সব ছবি (${galleries[it.slug].length})` : `All photos (${galleries[it.slug].length})`}</p>}
+                  </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
                       <Link to={`/product/${it.slug}`} className="line-2 text-[13px] font-semibold leading-snug text-slate-800">{lang === 'bn' ? it.name_bn : it.name_en}</Link>

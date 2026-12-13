@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  ArrowRight, Check, Copy, Gift, HandCoins, Handshake, Percent, Plus, Share2, ShoppingBag, ShoppingCart, Coins,
+  ArrowRight, Banknote, Check, Copy, Gift, Handshake, Percent, Plus, RotateCcw, Share2, ShieldCheck, ShoppingBag, ShoppingCart, Coins,
   Star, Store, TrendingUp, Wallet
 } from 'lucide-react';
 import { useLang } from '../i18n';
@@ -452,15 +452,23 @@ export function EmailUpdate() {
 export function MaroonTrust() {
   const { lang } = useLang();
   const bn = lang === 'bn';
-  const items = bn
-    ? ['ক্যাশ অন ডেলিভারি', 'সহজ রিটার্ন', 'নিরাপদ পেমেন্ট', 'ক্যাশব্যাক % ওয়ালেটে']
-    : ['Cash on Delivery', 'Easy Returns', 'Safe Payment', 'Cashback % in Wallet'];
+  /* Distinct colourful icon per item (Huzaif 2026-12-13: "trust row
+     icon sob ek, alada rongin icon koro") — was one HandCoins for all. */
+  const items = [
+    { icon: Banknote, chip: 'from-[#0a7a4d] to-[#07402c]', label: bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery' },
+    { icon: RotateCcw, chip: 'from-rose-400 to-pink-600', label: bn ? 'সহজ রিটার্ন' : 'Easy Returns' },
+    { icon: ShieldCheck, chip: 'from-sky-400 to-blue-600', label: bn ? 'নিরাপদ পেমেন্ট' : 'Safe Payment' },
+    { icon: Wallet, chip: 'from-[#e0b95c] to-[#c9a24b]', label: bn ? 'ক্যাশব্যাক % ওয়ালেটে' : 'Cashback % in Wallet' },
+  ];
   return (
     <section className="container-app mt-7">
       <div className="grid grid-cols-2 gap-2.5 rounded-2xl border border-slate-100 bg-white p-4 sm:grid-cols-4">
-        {items.map(label => (
-          <span key={label} className="flex items-center gap-2 text-[12px] font-bold text-slate-700">
-            <HandCoins size={17} className="shrink-0 text-[#a9822e]" /> {label}
+        {items.map(it => (
+          <span key={it.label} className="flex items-center gap-2 text-[12px] font-bold text-slate-700">
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-gradient-to-br text-white shadow-md ${it.chip}`}>
+              <it.icon size={16} />
+            </span>
+            {it.label}
           </span>
         ))}
       </div>

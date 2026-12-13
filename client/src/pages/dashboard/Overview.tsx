@@ -183,6 +183,12 @@ export default function Overview() {
       <h2 className="mb-2 mt-6 text-[15px] font-extrabold text-slate-900">{bn ? 'আমার আয় ও রেফারেল' : 'My Earnings & Referrals'}</h2>
       <div className="divide-y divide-slate-100 overflow-hidden rounded-[14px] bg-white ring-1 ring-slate-200/80">
         <Row
+          to="/dashboard/wallet"
+          icon={Wallet}
+          title={bn ? 'ক্যাশব্যাক ওয়ালেট' : 'Cashback Wallet'}
+          sub={`${bn ? 'ব্যালান্স' : 'Balance'} ${fmt(user?.wallet?.available ?? 0, 2)} · ${bn ? 'পেন্ডিং' : 'Pending'} ${fmt(user?.wallet?.pending ?? 0, 2)}`}
+        />
+        <Row
           icon={Link2}
           title={bn ? 'রেফারেল কোড ও লিংক' : 'Referral Code & Link'}
           sub={`${user?.referral_code || ''} · ${referralLink.replace(/^https?:\/\//, '')}`}

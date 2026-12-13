@@ -1,13 +1,13 @@
 import React from 'react';
 import { NavLink } from 'react-router-dom';
-import { Handshake, Home, Share2, Store, Wallet } from 'lucide-react';
+import { CircleUserRound, Handshake, Home, Share2, Store } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth } from '../lib/store';
 
 /* Mobile bottom navigation — reference style (2026-12-13):
    flat white bar, top border, green active tab with top line.
-   Home | Store | Partners | Refer | Wallet. Cart/wishlist/account
-   stay in the header. */
+   Home | Store | Partners | Refer | Account. Wallet lives inside
+   the account panel (Huzaif, 2026-12-13). */
 export default function BottomNav() {
   const { lang } = useLang();
   const bn = lang === 'bn';
@@ -18,7 +18,7 @@ export default function BottomNav() {
     { to: '/store', label: bn ? 'স্টোর' : 'Store', icon: Store },
     { to: '/partner-deals', label: bn ? 'পার্টনার' : 'Partners', icon: Handshake },
     { to: '/referral', label: bn ? 'রেফার' : 'Refer', icon: Share2 },
-    { to: user ? '/dashboard/wallet' : '/login', label: bn ? 'ওয়ালেট' : 'Wallet', icon: Wallet },
+    { to: user ? '/dashboard' : '/login', label: bn ? 'অ্যাকাউন্ট' : 'Account', icon: CircleUserRound },
   ];
 
   return (

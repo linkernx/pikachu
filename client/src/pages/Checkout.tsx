@@ -71,7 +71,7 @@ export default function Checkout() {
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<{ code: string; status: string } | null>(null);
 
-  const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 80) : (site?.settings.delivery_outside ?? 130);
+  const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 0) : (site?.settings.delivery_outside ?? 0);
   const discount = voucherApplied?.discount || 0;
   const total = Math.max(0, cart.subtotal - discount) + delivery;
   const advance = payMethod === 'cod' ? 0 : delivery;
@@ -152,7 +152,7 @@ export default function Checkout() {
     { v: 'cod' as const, label: t('co.cod'), sub: lang === 'bn' ? 'পণ্য হাতে পেয়ে টাকা দিন' : 'Pay when you receive', badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-emerald-600"><Banknote size={20} /></span> },
     { v: 'bkash' as const, label: t('co.bkash'), sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e2136e] text-[10px] font-extrabold text-white">bKash</span> },
     { v: 'rocket' as const, label: t('co.rocket'), sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#8c3494] text-[9px] font-extrabold text-white">Rocket</span> },
-  ];
+  ].filter(r => delivery > 0 || r.v === 'cod');
 
   return (
     <div className="container-app py-4 sm:py-6">
@@ -231,7 +231,7 @@ export default function Checkout() {
               <div className="mt-4">
                 <p className="label">{t('co.area')}</p>
                 <div className="grid grid-cols-2 gap-2">
-                  {([['dhaka', t('co.dhaka', { n: site?.settings.delivery_dhaka ?? 80 })], ['outside', t('co.outside', { n: site?.settings.delivery_outside ?? 130 })]] as const).map(([v, l]) => (
+                  {([['dhaka', lang === 'bn' ? 'ঢাকার ভিতরে (ফ্রি)' : 'Inside Dhaka (Free)'], ['outside', lang === 'bn' ? 'ঢাকার বাইরে (ফ্রি)' : 'Outside Dhaka (Free)']] as const).map(([v, l]) => (
                     <button key={v} onClick={() => setShip(s => ({ ...s, area: v }))}
                       className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${ship.area === v ? 'border-forest-900 bg-forest-50 text-forest-900' : 'border-slate-200 text-slate-600'}`}>{l}</button>
                   ))}
@@ -242,7 +242,7 @@ export default function Checkout() {
           )}
           {addrFilled && !editAddr && (
             <div className="mt-3 grid grid-cols-2 gap-2">
-              {([['dhaka', t('co.dhaka', { n: site?.settings.delivery_dhaka ?? 80 })], ['outside', t('co.outside', { n: site?.settings.delivery_outside ?? 130 })]] as const).map(([v, l]) => (
+              {([['dhaka', lang === 'bn' ? 'ঢাকার ভিতরে (ফ্রি)' : 'Inside Dhaka (Free)'], ['outside', lang === 'bn' ? 'ঢাকার বাইরে (ফ্রি)' : 'Outside Dhaka (Free)']] as const).map(([v, l]) => (
                 <button key={v} onClick={() => setShip(s => ({ ...s, area: v }))}
                   className={`rounded-xl border px-3 py-2 text-[12px] font-semibold transition ${ship.area === v ? 'border-forest-900 bg-forest-50 text-forest-900' : 'border-slate-200 text-slate-600'}`}>{l}</button>
               ))}
@@ -285,7 +285,7 @@ export default function Checkout() {
             <span className="flex items-center gap-1.5 font-semibold text-slate-700"><Truck size={15} className="text-forest-800" />
               {ship.area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে ডেলিভারি' : 'Delivery inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে ডেলিভারি' : 'Delivery outside Dhaka')}
             </span>
-            <span className="flex items-center gap-1 font-extrabold text-slate-900">{fmt(delivery)} <ChevronRight size={14} className="text-slate-300" /></span>
+            <span className="flex items-center gap-1 font-extrabold text-emerald-700">{delivery === 0 ? (lang === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery') : fmt(delivery)} <ChevronRight size={14} className="text-slate-300" /></span>
           </div>
         </section>
 
@@ -362,7 +362,7 @@ export default function Checkout() {
           <dl className="mt-3 space-y-1.5 text-[13px]">
             <div className="flex justify-between"><dt className="text-slate-500">{lang === 'bn' ? 'পণ্যের দাম' : 'Merchandise Subtotal'}</dt><dd className="font-semibold">{fmt(cart.subtotal)}</dd></div>
             {discount > 0 && <div className="flex justify-between text-emerald-600"><dt>{t('c.discount')}</dt><dd className="font-semibold">−{fmt(discount)}</dd></div>}
-            <div className="flex justify-between"><dt className="text-slate-500">{lang === 'bn' ? 'ডেলিভারি চার্জ' : 'Shipping Fee Total'}</dt><dd className="font-semibold">{fmt(delivery)}</dd></div>
+            <div className="flex justify-between"><dt className="text-slate-500">{lang === 'bn' ? 'ডেলিভারি চার্জ' : 'Shipping Fee Total'}</dt><dd className="font-semibold text-emerald-700">{delivery === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(delivery)}</dd></div>
             {discount > 0 && <div className="flex justify-between text-[12px] font-bold text-emerald-600"><dt>{lang === 'bn' ? 'মোট সাশ্রয়' : 'Total Saving'}</dt><dd>{fmt(discount)}</dd></div>}
             {cashbackTotal > 0 && (
               <div className="mt-1 rounded-lg bg-emerald-50 px-2.5 py-2">

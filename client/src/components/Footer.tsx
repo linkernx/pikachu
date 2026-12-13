@@ -48,14 +48,6 @@ export default function Footer() {
       <div className="container-app grid grid-cols-1 gap-x-8 gap-y-5 py-5 sm:grid-cols-2 lg:grid-cols-5 lg:py-9">
         <div>
           <Logo />
-          <p className="mt-2 max-w-[220px] text-[11.5px] leading-relaxed text-slate-500">
-            {lang === 'bn' ? 'প্রিমিয়াম পণ্য, দারুণ ডিল আর ক্যাশব্যাক % এক জায়গায়।' : 'Premium products, amazing deals and cashback % in one place.'}
-          </p>
-          <p className="brand-script mt-2 text-[17px] text-[#a9822e]">Shop Smart, Live Better.</p>
-          <p className="mt-2 flex items-center gap-2 text-[11.5px] font-bold text-[#07402c]">
-            <span aria-hidden className="grid h-6 w-6 place-items-center rounded-full bg-[#006a4e] text-[10px] ring-2 ring-emerald-100">🔴</span>
-            {lang === 'bn' ? 'বাংলাদেশের বিশ্বস্ত শপিং প্ল্যাটফর্ম' : "Bangladesh's Trusted Shopping Platform"}
-          </p>
         </div>
         {/* Customer Service */}
         <div>

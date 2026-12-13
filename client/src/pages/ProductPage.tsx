@@ -54,8 +54,8 @@ export default function ProductPage() {
   const { push } = useToast();
   const nav = useNavigate();
   const site = useSite();
-  const dDhaka = site?.settings?.delivery_dhaka ?? 80;
-  const dOutside = site?.settings?.delivery_outside ?? 130;
+  const dDhaka = site?.settings?.delivery_dhaka ?? 0;
+  const dOutside = site?.settings?.delivery_outside ?? 0;
   const returnDays = site?.settings?.return_period_days ?? 7;
 
   const [p, setP] = useState<ProductDetail | null>(null);
@@ -338,7 +338,7 @@ export default function ProductPage() {
                   <p className="flex items-start gap-2">
                     <Truck size={14} className="mt-0.5 shrink-0 text-slate-400" />
                     <span>
-                      {bn ? 'স্ট্যান্ডার্ড ডেলিভারি' : 'Standard Delivery'}: <b className="text-slate-800">{fmt(deliveryCharge)}</b>
+                      {bn ? 'স্ট্যান্ডার্ড ডেলিভারি' : 'Standard Delivery'}: <b className="text-emerald-700">{deliveryCharge === 0 ? (bn ? 'ফ্রি' : 'Free') : fmt(deliveryCharge)}</b>
                       <span className="block text-[11px] text-slate-400">
                         {pick(p, 'delivery_info') || (bn ? 'আনুমানিক: ঢাকায় ২–৪ কর্মদিবস, বাইরে ৩–৬ কর্মদিবস' : 'Estimated: 2–4 working days in Dhaka, 3–6 outside')}
                       </span>

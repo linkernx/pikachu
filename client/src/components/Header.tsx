@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  BookOpen, ChevronDown, ChevronRight, Clock, Flame, Handshake, Heart, Home, Info, LayoutGrid, LogOut, MapPin, Menu, Percent, Phone, Search, Share2, ShoppingBag, ShoppingCart, Sparkles, Store, Ticket, TrendingUp, Truck, User, Wallet, X
+  BookOpen, ChevronDown, ChevronRight, Clock, Flame, Handshake, Heart, Home, Info, LayoutGrid, LogOut, MapPin, Menu, Percent, Phone, Search, Share2, ShoppingBag, ShoppingCart, Snowflake, Sparkles, Store, Ticket, TrendingUp, Truck, User, Wallet, X
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth, useCart, useWishlist } from '../lib/store';
@@ -335,7 +335,9 @@ export default function Header() {
                   { to: '/products', icon: LayoutGrid, label: lang === 'bn' ? 'সব পণ্য' : 'Shop All' },
                   { to: '/store', icon: Store, label: lang === 'bn' ? 'আমাদের স্টোর' : 'Our Store' },
                   { to: '/products?sort=newest', icon: Sparkles, label: lang === 'bn' ? 'নতুন এসেছে' : 'New Arrivals', gold: true },
+                  { to: '/store', icon: Truck, label: lang === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery', gold: true },
                   { to: '/products?sort=popular', icon: Flame, label: lang === 'bn' ? 'সবচেয়ে বেশি বিক্রি' : 'Top Selling' },
+                  { to: '/category/winter-collection', icon: Snowflake, label: lang === 'bn' ? 'শীতকালীন কালেকশন (২০২৬-২৭)' : 'Winter Collection (2026-27)', gold: true },
                   { to: '/partner-deals', icon: Handshake, label: lang === 'bn' ? 'পার্টনার ডিল' : 'Partner Deals' },
                   { to: '/books', icon: BookOpen, label: lang === 'bn' ? 'বই' : 'Books' },
                   { to: '/cashback', icon: Percent, label: lang === 'bn' ? 'ক্যাশব্যাক %' : 'Cashback %', gold: true },
@@ -372,18 +374,15 @@ export default function Header() {
               <div className="mx-5 my-3 border-t border-slate-100" />
               <p className="px-5 pb-1 pt-1 text-[11px] font-extrabold uppercase tracking-[0.14em] text-slate-400">{lang === 'bn' ? 'আমার অ্যাকাউন্ট' : 'My Account'}</p>
               <nav className="px-2" aria-label={lang === 'bn' ? 'আমার অ্যাকাউন্ট' : 'My Account'}>
-                {(user ? [
-                  { to: '/dashboard/profile', icon: User, label: lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile' },
-                  { to: '/dashboard/orders', icon: ShoppingBag, label: lang === 'bn' ? 'আমার অর্ডার' : 'My Orders' },
-                  { to: '/dashboard/addresses', icon: MapPin, label: lang === 'bn' ? 'আমার ঠিকানা' : 'My Addresses' },
+                {[
+                  { to: user ? '/dashboard/profile' : '/login', icon: User, label: lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile' },
+                  { to: user ? '/dashboard/orders' : '/login', icon: ShoppingBag, label: lang === 'bn' ? 'আমার অর্ডার' : 'My Orders' },
+                  { to: user ? '/dashboard/addresses' : '/login', icon: MapPin, label: lang === 'bn' ? 'আমার ঠিকানা' : 'My Addresses' },
                   { to: '/wishlist', icon: Heart, label: lang === 'bn' ? 'আমার উইশলিস্ট' : 'My Wishlist' },
-                  { to: '/dashboard/wallet', icon: Wallet, label: lang === 'bn' ? 'ক্যাশব্যাক ওয়ালেট' : 'Cashback Wallet', gold: true },
-                  { to: '/partner-deals', icon: Ticket, label: lang === 'bn' ? 'পার্টনার ডিসকাউন্ট' : 'Partner Discount' }
-                ] : [
-                  { to: '/login', icon: User, label: t('nav.login') },
-                  { to: '/register', icon: Sparkles, label: t('nav.register'), gold: true },
-                  { to: '/wishlist', icon: Heart, label: lang === 'bn' ? 'আমার উইশলিস্ট' : 'My Wishlist' }
-                ]).map(l => (
+                  { to: '/partner-deals', icon: Ticket, label: lang === 'bn' ? 'পার্টনার ডিসকাউন্ট' : 'Partner Discount' },
+                  { to: user ? '/dashboard/wallet' : '/login', icon: Wallet, label: lang === 'bn' ? 'ক্যাশব্যাক ওয়ালেট' : 'Cashback Wallet', gold: true },
+                  ...(!user ? [{ to: '/register', icon: Sparkles, label: t('nav.register'), gold: true }] : [])
+                ].map(l => (
                   <Link key={l.to + l.label} to={l.to} onClick={() => setMobileMenu(false)}
                     className="flex items-center gap-4 rounded-xl px-3 py-[13px] text-[15px] font-semibold text-slate-800 transition hover:bg-emerald-50 active:bg-emerald-100">
                     <l.icon size={21} className={l.gold ? 'shrink-0 text-[#a9822e]' : 'shrink-0 text-[#0a5a3c]'} />
@@ -398,6 +397,7 @@ export default function Header() {
                 {[
                   { to: user ? '/dashboard/orders' : '/login', icon: Truck, label: lang === 'bn' ? 'অর্ডার ট্র্যাক করুন' : 'Track Order' },
                   { to: '/help', icon: Phone, label: lang === 'bn' ? 'যোগাযোগ করুন' : 'Contact Us' },
+                  { to: '/about', icon: MapPin, label: lang === 'bn' ? 'স্টোরের ঠিকানা' : 'Store Locations' },
                   { to: '/about', icon: Info, label: lang === 'bn' ? 'আমাদের সম্পর্কে' : 'About RibhLife' }
                 ].map(l => (
                   <Link key={l.label} to={l.to} onClick={() => setMobileMenu(false)}

@@ -122,7 +122,7 @@ export default function Books() {
             {form.ship_address.trim() && (
               <Field label={t('br.shipArea')}>
                 <div className="grid grid-cols-2 gap-2">
-                  {([['dhaka', t('co.dhaka', { n: site?.settings.delivery_dhaka ?? 80 })], ['outside', t('co.outside', { n: site?.settings.delivery_outside ?? 130 })]] as const).map(([v, l]) => (
+                  {([['dhaka', lang === 'bn' ? 'ঢাকার ভিতরে (ফ্রি)' : 'Inside Dhaka (Free)'], ['outside', lang === 'bn' ? 'ঢাকার বাইরে (ফ্রি)' : 'Outside Dhaka (Free)']] as const).map(([v, l]) => (
                     <button key={v} type="button" onClick={() => set('ship_area', v)}
                       className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${form.ship_area === v ? 'border-forest-900 bg-forest-50 text-forest-900' : 'border-slate-200 bg-white text-slate-600'}`}>{l}</button>
                   ))}

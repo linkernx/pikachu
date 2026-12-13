@@ -92,7 +92,7 @@ export default function Collections() {
           {items.map(p => {
             const isDirect = p.product_type === 'direct';
             const deliveryText = isDirect
-              ? (lang === 'bn' ? '৳৮০ ঢাকা / ৳১৩০ বাইরে' : '৳80 Dhaka / ৳130 outside')
+              ? (lang === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery')
               : (lang === 'bn' ? 'মার্চেন্ট ডেলিভারি' : 'Merchant delivery');
             const cb = Number(p.cashback || p.est_commission || 0);
             const cbPct = cb > 0 && Number(p.price) > 0 ? Math.round((cb / Number(p.price)) * 100) : 0;

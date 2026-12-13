@@ -1034,7 +1034,8 @@ app.post('/api/checkout', requireUser, (req, res) => {
   if (!validPhone(ship.phone)) return res.status(400).json({ error: 'Invalid delivery phone number' });
   if (!['dhaka', 'outside'].includes(ship.area)) return res.status(400).json({ error: 'Select delivery area' });
   if (!['bkash', 'rocket', 'cod'].includes(pay_method)) return res.status(400).json({ error: 'Select a payment method' });
-  if ((pay_method === 'bkash' || pay_method === 'rocket') && !trx_id) return res.status(400).json({ error: 'Enter the advance payment transaction ID' });
+  const advanceDue = num(getSetting(ship.area === 'dhaka' ? 'delivery_dhaka' : 'delivery_outside', 0), 0);
+  if ((pay_method === 'bkash' || pay_method === 'rocket') && advanceDue > 0 && !trx_id) return res.status(400).json({ error: 'Enter the advance payment transaction ID' });
 
   const resolved = [];
   for (const it of items) {
@@ -1061,10 +1062,10 @@ app.post('/api/checkout', requireUser, (req, res) => {
     if (discount <= 0) return res.status(400).json({ error: `Voucher "${code}" gives no discount on this order.` });
     voucherUsed = v.code;
   }
-  const delivery = num(getSetting(ship.area === 'dhaka' ? 'delivery_dhaka' : 'delivery_outside', ship.area === 'dhaka' ? 80 : 130), 80);
+  const delivery = num(getSetting(ship.area === 'dhaka' ? 'delivery_dhaka' : 'delivery_outside', 0), 0);
   const total = Math.round((subtotal - discount + delivery) * 100) / 100;
   const advance = pay_method === 'cod' ? 0 : delivery;
-  const status = pay_method === 'cod' ? 'confirmed' : 'payment_verification';
+  const status = advance > 0 ? 'payment_verification' : 'confirmed';
 
   const place = db.transaction(() => {
     const code = makeOrderCode();
@@ -1077,7 +1078,7 @@ app.post('/api/checkout', requireUser, (req, res) => {
         .run(o.lastInsertRowid, r.p.id, r.p.name_en, r.p.name_bn, r.p.price, r.qty, r.p.cashback, r.variant);
       db.prepare('UPDATE products SET stock = stock - ?, sold = sold + ? WHERE id = ?').run(r.qty, r.qty, r.p.id);
     }
-    if (pay_method !== 'cod') {
+    if (advance > 0) {
       db.prepare("INSERT INTO payments(order_id,method,amount,trx_id,status) VALUES(?,?,?,?, 'pending')")
         .run(o.lastInsertRowid, pay_method, advance, String(trx_id).trim());
     } else {
@@ -1318,20 +1319,21 @@ function createOrderFromBookRequest(r, actorUser, ship, pay_method, trx_id, pay_
       productId = info.lastInsertRowid;
     }
 
-    const delivery = num(getSetting(ship.area === 'dhaka' ? 'delivery_dhaka' : 'delivery_outside', ship.area === 'dhaka' ? 80 : 130), 80);
-    const subtotal = price;
+    const delivery = num(getSetting(ship.area === 'dhaka' ? 'delivery_dhaka' : 'delivery_outside', 0), 0);
+    const includedDelivery = delivery === 0 ? 80 : 0;
+    const subtotal = price + includedDelivery;
     const total = Math.round((subtotal + delivery) * 100) / 100;
     const advance = pay_method === 'cod' ? 0 : delivery;
-    const status = pay_method === 'cod' ? 'confirmed' : 'payment_verification';
+    const status = advance > 0 ? 'payment_verification' : 'confirmed';
     const code = makeOrderCode();
     const o = db.prepare(`INSERT INTO orders(code,user_id,status,subtotal,delivery_charge,total,advance_amount,pay_method,trx_id,pay_number,ship_name,ship_phone,ship_address,ship_area,customer_note)
       VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, fresh.user_id, status, subtotal, delivery, total, advance, pay_method,
       trx_id ? String(trx_id).trim() : null, pay_number || null, ship.name, ship.phone, ship.address, ship.area,
       `Book request #${fresh.id}: ${fresh.title} by ${fresh.author}`);
     db.prepare('INSERT INTO order_items(order_id,product_id,name_en,name_bn,price,qty,cashback_each,variant) VALUES(?,?,?,?,?,1,?,NULL)')
-      .run(o.lastInsertRowid, productId, fresh.title, fresh.title, price, cb);
+      .run(o.lastInsertRowid, productId, fresh.title, fresh.title, subtotal, cb);
     db.prepare('UPDATE products SET stock = stock - 1, sold = sold + 1 WHERE id = ?').run(productId);
-    if (pay_method !== 'cod') {
+    if (advance > 0) {
       db.prepare("INSERT INTO payments(order_id,method,amount,trx_id,status) VALUES(?,?,?,?, 'pending')")
         .run(o.lastInsertRowid, pay_method, advance, String(trx_id).trim());
     } else {
@@ -2443,7 +2445,7 @@ if (fs.existsSync(CLIENT_DIST)) {
         title: `${p.name_en} — ${money(p.price)} | RibhLife`,
         description: p.product_type === 'affiliate'
           ? `${desc} Partner deal via ${p.merchant || 'FabriLife'} — cashback is a share of the commission the merchant confirms, not a discount on the price.`
-          : `${desc} Cash on delivery. Delivery ${money(getSetting('delivery_dhaka', 80))} in Dhaka, ${money(getSetting('delivery_outside', 130))} outside Dhaka.`,
+          : `${desc} Cash on delivery with free delivery all over Bangladesh.`,
         image: first,
         schema
       });

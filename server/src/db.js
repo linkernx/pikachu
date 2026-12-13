@@ -1018,7 +1018,7 @@ export function seed() {
   return { seeded: true };
 }
 
-export const bootstrapDb = () => { seed(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); };
+export const bootstrapDb = () => { seed(); migrateFreeDelivery(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); };
 
 /* ------------------------------------------------------------------ */
 /* RENAME SUPPLIER (2026-12-08, Huzaif) — the seed supplier was named */
@@ -1380,4 +1380,25 @@ export function migrateNagadToRocket() {
       db.pragma('foreign_keys = ON');
     }
   } catch (e) { console.error('migrateNagadToRocket error', e.message); }
+}
+
+/* FREE DELIVERY (2026-12-13, Huzaif): delivery charge is folded into
+   the product price instead of charged at checkout. One-time only
+   (flag setting): every active direct product +80 (the Dhaka charge,
+   the smallest increase; outside-Dhaka orders absorb the extra 50),
+   old_price +80 too so the discount stays honest, cashback taka
+   unchanged. Delivery settings become 0 = Free Delivery everywhere.
+   Affiliate/partner prices are NOT touched (merchant sets them). */
+export function migrateFreeDelivery() {
+  try {
+    if (getSetting('free_delivery_included_v1', false)) return;
+    const tx = db.transaction(() => {
+      db.prepare("UPDATE products SET price = price + 80, old_price = CASE WHEN old_price IS NOT NULL THEN old_price + 80 ELSE NULL END WHERE product_type = 'direct' AND status = 'active'").run();
+      setSetting('delivery_dhaka', 0);
+      setSetting('delivery_outside', 0);
+      setSetting('free_delivery_included_v1', true);
+    });
+    tx();
+    console.log('migrateFreeDelivery: +80 folded into direct prices, delivery now free');
+  } catch (e) { console.error('migrateFreeDelivery error', e.message); }
 }

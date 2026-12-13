@@ -15,8 +15,8 @@ export default function CartPage() {
   const cart = useCart();
   const nav = useNavigate();
   const site = useSite();
-  const dDhaka = site?.settings.delivery_dhaka ?? 80;
-  const dOutside = site?.settings.delivery_outside ?? 130;
+  const dDhaka = site?.settings.delivery_dhaka ?? 0;
+  const dOutside = site?.settings.delivery_outside ?? 0;
   // Daily Best Deals for the empty-cart state — same /api/home data the
   // homepage rail uses; shown only when the cart is empty.
   const { data: homeData } = useFetch<{ sections: { key: string; items: any[] }[] }>('/api/home');
@@ -85,7 +85,7 @@ export default function CartPage() {
             <div className="flex justify-between"><dt className="text-slate-500">{t('c.subtotal')}</dt><dd className="font-semibold">{fmt(cart.subtotal)}</dd></div>
             <div className="flex justify-between">
               <dt className="text-slate-500">{t('c.delivery')} ({lang === 'bn' ? 'ঢাকা' : 'Dhaka'})</dt>
-              <dd className="font-semibold">{fmt(dDhaka)}</dd>
+              <dd className="font-semibold text-emerald-700">{dDhaka === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(dDhaka)}</dd>
             </div>
             {cashbackTotal > 0 && (
               <div className="flex justify-between rounded-lg bg-emerald-50 px-2 py-1.5"><dt className="font-semibold text-emerald-700">💰 {t('c.cashback')}</dt><dd className="font-bold text-emerald-700">+{fmt(cashbackTotal)}</dd></div>
@@ -97,8 +97,8 @@ export default function CartPage() {
           </dl>
           <p className="mt-2 text-[11px] leading-relaxed text-slate-400">
             {lang === 'bn'
-              ? 'ডেলিভারি চার্জ শেষ ধাপে ঠিকানা অনুযায়ী নির্ধারিত হয় (ঢাকার বাইরে ৳130)।'
-              : 'Final delivery charge is set by area at checkout (৳130 outside Dhaka).'}
+              ? 'সারা বাংলাদেশে ফ্রি ডেলিভারি — আলাদা ডেলিভারি চার্জ নেই।'
+              : 'Free delivery all over Bangladesh — no separate delivery charge.'}
           </p>
           <button onClick={() => nav('/checkout')} className="mt-4 w-full rounded-xl bg-forest-900 py-3 text-sm font-bold text-white transition hover:bg-forest-800">
             {t('cart.checkout')}

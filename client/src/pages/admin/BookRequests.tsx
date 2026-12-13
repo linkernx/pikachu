@@ -224,8 +224,8 @@ export default function BookRequests() {
                   <div>
                     <label className="label">{t('co.area')}</label>
                     <select className="input" value={ship.area} onChange={e => setShip(s => ({ ...s, area: e.target.value }))}>
-                      <option value="dhaka">{t('co.dhaka', { n: site?.settings.delivery_dhaka ?? 80 })}</option>
-                      <option value="outside">{t('co.outside', { n: site?.settings.delivery_outside ?? 130 })}</option>
+                      <option value="dhaka">{lang === 'bn' ? 'ঢাকার ভিতরে (ফ্রি)' : 'Inside Dhaka (Free)'}</option>
+                      <option value="outside">{lang === 'bn' ? 'ঢাকার বাইরে (ফ্রি)' : 'Outside Dhaka (Free)'}</option>
                     </select>
                   </div>
                   <div>

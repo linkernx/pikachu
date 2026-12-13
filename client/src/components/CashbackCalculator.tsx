@@ -25,8 +25,8 @@ interface Props {
    Cashback taka amounts are never shown — % only. */
 export default function CashbackCalculator({
   itemPrice,
-  deliveryCharge = 80,
-  deliveryOutside = 130,
+  deliveryCharge = 0,
+  deliveryOutside = 0,
   estimatedCashback,
   cashbackPct,
   affiliate = false,
@@ -76,14 +76,14 @@ export default function CashbackCalculator({
         {([['dhaka', bn ? 'ঢাকা' : 'Dhaka', deliveryCharge], ['outside', bn ? 'ঢাকার বাইরে' : 'Outside Dhaka', deliveryOutside]] as const).map(([v, name, amount]) => (
           <button key={v} type="button" onClick={() => setArea(v)}
             className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${area === v ? 'bg-emerald-600 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-emerald-300'}`}>
-            {name} {fmt(amount)}
+            {name} {amount === 0 ? (bn ? 'ফ্রি' : 'Free') : fmt(amount)}
           </button>
         ))}
       </div>
       <p className="mt-2.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11.5px] text-slate-600">
         <span>{bn ? 'দাম' : 'Price'}: <b className="text-slate-800">{fmt(itemPrice)}</b></span>
         <span className="text-slate-300">|</span>
-        <span>{bn ? 'ডেলিভারি' : 'Delivery'}: <b className="text-slate-800">+{fmt(charge)}</b></span>
+        <span>{bn ? 'ডেলিভারি' : 'Delivery'}: <b className="text-emerald-700">{charge === 0 ? (bn ? 'ফ্রি' : 'Free') : '+' + fmt(charge)}</b></span>
         {pct > 0 && (<><span className="text-slate-300">|</span><span>{bn ? 'আনুমানিক ক্যাশব্যাক' : 'Estimated Cashback'}: <b className="text-amber-700">{pct}%</b></span></>)}
       </p>
       <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-amber-200/70 pt-2.5">
@@ -92,8 +92,8 @@ export default function CashbackCalculator({
       </p>
       <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-500">
         {bn
-          ? 'bKash/Rocket-এ শুধু ডেলিভারি চার্জ আগে পাঠাতে হয়, বাকিটা ডেলিভারির সময়। COD-তে আগে কিছুই লাগে না।'
-          : 'With bKash/Rocket you send only the delivery charge in advance; the rest is paid on delivery. With COD, nothing is paid in advance.'}
+          ? 'ফ্রি ডেলিভারি — আগে কিছুই পাঠাতে হবে না, পণ্য হাতে পেয়ে টাকা দিন।'
+          : 'Free delivery — pay nothing in advance, pay when you receive the product.'}
       </p>
     </div>
   );

@@ -51,13 +51,14 @@ export default function BookRequests() {
     } finally { setBusyId(null); }
   };
 
-  const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 80) : (site?.settings.delivery_outside ?? 130);
+  const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 0) : (site?.settings.delivery_outside ?? 0);
+  const includedDelivery = delivery === 0 ? 80 : 0;
   const payNum = site?.settings.payment_numbers?.[payMethod === 'cod' ? 'bkash' : payMethod]?.number || '';
   const placeOrder = async () => {
     if (!ordering) return;
     setOrderErr('');
     if (!ship.name.trim() || !ship.phone.trim() || !ship.address.trim()) { setOrderErr(lang === 'bn' ? 'ডেলিভারি তথ্য পূরণ করুন' : 'Please fill in delivery information'); return; }
-    if (payMethod !== 'cod' && !trxId.trim()) { setOrderErr(lang === 'bn' ? 'ট্রানজেকশন আইডি দিন' : 'Enter the transaction ID'); return; }
+    if (payMethod !== 'cod' && delivery > 0 && !trxId.trim()) { setOrderErr(lang === 'bn' ? 'ট্রানজেকশন আইডি দিন' : 'Enter the transaction ID'); return; }
     setOrderBusy(true);
     try {
       const res = await api.post<{ order_code: string; status: string }>(`/api/book-requests/${ordering.id}/place-order`, {
@@ -158,14 +159,14 @@ export default function BookRequests() {
         {ordering && !placed && (
           <div className="space-y-3">
             <div className="rounded-xl bg-slate-50 p-3 text-[12.5px] text-slate-600">
-              <div className="flex justify-between"><span>{t('br.quotedPrice')}</span><b>{fmt(ordering.quoted_price)}</b></div>
-              <div className="flex justify-between"><span>{t('c.delivery')}</span><b>{fmt(delivery)}</b></div>
+              <div className="flex justify-between"><span>{t('br.quotedPrice')}</span><b>{fmt(ordering.quoted_price + includedDelivery)}</b></div>
+              <div className="flex justify-between"><span>{t('c.delivery')}</span><b className="text-emerald-700">{delivery === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(delivery)}</b></div>
               {ordering.cashback_amount > 0 && (
                 <div className="flex justify-between text-emerald-700"><span>{t('c.cashback')}</span><b>+{fmt(ordering.cashback_amount)}</b></div>
               )}
-              <div className="mt-1 flex justify-between border-t border-slate-200 pt-1.5 text-[14px]"><span className="font-extrabold">{t('c.total')}</span><b className="font-extrabold text-forest-900">{fmt(ordering.quoted_price + delivery)}</b></div>
+              <div className="mt-1 flex justify-between border-t border-slate-200 pt-1.5 text-[14px]"><span className="font-extrabold">{t('c.total')}</span><b className="font-extrabold text-forest-900">{fmt(ordering.quoted_price + includedDelivery + delivery)}</b></div>
               {ordering.cashback_amount > 0 && <p className="mt-1 text-[11.5px] font-semibold text-emerald-600">💰 {t('br.cashbackAfterDelivery', { n: fmt(ordering.cashback_amount) })}</p>}
-              {payMethod !== 'cod' && <p className="mt-1 text-[11.5px] text-amber-700">{t('co.advance')}: {fmt(delivery)}</p>}
+              {payMethod !== 'cod' && delivery > 0 && <p className="mt-1 text-[11.5px] text-amber-700">{t('co.advance')}: {fmt(delivery)}</p>}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t('co.fullName')}><input className="input" value={ship.name} onChange={e => setShip(s => ({ ...s, name: e.target.value }))} /></Field>
@@ -177,7 +178,7 @@ export default function BookRequests() {
             <div>
               <p className="label">{t('co.area')}</p>
               <div className="grid grid-cols-2 gap-2">
-                {([['dhaka', t('co.dhaka', { n: site?.settings.delivery_dhaka ?? 80 })], ['outside', t('co.outside', { n: site?.settings.delivery_outside ?? 130 })]] as const).map(([v, l]) => (
+                {([['dhaka', lang === 'bn' ? 'ঢাকার ভিতরে (ফ্রি)' : 'Inside Dhaka (Free)'], ['outside', lang === 'bn' ? 'ঢাকার বাইরে (ফ্রি)' : 'Outside Dhaka (Free)']] as const).map(([v, l]) => (
                   <button key={v} onClick={() => setShip(s => ({ ...s, area: v }))}
                     className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${ship.area === v ? 'border-forest-900 bg-forest-50 text-forest-900' : 'border-slate-200 text-slate-600'}`}>{l}</button>
                 ))}
@@ -186,13 +187,13 @@ export default function BookRequests() {
             <div>
               <p className="label">{t('co.payment')}</p>
               <div className="grid gap-2 sm:grid-cols-3">
-                {([['bkash', '🟪 ' + t('co.bkash')], ['rocket', '🟣 ' + t('co.rocket')], ['cod', '💵 ' + t('co.cod')]] as const).map(([v, l]) => (
+                {(([['bkash', '🟪 ' + t('co.bkash')], ['rocket', '🟣 ' + t('co.rocket')], ['cod', '💵 ' + t('co.cod')]] as const).filter(([v]) => delivery > 0 || v === 'cod')).map(([v, l]) => (
                   <button key={v} onClick={() => setPayMethod(v)}
                     className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${payMethod === v ? 'border-forest-900 bg-forest-50 text-forest-900' : 'border-slate-200 text-slate-600'}`}>{l}</button>
                 ))}
               </div>
             </div>
-            {payMethod !== 'cod' && (
+            {payMethod !== 'cod' && delivery > 0 && (
               <div className="space-y-3">
                 {payNum ? (
                   <div className="rounded-xl bg-emerald-50 p-3 text-[12px] leading-relaxed text-emerald-800">

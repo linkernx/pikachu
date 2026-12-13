@@ -23,7 +23,7 @@ export default function About() {
           <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">
             {lang === 'bn'
               ? 'আমাদের নিজের স্টোর থেকে সরাসরি কিনুন — ক্যাশ অন ডেলিভারি, ঢাকায় ৳৮০ ও বাইরে ৳১৩০ ডেলিভারি চার্জ।'
-              : 'Buy directly from our own store — Cash on Delivery, ৳80 delivery in Dhaka and ৳130 outside.'}
+              : 'Buy directly from our own store — Cash on Delivery with free delivery all over Bangladesh.'}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">

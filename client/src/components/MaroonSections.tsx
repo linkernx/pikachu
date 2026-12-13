@@ -99,6 +99,13 @@ export function HomeBanner() {
       offer: bn ? 'ফ্রি ডেলিভারি' : 'FREE DELIVERY',
       b: bn ? 'এখনই কিনুন' : 'Shop Now',
       bg: 'linear-gradient(105deg,#04281c 0%,#07402c 58%,#0a7a4d 100%)' },
+    { img: '/products/t900-ultra-2-smart-watch.jpg', to: '/store',
+      tag: bn ? 'Shop Smart, Earn Cashback % & Grow Together' : 'Shop Smart, Earn Cashback % & Grow Together',
+      t: bn ? 'স্মার্ট কেনাকাটা, ক্যাশব্যাক %' : 'Shop Smart, Earn Cashback %',
+      d: bn ? 'বাংলাদেশের ই-কমার্স, অ্যাফিলিয়েট রিওয়ার্ড আর রেফারেল প্ল্যাটফর্ম। কেনাকাটা করুন, ক্যাশব্যাক % পান।' : 'E-commerce, affiliate rewards, and referral platform in Bangladesh. Shop and earn cashback %.',
+      offer: bn ? 'ক্যাশব্যাক %' : 'CASHBACK %',
+      b: bn ? 'এখনই কিনুন' : 'Shop Now',
+      bg: 'linear-gradient(105deg,#07402c 0%,#0a5a3c 55%,#c9a24b 135%)' },
   ];
   const [i, setI] = useState(0);
   const touchX = useRef<number | null>(null);

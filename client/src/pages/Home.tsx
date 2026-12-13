@@ -222,13 +222,13 @@ function TrustStrip() {
 function Shortcuts() {
   const { t, lang } = useLang();
   const items = [
-    { to: '/store', icon: Store, label: t('nav.store'), bg: 'bg-forest-50 text-forest-800' },
-    { to: '/partner-deals', icon: Flame, label: t('nav.partner'), bg: 'bg-accent-50 text-accent-700' },
-    { to: '/dashboard/wallet', icon: HandCoins, label: t('nav.cashback'), bg: 'bg-emerald-50 text-emerald-700' },
-    { to: '/products?sort=popular', icon: Percent, label: t('nav.hot'), bg: 'bg-emerald-50 text-[#a9822e]' },
-    { to: '/vouchers', icon: TicketPercent, label: t('nav.vouchers'), bg: 'bg-violet-50 text-violet-700' },
-    { to: '/referral', icon: Users, label: t('nav.referral'), bg: 'bg-sky-50 text-sky-700' },
-    { to: '/products', icon: LayoutGrid, label: t('nav.categories'), bg: 'bg-amber-50 text-amber-700' }
+    { to: '/store', icon: Store, label: t('nav.store'), bg: 'bg-gradient-to-br from-[#0a7a4d] to-[#07402c] text-white' },
+    { to: '/partner-deals', icon: Flame, label: t('nav.partner'), bg: 'bg-gradient-to-br from-sky-400 to-blue-600 text-white' },
+    { to: '/dashboard/wallet', icon: HandCoins, label: t('nav.cashback'), bg: 'bg-gradient-to-br from-teal-400 to-teal-600 text-white' },
+    { to: '/products?sort=popular', icon: Percent, label: t('nav.hot'), bg: 'bg-gradient-to-br from-amber-400 to-orange-500 text-white' },
+    { to: '/vouchers', icon: TicketPercent, label: t('nav.vouchers'), bg: 'bg-gradient-to-br from-violet-400 to-purple-600 text-white' },
+    { to: '/referral', icon: Users, label: t('nav.referral'), bg: 'bg-gradient-to-br from-rose-400 to-pink-600 text-white' },
+    { to: '/products', icon: LayoutGrid, label: t('nav.categories'), bg: 'bg-gradient-to-br from-[#e0b95c] to-[#c9a24b] text-white' }
   ];
   return (
     <section className="container-app mt-4">
@@ -236,7 +236,7 @@ function Shortcuts() {
         {items.map(it => (
           <Link key={it.to + it.label} to={it.to}
             className="group flex w-[76px] shrink-0 flex-col items-center gap-1.5 rounded-[20px] bg-white px-2 py-3 shadow-[0_10px_28px_-18px_rgba(2,44,34,.5)] ring-1 ring-slate-900/5 transition duration-500 hover:-translate-y-1 hover:shadow-lift sm:w-auto">
-            <span className={`grid h-11 w-11 place-items-center rounded-full ${it.bg} shadow-inner ring-1 ring-white transition duration-500 group-hover:scale-110`}><it.icon size={19} /></span>
+            <span className={`grid h-11 w-11 place-items-center rounded-full ${it.bg} shadow-md ring-1 ring-white/60 transition duration-500 group-hover:scale-110`}><it.icon size={19} /></span>
             <span className="text-center text-[10.5px] font-bold leading-tight text-slate-600">{it.label}</span>
           </Link>
         ))}
@@ -246,7 +246,7 @@ function Shortcuts() {
 }
 
 
-const CAT_TINTS = ['bg-emerald-50','bg-amber-50','bg-emerald-50','bg-amber-50','bg-emerald-50','bg-amber-50','bg-emerald-50','bg-amber-50'];
+const CAT_TINTS = ['bg-emerald-100 ring-emerald-200','bg-amber-100 ring-amber-200','bg-sky-100 ring-sky-200','bg-rose-100 ring-rose-200','bg-teal-100 ring-teal-200','bg-violet-100 ring-violet-200','bg-orange-100 ring-orange-200','bg-lime-100 ring-lime-200'];
 function CategoryCircles() {
   const { pick, lang } = useLang();
   const site = useSite();
@@ -257,12 +257,12 @@ function CategoryCircles() {
       <div className="no-scrollbar -mx-3 flex gap-3 overflow-x-auto px-3 pb-1 sm:mx-0 sm:grid sm:grid-cols-8 sm:px-0">
         {cats.map((c: any, i: number) => (
           <Link key={c.slug} to={`/category/${c.slug}`} className="group flex w-[68px] shrink-0 flex-col items-center gap-1.5 sm:w-auto">
-            <span className={`grid h-14 w-14 place-items-center rounded-full text-[22px] ring-1 ring-emerald-900/5 transition duration-500 group-hover:-translate-y-1 group-hover:shadow-lift sm:h-16 sm:w-16 ${CAT_TINTS[i % CAT_TINTS.length]}`}>{c.icon || '🛍️'}</span>
+            <span className={`grid h-14 w-14 place-items-center rounded-full text-[22px] shadow-sm ring-2 transition duration-500 group-hover:-translate-y-1 group-hover:shadow-lift sm:h-16 sm:w-16 ${CAT_TINTS[i % CAT_TINTS.length]}`}>{c.icon || '🛍️'}</span>
             <span className="line-2 text-center text-[10.5px] font-bold leading-tight text-slate-600">{pick(c, 'name')}</span>
           </Link>
         ))}
         <Link to="/products" className="group flex w-[68px] shrink-0 flex-col items-center gap-1.5 sm:w-auto">
-          <span className="grid h-14 w-14 place-items-center rounded-full bg-white text-[18px] font-extrabold text-forest-900 ring-1 ring-emerald-900/10 transition duration-500 group-hover:-translate-y-1 sm:h-16 sm:w-16">•••</span>
+          <span className="grid h-14 w-14 place-items-center rounded-full bg-gradient-to-br from-[#0a7a4d] to-[#07402c] text-[18px] font-extrabold text-[#e7cf8a] shadow-md ring-2 ring-[#c9a24b]/50 transition duration-500 group-hover:-translate-y-1 sm:h-16 sm:w-16">•••</span>
           <span className="text-center text-[10.5px] font-bold text-slate-600">{lang === 'bn' ? 'সব দেখুন' : 'View All'}</span>
         </Link>
       </div>

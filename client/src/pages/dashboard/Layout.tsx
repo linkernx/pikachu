@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  Bell, BookOpen, ChevronLeft, Gift, HandCoins, Home, LayoutDashboard, Package, ShieldCheck, Sparkles, UserRound, Wallet
+  Bell, BookOpen, ChevronLeft, Gift, HandCoins, Home, LayoutDashboard, MapPin, Package, ShieldCheck, Sparkles, UserRound, Wallet
 } from 'lucide-react';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
@@ -23,23 +23,24 @@ export default function DashboardLayout() {
      referral or notifications tiles for admin. */
   /* The customer's actual tasks — nothing else in the main list. */
   const links = isAdmin ? [
-    { to: '/admin', icon: LayoutDashboard, label: t('nav.admin') }
+    { to: '/admin', icon: LayoutDashboard, color: 'green', label: t('nav.admin') }
   ] : [
-    { to: '/dashboard', end: true, icon: Home, label: t('dash.overview') },
-    { to: '/dashboard/orders', icon: Package, label: t('dash.orders') },
-    { to: '/dashboard/book-requests', icon: BookOpen, label: t('br.myRequests') },
-    { to: '/dashboard/wallet', icon: Wallet, label: t('dash.wallet') },
-    { to: '/dashboard/referral', icon: Gift, label: t('dash.referral') }
+    { to: '/dashboard', end: true, icon: Home, color: 'green', label: t('dash.overview') },
+    { to: '/dashboard/orders', icon: Package, color: 'sky', label: t('dash.orders') },
+    { to: '/dashboard/book-requests', icon: BookOpen, color: 'violet', label: t('br.myRequests') },
+    { to: '/dashboard/wallet', icon: Wallet, color: 'gold', label: t('dash.wallet') },
+    { to: '/dashboard/referral', icon: Gift, color: 'rose', label: t('dash.referral') }
   ];
 
   /* Account management lives below the divider — needed, but not daily tasks. */
   const accountLinks = isAdmin ? [
-    { to: '/dashboard/profile', icon: UserRound, label: t('dash.profile') },
-    { to: '/dashboard/security', icon: ShieldCheck, label: t('dash.security') }
+    { to: '/dashboard/profile', icon: UserRound, color: 'teal', label: t('dash.profile') },
+    { to: '/dashboard/security', icon: ShieldCheck, color: 'rose', label: t('dash.security') }
   ] : [
-    { to: '/dashboard/notifications', icon: Bell, label: t('dash.notifications') },
-    { to: '/dashboard/profile', icon: UserRound, label: t('dash.profile') },
-    { to: '/dashboard/security', icon: ShieldCheck, label: t('dash.security') }
+    { to: '/dashboard/addresses', icon: MapPin, color: 'orange', label: lang === 'bn' ? 'আমার ঠিকানা' : 'My Addresses' },
+    { to: '/dashboard/notifications', icon: Bell, color: 'orange', label: t('dash.notifications') },
+    { to: '/dashboard/profile', icon: UserRound, color: 'teal', label: t('dash.profile') },
+    { to: '/dashboard/security', icon: ShieldCheck, color: 'rose', label: t('dash.security') }
   ];
 
   /* Mobile (< lg): 3-column tile grid so all options are visible at once,
@@ -50,18 +51,22 @@ export default function DashboardLayout() {
         ? 'bg-gradient-to-br from-[#0a5a3c] via-[#07402c] to-[#04281c] text-white shadow-[0_8px_20px_-8px_rgba(7,64,44,.65)] ring-1 ring-[#c9a24b]/60'
         : 'bg-[#fbf6e3]/70 text-slate-600 ring-1 ring-[#eee3c2] hover:bg-[#f3ecd4] hover:text-[#07402c] lg:bg-transparent lg:ring-0'
     }`;
-  const tileIcon = (isActive: boolean) =>
-    `grid h-8 w-8 shrink-0 place-items-center rounded-full transition lg:h-7 lg:w-7 ${
-      isActive
-        ? 'bg-gradient-to-br from-[#e8cf8f] to-[#c9a24b] text-[#04281c] shadow-[0_4px_10px_-4px_rgba(201,162,75,.9)]'
-        : 'bg-white text-[#0a5a3c] ring-1 ring-[#d8e6cf] group-hover:ring-[#c9a24b]/60'
+  const CHIP: Record<string, string> = {
+    green: 'from-[#0a7a4d] to-[#07402c]', gold: 'from-[#e0b95c] to-[#c9a24b]',
+    teal: 'from-teal-400 to-teal-600', sky: 'from-sky-400 to-blue-600',
+    rose: 'from-rose-400 to-pink-600', violet: 'from-violet-400 to-purple-600',
+    orange: 'from-amber-400 to-orange-500',
+  };
+  const tileIcon = (isActive: boolean, color = 'green') =>
+    `grid h-8 w-8 shrink-0 place-items-center rounded-full text-white shadow-md transition lg:h-7 lg:w-7 bg-gradient-to-br ${
+      isActive ? 'from-[#e8cf8f] to-[#c9a24b] !text-[#04281c]' : (CHIP[color] || CHIP.green)
     }`;
 
-  const navItem = ({ to, end, icon: Icon, label }: any) => (
+  const navItem = ({ to, end, icon: Icon, label, color }: any) => (
     <NavLink key={to} to={to} end={end} className={({ isActive }) => tile(isActive)}>
       {({ isActive }) => (
         <>
-          <span className={tileIcon(isActive)}><Icon size={15} /></span>
+          <span className={tileIcon(isActive, color)}><Icon size={15} /></span>
           <span>{label}</span>
           {isActive && <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-[#c9a24b] lg:block" />}
         </>

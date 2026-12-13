@@ -194,11 +194,11 @@ export default function Header() {
                 header row still fits on a narrow phone. Delivery charges
                 are shown at checkout, not in the header. */}
             <Link to={user ? '/dashboard/notifications' : '/login'} aria-label={lang === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}
-              className="grid h-9 w-9 shrink-0 place-items-center rounded-full border border-slate-100 text-slate-600 hover:bg-slate-50">
+              className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-amber-400 to-orange-500 text-white shadow-md transition hover:brightness-110">
               <Bell size={17} />
             </Link>
             <Link to={user ? '/dashboard/wallet' : '/login'}
-              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-[#0a7a4d] px-2.5 py-1.5 text-white shadow-sm transition hover:brightness-110">
+              className="flex shrink-0 items-center gap-1.5 rounded-lg bg-gradient-to-br from-[#0a7a4d] to-[#07402c] px-2.5 py-1.5 text-white shadow-md ring-1 ring-[#c9a24b]/50 transition hover:brightness-110">
               <Wallet size={16} className="text-[#e7cf8a]" />
               <span className="leading-none">
                 <b className="block text-[11.5px] font-extrabold">{user ? `৳ ${Number(user.wallet?.available || 0).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : (lang === 'bn' ? 'ওয়ালেট' : 'Wallet')}</b>
@@ -249,11 +249,11 @@ export default function Header() {
                 </div>
               )}
             </div>
-            <Link to="/wishlist" className="relative hidden rounded-xl p-2 text-slate-600 hover:bg-slate-100 min-[560px]:block" aria-label={t('nav.wishlist')}>
+            <Link to="/wishlist" className="relative hidden rounded-full bg-gradient-to-br from-rose-400 to-pink-600 p-2 text-white shadow-md transition hover:brightness-110 min-[560px]:block" aria-label={t('nav.wishlist')}>
               <Heart size={20} />
               {wish.ids.length > 0 && <span key={wish.ids.length} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-red-500 px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
-            <Link to="/cart" data-cart-target className="relative rounded-xl p-2 text-slate-600 hover:bg-slate-100" aria-label={t('nav.cart')}>
+            <Link to="/cart" data-cart-target className="relative rounded-full bg-gradient-to-br from-sky-400 to-blue-600 p-2 text-white shadow-md transition hover:brightness-110" aria-label={t('nav.cart')}>
               <ShoppingCart size={20} />
               {cart.count > 0 && <span key={cart.count} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-accent-500 px-1 text-[9px] font-bold text-white">{cart.count}</span>}
             </Link>

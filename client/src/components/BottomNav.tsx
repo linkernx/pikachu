@@ -13,12 +13,13 @@ export default function BottomNav() {
   const bn = lang === 'bn';
   const { user } = useAuth();
 
+  /* Daraz-style colorful options, anchored in RibhLife green + gold. */
   const tabs = [
-    { to: '/', label: bn ? 'হোম' : 'Home', icon: Home, end: true },
-    { to: '/store', label: bn ? 'স্টোর' : 'Store', icon: Store },
-    { to: '/partner-deals', label: bn ? 'পার্টনার' : 'Partners', icon: Handshake },
-    { to: '/referral', label: bn ? 'রেফার' : 'Refer', icon: Share2 },
-    { to: user ? '/dashboard' : '/login', label: bn ? 'অ্যাকাউন্ট' : 'Account', icon: CircleUserRound },
+    { to: '/', label: bn ? 'হোম' : 'Home', icon: Home, end: true, chip: 'from-[#0a7a4d] to-[#07402c]', soft: 'bg-emerald-50 text-[#0a7a4d]', text: 'text-[#0a7a4d]', line: 'bg-[#0a7a4d]' },
+    { to: '/store', label: bn ? 'স্টোর' : 'Store', icon: Store, chip: 'from-amber-400 to-orange-500', soft: 'bg-orange-50 text-orange-500', text: 'text-orange-600', line: 'bg-orange-500' },
+    { to: '/partner-deals', label: bn ? 'পার্টনার' : 'Partners', icon: Handshake, chip: 'from-sky-400 to-blue-600', soft: 'bg-sky-50 text-sky-600', text: 'text-sky-600', line: 'bg-sky-500' },
+    { to: '/referral', label: bn ? 'রেফার' : 'Refer', icon: Share2, chip: 'from-rose-400 to-pink-600', soft: 'bg-rose-50 text-rose-500', text: 'text-rose-600', line: 'bg-rose-500' },
+    { to: user ? '/dashboard' : '/login', label: bn ? 'অ্যাকাউন্ট' : 'Account', icon: CircleUserRound, chip: 'from-[#e0b95c] to-[#c9a24b]', soft: 'bg-amber-50 text-[#a9822e]', text: 'text-[#a9822e]', line: 'bg-[#c9a24b]' },
   ];
 
   return (
@@ -27,21 +28,23 @@ export default function BottomNav() {
       aria-label={bn ? 'মেনু' : 'Menu'}
     >
       <div className="mx-auto grid max-w-[560px] grid-cols-5">
-        {tabs.map(({ to, label, icon: Icon, end }) => (
+        {tabs.map(({ to, label, icon: Icon, end, chip, soft, text, line }) => (
           <NavLink
             key={to + label}
             to={to}
             end={end}
             className={({ isActive }) =>
-              `relative flex min-w-0 flex-col items-center gap-0.5 px-1 pb-2 pt-2.5 text-[10.5px] font-bold leading-tight transition ${
-                isActive ? 'text-[#0a5a3c]' : 'text-slate-500 active:text-[#0a5a3c]'
+              `relative flex min-w-0 flex-col items-center gap-0.5 px-1 pb-1.5 pt-2 text-[10.5px] font-bold leading-tight transition ${
+                isActive ? text : 'text-slate-500'
               }`
             }
           >
             {({ isActive }) => (
               <>
-                {isActive && <span aria-hidden className="absolute inset-x-4 top-0 h-[2.5px] rounded-full bg-[#0a5a3c]" />}
-                <Icon size={21} strokeWidth={isActive ? 2.3 : 1.9} />
+                {isActive && <span aria-hidden className={`absolute inset-x-4 top-0 h-[2.5px] rounded-full ${line}`} />}
+                <span className={`grid h-[30px] w-[38px] place-items-center rounded-full transition ${isActive ? `bg-gradient-to-br ${chip} text-white shadow-md` : soft}`}>
+                  <Icon size={18} strokeWidth={isActive ? 2.3 : 2} />
+                </span>
                 <span className="w-full truncate text-center">{label}</span>
               </>
             )}

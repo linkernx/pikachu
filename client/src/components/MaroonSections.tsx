@@ -78,11 +78,11 @@ export function MaroonCategories() {
   const { lang } = useLang();
   const bn = lang === 'bn';
   const cards = [
-    { to: '/store', icon: Store, t: bn ? 'সরাসরি স্টোর' : 'Direct Store',
+    { to: '/store', icon: Store, chip: 'from-[#0a7a4d] to-[#07402c]', ring: 'hover:border-emerald-300', t: bn ? 'সরাসরি স্টোর' : 'Direct Store',
       d: bn ? 'সরাসরি কেনাকাটায় ক্যাশব্যাক % পান' : 'Earn cashback % on direct purchases' },
-    { to: '/partner-deals', icon: Handshake, t: bn ? 'পার্টনার ব্র্যান্ড' : 'Partner Brands',
+    { to: '/partner-deals', icon: Handshake, chip: 'from-sky-400 to-blue-600', ring: 'hover:border-sky-300', t: bn ? 'পার্টনার ব্র্যান্ড' : 'Partner Brands',
       d: bn ? 'পার্টনার স্টোরে ক্যাশব্যাক %' : 'Cashback % across partner stores' },
-    { to: '/referral', icon: Share2, t: bn ? 'রেফার করে আয়' : 'Refer & Earn',
+    { to: '/referral', icon: Share2, chip: 'from-[#e0b95c] to-[#c9a24b]', ring: 'hover:border-amber-300', t: bn ? 'রেফার করে আয়' : 'Refer & Earn',
       d: bn ? 'বন্ধুদের কেনাকাটায় রিওয়ার্ড' : "Rewards on friends' spending" },
   ];
   return (
@@ -90,8 +90,10 @@ export function MaroonCategories() {
       <div className="grid grid-cols-3 gap-2 sm:gap-2.5">
         {cards.map(c => (
           <Link key={c.to} to={c.to}
-            className="flex items-start gap-1.5 rounded-xl border border-slate-100 bg-white p-2.5 transition hover:border-emerald-200 hover:shadow-[0_12px_28px_-18px_rgba(7,64,44,.45)] sm:gap-2.5 sm:p-3.5">
-            <c.icon size={19} strokeWidth={1.8} className="mt-0.5 shrink-0 text-[#0a7a4d] sm:size-[22px]" />
+            className={`flex items-start gap-1.5 rounded-xl border border-slate-100 bg-white p-2.5 transition ${c.ring} hover:shadow-[0_12px_28px_-18px_rgba(7,64,44,.45)] sm:gap-2.5 sm:p-3.5`}>
+            <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-[10px] bg-gradient-to-br ${c.chip} text-white shadow-md sm:h-10 sm:w-10`}>
+              <c.icon size={17} strokeWidth={2} className="sm:size-[20px]" />
+            </span>
             <span className="min-w-0">
               <b className="block text-[11px] font-extrabold leading-tight text-slate-900 sm:text-[13px]">{c.t}</b>
               <span className="mt-0.5 block text-[9px] leading-snug text-slate-500 sm:text-[11px]">{c.d}</span>

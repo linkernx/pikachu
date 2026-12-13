@@ -263,13 +263,14 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
                       {pick(p, 'name')}
                     </Link>
                     <b className="mt-0.5 text-[12.5px] font-extrabold text-slate-900 sm:text-[14px]">{money(p.price)}</b>
-                    {pct > 0 && (
-                      <span className="mt-0.5 w-fit whitespace-nowrap rounded bg-[#e3f4ea] px-1 py-px text-[8.5px] font-bold text-[#0a7a4d] sm:px-1.5 sm:text-[11px]">
-                        {bn ? `${pct}% ক্যাশব্যাক পান` : `Earn ${pct}% Cashback`}
-                      </span>
-                    )}
                   </div>
                 </div>
+                {/* Cashback pill on its own full-width row: inside the narrow
+                    text column it overflowed the card edge on phones. */}
+                <span aria-hidden={pct <= 0}
+                  className={`mt-1.5 w-fit max-w-full whitespace-nowrap rounded bg-[#e3f4ea] px-1.5 py-0.5 text-[9.5px] font-bold text-[#0a7a4d] sm:text-[11px] ${pct > 0 ? '' : 'invisible'}`}>
+                  {bn ? `${pct}% ক্যাশব্যাক পান` : `Earn ${pct}% Cashback`}
+                </span>
                 <div className="mt-2 flex items-center justify-between gap-1.5 border-t border-slate-50 pt-2">
                   {(p.sold ?? 0) > 0
                     ? <span className="flex shrink-0 items-center gap-0.5 text-[10.5px] font-bold text-slate-600 sm:text-[11px]">

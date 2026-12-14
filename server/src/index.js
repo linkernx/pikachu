@@ -461,7 +461,7 @@ function publicProduct(p, opts = {}) {
 }
 
 function listProducts(query) {
-  const { type, category, q, sort, min, max, merchant, avail, cashback, featured, limit, offset } = query;
+  const { type, category, q, sort, min, max, merchant, avail, cashback, featured, limit, offset, seed } = query;
   const where = ["p.status = 'active'"];
   const args = [];
   if (type === 'direct' || type === 'affiliate') { where.push('p.product_type = ?'); args.push(type); }
@@ -478,10 +478,16 @@ function listProducts(query) {
     const like = `%${q}%`;
     args.push(like, like, like, like, like, like);
   }
-  const orderBy = {
+  // Seeded shuffle (Huzaif 2026-12-14: home-e sobsomoy ek product thake keno):
+  // sort=random&seed=<n> gives a different order per page load, while the
+  // same seed keeps offset paging stable (no duplicates/gaps in Load more).
+  const seedN = Math.abs(Math.floor(num(seed, Math.floor(Math.random() * 1000000000)))) % 1000000000;
+  const orderBy = sort === 'random'
+    ? `((p.id * 2654435761 + ${seedN} * 40503) % 4294967296)`
+    : ({
     newest: 'p.created_at DESC', price_asc: 'p.price ASC', price_desc: 'p.price DESC',
     popular: 'p.sold DESC', cashback: 'p.cashback DESC', featured: 'p.featured DESC, p.sold DESC'
-  }[sort] || 'p.sold DESC';
+  }[sort] || 'p.sold DESC');
   // Paged browsing: `limit` caps at 120 per call, `offset` pages through the
   // full catalogue. Without an offset the homepage/shop can only ever show
   // the first 60 products, so new stock stays invisible as the catalogue grows.
@@ -533,13 +539,13 @@ app.get('/api/home', (_req, res) => {
     switch (s.kind) {
       case 'hero': items = banners; break;
       case 'vouchers': items = vouchers.map(v => ({ ...v, label: voucherLabel(v), expired: voucherIsExpired(v) })); break;
-      case 'daily': items = listProducts({ sort: 'popular', limit: '8' }); break;
+      case 'daily': items = listProducts({ sort: 'random', limit: '8' }); break;
       case 'flash': items = listProducts({ featured: '1', sort: 'cashback', limit: '6' }); break;
       case 'featured': items = listProducts({ featured: '1', limit: '8' }); break;
-      case 'store': items = listProducts({ type: 'direct', limit: '8' }); break;
+      case 'store': items = listProducts({ type: 'direct', sort: 'random', limit: '8' }); break;
       case 'partner': items = listProducts({ type: 'affiliate', limit: '8' }); break;
       case 'category': items = config.category ? listProducts({ category: config.category, limit: '8' }) : []; break;
-      case 'recommended': items = listProducts({ sort: 'popular', limit: '8' }); break;
+      case 'recommended': items = listProducts({ sort: 'random', limit: '8' }); break;
       default: items = [];
     }
     out.push({ key: s.section_key, kind: s.kind, title_en: s.title_en, title_bn: s.title_bn, config, items });

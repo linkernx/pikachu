@@ -458,7 +458,7 @@ function SmartCollections() {
   const { t } = useLang();
   const [products, setProducts] = useState<Product[] | null>(null);
   useEffect(() => {
-    api.get('/api/products')
+    api.get(`/api/products?sort=random&seed=${Math.floor(Math.random()*1000000000)}&limit=120`)
       .then(d => setProducts(((d.products || d || []) as Product[])))
       .catch(() => setProducts([]));
   }, []);
@@ -486,9 +486,9 @@ function SmartCollections() {
   );
 }
 
-/* Daraz-style "see everything" grid: every product in the store, newest
-   first, with a Load more button paging through the full catalogue — so
-   new stock is never hidden behind the 60-row default. */
+/* Daraz-style "see everything" grid: shuffled per page load (Huzaif
+   2026-12-14) so the same products are not always first; one seed per
+   mount keeps Load-more paging duplicate-free. */
 function AllProducts() {
   const { t } = useLang();
   const [items, setItems] = useState<Product[]>([]);
@@ -496,9 +496,10 @@ function AllProducts() {
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const PAGE = 60;
+  const [seed] = useState(() => Math.floor(Math.random() * 1000000000));
 
   useEffect(() => {
-    api.get(`/api/products?type=direct&sort=newest&limit=${PAGE}&offset=0`)
+    api.get(`/api/products?type=direct&sort=random&seed=${seed}&limit=${PAGE}&offset=0`)
       .then(d => {
         const list = ((d.products || d || []) as Product[]);
         setItems(list);
@@ -519,7 +520,7 @@ function AllProducts() {
   const more = async () => {
     setLoadingMore(true);
     try {
-      const d = await api.get(`/api/products?type=direct&sort=newest&limit=${PAGE}&offset=${items.length}`);
+      const d = await api.get(`/api/products?type=direct&sort=random&seed=${seed}&limit=${PAGE}&offset=${items.length}`);
       const list = ((d.products || d || []) as Product[]);
       setItems(prev => [...prev, ...list]);
       setHasMore(list.length === PAGE);

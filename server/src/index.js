@@ -483,7 +483,7 @@ function listProducts(query) {
   // same seed keeps offset paging stable (no duplicates/gaps in Load more).
   const seedN = Math.abs(Math.floor(num(seed, Math.floor(Math.random() * 1000000000)))) % 1000000000;
   const orderBy = sort === 'random'
-    ? `((p.id * 2654435761 + ${seedN} * 40503) % 4294967296)`
+    ? `(((p.id * 2654435761) % 4294967296) * ${((seedN % 100000) * 2 + 1)} % 4294967296)`
     : ({
     newest: 'p.created_at DESC', price_asc: 'p.price ASC', price_desc: 'p.price DESC',
     popular: 'p.sold DESC', cashback: 'p.cashback DESC', featured: 'p.featured DESC, p.sold DESC'

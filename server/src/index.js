@@ -204,7 +204,7 @@ app.use(express.json({ limit: '3mb' }));
 /* AUTH INFRASTRUCTURE                                                 */
 /* ================================================================== */
 const SESSION_DAYS = 30;
-const ADMIN_EMAIL = 'abuhuzaifasnote@gmail.com'; // authorization is by DB role, not email; this is seed identity only
+const ADMIN_EMAIL = 'abuhuzaifasnote@gmail.com'; // Huzaif, the owner admin (seeded in db.js). Operational admin rights come from DB role='admin'; managing admin/support access is owner-only (see requireOwner).
 
 function parseCookies(req) {
   const out = {};
@@ -250,6 +250,21 @@ const requireRole = roles => (req, res, next) => {
 };
 const requireAdmin = requireRole(['admin']);
 const requireSupport = requireRole(['support','admin']);
+/* Owner-only: only Huzaif's main admin account may grant/remove/disable/reset
+   admin or support access. Other full admins keep every operational admin
+   route but get 403 on access management. Checked fresh from DB each request. */
+const isOwnerAdmin = user => {
+  if (!user) return false;
+  const fresh = db.prepare('SELECT email,role,is_active FROM users WHERE id = ?').get(user.id);
+  return !!fresh && !!fresh.is_active && fresh.role === 'admin' &&
+    String(fresh.email || '').toLowerCase() === ADMIN_EMAIL;
+};
+const requireOwner = (req, res, next) => {
+  if (!req.user) return res.status(401).json({ error: 'Authentication required' });
+  if (!isOwnerAdmin(req.user)) return res.status(403).json({ error: 'Owner admin access only' });
+  req.user.role = 'admin';
+  next();
+};
 
 function publicUser(u) {
   if (!u) return null;
@@ -257,7 +272,8 @@ function publicUser(u) {
   return {
     id: u.id, full_name: u.full_name, email: u.email, mobile: u.mobile,
     pay_number: u.pay_number, pay_type: u.pay_type, referral_code: u.referral_code,
-    role: u.role, email_verified: !!u.email_verified, provider: u.provider,
+    role: u.role, is_owner: u.role === 'admin' && String(u.email || '').toLowerCase() === ADMIN_EMAIL,
+    email_verified: !!u.email_verified, provider: u.provider,
     created_at: u.created_at,
     wallet: { available: wallet.available, pending: wallet.pending }
   };
@@ -2078,8 +2094,9 @@ app.post('/api/support-admin/customers/:id/notify', requireSupport, (req, res) =
   res.json({ ok: true });
 });
 
-/* Admin-only access management for support staff. */
-app.get('/api/admin/support-access', requireAdmin, (req, res) => {
+/* Owner-only access management for admin/support staff. Non-owner admins
+   (full operational Admin) cannot grant/remove/disable/reset access. */
+app.get('/api/admin/support-access', requireOwner, (req, res) => {
   const staff = db.prepare(`SELECT id,full_name,email,mobile,role,is_active,email_verified,created_at
     FROM users WHERE role IN ('admin','support') ORDER BY CASE role WHEN 'admin' THEN 0 ELSE 1 END,id`).all()
 ;
@@ -2091,11 +2108,13 @@ app.get('/api/admin/support-access', requireAdmin, (req, res) => {
   }
   res.json({ staff, candidates });
 });
-app.post('/api/admin/support-access', requireAdmin, (req, res) => {
+app.post('/api/admin/support-access', requireOwner, (req, res) => {
   const full_name = cleanText(req.body?.full_name, 100);
   const email = cleanText(req.body?.email, 160).toLowerCase();
   const mobile = cleanText(req.body?.mobile, 20) || null;
-  if (full_name.length < 3) return res.status(400).json({ error: 'Enter support member name' });
+  const role = req.body?.role === undefined ? 'support' : req.body.role;
+  if (!['support','admin'].includes(role)) return res.status(400).json({ error: 'Choose Support or Admin access' });
+  if (full_name.length < 3) return res.status(400).json({ error: 'Enter staff member name' });
   if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email' });
   if (mobile && !validPhone(mobile)) return res.status(400).json({ error: 'Enter a valid BD mobile number' });
   if (db.prepare('SELECT id FROM users WHERE email=?').get(email)) return res.status(409).json({ error: 'An account already exists with this email. Search and promote it instead.' });
@@ -2104,22 +2123,26 @@ app.post('/api/admin/support-access', requireAdmin, (req, res) => {
   let code = makeReferralCode();
   while (db.prepare('SELECT 1 FROM users WHERE referral_code=?').get(code)) code = makeReferralCode();
   const info = db.prepare(`INSERT INTO users(full_name,email,mobile,password_hash,referral_code,role,is_active,email_verified)
-    VALUES(?,?,?,?,?,'support',1,1)`).run(full_name, email, mobile, hashPassword(temp), code);
-  audit(req.user.id, 'support-access.create', 'user', info.lastInsertRowid, { email });
-  res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), temp_password: temp });
+    VALUES(?,?,?,?,?,?,1,1)`).run(full_name, email, mobile, hashPassword(temp), code, role);
+  audit(req.user.id, role === 'admin' ? 'admin-access.create' : 'support-access.create', 'user', info.lastInsertRowid, { email, role });
+  res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), role, temp_password: temp });
 });
-app.post('/api/admin/support-access/:id', requireAdmin, (req, res) => {
+app.post('/api/admin/support-access/:id', requireOwner, (req, res) => {
   const u = db.prepare('SELECT id,email,role,is_active FROM users WHERE id=?').get(num(req.params.id));
   if (!u) return res.status(404).json({ error: 'User not found' });
-  if (u.id === req.user.id || u.role === 'admin') return res.status(403).json({ error: 'Admin access cannot be changed here' });
-  const role = ['customer','support'].includes(req.body?.role) ? req.body.role : u.role;
+  if (u.id === req.user.id) return res.status(403).json({ error: 'You cannot change your own access here' });
+  if (String(u.email || '').toLowerCase() === ADMIN_EMAIL) return res.status(403).json({ error: 'Owner admin access cannot be changed' });
+  if (u.role === 'admin') return res.status(403).json({ error: 'Admin access cannot be changed here' });
+  if (req.body?.role !== undefined && !['customer','support','admin'].includes(req.body.role))
+    return res.status(400).json({ error: 'Choose Customer, Support or Admin access' });
+  const role = req.body?.role === undefined ? u.role : req.body.role;
   const isActive = req.body?.is_active === undefined ? u.is_active : (req.body.is_active ? 1 : 0);
   db.prepare('UPDATE users SET role=?,is_active=? WHERE id=?').run(role, isActive, u.id);
-  if (!isActive || role !== 'support') db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id);
-  audit(req.user.id, 'support-access.update', 'user', u.id, { email: u.email, from_role: u.role, role, is_active: isActive });
+  if (!isActive || role !== u.role) db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id);
+  audit(req.user.id, role === 'admin' && u.role !== 'admin' ? 'admin-access.grant' : 'support-access.update', 'user', u.id, { email: u.email, from_role: u.role, role, is_active: isActive });
   res.json({ ok: true });
 });
-app.post('/api/admin/support-access/:id/reset-password', requireAdmin, (req, res) => {
+app.post('/api/admin/support-access/:id/reset-password', requireOwner, (req, res) => {
   const u = db.prepare("SELECT id,email FROM users WHERE id=? AND role='support'").get(num(req.params.id));
   if (!u) return res.status(404).json({ error: 'Support member not found' });
   const temp = 'Ribh-' + crypto.randomBytes(5).toString('hex');

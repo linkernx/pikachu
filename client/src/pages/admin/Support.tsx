@@ -11,7 +11,7 @@ const badge = (s: string) => `shrink-0 rounded-full px-2.5 py-1 text-[10px] font
   'bg-amber-50 text-amber-700'}`;
 
 export default function SupportCenter() {
-  const { user } = useAuth(); const { push: toast } = useToast(); const isAdmin = user?.role === 'admin';
+  const { user } = useAuth(); const { push: toast } = useToast(); const isAdmin = user?.role === 'admin'; const isOwner = !!user?.is_owner;
   const [tab, setTab] = useState<'tickets'|'orders'|'customers'|'access'>('tickets');
   const [overview, setOverview] = useState<any>(null);
   const [q, setQ] = useState(''); const [status, setStatus] = useState('');
@@ -21,7 +21,7 @@ export default function SupportCenter() {
   const [orderStatus, setOrderStatus] = useState('processing'); const [orderNote, setOrderNote] = useState('');
   const [customerMsg, setCustomerMsg] = useState('');
   const [access, setAccess] = useState<any>(null);
-  const [staffForm, setStaffForm] = useState({ full_name: '', email: '', mobile: '' });
+  const [staffForm, setStaffForm] = useState({ full_name: '', email: '', mobile: '', role: 'support' });
   const [temp, setTemp] = useState('');
 
   const loadOverview = () => api.get('/api/support-admin/overview').then(setOverview).catch(() => {});
@@ -47,7 +47,7 @@ export default function SupportCenter() {
 
   const tabs = [
     ['tickets', Headset, 'Tickets'], ['orders', Package, 'Orders'], ['customers', Users, 'Customers'],
-    ...(isAdmin ? [['access', ShieldCheck, 'Support Access']] : [])
+    ...(isOwner ? [['access', ShieldCheck, 'Support Access']] : [])
   ] as const;
 
   return <div className="space-y-4">
@@ -106,7 +106,7 @@ export default function SupportCenter() {
             className="w-full rounded-full border border-emerald-200 py-2.5 text-[12px] font-extrabold text-emerald-800">Assign to me{detail.assigned_name ? ` · now ${detail.assigned_name}` : ''}</button>
           <div className="max-h-[42vh] space-y-2.5 overflow-y-auto pr-1">
             {messages.map(m => <div key={m.id} className={`rounded-2xl p-3 text-[12.5px] leading-relaxed ${m.is_internal ? 'bg-amber-50 ring-1 ring-amber-100' : m.sender_role === 'customer' ? 'bg-slate-100' : 'bg-emerald-50'}`}>
-              <p className="mb-1 text-[10px] font-extrabold text-slate-500">{m.is_internal ? 'Internal note · ' : ''}{m.sender_name} ({m.sender_role === 'customer' ? 'customer' : 'admin'}) · {timeAgo(m.created_at)}</p>
+              <p className="mb-1 text-[10px] font-extrabold text-slate-500">{m.is_internal ? 'Internal note · ' : ''}{m.sender_name} ({m.sender_role}) · {timeAgo(m.created_at)}</p>
               <p className="whitespace-pre-wrap">{m.body}</p></div>)}
           </div>
           <textarea className="input" rows={4} value={reply} onChange={e => setReply(e.target.value)} placeholder={internal ? 'Internal note (customer will not see)' : 'Reply to customer'} />
@@ -144,23 +144,30 @@ export default function SupportCenter() {
       </section>
     </div>}
 
-    {tab === 'access' && isAdmin && <div className="grid items-start gap-4 lg:grid-cols-2">
+    {tab === 'access' && isOwner && <div className="grid items-start gap-4 lg:grid-cols-2">
       <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card">
-        <h2 className="text-[15px] font-extrabold">Create support account</h2>
-        <p className="mt-1 text-[12px] text-slate-500">Temporary password একবারই দেখাবে। Support member-কে নিরাপদভাবে দিন, login-এর পর change করতে বলুন।</p>
+        <h2 className="text-[15px] font-extrabold">Create staff account</h2>
+        <p className="mt-1 text-[12px] text-slate-500">Temporary password একবারই দেখাবে। নিরাপদভাবে দিন, login-এর পর change করতে বলুন। Admin = full access (সব বদলাতে পারবে), কিন্তু Admin access বদলাতে পারবে না — সেটা শুধু owner-এর। Support = restricted access।</p>
         <div className="mt-4 space-y-3">
           <input className="input" placeholder="Full name" value={staffForm.full_name} onChange={e => setStaffForm({ ...staffForm, full_name: e.target.value })} />
           <input className="input" placeholder="Email" value={staffForm.email} onChange={e => setStaffForm({ ...staffForm, email: e.target.value })} />
           <input className="input" placeholder="Mobile (optional)" value={staffForm.mobile} onChange={e => setStaffForm({ ...staffForm, mobile: e.target.value })} />
-          <button onClick={() => act(async () => { const r = await api.post('/api/admin/support-access', staffForm); setTemp(r.temp_password); setStaffForm({ full_name:'', email:'', mobile:'' }); load(); }, 'Support account created')}
-            className="w-full rounded-full bg-[#07402c] py-3 text-[13px] font-extrabold text-white">Create support access</button>
+          <select className="input" value={staffForm.role} onChange={e => setStaffForm({ ...staffForm, role: e.target.value })}>
+            <option value="support">Support — restricted access</option>
+            <option value="admin">Admin — full access</option>
+          </select>
+          <button onClick={() => { if (staffForm.role === 'admin' && !window.confirm('Full Admin access দেবেন? তিনি সব বদলাতে পারবেন, শুধু Admin access বদলাতে পারবেন না।')) return; act(async () => { const r = await api.post('/api/admin/support-access', staffForm); setTemp(r.temp_password); setStaffForm({ full_name:'', email:'', mobile:'', role:'support' }); load(); }, staffForm.role === 'admin' ? 'Admin account created' : 'Support account created'); }}
+            className="w-full rounded-full bg-[#07402c] py-3 text-[13px] font-extrabold text-white">{staffForm.role === 'admin' ? 'Create Admin access' : 'Create support access'}</button>
           {temp && <div className="rounded-xl bg-amber-50 p-3 text-[12px] ring-1 ring-amber-100"><b>Temporary password:</b> <span className="select-all font-mono font-extrabold">{temp}</span></div>}
         </div>
         {!!access?.candidates?.length && <div className="mt-5"><h3 className="mb-2 text-[12px] font-extrabold uppercase text-slate-500">Promote existing customer</h3>
           <div className="space-y-2">{access.candidates.map((c: any) => <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3 text-[12px]">
             <span className="min-w-0"><b className="block truncate">{c.full_name}</b><span className="text-slate-500">{c.email} · {c.mobile || ''}</span></span>
+            <span className="flex shrink-0 gap-2">
             <button onClick={() => act(async () => { await api.post(`/api/admin/support-access/${c.id}`, { role: 'support', is_active: true }); load(); }, 'Support access given')}
-              className="shrink-0 rounded-full bg-emerald-700 px-3 py-2 font-extrabold text-white">Make Support</button></div>)}</div></div>}
+              className="rounded-full bg-emerald-700 px-3 py-2 font-extrabold text-white">Make Support</button>
+            <button onClick={() => { if (!window.confirm('Full Admin access দেবেন? তিনি সব বদলাতে পারবেন, শুধু Admin access বদলাতে পারবেন না।')) return; act(async () => { await api.post(`/api/admin/support-access/${c.id}`, { role: 'admin', is_active: true }); load(); }, 'Admin access given'); }}
+              className="rounded-full bg-[#07402c] px-3 py-2 font-extrabold text-white">Make Admin</button></span></div>)}</div></div>}
       </section>
       <section className="space-y-2">
         {!access ? <Spinner /> : access.staff.map((u: any) => <div key={u.id} className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card">
@@ -172,6 +179,8 @@ export default function SupportCenter() {
               className="rounded-full border border-slate-200 px-3 py-2 text-[11px] font-extrabold">{u.is_active ? 'Disable' : 'Enable'}</button>
             <button onClick={() => act(async () => { await api.post(`/api/admin/support-access/${u.id}`, { role: 'customer', is_active: true }); load(); }, 'Support access removed')}
               className="rounded-full border border-red-200 px-3 py-2 text-[11px] font-extrabold text-red-700">Remove support</button>
+            <button onClick={() => { if (!window.confirm('Full Admin access দেবেন? তিনি সব বদলাতে পারবেন, শুধু Admin access বদলাতে পারবেন না।')) return; act(async () => { await api.post(`/api/admin/support-access/${u.id}`, { role: 'admin', is_active: true }); load(); }, 'Admin access given'); }}
+              className="rounded-full bg-[#07402c] px-3 py-2 text-[11px] font-extrabold text-white">Make Admin</button>
             <button onClick={() => act(async () => { const r = await api.post(`/api/admin/support-access/${u.id}/reset-password`); setTemp(r.temp_password); }, 'Temporary password created')}
               className="flex items-center gap-1 rounded-full border border-amber-200 px-3 py-2 text-[11px] font-extrabold text-amber-800"><KeyRound size={13} /> Reset password</button>
           </div>}

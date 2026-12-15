@@ -98,7 +98,7 @@ export default function DashboardLayout() {
                   <p className="truncate text-[11px] text-[#e8cf8f]">{user?.email}</p>
                   <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#f3ecd4] ring-1 ring-white/20">
                     <Sparkles size={10} className="text-[#c9a24b]" />
-                    {(isAdmin || isSupport) ? (lang === 'bn' ? 'অ্যাডমিন' : 'Admin') : 'RibhLife'}
+                    {isAdmin ? (lang === 'bn' ? 'অ্যাডমিন' : 'Admin') : isSupport ? (lang === 'bn' ? 'সাপোর্ট' : 'Support') : 'RibhLife'}
                   </span>
                 </div>
               </div>

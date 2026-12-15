@@ -86,7 +86,7 @@ export default function AdminApp() {
         <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-3 sm:px-5">
           <button onClick={() => setOpen(true)} className="rounded-lg p-1.5 hover:bg-white/10 lg:hidden" aria-label={t('nav.menu')}><Menu size={19} /></button>
           <Logo size="sm" light />
-          <span className="hidden rounded-md bg-brand-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-brand-300 sm:block">{isSupport ? 'Support' : 'Admin'}</span>
+          <span className="hidden rounded-md bg-brand-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-brand-300 sm:block">Admin</span>
           <div className="ml-auto flex items-center gap-2 text-[12px]">
             <span className="hidden items-center gap-1.5 text-emerald-100/70 sm:flex"><ShieldCheck size={13} className="text-emerald-400" /> {user?.email}</span>
             <AdminBell />

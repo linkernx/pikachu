@@ -106,7 +106,7 @@ export default function SupportCenter() {
             className="w-full rounded-full border border-emerald-200 py-2.5 text-[12px] font-extrabold text-emerald-800">Assign to me{detail.assigned_name ? ` · now ${detail.assigned_name}` : ''}</button>
           <div className="max-h-[42vh] space-y-2.5 overflow-y-auto pr-1">
             {messages.map(m => <div key={m.id} className={`rounded-2xl p-3 text-[12.5px] leading-relaxed ${m.is_internal ? 'bg-amber-50 ring-1 ring-amber-100' : m.sender_role === 'customer' ? 'bg-slate-100' : 'bg-emerald-50'}`}>
-              <p className="mb-1 text-[10px] font-extrabold text-slate-500">{m.is_internal ? 'Internal note · ' : ''}{m.sender_name} ({m.sender_role}) · {timeAgo(m.created_at)}</p>
+              <p className="mb-1 text-[10px] font-extrabold text-slate-500">{m.is_internal ? 'Internal note · ' : ''}{m.sender_name} ({m.sender_role === 'customer' ? 'customer' : 'admin'}) · {timeAgo(m.created_at)}</p>
               <p className="whitespace-pre-wrap">{m.body}</p></div>)}
           </div>
           <textarea className="input" rows={4} value={reply} onChange={e => setReply(e.target.value)} placeholder={internal ? 'Internal note (customer will not see)' : 'Reply to customer'} />

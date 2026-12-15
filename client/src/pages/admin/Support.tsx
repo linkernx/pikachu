@@ -23,6 +23,8 @@ export default function SupportCenter() {
   const [access, setAccess] = useState<any>(null);
   const [staffForm, setStaffForm] = useState({ full_name: '', email: '', mobile: '', role: 'support' });
   const [temp, setTemp] = useState('');
+  const [confirmAction, setConfirmAction] = useState<any>(null);
+  const [confirmBusy, setConfirmBusy] = useState(false);
 
   const loadOverview = () => api.get('/api/support-admin/overview').then(setOverview).catch(() => {});
   const load = async () => {
@@ -42,7 +44,25 @@ export default function SupportCenter() {
   const openOrder = async (o: any) => { setDetail(await api.get(`/api/support-admin/orders/${o.id}`)); setOrderStatus(['confirmed','processing','shipped'].includes(o.status) ? o.status : 'processing'); };
   const openCustomer = async (c: any) => setDetail(await api.get(`/api/support-admin/customers/${c.id}`));
   const act = async (fn: () => Promise<any>, ok: string) => {
-    try { await fn(); toast(ok); loadOverview(); } catch (e: any) { toast(e.message, 'error'); }
+    try { await fn(); toast(ok); loadOverview(); return true; } catch (e: any) { toast(e.message, 'error'); return false; }
+  };
+  /* In-page confirmation modal instead of a native confirm dialog: native
+     dialogs are auto-dismissed in some automated/embedded browsers, which
+     silently cancelled the full-Admin grant. */
+  const askConfirm = (opts: any) => setConfirmAction(opts);
+  const askAdminGrant = (name: string, email: string, run: () => Promise<any>, success = 'Admin access given') => askConfirm({
+    title: 'Confirm Full Admin access',
+    name, email,
+    warning: 'Full Admin access দেবেন? তিনি সব বদলাতে পারবেন, শুধু Admin access বদলাতে পারবেন না।',
+    confirmLabel: 'Confirm — Give Full Admin',
+    run, success,
+  });
+  const runConfirm = async () => {
+    if (!confirmAction || confirmBusy) return;
+    setConfirmBusy(true);
+    const ok = await act(confirmAction.run, confirmAction.success);
+    setConfirmBusy(false);
+    if (ok) setConfirmAction(null);
   };
 
   const tabs = [
@@ -156,7 +176,7 @@ export default function SupportCenter() {
             <option value="support">Support — restricted access</option>
             <option value="admin">Admin — full access</option>
           </select>
-          <button onClick={() => { if (staffForm.role === 'admin' && !window.confirm('Full Admin access দেবেন? তিনি সব বদলাতে পারবেন, শুধু Admin access বদলাতে পারবেন না।')) return; act(async () => { const r = await api.post('/api/admin/support-access', staffForm); setTemp(r.temp_password); setStaffForm({ full_name:'', email:'', mobile:'', role:'support' }); load(); }, staffForm.role === 'admin' ? 'Admin account created' : 'Support account created'); }}
+          <button onClick={() => { const form = { ...staffForm }; const run = async () => { const r = await api.post('/api/admin/support-access', form); setTemp(r.temp_password); setStaffForm({ full_name:'', email:'', mobile:'', role:'support' }); load(); }; if (form.role === 'admin') askAdminGrant(form.full_name, form.email, run, 'Admin account created'); else act(run, 'Support account created'); }}
             className="w-full rounded-full bg-[#07402c] py-3 text-[13px] font-extrabold text-white">{staffForm.role === 'admin' ? 'Create Admin access' : 'Create support access'}</button>
           {temp && <div className="rounded-xl bg-amber-50 p-3 text-[12px] ring-1 ring-amber-100"><b>Temporary password:</b> <span className="select-all font-mono font-extrabold">{temp}</span></div>}
         </div>
@@ -164,9 +184,9 @@ export default function SupportCenter() {
           <div className="space-y-2">{access.candidates.map((c: any) => <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-slate-100 p-3 text-[12px]">
             <span className="min-w-0"><b className="block truncate">{c.full_name}</b><span className="text-slate-500">{c.email} · {c.mobile || ''}</span></span>
             <span className="flex shrink-0 gap-2">
-            <button onClick={() => act(async () => { await api.post(`/api/admin/support-access/${c.id}`, { role: 'support', is_active: true }); load(); }, 'Support access given')}
+            <button onClick={() => askConfirm({ title: 'Confirm Support access', name: c.full_name, email: c.email, warning: 'Support access দেবেন? তিনি restricted access পাবেন — supplier cost/profit দেখতে পারবেন না।', confirmLabel: 'Confirm — Give Support Access', run: async () => { await api.post(`/api/admin/support-access/${c.id}`, { role: 'support', is_active: true }); load(); }, success: 'Support access given' })}
               className="rounded-full bg-emerald-700 px-3 py-2 font-extrabold text-white">Make Support</button>
-            <button onClick={() => { if (!window.confirm('Full Admin access দেবেন? তিনি সব বদলাতে পারবেন, শুধু Admin access বদলাতে পারবেন না।')) return; act(async () => { await api.post(`/api/admin/support-access/${c.id}`, { role: 'admin', is_active: true }); load(); }, 'Admin access given'); }}
+            <button onClick={() => askAdminGrant(c.full_name, c.email, async () => { await api.post(`/api/admin/support-access/${c.id}`, { role: 'admin', is_active: true }); load(); })}
               className="rounded-full bg-[#07402c] px-3 py-2 font-extrabold text-white">Make Admin</button></span></div>)}</div></div>}
       </section>
       <section className="space-y-2">
@@ -179,13 +199,31 @@ export default function SupportCenter() {
               className="rounded-full border border-slate-200 px-3 py-2 text-[11px] font-extrabold">{u.is_active ? 'Disable' : 'Enable'}</button>
             <button onClick={() => act(async () => { await api.post(`/api/admin/support-access/${u.id}`, { role: 'customer', is_active: true }); load(); }, 'Support access removed')}
               className="rounded-full border border-red-200 px-3 py-2 text-[11px] font-extrabold text-red-700">Remove support</button>
-            <button onClick={() => { if (!window.confirm('Full Admin access দেবেন? তিনি সব বদলাতে পারবেন, শুধু Admin access বদলাতে পারবেন না।')) return; act(async () => { await api.post(`/api/admin/support-access/${u.id}`, { role: 'admin', is_active: true }); load(); }, 'Admin access given'); }}
+            <button onClick={() => askAdminGrant(u.full_name, u.email, async () => { await api.post(`/api/admin/support-access/${u.id}`, { role: 'admin', is_active: true }); load(); })}
               className="rounded-full bg-[#07402c] px-3 py-2 text-[11px] font-extrabold text-white">Make Admin</button>
             <button onClick={() => act(async () => { const r = await api.post(`/api/admin/support-access/${u.id}/reset-password`); setTemp(r.temp_password); }, 'Temporary password created')}
               className="flex items-center gap-1 rounded-full border border-amber-200 px-3 py-2 text-[11px] font-extrabold text-amber-800"><KeyRound size={13} /> Reset password</button>
           </div>}
         </div>)}
       </section>
+    </div>}
+
+    {confirmAction && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-slate-900/60 p-4" role="dialog" aria-modal="true" aria-label={confirmAction.title}
+      onClick={() => { if (!confirmBusy) setConfirmAction(null); }}>
+      <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
+        <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-slate-900"><ShieldCheck className="text-emerald-700" /> {confirmAction.title}</h2>
+        {(confirmAction.name || confirmAction.email) && <p className="mt-3 rounded-2xl bg-slate-50 p-3 text-[13px] leading-relaxed">
+          {confirmAction.name && <b className="block">{confirmAction.name}</b>}
+          {confirmAction.email && <span className="block break-all font-bold text-slate-600">{confirmAction.email}</span>}
+        </p>}
+        <p className="mt-3 text-[13px] leading-relaxed text-slate-600">{confirmAction.warning}</p>
+        <div className="mt-5 flex gap-2">
+          <button disabled={confirmBusy} onClick={() => setConfirmAction(null)}
+            className="flex-1 rounded-full border border-slate-200 py-3 text-[13px] font-extrabold text-slate-700 disabled:opacity-50">Cancel</button>
+          <button disabled={confirmBusy} onClick={runConfirm} autoFocus
+            className="flex-1 rounded-full bg-[#07402c] py-3 text-[13px] font-extrabold text-white disabled:opacity-50">{confirmBusy ? 'Working…' : confirmAction.confirmLabel}</button>
+        </div>
+      </div>
     </div>}
   </div>;
 }

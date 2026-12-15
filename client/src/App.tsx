@@ -43,6 +43,7 @@ import Notifications from './pages/dashboard/Notifications';
 import Profile from './pages/dashboard/Profile';
 import Security from './pages/dashboard/Security';
 import Addresses from './pages/dashboard/Addresses';
+import CustomerSupport from './pages/dashboard/Support';
 
 /* admin (lazy so customers never download it). If the phone holds a stale
    cached shell pointing at a deleted hashed chunk, the import fails and
@@ -95,7 +96,7 @@ function RequireAdmin({ children }: { children: React.ReactNode }) {
   const loc = useLocation();
   if (loading) return <Spinner />;
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname)}&admin=1`} replace />;
-  if (user.role !== 'admin') return <Navigate to="/admin-denied" replace />;
+  if (!['admin','support'].includes(user.role)) return <Navigate to="/admin-denied" replace />;
   return <>{children}</>;
 }
 
@@ -179,6 +180,7 @@ export default function App() {
             <Route path="profile" element={<Profile />} />
             <Route path="security" element={<Security />} />
             <Route path="addresses" element={<Addresses />} />
+            <Route path="support" element={<CustomerSupport />} />
           </Route>
 
           <Route path="/admin-denied" element={<AdminDenied />} />

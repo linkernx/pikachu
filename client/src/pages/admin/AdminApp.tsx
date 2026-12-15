@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import {
   ArrowRightLeft, BadgeDollarSign, Bell, BookOpen, ChartNoAxesColumn, ClipboardCheck, ExternalLink,
-  Gift, HandCoins, Home, LayoutGrid, Menu, MousePointerClick, Package,
+  Gift, HandCoins, Headset, Home, LayoutGrid, Menu, MousePointerClick, Package,
   ScrollText, Settings, ShieldCheck, Store, Tags, Users, X
 } from 'lucide-react';
 import { useLang } from '../../i18n';
@@ -20,6 +20,7 @@ import Withdrawals from './Withdrawals';
 import Content from './Content';
 import SettingsPage from './Settings';
 import Logs from './Logs';
+import SupportCenter from './Support';
 
 /* Never show a blank white page inside /admin again. */
 function AdminNotFound() {
@@ -45,10 +46,17 @@ export default function AdminApp() {
   const { user } = useAuth();
   const [open, setOpen] = useState(false);
   const loc = useLocation();
+  React.useEffect(() => {
+    if (user?.role === 'support' && loc.pathname !== '/admin/support') window.location.replace('/admin/support');
+  }, [user?.role, loc.pathname]);
 
-  /* Exactly the eight sections an admin needs — nothing extra. */
-  const nav = [
+  /* Support staff see only Support Center; admin sees every section. */
+  const isSupport = user?.role === 'support';
+  const nav = isSupport ? [
+    { to: '/admin/support', icon: Headset, label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' }
+  ] : [
     { to: '/admin', end: true, icon: Home, label: t('a.dashboard') },
+    { to: '/admin/support', icon: Headset, label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' },
     { to: '/admin/products', icon: Package, label: t('a.products') },
     { to: '/admin/orders', icon: Store, label: t('a.orders') },
     { to: '/admin/book-requests', icon: BookOpen, label: t('a.bookRequests') },
@@ -78,11 +86,11 @@ export default function AdminApp() {
         <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-3 sm:px-5">
           <button onClick={() => setOpen(true)} className="rounded-lg p-1.5 hover:bg-white/10 lg:hidden" aria-label={t('nav.menu')}><Menu size={19} /></button>
           <Logo size="sm" light />
-          <span className="hidden rounded-md bg-brand-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-brand-300 sm:block">Admin</span>
+          <span className="hidden rounded-md bg-brand-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-brand-300 sm:block">{isSupport ? 'Support' : 'Admin'}</span>
           <div className="ml-auto flex items-center gap-2 text-[12px]">
             <span className="hidden items-center gap-1.5 text-emerald-100/70 sm:flex"><ShieldCheck size={13} className="text-emerald-400" /> {user?.email}</span>
             <AdminBell />
-            <Link to="/" className="rounded-lg bg-white/10 px-2.5 py-1.5 font-bold hover:bg-white/20">{lang === 'bn' ? 'সাইটে দেখুন' : 'View site'} →</Link>
+            <Link to="/" className="shrink-0 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1.5 font-bold hover:bg-white/20"><span className="hidden sm:inline">{lang === 'bn' ? 'সাইটে দেখুন' : 'View site'} </span>→</Link>
           </div>
         </div>
       </header>
@@ -111,7 +119,8 @@ export default function AdminApp() {
 
         <main className="mx-auto min-w-0 w-full max-w-[1180px] flex-1 p-3 sm:p-5" key={loc.pathname}>
           <Routes>
-            <Route index element={<Overview />} />
+            <Route index element={isSupport ? <Navigate to="/admin/support" replace /> : <Overview />} />
+            <Route path="support" element={<SupportCenter />} />
             <Route path="orders" element={<Orders />} />
             <Route path="book-requests" element={<BookRequests />} />
             <Route path="cashback" element={<Cashback />} />

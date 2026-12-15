@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { Facebook, ShieldCheck, MessageCircle } from 'lucide-react';
+import { Facebook, ShieldCheck } from 'lucide-react';
 
 /* Real Instagram logo: gradient squircle with the white camera glyph.
    (Lucide's outline icon filled solid white, so it did not look like
@@ -36,7 +36,6 @@ function TikTokIcon({ size = 15 }: { size?: number }) {
 }
 import { useLang } from '../i18n';
 import { useSite } from '../lib/site';
-import { telHref, waHref, supportDisplay } from '../lib/phone';
 import { Logo } from './ui';
 
 /*
@@ -57,6 +56,7 @@ export default function Footer() {
     { to: '/help', label: t('nav.faq') },
     { to: '/referral', label: t('nav.referral') },
     { to: '/dashboard/orders', label: t('dash.orders') },
+    { to: '/dashboard/support', label: lang === 'bn' ? 'কাস্টমার সাপোর্ট' : 'Customer Support' },
     { to: '/legal/returns', label: t('ft.returns') },
     { to: '/legal/terms', label: t('ft.terms') },
     { to: '/legal/privacy', label: t('ft.privacy') }
@@ -70,27 +70,29 @@ export default function Footer() {
 
   // Real RibhLife social accounts, each in its own brand colour.
   const socials = [
-    { href: 'https://www.facebook.com/linkernx', label: 'Facebook', Icon: Facebook, bg: '#1877F2', bare: false },
+    { href: 'https://www.facebook.com/profile.php?id=61597288111447', label: 'Facebook', Icon: Facebook, bg: '#1877F2', bare: false },
     { href: 'https://www.instagram.com/ribhlife/', label: 'Instagram', Icon: InstagramIcon, bg: 'transparent', bare: true },
     { href: 'https://www.tiktok.com/@ribhlife.com', label: 'TikTok', Icon: TikTokIcon, bg: '#000000', bare: false }
   ];
 
   return (
-    <footer className="mt-8 border-t border-emerald-100 text-slate-600" style={{ background: 'linear-gradient(180deg,#ffffff 0%,#f0fdf4 55%,#ecfdf5 100%)' }}>
+    <footer className="mt-10 bg-[#04281c] text-emerald-50/80">
       {/* ---- main footer: four airy columns ---- */}
-      <div className="container-app grid grid-cols-1 gap-x-8 gap-y-5 py-5 sm:grid-cols-2 lg:grid-cols-5 lg:py-9">
-        <div>
-          <Logo />
+      <div className="container-app grid grid-cols-2 gap-x-6 gap-y-7 py-8 lg:grid-cols-5 lg:py-11">
+        <div className="col-span-2 lg:col-span-1">
+          <div className="w-fit rounded-xl bg-white px-3 py-2"><Logo /></div>
+          <p className="mt-3 max-w-[240px] text-[12px] leading-relaxed text-emerald-50/70">{lang === 'bn' ? 'কেনাকাটায় ক্যাশব্যাক পার্সেন্টে — Profit in Every Step।' : 'Cashback in percent on your shopping — Profit in Every Step.'}</p>
+          <a href="mailto:ribhlife@gmail.com" className="mt-2 inline-block text-[12px] font-bold text-[#e7cf8a]">ribhlife@gmail.com</a>
         </div>
         {/* Customer Service */}
         <div>
-          <h4 className="mb-2.5 text-[13.5px] font-bold tracking-wide text-[#07402c]">
+          <h4 className="mb-2.5 text-[13.5px] font-extrabold tracking-wide text-white">
             {t('ft.customerService')}
           </h4>
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-2 text-[11.5px] leading-none sm:block sm:space-y-2.5">
+          <ul className="space-y-2.5 text-[11.5px] leading-tight">
             {serviceLinks.map(l => (
               <li key={l.to}>
-                <Link to={l.to} className="text-slate-500 transition hover:text-[#07402c]">
+                <Link to={l.to} className="flex min-h-10 items-center text-emerald-50/70 transition hover:text-white">
                   {l.label}
                 </Link>
               </li>
@@ -99,14 +101,14 @@ export default function Footer() {
         </div>
 
         {/* Popular categories — desktop only, keeps the mobile footer short */}
-        <div className="hidden sm:block">
-          <h4 className="mb-2.5 text-[13.5px] font-bold tracking-wide text-[#07402c]">
+        <div className="block">
+          <h4 className="mb-2.5 text-[13.5px] font-extrabold tracking-wide text-white">
             {t('ft.popularCategories')}
           </h4>
           <ul className="space-y-2.5 text-[11.5px] leading-none">
             {cats.map(c => (
               <li key={c.slug}>
-                <Link to={`/category/${c.slug}`} className="text-slate-500 transition hover:text-[#07402c]">
+                <Link to={`/category/${c.slug}`} className="flex min-h-10 items-center text-emerald-50/70 transition hover:text-white">
                   {pick(c, 'name')}
                 </Link>
               </li>
@@ -115,8 +117,8 @@ export default function Footer() {
         </div>
 
         {/* Payment methods — desktop only, keeps the mobile footer short */}
-        <div className="hidden sm:block">
-          <h4 className="mb-2.5 text-[13.5px] font-bold tracking-wide text-[#07402c]">
+        <div className="block">
+          <h4 className="mb-2.5 text-[13.5px] font-extrabold tracking-wide text-white">
             {lang === 'bn' ? 'পেমেন্ট' : 'Payment Methods'}
           </h4>
           <div className="flex flex-col items-start gap-2">
@@ -130,14 +132,14 @@ export default function Footer() {
               </span>
             ))}
           </div>
-          <p className="mt-2.5 text-[10.5px] leading-relaxed text-slate-400">
+          <p className="mt-2.5 text-[10.5px] leading-relaxed text-emerald-50/60">
             {lang === 'bn' ? 'সব পেমেন্ট ম্যানুয়ালি যাচাই করা হয়।' : 'All payments are verified manually.'}
           </p>
         </div>
 
         {/* Follow us — desktop only, keeps the mobile footer short */}
-        <div className="hidden sm:block">
-          <h4 className="mb-2.5 text-[13.5px] font-bold tracking-wide text-[#07402c]">
+        <div className="block">
+          <h4 className="mb-2.5 text-[13.5px] font-extrabold tracking-wide text-white">
             {lang === 'bn' ? 'ফলো করুন' : 'Follow Us'}
           </h4>
           <div className="flex items-center gap-3">
@@ -155,7 +157,7 @@ export default function Footer() {
               </a>
             ))}
           </div>
-          <p className="mt-2.5 max-w-[190px] text-[10.5px] leading-relaxed text-slate-400">
+          <p className="mt-2.5 max-w-[190px] text-[10.5px] leading-relaxed text-emerald-50/60">
             {lang === 'bn'
               ? 'নতুন অফার ও ক্যাশব্যাক আপডেট পেতে ফলো করুন।'
               : 'Follow for new offers and cashback updates.'}
@@ -163,43 +165,20 @@ export default function Footer() {
         </div>
       </div>
 
-      {/* ---- support strip: real numbers only if the admin set them ---- */}
-      <div className="container-app border-t border-emerald-100 py-3">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] text-slate-500">
-          <span className="font-bold text-[#07402c]">{lang === 'bn' ? 'সাপোর্ট' : 'Support'}</span>
-          {(() => {
-            const c: any = site?.settings?.contact || {};
-            const num = supportDisplay(c);
-            const email = String(c.email || '').trim();
-            if (!num && !email) return <span>{lang === 'bn' ? 'ড্যাশবোর্ড ও অর্ডার পেজের মাধ্যমে' : 'Via your dashboard and order pages'}</span>;
-            const wa = c.whatsapp || c.phone || num;
-            return (
-              <>
-                {num && <a href={telHref(c.phone || num)} className="font-semibold text-[#07402c] hover:text-[#a9822e]">☎ {num}</a>}
-                {num && (
-                  <a href={waHref(wa)} target="_blank" rel="noopener noreferrer" className="flex items-center gap-1 font-semibold text-[#07402c] hover:text-[#a9822e]">
-                    <MessageCircle size={11} /> WhatsApp
-                  </a>
-                )}
-                {email && (
-                  <a href={`mailto:${email}`} className="font-semibold text-[#07402c] hover:text-[#a9822e]">✉ {email}</a>
-                )}
-              </>
-            );
-          })()}
-          <span className="text-slate-400">
-            {lang === 'bn'
-              ? (site?.settings?.contact?.hours_bn || 'শনি–বৃহস্পতি, সকাল ১০টা – রাত ৮টা')
-              : (site?.settings?.contact?.hours_en || 'Sat–Thu, 10:00 AM – 8:00 PM')}
-          </span>
+      <div className="container-app border-t border-white/10 py-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] text-emerald-50/70">
+          <span className="font-extrabold text-white">{lang === 'bn' ? 'সাপোর্ট' : 'Customer Service'}</span>
+          <a href="mailto:ribhlife@gmail.com" className="font-bold text-[#e7cf8a]">ribhlife@gmail.com</a>
+          <Link to="/dashboard/orders" className="font-semibold hover:text-white">{lang === 'bn' ? 'অর্ডার ট্র্যাক করুন' : 'Track your order'}</Link>
+          <Link to="/legal/returns" className="font-semibold hover:text-white">{lang === 'bn' ? 'রিটার্ন সাহায্য' : 'Help with returns'}</Link>
         </div>
       </div>
 
       {/* ---- bottom bar: white, hairline divider ---- */}
-      <div className="border-t border-emerald-100 bg-white/70">
+      <div className="border-t border-white/10 bg-black/20">
         <div className="container-app grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-2.5">
-          <p className="text-[11.5px] font-semibold text-slate-500">
-            {`© RibhLife ${new Date().getFullYear()}`}
+          <p className="text-[11.5px] font-semibold text-emerald-50/70">
+            {`© RibhLife ${new Date().getFullYear()} — Profit in Every Step`}
           </p>
           <div className="flex items-center justify-center gap-2">
             {socials.map(({ href, label, Icon, bg, bare }) => (

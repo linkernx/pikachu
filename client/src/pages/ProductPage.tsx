@@ -249,7 +249,7 @@ export default function ProductPage() {
                 </span>
               ) : !isDirect ? (
                 <span className="flex items-center gap-1 rounded-md bg-amber-100 px-1.5 py-1 text-[11px] font-extrabold text-amber-800">
-                  <Wallet size={12} /> {bn ? `সর্বোচ্চ ${pct}% ক্যাশব্যাক` : `Up to ${pct}% Cashback`}
+                  <Wallet size={12} /> {bn ? `সর্বোচ্চ ${pct} পার্সেন্ট ক্যাশব্যাক` : `Up to ${pct}% Cashback`}
                 </span>
               ) : null}
               {isDirect && (
@@ -598,7 +598,7 @@ export default function ProductPage() {
 
       {/* Sticky action bar — reference: Store | Support | Add | Buy */}
       {isDirect ? (
-        <div className="fixed inset-x-0 z-40 flex items-stretch gap-2 border-t border-slate-100 bg-white px-2.5 py-2 shadow-[0_-6px_18px_-10px_rgba(7,64,44,.4)] sm:hidden" style={{ bottom: 'calc(54px + env(safe-area-inset-bottom))' }}>
+        <div className="fixed inset-x-0 z-40 flex items-stretch gap-2 border-t border-slate-100 bg-white px-2.5 py-2 shadow-[0_-6px_18px_-10px_rgba(7,64,44,.4)] sm:hidden" style={{ bottom: 'calc(62px + env(safe-area-inset-bottom))' }}>
           <Link to="/store" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-slate-600">
             <Store size={19} /> {bn ? 'স্টোর' : 'Store'}
           </Link>
@@ -613,7 +613,7 @@ export default function ProductPage() {
           </button>
         </div>
       ) : (
-        <div className="fixed inset-x-0 z-40 flex items-stretch gap-2 border-t border-slate-100 bg-white px-2.5 py-2 shadow-[0_-6px_18px_-10px_rgba(7,64,44,.4)] sm:hidden" style={{ bottom: 'calc(54px + env(safe-area-inset-bottom))' }}>
+        <div className="fixed inset-x-0 z-40 flex items-stretch gap-2 border-t border-slate-100 bg-white px-2.5 py-2 shadow-[0_-6px_18px_-10px_rgba(7,64,44,.4)] sm:hidden" style={{ bottom: 'calc(62px + env(safe-area-inset-bottom))' }}>
           <Link to="/partner-deals" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-slate-600">
             <Store size={19} /> {bn ? 'পার্টনার' : 'Partners'}
           </Link>

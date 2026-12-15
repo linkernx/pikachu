@@ -139,7 +139,7 @@ export function AutoReveal() {
     const tag = (root: ParentNode) => {
       root.querySelectorAll<HTMLElement>(AUTO_SELECTOR).forEach(el => {
         if (el.dataset.saasTagged) return;
-        if (el.closest('.reveal, .reveal-wrap, .apple-story, header, nav')) return;
+        if (el.closest('.reveal, .reveal-wrap, .apple-story, header, nav, footer, [data-no-reveal]')) return;
         if (el.parentElement?.closest('[data-saas-tagged]')) return;
         // A section full of cards: let each card rise on its own
         // (staggered) instead of the whole block moving as one.

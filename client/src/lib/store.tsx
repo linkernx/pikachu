@@ -42,7 +42,7 @@ export interface Wallet { available: number; pending: number }
 export interface User {
   id: number; full_name: string; email: string; mobile: string | null;
   pay_number: string | null; pay_type: string | null; referral_code: string;
-  role: 'customer' | 'admin'; email_verified: boolean; provider: string;
+  role: 'customer' | 'support' | 'admin'; email_verified: boolean; provider: string;
   created_at: string; wallet: Wallet;
 }
 const AuthCtx = createContext<{

@@ -59,7 +59,8 @@ CREATE TABLE IF NOT EXISTS users (
   pay_type TEXT CHECK (pay_type IN ('bkash','rocket') OR pay_type IS NULL),
   referral_code TEXT UNIQUE,
   referred_by INTEGER REFERENCES users(id),
-  role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer','admin')),
+  role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer','support','admin')),
+  is_active INTEGER NOT NULL DEFAULT 1,
   email_verified INTEGER NOT NULL DEFAULT 0,
   verify_code TEXT,
   provider TEXT NOT NULL DEFAULT 'password',
@@ -458,6 +459,36 @@ CREATE TABLE IF NOT EXISTS admin_audit_logs (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 
+/* Customer support centre: tickets are tied to a customer and, when the
+   issue is about a purchase, to that customer's own order. Support staff
+   use role='support' and never receive supplier/profit fields. */
+CREATE TABLE IF NOT EXISTS support_tickets (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  code TEXT NOT NULL UNIQUE,
+  user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  order_id INTEGER REFERENCES orders(id) ON DELETE SET NULL,
+  category TEXT NOT NULL DEFAULT 'order' CHECK (category IN ('order','delivery','payment','cashback','return','account','other')),
+  subject TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','pending_customer','resolved','closed')),
+  priority TEXT NOT NULL DEFAULT 'normal' CHECK (priority IN ('low','normal','high','urgent')),
+  assigned_to INTEGER REFERENCES users(id) ON DELETE SET NULL,
+  last_message_at TEXT NOT NULL DEFAULT (datetime('now')),
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS support_messages (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  ticket_id INTEGER NOT NULL REFERENCES support_tickets(id) ON DELETE CASCADE,
+  sender_id INTEGER NOT NULL REFERENCES users(id),
+  sender_role TEXT NOT NULL CHECK (sender_role IN ('customer','support','admin')),
+  body TEXT NOT NULL,
+  is_internal INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_user ON support_tickets(user_id,last_message_at DESC);
+CREATE INDEX IF NOT EXISTS idx_support_tickets_status ON support_tickets(status,priority,last_message_at DESC);
+CREATE INDEX IF NOT EXISTS idx_support_messages_ticket ON support_messages(ticket_id,created_at);
+
 /* Reviews — verified-purchase only. A row is written only when the
    customer has a DELIVERED order containing the product (enforced in
    POST /api/reviews), so the review lists can never show invented
@@ -822,8 +853,9 @@ const fabDesc = kind => {
 /* SEED — only runs when tables are empty (never destroys data)        */
 /* ------------------------------------------------------------------ */
 export function seed() {
-  const hasUsers = db.prepare('SELECT COUNT(*) c FROM users').get().c > 0;
-  if (hasUsers) return { seeded: false };
+  const hasCoreData = ['users','categories','products','homepage_sections'].some(table =>
+    db.prepare(`SELECT COUNT(*) c FROM ${table}`).get().c > 0);
+  if (hasCoreData) return { seeded: false };
 
   const tx = db.transaction(() => {
     /* settings */
@@ -911,15 +943,6 @@ export function seed() {
         cat: 'winter-collection', price: 1250, old: 1600, stock: 18, cb: 100, cost: 880,
         imgs: ['/products/comforter-single.jpg'],
         variants: [['Color', ['Ivory', 'Sky Blue', 'Grey']]],
-        feat: 1
-      },
-      {
-        slug: 'winter-hoodie', name_en: 'Winter Hoodie', name_bn: 'শীতকালীন হুডি',
-        desc_en: 'Heavy-weight fleece hoodie with kangaroo pocket and adjustable drawstrings. Warm, durable and easy to style for everyday winter wear.',
-        desc_bn: 'হেভি-ওয়েট ফ্লিস হুডি — ক্যাঙ্গারু পকেট ও অ্যাডজাস্টেবল ড্রস্ট্রিং। উষ্ণ, টেকসই ও প্রতিদিনের শীতের পোশাকের জন্য সহজ ম্যাচ।',
-        cat: 'winter-collection', price: 800, old: 1100, stock: 40, cb: 100, cost: 520,
-        imgs: ['/products/winter-hoodie.jpg'],
-        variants: [['Size', ['M', 'L', 'XL']], ['Color', ['Grey', 'Black', 'Maroon']]],
         feat: 1
       },
       {
@@ -1016,7 +1039,36 @@ export function seed() {
   return { seeded: true };
 }
 
-export const bootstrapDb = () => { seed(); migrateFreeDelivery(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); };
+
+export function migrateSupportAccess() {
+  try {
+    const cols = db.pragma('table_info(users)').map(c => c.name);
+    if (!cols.includes('is_active')) db.exec('ALTER TABLE users ADD COLUMN is_active INTEGER NOT NULL DEFAULT 1');
+    const sql = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='users'").get()?.sql || '';
+    if (!sql.includes("'support'")) {
+      db.pragma('foreign_keys = OFF');
+      try {
+        db.exec('BEGIN');
+        db.exec(`CREATE TABLE users_support_new (
+          id INTEGER PRIMARY KEY AUTOINCREMENT, full_name TEXT NOT NULL,
+          email TEXT NOT NULL UNIQUE COLLATE NOCASE, mobile TEXT UNIQUE, password_hash TEXT,
+          pay_number TEXT, pay_type TEXT CHECK (pay_type IN ('bkash','rocket') OR pay_type IS NULL),
+          referral_code TEXT UNIQUE, referred_by INTEGER REFERENCES users_support_new(id),
+          role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer','support','admin')),
+          is_active INTEGER NOT NULL DEFAULT 1, email_verified INTEGER NOT NULL DEFAULT 0,
+          verify_code TEXT, provider TEXT NOT NULL DEFAULT 'password',
+          created_at TEXT NOT NULL DEFAULT (datetime('now')))`);
+        db.exec(`INSERT INTO users_support_new
+          (id,full_name,email,mobile,password_hash,pay_number,pay_type,referral_code,referred_by,role,is_active,email_verified,verify_code,provider,created_at)
+          SELECT id,full_name,email,mobile,password_hash,pay_number,pay_type,referral_code,referred_by,role,COALESCE(is_active,1),email_verified,verify_code,provider,created_at FROM users`);
+        db.exec('DROP TABLE users'); db.exec('ALTER TABLE users_support_new RENAME TO users'); db.exec('COMMIT');
+      } catch(e) { try{db.exec('ROLLBACK')}catch{} throw e; }
+      finally { db.pragma('foreign_keys = ON'); }
+    }
+  } catch(e) { console.error('migrateSupportAccess error', e.message); }
+}
+
+export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); };
 
 /* ------------------------------------------------------------------ */
 /* RENAME SUPPLIER (2026-12-08, Huzaif) — the seed supplier was named */
@@ -1322,7 +1374,8 @@ export function migrateNagadToRocket() {
           pay_type TEXT CHECK (pay_type IN ('bkash','rocket') OR pay_type IS NULL),
           referral_code TEXT UNIQUE,
           referred_by INTEGER REFERENCES users_new(id),
-          role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer','admin')),
+          role TEXT NOT NULL DEFAULT 'customer' CHECK (role IN ('customer','support','admin')),
+  is_active INTEGER NOT NULL DEFAULT 1,
           email_verified INTEGER NOT NULL DEFAULT 0,
           verify_code TEXT,
           provider TEXT NOT NULL DEFAULT 'password',

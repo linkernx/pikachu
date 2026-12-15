@@ -359,7 +359,8 @@ export default function Overview() {
         <Row to="/dashboard/orders" icon={FileClock} color="sky" title={bn ? 'অর্ডারের ইতিহাস ও ক্যাশব্যাক স্ট্যাটাস' : 'Order History & Cashback Status'} />
         <Row to="/dashboard/book-requests" icon={BookOpen} color="violet" title={t('br.myRequests')} />
         <Row to="/dashboard/security" icon={Settings} color="rose" title={bn ? 'সেটিংস ও সিকিউরিটি' : 'Settings & Security'} />
-        <Row to="/help" icon={CircleHelp} color="gold" title={bn ? 'হেল্প ও সাপোর্ট' : 'Help & Support'} />
+        <Row to="/dashboard/support" icon={CircleHelp} color="gold" title={bn ? 'কাস্টমার সাপোর্ট' : 'Customer Support'} sub={bn ? 'অর্ডার সমস্যা জানান ও উত্তর দেখুন' : 'Report an order issue and see replies'} />
+        <Row to="/help" icon={CircleHelp} color="gold" title={bn ? 'হেল্প ও FAQ' : 'Help & FAQ'} />
       </div>
 
       <button

@@ -10,7 +10,7 @@ import { api, voucherValue } from '../lib/api';
 import { useFetch } from '../lib/useFetch';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import HowCashbackWorks from '../components/HowCashbackWorks';
-import { HomeBanner, MaroonCategories, OurAndAffiliate, ReferBox, EmailUpdate, MaroonTrust, CategoryPhotoTiles, FreeDeliverySection, CategoryPosterRails } from '../components/MaroonSections';
+import { HomeBanner, MaroonCategories, OurAndAffiliate, ReferBox, EmailUpdate, MaroonTrust, CategoryPhotoTiles, FreeDeliverySection, CategoryPosterRails, AudiencePills } from '../components/MaroonSections';
 import ReviewsSection, { CustomerReview } from '../components/ReviewsSection';
 import FaqSection from '../components/FaqSection';
 import { EmptyState, SectionHead, Spinner, ImageWithFallback } from '../components/ui';
@@ -189,7 +189,7 @@ function CashbackStrip({ max = 16 }: { max?: number }) {
       <div className="flex items-center gap-3 rounded-[20px] bg-gradient-to-r from-emerald-50 via-white to-amber-50 px-4 py-3 shadow-[0_12px_32px_-18px_rgba(2,44,34,.5)] ring-1 ring-emerald-900/10">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-600 to-forest-900 text-white shadow-md"><Banknote size={19} /></span>
         <p className="min-w-0 flex-1 text-[12px] font-bold leading-snug text-forest-950 sm:text-[13px]">
-          {lang === 'bn' ? `${pct}% পর্যন্ত ক্যাশব্যাক` : `Up to ${pct}% cashback`}
+          {lang === 'bn' ? `${pct} পার্সেন্ট পর্যন্ত ক্যাশব্যাক` : `Up to ${pct}% cashback`}
           <span className="block text-[11px] font-medium text-slate-500">
             {lang === 'bn' ? 'ডেলিভারি ও ৭ দিনের রিটার্ন সময় শেষে ওয়ালেটে যোগ হবে' : 'Credited to your wallet after delivery and the 7-day return window'}
           </span>
@@ -647,11 +647,16 @@ export default function Home() {
       {/* Banner first (Huzaif: "Banner koi" — it was hidden below the
           fold under the hero + feature cards), then hero. */}
       <HomeBanner />
+      <AudiencePills />
       <Reveal delay={60}><MaroonCategories /></Reveal>
       <CategoryPhotoTiles />
+      <FlashSale items={flashRail} settings={site?.settings} />
+      <ProductSection title={lang === 'bn' ? 'নতুন এসেছে' : 'New Arrivals'} link="/products?sort=newest" items={storeRail.slice(0, 8)} />
+      <ProductSection title={lang === 'bn' ? 'সবচেয়ে বেশি বিক্রি' : 'Top Selling'} link="/products?sort=popular" items={dailyRail.slice(0, 8)} />
       <Reveal noBlur><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
       <FreeDeliverySection />
       <CategoryPosterRails />
+      <ProductSection title={lang === 'bn' ? 'আপনার জন্য সাজানো' : 'Recommended for You'} link="/products" items={recommendedRail.slice(0, 8)} />
       <Reveal><ReferBox /></Reveal>
       <Reveal><MaroonTrust /></Reveal>
       <Reveal blur><ReviewsSection reviews={reviewsData?.reviews || []} /></Reveal>
@@ -660,6 +665,20 @@ export default function Home() {
       <Reveal><FaqSection /></Reveal>
       <Reveal><EmailUpdate /></Reveal>
     </div>
+  );
+}
+
+function ProductSection({ title, link, items }: { title: string; link: string; items: Product[] }) {
+  const { lang } = useLang();
+  if (!items.length) return null;
+  return (
+    <section className="container-app mt-8">
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <h2 className="text-[16px] font-extrabold tracking-tight text-slate-900 sm:text-[20px]">{title}</h2>
+        <Link to={link} className="shrink-0 text-[12px] font-bold text-[#0a5a3c] hover:underline">{lang === 'bn' ? 'সব দেখুন →' : 'View All →'}</Link>
+      </div>
+      <HomeGrid items={items} />
+    </section>
   );
 }
 

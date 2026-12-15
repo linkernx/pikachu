@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  BookOpen, ChevronDown, ChevronRight, Clock, Flame, Handshake, Heart, Home, Info, LayoutGrid, LogOut, MapPin, Menu, Percent, Phone, Search, Share2, ShoppingBag, ShoppingCart, Snowflake, Sparkles, Store, Ticket, TrendingUp, Truck, User, Wallet, X
+  BookOpen, ChevronDown, ChevronRight, Clock, Flame, Handshake, Heart, Home, Info, LayoutGrid, LogOut, MapPin, Menu, Minus, Percent, Phone, Plus, Search, Share2, ShoppingBag, ShoppingCart, Snowflake, Sparkles, Store, Ticket, Trash2, TrendingUp, Truck, User, Wallet, X
 } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth, useCart, useWishlist } from '../lib/store';
@@ -9,7 +9,7 @@ import { useSite } from '../lib/site';
 import { api } from '../lib/api';
 import { motion, useMotionValueEvent, useScroll } from 'framer-motion';
 import { APPLE_EASE } from './motion';
-import { Logo, TypeBadge } from './ui';
+import { CategoryIcon, Logo, TypeBadge } from './ui';
 
 interface Sug { type: string; label: string; label_bn: string; slug: string; product_type?: string; image?: string; price?: number }
 
@@ -25,6 +25,7 @@ export default function Header() {
   const [sugs, setSugs] = useState<Sug[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const [catsOpen, setCatsOpen] = useState(false);
   const [drawerCatsOpen, setDrawerCatsOpen] = useState(false);
@@ -36,6 +37,12 @@ export default function Header() {
   useMotionValueEvent(scrollY, 'change', v => setScrolled(v > 24));
   const searchRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (!mobileMenu && !cartOpen) return;
+    const prev = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => { document.body.style.overflow = prev; };
+  }, [mobileMenu, cartOpen]);
   const debounce = useRef<any>(null);
 
   /* search suggestions with debounce */
@@ -132,7 +139,7 @@ export default function Header() {
               <div className="flex flex-wrap gap-1.5 px-4 pb-3">
                 {(site?.categories || []).slice(0, 8).map(c => (
                   <Link key={c.slug} to={`/category/${c.slug}`} onClick={() => setSearchOpen(false)} className="rounded-full border border-slate-200 px-2.5 py-1 text-[12px] font-semibold text-slate-600 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-800">
-                    {c.icon} {pick(c, 'name')}
+                    <CategoryIcon slug={c.slug} size={14} className="text-[#0a5a3c]" /> {pick(c, 'name')}
                   </Link>
                 ))}
               </div>
@@ -178,12 +185,13 @@ export default function Header() {
 
   const navLinks = [
     { to: '/', label: lang === 'bn' ? 'হোম' : 'Home' },
-    { to: '/store', label: lang === 'bn' ? 'আমাদের স্টোর' : 'Our Store' },
-    { to: '/partner-deals', label: lang === 'bn' ? 'অ্যাফিলিয়েট ডিল' : 'Affiliate Deals' },
-    { to: '/books', label: lang === 'bn' ? 'বই' : 'Books' },
-    { to: '/cashback', label: lang === 'bn' ? 'ক্যাশব্যাক' : 'Cashback' },
-    { to: '/about', label: lang === 'bn' ? 'আমাদের সম্পর্কে' : 'About' },
-    { to: '/help', label: lang === 'bn' ? 'সাহায্য' : 'Help' }
+    { to: '/products', label: lang === 'bn' ? 'সব পণ্য' : 'Shop All' },
+    { to: '/products?sort=newest', label: lang === 'bn' ? 'নতুন এসেছে' : 'New Arrivals' },
+    { to: '/collections/free-delivery', label: lang === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery' },
+    { to: '/products?sort=popular', label: lang === 'bn' ? 'সবচেয়ে বেশি বিক্রি' : 'Top Selling' },
+    { to: '/category/winter-collection', label: lang === 'bn' ? 'শীতকালীন কালেকশন' : 'Winter Collection' },
+    { to: '/partner-deals', label: lang === 'bn' ? 'পার্টনার ডিল' : 'Partner Deals' },
+    { to: '/cashback', label: lang === 'bn' ? 'ক্যাশব্যাক' : 'Cashback' }
   ];
 
   return (
@@ -191,6 +199,16 @@ export default function Header() {
       {/* Solid header/search (Huzaif: search bar niche blur soraw) —
           no glass/blur under the search bar. */}
       <header className="sticky top-0 z-40">
+        <div className="hidden bg-[#07402c] text-white md:block">
+          <div className="container-app flex h-8 items-center justify-between text-[11px] font-semibold">
+            <span>{lang === 'bn' ? 'RibhLife-এ স্বাগতম — Profit in Every Step' : 'Welcome to RibhLife — Profit in Every Step'}</span>
+            <span className="flex items-center gap-4">
+              <Link to={user ? '/dashboard/orders' : '/login'} className="hover:text-[#e7cf8a]">{lang === 'bn' ? 'অর্ডার ট্র্যাক করুন' : 'Track Order'}</Link>
+              <Link to="/help" className="hover:text-[#e7cf8a]">{lang === 'bn' ? 'সাহায্য' : 'Contact Us'}</Link>
+              <a href="mailto:ribhlife@gmail.com" className="hover:text-[#e7cf8a]">ribhlife@gmail.com</a>
+            </span>
+          </div>
+        </div>
         <div className={`border-b border-emerald-900/10 transition-[background-color,box-shadow] duration-300 ${scrolled ? 'bg-white shadow-[0_8px_24px_-16px_rgba(7,64,44,.45)]' : 'bg-white'}`}>
         <motion.div className="container-app flex items-center gap-2 sm:gap-4"
           animate={{ height: scrolled ? 52 : 64 }}
@@ -215,7 +233,7 @@ export default function Header() {
             >
               {lang === 'bn' ? 'EN' : 'বাংলা'}
             </button>
-            <div className="relative block" ref={accountRef}>
+            <div className="relative block shrink-0" ref={accountRef}>
               <button
                 onClick={() => setAccountOpen(o => !o)}
                 className="flex items-center gap-1.5 rounded-xl px-2 py-2 text-slate-600 hover:bg-slate-100"
@@ -236,7 +254,7 @@ export default function Header() {
                       </div>
                       <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50">{t('nav.dashboard')}</Link>
                       <Link to="/dashboard/wallet" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium text-slate-700 hover:bg-slate-50">{t('dash.wallet')}</Link>
-                      {user.role === 'admin' && (
+                      {['admin','support'].includes(user.role) && (
                         <Link to="/admin" onClick={() => setAccountOpen(false)} className="block bg-forest-50 px-4 py-2 text-[13px] font-bold text-forest-800 hover:bg-forest-100">{t('nav.admin')} →</Link>
                       )}
                       <button onClick={() => { logout(); setAccountOpen(false); }} className="flex w-full items-center gap-2 border-t border-slate-100 px-4 py-2 text-left text-[13px] font-medium text-red-600 hover:bg-red-50">
@@ -252,14 +270,14 @@ export default function Header() {
                 </div>
               )}
             </div>
-            <Link to="/wishlist" className="relative hidden rounded-full bg-gradient-to-br from-amber-400 to-amber-600 p-2 text-white shadow-md transition hover:brightness-110 min-[560px]:block" aria-label={t('nav.wishlist')}>
+            <Link to="/wishlist" className="relative grid h-10 w-10 shrink-0 place-items-center text-[#212121] transition hover:opacity-70 active:scale-95" aria-label={t('nav.wishlist')}>
               <Heart size={20} />
               {wish.ids.length > 0 && <span key={wish.ids.length} className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full dz-badge bg-red-500 px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
-            <Link to="/cart" data-cart-target className="relative grid h-10 w-10 shrink-0 place-items-center text-[#212121] transition hover:opacity-70 active:scale-95" aria-label={t('nav.cart')}>
+            <button type="button" onClick={() => setCartOpen(true)} data-cart-target className="relative grid h-10 w-10 shrink-0 place-items-center text-[#212121] transition hover:opacity-70 active:scale-95" aria-label={t('nav.cart')}>
               <ShoppingCart size={26} strokeWidth={1.8} />
-              {cart.count > 0 && <span key={cart.count} className="absolute -right-0.5 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full dz-badge bg-[#f85606] px-1 text-[10px] font-bold leading-none text-white">{cart.count}</span>}
-            </Link>
+              {cart.count > 0 && <span key={cart.count} className="absolute -right-0.5 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full dz-badge bg-[#07402c] px-1 text-[10px] font-bold leading-none text-white">{cart.count}</span>}
+            </button>
           </div>
         </motion.div>
         </div>
@@ -282,7 +300,7 @@ export default function Header() {
                   <div className="grid flex-1 grid-cols-3 content-start gap-0.5 p-2">
                     {(site?.categories || []).map(c => (
                       <Link key={c.slug} to={`/category/${c.slug}`} onClick={() => setCatsOpen(false)} className="flex items-center gap-2 rounded-lg px-3 py-2 text-[13px] font-medium text-slate-600 hover:bg-brand-50 hover:text-brand-800">
-                        <span className="text-base">{c.icon}</span> {pick(c, 'name')}
+                        <CategoryIcon slug={c.slug} size={17} className="text-[#0a5a3c]" /> {pick(c, 'name')}
                       </Link>
                     ))}
                   </div>
@@ -384,7 +402,7 @@ export default function Header() {
                         className="flex items-center gap-4 rounded-xl px-3 py-[13px] text-[15px] font-semibold text-slate-800 transition hover:bg-emerald-50 active:bg-emerald-100">
                         {(c as any).image
                           ? <img src={(c as any).image} alt="" loading="lazy" className="h-9 w-9 shrink-0 rounded-lg object-cover ring-1 ring-slate-200" />
-                          : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-[17px] leading-none">{c.icon}</span>}
+                          : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-emerald-50 text-[#0a5a3c]"><CategoryIcon slug={c.slug} size={19} /></span>}
                         <span className="min-w-0 flex-1 truncate">{pick(c, 'name')}</span>
                         <ChevronRight size={17} className="shrink-0 text-slate-300" />
                       </Link>
@@ -451,6 +469,53 @@ export default function Header() {
               )}
             </div>
           </div>
+        </div>
+      )}
+
+      {cartOpen && (
+        <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={t('nav.cart')}>
+          <div className="absolute inset-0 bg-slate-900/50" onClick={() => setCartOpen(false)} />
+          <aside className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-100 px-4 py-3.5">
+              <b className="text-[15px] font-extrabold text-slate-900">{t('nav.cart')} ({cart.count})</b>
+              <button onClick={() => setCartOpen(false)} aria-label={t('c.close')} className="grid h-9 w-9 place-items-center rounded-full hover:bg-slate-100"><X size={18} /></button>
+            </div>
+            <div className="min-h-0 flex-1 overflow-y-auto p-4">
+              {!cart.items.length ? (
+                <div className="grid h-full place-items-center text-center">
+                  <div><ShoppingBag size={44} className="mx-auto text-slate-300" />
+                  <p className="mt-3 text-sm font-bold text-slate-700">{lang === 'bn' ? 'কার্ট খালি' : 'Your cart is empty'}</p>
+                  <Link to="/store" onClick={() => setCartOpen(false)} className="mt-3 inline-block rounded-full bg-[#07402c] px-5 py-2.5 text-[13px] font-extrabold text-white">{lang === 'bn' ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'}</Link></div>
+                </div>
+              ) : cart.items.map(it => {
+                const key = Object.values(it.variant || {}).join(',');
+                return (
+                  <div key={it.productId + key} className="mb-3 flex gap-3 border-b border-slate-100 pb-3">
+                    <Link to={`/product/${it.slug}`} onClick={() => setCartOpen(false)} className="h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-[#f7f5f0]"><img src={it.image} alt="" className="h-full w-full object-contain p-1" /></Link>
+                    <div className="min-w-0 flex-1">
+                      <Link to={`/product/${it.slug}`} onClick={() => setCartOpen(false)} className="line-2 text-[13px] font-semibold text-slate-800">{pick(it, 'name')}</Link>
+                      <p className="mt-1 text-[13px] font-extrabold text-[#0a5a3c]">৳{Number(it.price).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}</p>
+                      <div className="mt-2 flex items-center justify-between">
+                        <span className="flex items-center rounded-full border border-slate-200">
+                          <button onClick={() => cart.setQty(it.productId, key, it.qty - 1)} className="px-2 py-1" aria-label="Decrease"><Minus size={13} /></button>
+                          <b className="w-6 text-center text-[12px]">{it.qty}</b>
+                          <button onClick={() => cart.setQty(it.productId, key, it.qty + 1)} className="px-2 py-1" aria-label="Increase"><Plus size={13} /></button>
+                        </span>
+                        <button onClick={() => cart.remove(it.productId, key)} aria-label={t('cart.remove')} className="p-1.5 text-slate-400 hover:text-red-600"><Trash2 size={16} /></button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+            {cart.items.length > 0 && (
+              <div className="border-t border-slate-100 p-4">
+                <p className="mb-3 flex justify-between text-sm"><span className="font-semibold text-slate-500">{lang === 'bn' ? 'কার্ট মোট' : 'Cart Total'}</span><b className="text-slate-900">৳{Number(cart.subtotal).toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}</b></p>
+                <Link to="/checkout" onClick={() => setCartOpen(false)} className="block rounded-full bg-[#07402c] py-3 text-center text-sm font-extrabold text-white">{lang === 'bn' ? 'চেকআউট' : 'Checkout'}</Link>
+                <Link to="/cart" onClick={() => setCartOpen(false)} className="mt-2 block rounded-full border border-slate-200 py-2.5 text-center text-[13px] font-bold text-slate-700">{lang === 'bn' ? 'কার্ট দেখুন' : 'View Cart'}</Link>
+              </div>
+            )}
+          </aside>
         </div>
       )}
     </>

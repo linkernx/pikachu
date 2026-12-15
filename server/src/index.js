@@ -232,7 +232,7 @@ function currentUser(req) {
   if (!token) token = String(req.headers['x-lnx-session'] || '').trim();
   if (!token) return null;
   const row = db.prepare(`SELECT u.*, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`).get(token);
-  if (!row || row.expires_at < nowISO()) return null;
+  if (!row || row.expires_at < nowISO() || row.is_active === 0) return null;
   return row;
 }
 function attachUser(req, _res, next) { req.user = currentUser(req); next(); }
@@ -240,12 +240,16 @@ app.use(attachUser);
 
 const requireUser = (req, res, next) => req.user ? next() : res.status(401).json({ error: 'Authentication required' });
 /* Server-side admin authorization — role read from DB each request, never from the client */
-const requireAdmin = (req, res, next) => {
+const requireRole = roles => (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: 'Authentication required' });
-  const fresh = db.prepare('SELECT role FROM users WHERE id = ?').get(req.user.id);
-  if (!fresh || fresh.role !== 'admin') return res.status(403).json({ error: 'Admin access only' });
+  const fresh = db.prepare('SELECT role,is_active FROM users WHERE id = ?').get(req.user.id);
+  if (!fresh || !fresh.is_active || !roles.includes(fresh.role))
+    return res.status(403).json({ error: roles.includes('support') ? 'Support access only' : 'Admin access only' });
+  req.user.role = fresh.role;
   next();
 };
+const requireAdmin = requireRole(['admin']);
+const requireSupport = requireRole(['support','admin']);
 
 function publicUser(u) {
   if (!u) return null;
@@ -738,6 +742,7 @@ app.post('/api/auth/login', (req, res) => {
   const { email, password } = req.body || {};
   const u = db.prepare('SELECT * FROM users WHERE email = ?').get(String(email || '').toLowerCase().trim());
   if (!u || !verifyPassword(password, u.password_hash)) return res.status(401).json({ error: 'Invalid email or password' });
+  if (u.is_active === 0) return res.status(403).json({ error: 'This account access is disabled. Contact RibhLife support.' });
   const loginToken = createSession(u.id, res);
   res.json({ token: loginToken, user: publicUser(u) });
 });
@@ -894,7 +899,7 @@ app.post('/api/auth/reset-password', (req, res) => {
    (one row per admin); the bell reads them via /api/notifications. */
 function notifyAdmins(title_en, title_bn, body_en, body_bn, link) {
   try {
-    const admins = db.prepare("SELECT id FROM users WHERE role = 'admin'").all();
+    const admins = db.prepare("SELECT id FROM users WHERE role IN ('admin','support') AND COALESCE(is_active,1)=1").all();
     for (const a of admins) notify(a.id, title_en, title_bn, body_en, body_bn, link);
   } catch (e) { console.error('notifyAdmins error', e.message); }
 }
@@ -1879,6 +1884,249 @@ app.post('/api/admin/orders/:id/verify-payment', requireAdmin, (req, res) => {
   audit(req.user.id, 'order.verify_payment', 'order', o.id, { approve: !!approve, trx_id: o.trx_id });
   if (approve) emailCustomerOrder(o.id, 'confirmed');
   res.json({ ok: true });
+});
+
+
+/* ================================================================== */
+/* SUPPORT CENTRE + SUPPORT-STAFF ACCESS                              */
+/* Support sees order/customer service data only: no supplier cost,   */
+/* supplier URL, profit, wallet balance or payment-number fields.     */
+/* ================================================================== */
+const SUPPORT_CATEGORIES = ['order','delivery','payment','cashback','return','account','other'];
+const SUPPORT_STATUSES = ['open','pending_customer','resolved','closed'];
+const SUPPORT_PRIORITIES = ['low','normal','high','urgent'];
+const cleanText = (v, max) => String(v || '').trim().slice(0, max);
+const supportTicketRow = id => db.prepare(`SELECT t.*, u.full_name AS customer_name, u.email AS customer_email,
+  u.mobile AS customer_mobile, o.code AS order_code, o.status AS order_status,
+  a.full_name AS assigned_name FROM support_tickets t JOIN users u ON u.id=t.user_id
+  LEFT JOIN orders o ON o.id=t.order_id LEFT JOIN users a ON a.id=t.assigned_to WHERE t.id=?`).get(id);
+const supportMessages = (ticketId, includeInternal) => db.prepare(`SELECT m.*, u.full_name AS sender_name
+  FROM support_messages m JOIN users u ON u.id=m.sender_id WHERE m.ticket_id=?
+  ${includeInternal ? '' : 'AND m.is_internal=0'} ORDER BY m.created_at,m.id`).all(ticketId);
+function notifySupportTeam(title_en, title_bn, body_en, body_bn, link) {
+  const staff = db.prepare("SELECT id FROM users WHERE role IN ('admin','support') AND COALESCE(is_active,1)=1").all();
+  staff.forEach(u => notify(u.id, title_en, title_bn, body_en, body_bn, link));
+}
+
+app.get('/api/support/tickets', requireUser, (req, res) => {
+  const rows = db.prepare(`SELECT t.*, o.code AS order_code, o.status AS order_status,
+    (SELECT COUNT(*) FROM support_messages m WHERE m.ticket_id=t.id AND m.is_internal=0) AS message_count
+    FROM support_tickets t LEFT JOIN orders o ON o.id=t.order_id
+    WHERE t.user_id=? ORDER BY t.last_message_at DESC LIMIT 100`).all(req.user.id);
+  res.json(rows);
+});
+app.post('/api/support/tickets', requireUser, (req, res) => {
+  const category = SUPPORT_CATEGORIES.includes(req.body?.category) ? req.body.category : 'other';
+  const subject = cleanText(req.body?.subject, 140);
+  const body = cleanText(req.body?.body, 4000);
+  if (subject.length < 4) return res.status(400).json({ error: 'Write a short subject' });
+  if (body.length < 5) return res.status(400).json({ error: 'Write your problem in detail' });
+  let order = null;
+  if (req.body?.order_code) {
+    order = db.prepare('SELECT id,code FROM orders WHERE code=? AND user_id=?').get(cleanText(req.body.order_code, 40), req.user.id);
+    if (!order) return res.status(400).json({ error: 'That order was not found in your account' });
+  }
+  const code = 'SUP-' + crypto.randomBytes(3).toString('hex').toUpperCase();
+  const info = db.prepare(`INSERT INTO support_tickets(code,user_id,order_id,category,subject,priority)
+    VALUES(?,?,?,?,?,?)`).run(code, req.user.id, order?.id || null, category, subject,
+      category === 'payment' || category === 'delivery' ? 'high' : 'normal');
+  db.prepare(`INSERT INTO support_messages(ticket_id,sender_id,sender_role,body) VALUES(?,?,?,?)`)
+    .run(info.lastInsertRowid, req.user.id, req.user.role === 'customer' ? 'customer' : req.user.role, body);
+  notifySupportTeam('New support ticket', 'নতুন সাপোর্ট টিকিট', `${code}: ${subject}`, `${code}: ${subject}`, '/admin/support');
+  res.status(201).json({ ok: true, ticket: supportTicketRow(info.lastInsertRowid) });
+});
+app.get('/api/support/tickets/:id', requireUser, (req, res) => {
+  const t = supportTicketRow(num(req.params.id));
+  if (!t || (t.user_id !== req.user.id && !['admin','support'].includes(req.user.role))) return res.status(404).json({ error: 'Ticket not found' });
+  res.json({ ticket: t, messages: supportMessages(t.id, ['admin','support'].includes(req.user.role)) });
+});
+app.post('/api/support/tickets/:id/reply', requireUser, (req, res) => {
+  const t = supportTicketRow(num(req.params.id));
+  if (!t || t.user_id !== req.user.id) return res.status(404).json({ error: 'Ticket not found' });
+  const body = cleanText(req.body?.body, 4000);
+  if (body.length < 2) return res.status(400).json({ error: 'Write a reply' });
+  db.prepare(`INSERT INTO support_messages(ticket_id,sender_id,sender_role,body) VALUES(?,?,?,?)`)
+    .run(t.id, req.user.id, 'customer', body);
+  db.prepare(`UPDATE support_tickets SET status='open',last_message_at=datetime('now'),updated_at=datetime('now') WHERE id=?`).run(t.id);
+  notifySupportTeam('Customer replied', 'কাস্টমার উত্তর দিয়েছেন', `${t.code}: ${t.subject}`, `${t.code}: ${t.subject}`, '/admin/support');
+  res.json({ ok: true });
+});
+app.post('/api/support/tickets/:id/close', requireUser, (req, res) => {
+  const t = supportTicketRow(num(req.params.id));
+  if (!t || t.user_id !== req.user.id) return res.status(404).json({ error: 'Ticket not found' });
+  db.prepare(`UPDATE support_tickets SET status='closed',updated_at=datetime('now') WHERE id=?`).run(t.id);
+  res.json({ ok: true });
+});
+
+app.get('/api/support-admin/overview', requireSupport, (_req, res) => {
+  const one = sql => db.prepare(sql).get().c;
+  res.json({
+    open_tickets: one("SELECT COUNT(*) c FROM support_tickets WHERE status='open'"),
+    pending_customer: one("SELECT COUNT(*) c FROM support_tickets WHERE status='pending_customer'"),
+    urgent_tickets: one("SELECT COUNT(*) c FROM support_tickets WHERE priority IN ('high','urgent') AND status NOT IN ('resolved','closed')"),
+    active_orders: one("SELECT COUNT(*) c FROM orders WHERE status IN ('pending_payment','payment_verification','confirmed','processing','shipped')"),
+    customers: one("SELECT COUNT(*) c FROM users WHERE role='customer'")
+  });
+});
+app.get('/api/support-admin/tickets', requireSupport, (req, res) => {
+  const where = ['1=1']; const args = [];
+  if (SUPPORT_STATUSES.includes(req.query.status)) { where.push('t.status=?'); args.push(req.query.status); }
+  if (req.query.assigned === 'me') { where.push('t.assigned_to=?'); args.push(req.user.id); }
+  if (req.query.assigned === 'unassigned') where.push('t.assigned_to IS NULL');
+  if (req.query.q) { const l = `%${cleanText(req.query.q, 80)}%`; where.push('(t.code LIKE ? OR t.subject LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR u.mobile LIKE ? OR o.code LIKE ?)'); args.push(l,l,l,l,l,l); }
+  res.json(db.prepare(`SELECT t.*,u.full_name AS customer_name,u.email AS customer_email,u.mobile AS customer_mobile,
+    o.code AS order_code,o.status AS order_status,a.full_name AS assigned_name
+    FROM support_tickets t JOIN users u ON u.id=t.user_id LEFT JOIN orders o ON o.id=t.order_id
+    LEFT JOIN users a ON a.id=t.assigned_to WHERE ${where.join(' AND ')}
+    ORDER BY CASE t.priority WHEN 'urgent' THEN 0 WHEN 'high' THEN 1 WHEN 'normal' THEN 2 ELSE 3 END,t.last_message_at DESC LIMIT 200`).all(...args));
+});
+app.get('/api/support-admin/tickets/:id', requireSupport, (req, res) => {
+  const t = supportTicketRow(num(req.params.id));
+  if (!t) return res.status(404).json({ error: 'Ticket not found' });
+  res.json({ ticket: t, messages: supportMessages(t.id, true) });
+});
+app.post('/api/support-admin/tickets/:id/reply', requireSupport, (req, res) => {
+  const t = supportTicketRow(num(req.params.id));
+  if (!t) return res.status(404).json({ error: 'Ticket not found' });
+  const body = cleanText(req.body?.body, 4000);
+  const internal = req.body?.is_internal ? 1 : 0;
+  if (body.length < 2) return res.status(400).json({ error: 'Write a reply' });
+  db.prepare(`INSERT INTO support_messages(ticket_id,sender_id,sender_role,body,is_internal) VALUES(?,?,?,?,?)`)
+    .run(t.id, req.user.id, req.user.role, body, internal);
+  db.prepare(`UPDATE support_tickets SET assigned_to=COALESCE(assigned_to,?),
+    status=CASE WHEN ? THEN status ELSE 'pending_customer' END,
+    last_message_at=datetime('now'),updated_at=datetime('now') WHERE id=?`).run(req.user.id, internal, t.id);
+  if (!internal) notify(t.user_id, 'Support replied', 'সাপোর্ট উত্তর দিয়েছে',
+    `RibhLife support replied to ticket ${t.code}.`, `আপনার ${t.code} টিকিটে RibhLife সাপোর্ট উত্তর দিয়েছে।`, '/dashboard/support');
+  audit(req.user.id, internal ? 'support.ticket.internal-note' : 'support.ticket.reply', 'support_ticket', t.id, { code: t.code });
+  res.json({ ok: true });
+});
+app.post('/api/support-admin/tickets/:id/update', requireSupport, (req, res) => {
+  const t = supportTicketRow(num(req.params.id));
+  if (!t) return res.status(404).json({ error: 'Ticket not found' });
+  const status = SUPPORT_STATUSES.includes(req.body?.status) ? req.body.status : t.status;
+  const priority = SUPPORT_PRIORITIES.includes(req.body?.priority) ? req.body.priority : t.priority;
+  let assigned = t.assigned_to;
+  if (req.body?.assign === 'me') assigned = req.user.id;
+  else if (req.body?.assign === 'unassigned') assigned = null;
+  else if (req.body?.assigned_to) {
+    const staff = db.prepare("SELECT id FROM users WHERE id=? AND role IN ('admin','support') AND COALESCE(is_active,1)=1").get(num(req.body.assigned_to));
+    if (!staff) return res.status(400).json({ error: 'Select an active support member' });
+    assigned = staff.id;
+  }
+  db.prepare(`UPDATE support_tickets SET status=?,priority=?,assigned_to=?,updated_at=datetime('now') WHERE id=?`)
+    .run(status, priority, assigned, t.id);
+  audit(req.user.id, 'support.ticket.update', 'support_ticket', t.id, { status, priority, assigned_to: assigned });
+  res.json({ ok: true, ticket: supportTicketRow(t.id) });
+});
+
+const supportOrderSelect = `SELECT o.id,o.code,o.user_id,o.status,o.subtotal,o.delivery_charge,o.total,
+  o.advance_amount,o.pay_method,o.trx_id,o.ship_name,o.ship_phone,o.ship_address,o.ship_area,
+  o.customer_note,o.admin_note,o.supplier_order_ref,o.delivered_at,o.created_at,o.updated_at,
+  u.full_name,u.email,u.mobile FROM orders o JOIN users u ON u.id=o.user_id`;
+app.get('/api/support-admin/orders', requireSupport, (req, res) => {
+  const where = ['1=1']; const args = [];
+  if (ORDER_STATUSES.includes(req.query.status)) { where.push('o.status=?'); args.push(req.query.status); }
+  if (req.query.q) { const l = `%${cleanText(req.query.q, 80)}%`; where.push('(o.code LIKE ? OR o.ship_phone LIKE ? OR o.ship_name LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR o.trx_id LIKE ?)'); args.push(l,l,l,l,l,l); }
+  res.json(db.prepare(`${supportOrderSelect} WHERE ${where.join(' AND ')} ORDER BY o.created_at DESC LIMIT 200`).all(...args));
+});
+app.get('/api/support-admin/orders/:id', requireSupport, (req, res) => {
+  const o = db.prepare(`${supportOrderSelect} WHERE o.id=?`).get(num(req.params.id));
+  if (!o) return res.status(404).json({ error: 'Order not found' });
+  o.items = db.prepare(`SELECT oi.id,oi.product_id,oi.name_en,oi.name_bn,oi.price,oi.qty,oi.variant,p.slug,p.images
+    FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=?`).all(o.id);
+  o.tickets = db.prepare('SELECT id,code,subject,status,priority,created_at FROM support_tickets WHERE order_id=? ORDER BY id DESC').all(o.id);
+  res.json(o);
+});
+app.post('/api/support-admin/orders/:id/status', requireSupport, (req, res) => {
+  const allowed = req.user.role === 'admin' ? ORDER_STATUSES : ['confirmed','processing','shipped'];
+  const status = req.body?.status;
+  if (!allowed.includes(status)) return res.status(403).json({ error: 'Support can set Confirmed, Processing or Shipped. Delivered, Cancelled, Returned and payment verification are admin-only.' });
+  const o = db.prepare('SELECT * FROM orders WHERE id=?').get(num(req.params.id));
+  if (!o) return res.status(404).json({ error: 'Order not found' });
+  const note = cleanText(req.body?.note, 500);
+  const adminNote = note ? [o.admin_note, `[Support ${req.user.full_name}] ${note}`].filter(Boolean).join('\n') : o.admin_note;
+  db.prepare(`UPDATE orders SET status=?,admin_note=?,supplier_order_ref=COALESCE(?,supplier_order_ref),updated_at=datetime('now') WHERE id=?`)
+    .run(status, adminNote, cleanText(req.body?.supplier_order_ref, 100) || null, o.id);
+  notify(o.user_id, 'Order updated', 'অর্ডার আপডেট', `Order ${o.code} status: ${status}.`,
+    `আপনার ${o.code} অর্ডারের অবস্থা আপডেট হয়েছে।`, `/dashboard/orders/${o.code}`);
+  audit(req.user.id, 'support.order.status', 'order', o.id, { from: o.status, to: status, note: note || null });
+  res.json({ ok: true });
+});
+app.get('/api/support-admin/customers', requireSupport, (req, res) => {
+  const where = ["u.role='customer'"]; const args = [];
+  if (req.query.q) { const l = `%${cleanText(req.query.q, 80)}%`; where.push('(u.full_name LIKE ? OR u.email LIKE ? OR u.mobile LIKE ? OR u.referral_code LIKE ?)'); args.push(l,l,l,l); }
+  res.json(db.prepare(`SELECT u.id,u.full_name,u.email,u.mobile,u.email_verified,u.created_at,
+    COUNT(DISTINCT o.id) AS order_count,COUNT(DISTINCT t.id) AS ticket_count
+    FROM users u LEFT JOIN orders o ON o.user_id=u.id LEFT JOIN support_tickets t ON t.user_id=u.id
+    WHERE ${where.join(' AND ')} GROUP BY u.id ORDER BY u.id DESC LIMIT 200`).all(...args));
+});
+app.get('/api/support-admin/customers/:id', requireSupport, (req, res) => {
+  const u = db.prepare(`SELECT id,full_name,email,mobile,email_verified,created_at FROM users WHERE id=? AND role='customer'`).get(num(req.params.id));
+  if (!u) return res.status(404).json({ error: 'Customer not found' });
+  u.orders = db.prepare(`SELECT id,code,status,total,ship_phone,created_at FROM orders WHERE user_id=? ORDER BY id DESC LIMIT 50`).all(u.id);
+  u.tickets = db.prepare(`SELECT id,code,subject,status,priority,created_at FROM support_tickets WHERE user_id=? ORDER BY id DESC LIMIT 50`).all(u.id);
+  res.json(u);
+});
+app.post('/api/support-admin/customers/:id/notify', requireSupport, (req, res) => {
+  const u = db.prepare("SELECT id FROM users WHERE id=? AND role='customer'").get(num(req.params.id));
+  const body = cleanText(req.body?.body, 1000);
+  if (!u) return res.status(404).json({ error: 'Customer not found' });
+  if (body.length < 3) return res.status(400).json({ error: 'Write a message' });
+  notify(u.id, 'Message from RibhLife Support', 'RibhLife সাপোর্ট থেকে বার্তা', body, body, '/dashboard/support');
+  audit(req.user.id, 'support.customer.notify', 'user', u.id, { body });
+  res.json({ ok: true });
+});
+
+/* Admin-only access management for support staff. */
+app.get('/api/admin/support-access', requireAdmin, (req, res) => {
+  const staff = db.prepare(`SELECT id,full_name,email,mobile,role,is_active,email_verified,created_at
+    FROM users WHERE role IN ('admin','support') ORDER BY CASE role WHEN 'admin' THEN 0 ELSE 1 END,id`).all()
+;
+  let candidates = [];
+  if (req.query.q) {
+    const l = `%${cleanText(req.query.q, 80)}%`;
+    candidates = db.prepare(`SELECT id,full_name,email,mobile,role,is_active,created_at FROM users
+      WHERE role='customer' AND (full_name LIKE ? OR email LIKE ? OR mobile LIKE ?) ORDER BY id DESC LIMIT 20`).all(l,l,l);
+  }
+  res.json({ staff, candidates });
+});
+app.post('/api/admin/support-access', requireAdmin, (req, res) => {
+  const full_name = cleanText(req.body?.full_name, 100);
+  const email = cleanText(req.body?.email, 160).toLowerCase();
+  const mobile = cleanText(req.body?.mobile, 20) || null;
+  if (full_name.length < 3) return res.status(400).json({ error: 'Enter support member name' });
+  if (!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Enter a valid email' });
+  if (mobile && !validPhone(mobile)) return res.status(400).json({ error: 'Enter a valid BD mobile number' });
+  if (db.prepare('SELECT id FROM users WHERE email=?').get(email)) return res.status(409).json({ error: 'An account already exists with this email. Search and promote it instead.' });
+  if (mobile && db.prepare('SELECT id FROM users WHERE mobile=?').get(mobile)) return res.status(409).json({ error: 'An account already exists with this mobile number' });
+  const temp = 'Ribh-' + crypto.randomBytes(5).toString('hex');
+  let code = makeReferralCode();
+  while (db.prepare('SELECT 1 FROM users WHERE referral_code=?').get(code)) code = makeReferralCode();
+  const info = db.prepare(`INSERT INTO users(full_name,email,mobile,password_hash,referral_code,role,is_active,email_verified)
+    VALUES(?,?,?,?,?,'support',1,1)`).run(full_name, email, mobile, hashPassword(temp), code);
+  audit(req.user.id, 'support-access.create', 'user', info.lastInsertRowid, { email });
+  res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), temp_password: temp });
+});
+app.post('/api/admin/support-access/:id', requireAdmin, (req, res) => {
+  const u = db.prepare('SELECT id,email,role,is_active FROM users WHERE id=?').get(num(req.params.id));
+  if (!u) return res.status(404).json({ error: 'User not found' });
+  if (u.id === req.user.id || u.role === 'admin') return res.status(403).json({ error: 'Admin access cannot be changed here' });
+  const role = ['customer','support'].includes(req.body?.role) ? req.body.role : u.role;
+  const isActive = req.body?.is_active === undefined ? u.is_active : (req.body.is_active ? 1 : 0);
+  db.prepare('UPDATE users SET role=?,is_active=? WHERE id=?').run(role, isActive, u.id);
+  if (!isActive || role !== 'support') db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id);
+  audit(req.user.id, 'support-access.update', 'user', u.id, { email: u.email, from_role: u.role, role, is_active: isActive });
+  res.json({ ok: true });
+});
+app.post('/api/admin/support-access/:id/reset-password', requireAdmin, (req, res) => {
+  const u = db.prepare("SELECT id,email FROM users WHERE id=? AND role='support'").get(num(req.params.id));
+  if (!u) return res.status(404).json({ error: 'Support member not found' });
+  const temp = 'Ribh-' + crypto.randomBytes(5).toString('hex');
+  db.prepare('UPDATE users SET password_hash=? WHERE id=?').run(hashPassword(temp), u.id);
+  db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id);
+  audit(req.user.id, 'support-access.reset-password', 'user', u.id, { email: u.email });
+  res.json({ ok: true, temp_password: temp });
 });
 
 /* ---------- clicks ---------- */

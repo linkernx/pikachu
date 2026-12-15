@@ -68,7 +68,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
       className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
       <div className="dz-shine group/img relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
         <Link to={`/product/${p.slug}`} className="block h-full w-full" aria-label={pick(p, 'name')}>
-          <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.08]"} />
+          <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-contain p-1 transition-transform duration-700 ease-out group-hover:scale-[1.03]"} />
         </Link>
         {/* FabriLife card: pink discount badge top-left */}
         <div className="absolute left-2 top-2 flex flex-col gap-1">
@@ -123,7 +123,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
         <div className="flex flex-wrap items-center gap-1.5">
           {save > 0 && (
             <span className="inline-flex items-center gap-1 rounded-md bg-[#0a9d58] px-2 py-0.5 text-[11px] font-extrabold leading-tight text-white">
-              <Tag size={11} fill="currentColor" />{lang === 'bn' ? 'সাশ্রয়' : 'Save'} {fmt(save)}
+              <Tag size={11} fill="currentColor" />{lang === 'bn' ? 'ছাড়' : 'Off'} {off.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}%
             </span>
           )}
           {isDirect && cashPct > 0 && <span className="text-[11px] font-extrabold text-[#a9822e]">{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}% {t('c.cashback')}</span>}

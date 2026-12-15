@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, CreditCard, MapPin, Truck, XCircle } from 'lucide-react';
+import { ArrowLeft, Clock, CreditCard, Headset, MapPin, Truck, XCircle } from 'lucide-react';
 import { api, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { ImageWithFallback, Spinner, StatusChip } from '../../components/ui';
@@ -51,7 +51,10 @@ export default function OrderDetail() {
 
   return (
     <div className="space-y-4">
-      <Link to="/dashboard/orders" className="inline-flex items-center gap-1 text-[12px] font-bold text-slate-500 hover:text-brand-700"><ArrowLeft size={14} /> {t('dash.orders')}</Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link to="/dashboard/orders" className="inline-flex items-center gap-1 text-[12px] font-bold text-slate-500 hover:text-brand-700"><ArrowLeft size={14} /> {t('dash.orders')}</Link>
+        <Link to={`/dashboard/support?order=${o.code}`} className="inline-flex items-center gap-1.5 rounded-full bg-[#07402c] px-3.5 py-2 text-[11.5px] font-extrabold text-white"><Headset size={14} /> {lang === 'bn' ? 'সাপোর্টে জানান' : 'Contact Support'}</Link>
+      </div>
 
       <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
         <div className="flex flex-wrap items-start justify-between gap-2">

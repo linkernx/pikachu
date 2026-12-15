@@ -88,7 +88,7 @@ export default function Stores() {
                 {lang === 'bn' ? 'ক্যাশব্যাক রেট' : 'Cashback Rate'}
               </p>
               <p className="text-2xl font-extrabold text-emerald-800">
-                {lang === 'bn' ? `সর্বোচ্চ ${store.rate}%` : `Up to ${store.rate}%`}
+                {lang === 'bn' ? `সর্বোচ্চ ${store.rate.toLocaleString('bn-BD')} পার্সেন্ট` : `Up to ${store.rate}%`}
               </p>
             </div>
           </div>
@@ -211,7 +211,7 @@ export default function Stores() {
                     />
                   </div>
                   <span className="rounded-full bg-white/80 px-3 py-1 text-[12px] font-extrabold text-emerald-700 shadow-sm ring-1 ring-emerald-200">
-                    {s.rate}% {lang === 'bn' ? 'ক্যাশব্যাক' : 'Cashback'}
+                    {lang === 'bn' ? `${s.rate.toLocaleString('bn-BD')} পার্সেন্ট ক্যাশব্যাক` : `${s.rate}% Cashback`}
                   </span>
                 </div>
                 <h2 className="mt-4 text-lg font-extrabold text-forest-900 group-hover:text-brand-700">

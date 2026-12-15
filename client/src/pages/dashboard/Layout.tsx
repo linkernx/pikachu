@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  Bell, BookOpen, ChevronLeft, Gift, HandCoins, Home, LayoutDashboard, MapPin, Package, ShieldCheck, Sparkles, UserRound, Wallet
+  Bell, BookOpen, ChevronLeft, Gift, HandCoins, Headset, Home, LayoutDashboard, MapPin, Package, ShieldCheck, Sparkles, UserRound, Wallet
 } from 'lucide-react';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
@@ -11,11 +11,12 @@ export default function DashboardLayout() {
   const { user } = useAuth();
   const { pathname } = useLocation();
   const isAdmin = user?.role === 'admin';
+  const isSupport = user?.role === 'support';
   /* Customer panel = reference My Profile design on EVERY customer page:
      single centered column, NO old sidebar / tile grid anywhere (Huzaif
      2026-12-13: "mile na, old sidebar bad"). Navigation is the profile
      rows + bottom nav. Only admin keeps a sidebar. */
-  const customerPanel = !isAdmin;
+  const customerPanel = !isAdmin && !isSupport;
   const panelHome = customerPanel && pathname === '/dashboard';
 
   /* Admins don't shop here — they get a link to the admin panel plus the
@@ -23,17 +24,21 @@ export default function DashboardLayout() {
      referral or notifications tiles for admin. */
   /* The customer's actual tasks — nothing else in the main list. */
   const links = isAdmin ? [
-    { to: '/admin', icon: LayoutDashboard, color: 'green', label: t('nav.admin') }
+    { to: '/admin', icon: LayoutDashboard, color: 'green', label: t('nav.admin') },
+    { to: '/admin/support', icon: Headset, color: 'teal', label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' }
+  ] : isSupport ? [
+    { to: '/admin/support', icon: Headset, color: 'green', label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' }
   ] : [
     { to: '/dashboard', end: true, icon: Home, color: 'green', label: t('dash.overview') },
     { to: '/dashboard/orders', icon: Package, color: 'sky', label: t('dash.orders') },
     { to: '/dashboard/book-requests', icon: BookOpen, color: 'violet', label: t('br.myRequests') },
     { to: '/dashboard/wallet', icon: Wallet, color: 'gold', label: t('dash.wallet') },
-    { to: '/dashboard/referral', icon: Gift, color: 'rose', label: t('dash.referral') }
+    { to: '/dashboard/referral', icon: Gift, color: 'rose', label: t('dash.referral') },
+    { to: '/dashboard/support', icon: Headset, color: 'teal', label: lang === 'bn' ? 'কাস্টমার সাপোর্ট' : 'Customer Support' }
   ];
 
   /* Account management lives below the divider — needed, but not daily tasks. */
-  const accountLinks = isAdmin ? [
+  const accountLinks = (isAdmin || isSupport) ? [
     { to: '/dashboard/profile', icon: UserRound, color: 'teal', label: t('dash.profile') },
     { to: '/dashboard/security', icon: ShieldCheck, color: 'rose', label: t('dash.security') }
   ] : [
@@ -93,7 +98,7 @@ export default function DashboardLayout() {
                   <p className="truncate text-[11px] text-[#e8cf8f]">{user?.email}</p>
                   <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#f3ecd4] ring-1 ring-white/20">
                     <Sparkles size={10} className="text-[#c9a24b]" />
-                    {isAdmin ? (lang === 'bn' ? 'অ্যাডমিন' : 'Admin') : 'RibhLife'}
+                    {isAdmin ? (lang === 'bn' ? 'অ্যাডমিন' : 'Admin') : isSupport ? (lang === 'bn' ? 'সাপোর্ট' : 'Support') : 'RibhLife'}
                   </span>
                 </div>
               </div>

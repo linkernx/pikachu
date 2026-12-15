@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { X, ShieldCheck, Store, ExternalLink, SearchX, Eye, EyeOff } from 'lucide-react';
+import { X, ShieldCheck, Store, ExternalLink, SearchX, Eye, EyeOff, Shirt, Sparkles, Baby, Snowflake, PlugZap, Smartphone, CookingPot, WashingMachine, HeartPulse, Watch, ShoppingBag, Footprints, MoonStar, BookOpen, Dumbbell, Package, BadgePercent, LayoutGrid } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { APPLE_EASE } from './motion';
 import { useLang } from '../i18n';
@@ -8,7 +8,7 @@ import { useSite } from '../lib/site';
 // demo_mode gating
 
 export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'; light?: boolean }) {
-  const h = size === 'lg' ? 'h-12' : size === 'sm' ? 'h-8' : 'h-10';
+  const h = size === 'lg' ? 'h-12' : size === 'sm' ? 'h-7 max-w-[132px] sm:h-8 sm:max-w-none' : 'h-8 max-w-[150px] min-[430px]:h-10 min-[430px]:max-w-none';
   const text = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-xl';
   if (light) {
     // Dark backgrounds (admin/footer): the NEW full RibhLife logo on a
@@ -30,6 +30,19 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
 
 export function LogoMark({ className = 'h-3.5 w-auto' }: { className?: string }) {
   return <img src="/ribhlife-mark-v3.png" alt="" aria-hidden="true" className={`${className} shrink-0 object-contain`} />;
+}
+
+export function CategoryIcon({ slug, size = 18, className = '' }: { slug?: string; size?: number; className?: string }) {
+  const icons: Record<string, any> = {
+    'mens-fashion': Shirt, 'womens-fashion': Sparkles, 'kids-baby': Baby,
+    'winter-collection': Snowflake, electronics: PlugZap, 'electronics-gadgets': PlugZap,
+    'mobile-accessories': Smartphone, 'home-kitchen': CookingPot, 'home-appliances': WashingMachine,
+    'beauty-care': Sparkles, 'beauty-personal-care': Sparkles, 'health-fitness': HeartPulse,
+    watches: Watch, bags: ShoppingBag, shoes: Footprints, islamic: MoonStar,
+    books: BookOpen, sports: Dumbbell, daily: Package, special: BadgePercent
+  };
+  const Icon = icons[slug || ''] || LayoutGrid;
+  return <Icon size={size} strokeWidth={2} className={className} aria-hidden />;
 }
 
 export function Price({ value, old, size = 'md' }: { value: number; old?: number | null; size?: 'sm' | 'md' | 'lg' }) {
@@ -59,18 +72,16 @@ export function TypeBadge({ type }: { type: 'direct' | 'affiliate' | string }) {
   );
 }
 
-/* pctOnly: card badge shows the % alone (e.g. "💰 ১০%") — the taka amount
+/* pctOnly: card badge shows the % alone (e.g. "💰 ১০ পার্সেন্ট") — the taka amount
    still appears on the product page / checkout / wallet, just not on the card. */
 export function CashbackChip({ amount, price, pctOnly }: { amount: number; price?: number; pctOnly?: boolean }) {
   const { fmt, lang, t } = useLang();
   if (!amount) return null;
   const pct = price && price > 0 ? Math.round((amount / price) * 100) : null;
   const pctNum = pct === null ? '' : pct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
-  if (pctOnly && pct !== null) {
-    return <span className="text-[10.5px] font-bold text-[#0a5a3c]">{pctNum}% {t('c.cashback')}</span>;
-  }
-  const pctStr = pct === null ? '' : ` (${pctNum}%)`;
-  return <span className="chip bg-[#eef6f0] text-[#0a5a3c] ring-1 ring-inset ring-amber-200">💰 {fmt(amount)}{pctStr}</span>;
+  const label = pct === null ? t('c.cashback') : lang === 'bn' ? `${pctNum} পার্সেন্ট ${t('c.cashback')}` : `${pctNum}% ${t('c.cashback')}`;
+  if (pctOnly) return <span className="text-[10.5px] font-bold text-[#0a5a3c]">{label}</span>;
+  return <span className="chip bg-[#eef6f0] text-[#0a5a3c] ring-1 ring-inset ring-amber-200">{label}</span>;
 }
 
 const STATUS_STYLES: Record<string, string> = {

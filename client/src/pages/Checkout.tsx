@@ -5,7 +5,6 @@ import { api, ApiError } from '../lib/api';
 import { useLang } from '../i18n';
 import { useAuth, useCart } from '../lib/store';
 import { useSite } from '../lib/site';
-import { telHref, waHref, supportDisplay } from '../lib/phone';
 import { Field, ImageWithFallback, LogoMark, Price, Spinner } from '../components/ui';
 import AddressForm, { SavedAddress, addressLine, areaFromRegion, emptyAddress } from '../components/AddressForm';
 
@@ -396,7 +395,7 @@ export default function Checkout() {
               <div className="mt-1 rounded-lg bg-emerald-50 px-2.5 py-2">
                 <div className="flex justify-between text-[12px] font-bold text-emerald-700">
                   <dt>💰 {lang === 'bn' ? 'ক্যাশব্যাক পাবেন' : 'Cashback you will earn'}</dt>
-                  <dd>{fmt(cashbackTotal)}</dd>
+                  <dd>{cart.subtotal ? Math.round(cashbackTotal/cart.subtotal*100) : 0}%</dd>
                 </div>
                 <p className="mt-0.5 text-[10.5px] leading-snug text-emerald-600">
                   {lang === 'bn'
@@ -408,25 +407,17 @@ export default function Checkout() {
             {payMethod !== 'cod' && <div className="flex justify-between text-[11.5px] text-amber-700"><dt>{t('co.advance')}</dt><dd className="font-bold">{fmt(advance)}</dd></div>}
           </dl>
 
-          {(() => {
-            const c: any = site?.settings?.contact || {};
-            const num = supportDisplay(c);
-            const wa = c.whatsapp || c.phone || '';
-            if (!num && !wa) return null;
-            return (
-              <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
-                <span>{lang === 'bn' ? 'সমস্যা হচ্ছে?' : 'Need help with your order?'}</span>
-                {num && <a href={telHref(c.phone || num)} className="font-bold text-forest-800 hover:underline">☎ {num}</a>}
-                {wa && <a href={waHref(wa)} target="_blank" rel="noopener noreferrer" className="font-bold text-emerald-700 hover:underline">WhatsApp</a>}
-              </p>
-            );
-          })()}
+          <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-slate-500">
+            <span>{lang === 'bn' ? 'সমস্যা হচ্ছে?' : 'Need help with your order?'}</span>
+            <Link to="/dashboard/support" className="font-bold text-[#07402c] hover:underline">{lang === 'bn' ? 'কাস্টমার সাপোর্ট' : 'Customer Support'}</Link>
+            <a href="mailto:ribhlife@gmail.com" className="font-bold text-[#07402c] hover:underline">ribhlife@gmail.com</a>
+          </p>
         </section>
 
         {err && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
 
         {/* sticky place-order bar, reference style */}
-        <div className="sticky bottom-[68px] z-30 mt-3 lg:bottom-4">
+        <div className="sticky z-30 mt-3 lg:bottom-4" style={{ bottom: 'calc(70px + env(safe-area-inset-bottom))' }}>
           <button onClick={placeOrder} disabled={busy}
             className="flex w-full items-center justify-between rounded-xl bg-forest-900 px-5 py-3.5 text-[15px] font-extrabold text-white shadow-lg transition hover:bg-forest-800 disabled:opacity-60">
             <span className="flex items-center gap-2"><ShieldCheck size={17} className="text-gold-300" /> {busy ? t('c.loading') : t('co.placeOrder')}</span>

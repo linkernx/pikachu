@@ -52,7 +52,7 @@ export default function CashbackCalculator({
         </p>
         <p className="mt-2 text-[12px] leading-relaxed text-slate-600">
           {bn
-            ? `পার্টনার ডিল — ${merchant} নিশ্চিত করা কমিশনের সর্বোচ্চ ${affiliatePct} পার্সেন্ট ক্যাশব্যাক আপনার ওয়ালেটে যোগ হবে। কেনার পর অর্ডার আইডি জমা দিন, যাচাই হলে ক্যাশব্যাক যোগ হবে।`
+            ? `পার্টনার ডিল — ${merchant} নিশ্চিত করা কমিশনের সর্বোচ্চ ${affiliatePct}% ক্যাশব্যাক আপনার ওয়ালেটে যোগ হবে। কেনার পর অর্ডার আইডি জমা দিন, যাচাই হলে ক্যাশব্যাক যোগ হবে।`
             : `Partner deal — up to ${affiliatePct}% of the commission ${merchant} confirms comes back to your wallet. Buy on ${merchant}, then submit your Order ID — cashback is added once verified.`}
         </p>
         {itemPrice > 0 && (
@@ -88,7 +88,7 @@ export default function CashbackCalculator({
       </p>
       <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-amber-200/70 pt-2.5">
         <span className="text-[13px] font-extrabold text-slate-900">{bn ? 'মোট দিতে হবে' : 'Total to pay'}: {fmt(itemPrice + charge)}</span>
-        {pct > 0 && <span className="text-[11.5px] font-extrabold text-emerald-700">{bn ? `ওয়ালেটে ${pct} পার্সেন্ট ক্যাশব্যাক` : `${pct}% cashback in Wallet`}</span>}
+        {pct > 0 && <span className="text-[11.5px] font-extrabold text-emerald-700">{bn ? `ওয়ালেটে ${pct}% ক্যাশব্যাক` : `${pct}% cashback in Wallet`}</span>}
       </p>
       <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-500">
         {bn

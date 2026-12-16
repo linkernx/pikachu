@@ -81,7 +81,7 @@ export default function Footer() {
       <div className="container-app grid grid-cols-2 gap-x-6 gap-y-6 py-7 lg:grid-cols-5 lg:py-10">
         <div className="col-span-2 lg:col-span-1">
           <div className="w-fit rounded-xl bg-white px-3 py-2"><Logo /></div>
-          <p className="mt-3 max-w-[240px] text-[12px] leading-relaxed text-emerald-50/70">{lang === 'bn' ? 'কেনাকাটায় ক্যাশব্যাক পার্সেন্টে — Profit in Every Step।' : 'Cashback in percent on your shopping — Profit in Every Step.'}</p>
+          <p className="mt-3 max-w-[240px] text-[12px] leading-relaxed text-emerald-50/70">{lang === 'bn' ? 'কেনাকাটায় % ক্যাশব্যাক — Profit in Every Step।' : 'Cashback in percent on your shopping — Profit in Every Step.'}</p>
           <a href="mailto:ribhlife@gmail.com" className="mt-2 inline-block text-[12px] font-bold text-[#e7cf8a]">ribhlife@gmail.com</a>
         </div>
         {/* Customer Service */}

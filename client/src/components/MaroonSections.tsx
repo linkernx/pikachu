@@ -344,7 +344,7 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
                     text column it overflowed the card edge on phones. */}
                 <span aria-hidden={pct <= 0}
                   className={`mx-auto mt-1.5 w-fit max-w-full whitespace-nowrap rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ring-1 ring-inset sm:text-[11px] ${c.pill} ${pct > 0 ? '' : 'invisible'}`}>
-                  {bn ? `${pct.toLocaleString('bn-BD')} পার্সেন্ট ক্যাশব্যাক পান` : `${pct} পার্সেন্ট Cashback`}
+                  {bn ? `${pct.toLocaleString('bn-BD')}% ক্যাশব্যাক পান` : `${pct}% Cashback`}
                 </span>
                 <div className="mt-2 flex flex-col items-center justify-center gap-1.5 border-t border-slate-50 pt-2">
                   {(p.sold ?? 0) > 0
@@ -394,7 +394,7 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
                 <b className="min-w-0 break-words text-[11.5px] font-extrabold leading-tight text-slate-900 sm:text-[13.5px]">{b.name}</b>
               </span>
               <span className={`mt-2 w-fit rounded-full px-2 py-0.5 text-[10.5px] font-extrabold leading-snug sm:text-[11.5px] ${c.pill}`}>
-                {b.pct ? (bn ? `সর্বোচ্চ ${b.pct.replace('%','')} পার্সেন্ট ক্যাশব্যাক` : `Up to ${b.pct.replace('%','')} পার্সেন্ট Cashback`)
+                {b.pct ? (bn ? `সর্বোচ্চ ${b.pct.replace('%','')}% ক্যাশব্যাক` : `Up to ${b.pct.replace('%','')}% Cashback`)
                        : (bn ? 'নিজের দামে কিনুন' : 'Shop at your price')}
               </span>
               {b.coupon && (

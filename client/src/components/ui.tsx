@@ -72,14 +72,14 @@ export function TypeBadge({ type }: { type: 'direct' | 'affiliate' | string }) {
   );
 }
 
-/* pctOnly: card badge shows the % alone (e.g. "💰 ১০ পার্সেন্ট") — the taka amount
+/* pctOnly: card badge shows the % alone (e.g. "💰 ১০%") — the taka amount
    still appears on the product page / checkout / wallet, just not on the card. */
 export function CashbackChip({ amount, price, pctOnly }: { amount: number; price?: number; pctOnly?: boolean }) {
   const { fmt, lang, t } = useLang();
   if (!amount) return null;
   const pct = price && price > 0 ? Math.round((amount / price) * 100) : null;
   const pctNum = pct === null ? '' : pct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
-  const label = pct === null ? t('c.cashback') : `${pctNum} পার্সেন্ট ${t('c.cashback')}`;
+  const label = pct === null ? t('c.cashback') : `${pctNum}% ${t('c.cashback')}`;
   if (pctOnly) return <span className="text-[10.5px] font-bold text-[#0a5a3c]">{label}</span>;
   return <span className="chip bg-[#eef6f0] text-[#0a5a3c] ring-1 ring-inset ring-amber-200">{label}</span>;
 }

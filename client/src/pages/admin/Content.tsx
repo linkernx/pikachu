@@ -282,11 +282,11 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
             <Field label={t('a.nameEn')}><input className="input" value={f.title_en || ''} onChange={e => setF({ ...f, title_en: e.target.value })} /></Field>
             <Field label={t('a.nameBn')}><input className="input font-bangla" value={f.title_bn || ''} onChange={e => setF({ ...f, title_bn: e.target.value })} /></Field>
             <div className="grid grid-cols-2 gap-3">
-              <Field label={lang === 'bn' ? 'ছাড় — ফ্ল্যাট ৳ (পার্সেন্টের চেয়ে প্রাধান্য পায়)' : 'Discount — flat ৳ (wins over %)'}>
+              <Field label={lang === 'bn' ? 'ছাড় — ফ্ল্যাট ৳ (% এর চেয়ে প্রাধান্য পায়)' : 'Discount — flat ৳ (wins over %)'}>
                 <input className="input" type="number" min="0" placeholder="e.g. 50" value={f.discount_amount || ''} onChange={e => setF({ ...f, discount_amount: e.target.value })} />
               </Field>
               <Field label={t('c.discount') + ' %'}><input className="input" type="number" min="0" placeholder="0" value={f.discount_pct || ''} onChange={e => setF({ ...f, discount_pct: e.target.value })} /></Field>
-              <Field label={lang === 'bn' ? 'সর্বোচ্চ ছাড় ৳ (পার্সেন্টের জন্য)' : 'Max discount ৳ (for % only)'}>
+              <Field label={lang === 'bn' ? 'সর্বোচ্চ ছাড় ৳ (% এর জন্য)' : 'Max discount ৳ (for % only)'}>
                 <input className="input" type="number" min="0" placeholder={lang === 'bn' ? 'সীমা নেই' : 'no cap'} value={f.max_discount ?? ''} onChange={e => setF({ ...f, max_discount: e.target.value })} />
               </Field>
               <Field label="Min spend ৳"><input className="input" type="number" value={f.min_spend || ''} onChange={e => setF({ ...f, min_spend: e.target.value })} /></Field>

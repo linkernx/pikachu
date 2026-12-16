@@ -175,7 +175,7 @@ export const dict: Record<string, Entry> = {
   'br.deliveryEstimate': { en: 'Delivery estimate', bn: 'ডেলিভারি সময় (আনুমানিক)' },
   'br.buyCost': { en: 'Buy cost (admin only)', bn: 'কেনা দাম (শুধু অ্যাডমিন দেখবে)' },
   'br.buyCostHint': { en: 'What the book costs us. Never shown to the customer.', bn: 'বইটা আমাদের কততে কেনা হচ্ছে। গ্রাহককে কখনো দেখানো হবে না।' },
-  'br.cashbackPreview': { en: 'Cashback (40% of margin)', bn: 'ক্যাশব্যাক (লাভের ৪০ পার্সেন্ট)' },
+  'br.cashbackPreview': { en: 'Cashback (40% of margin)', bn: 'ক্যাশব্যাক (লাভের ৪০%)' },
   'br.noMarginWarn': { en: 'No margin at this price — cashback will be ৳0. You can still send the quote, but the customer earns no cashback on this book.', bn: 'এই দামে লাভ নেই — ক্যাশব্যাক ৳০ হবে। দাম জানানো যাবে, কিন্তু গ্রাহক এই বইয়ে ক্যাশব্যাক পাবে না।' },
   'br.cashbackAfterDelivery': { en: 'You will earn {n} cashback after delivery and the 7-day return period.', bn: 'ডেলিভারি ও ৭ দিনের রিটার্ন সময় শেষে {n} ক্যাশব্যাক পাবেন।' },
   'br.confirmPrice': { en: 'Confirm price', bn: 'দাম নিশ্চিত করুন' },
@@ -209,7 +209,7 @@ export const dict: Record<string, Entry> = {
   'home.labelPartner': { en: 'Partner Deal', bn: 'পার্টনার ডিল' },
   'home.endsIn': { en: 'Ends in', bn: 'শেষ হবে' },
   'home.cashbackExplain.t': { en: 'Cashback you can trust', bn: 'যে ক্যাশব্যাক আপনি বিশ্বাস করতে পারেন' },
-  'home.cashbackExplain.d': { en: 'Direct store cashback comes from real profit and confirms after the return period. Partner cashback is 40% of the merchant-confirmed commission — never estimated. Unverified orders never earn cashback.', bn: 'ডিরেক্ট স্টোর ক্যাশব্যাক প্রকৃত লাভ থেকে আসে এবং রিটার্ন সময়ের পরে নিশ্চিত হয়। পার্টনার ক্যাশব্যাক মার্চেন্ট-নিশ্চিত কমিশনের ৪০ পার্সেন্ট — কখনো অনুমান নয়। যাচাই না হলে ক্যাশব্যাক হয় না।' },
+  'home.cashbackExplain.d': { en: 'Direct store cashback comes from real profit and confirms after the return period. Partner cashback is 40% of the merchant-confirmed commission — never estimated. Unverified orders never earn cashback.', bn: 'ডিরেক্ট স্টোর ক্যাশব্যাক প্রকৃত লাভ থেকে আসে এবং রিটার্ন সময়ের পরে নিশ্চিত হয়। পার্টনার ক্যাশব্যাক মার্চেন্ট-নিশ্চিত কমিশনের ৪০% — কখনো অনুমান নয়। যাচাই না হলে ক্যাশব্যাক হয় না।' },
   'home.discover': { en: 'Discover', bn: 'ডিসকভার' },
 
   /* ---------- product ---------- */
@@ -218,7 +218,7 @@ export const dict: Record<string, Entry> = {
   'p.selectVariation': { en: 'Select {v}', bn: '{v} নির্বাচন করুন' },
   'p.deliveryInfo': { en: 'Delivery Information', bn: 'ডেলিভারি তথ্য' },
   'p.cashbackInfo': { en: 'Cashback Information', bn: 'ক্যাশব্যাক তথ্য' },
-  'p.cashbackDirect': { en: 'Earn {pct}% cashback after successful delivery and the return period.', bn: 'সফল ডেলিভারি ও রিটার্ন সময়ের পরে {pct} পার্সেন্ট ক্যাশব্যাক পাবেন।' },
+  'p.cashbackDirect': { en: 'Earn {pct}% cashback after successful delivery and the return period.', bn: 'সফল ডেলিভারি ও রিটার্ন সময়ের পরে {pct}% ক্যাশব্যাক পাবেন।' },
   'p.cashbackAffiliate': { en: 'Cashback is up to {pct}% of the merchant-confirmed commission. It is only credited after verification — never guaranteed at purchase.', bn: 'ক্যাশব্যাক মার্চেন্ট-নিশ্চিত কমিশনের সর্বোচ্চ {pct}%। যাচাইয়ের পরে কেবল ক্রেডিট হয় — কেনার সময় গ্যারান্টি নয়।' },
   /* Partner cashback is a share of the confirmed commission, never a
      discount on the price — the card chip says so in plain words. */

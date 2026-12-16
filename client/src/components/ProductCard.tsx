@@ -126,7 +126,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
               <Tag size={11} fill="currentColor" />{lang === 'bn' ? 'ছাড়' : 'Off'} {off.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}%
             </span>
           )}
-          {isDirect && cashPct > 0 && <span className="text-[11px] font-extrabold text-[#a9822e]">{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')} পার্সেন্ট {t('c.cashback')}</span>}
+          {isDirect && cashPct > 0 && <span className="text-[11px] font-extrabold text-[#a9822e]">{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}% {t('c.cashback')}</span>}
           {!isDirect && <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#8a6a1f]"><Store size={11} strokeWidth={2.5} />{p.merchant}</span>}
         </div>
         <div className="flex flex-wrap items-baseline gap-x-1.5">

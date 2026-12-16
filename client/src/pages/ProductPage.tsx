@@ -245,11 +245,11 @@ export default function ProductPage() {
               <span className="text-[22px] font-extrabold leading-none text-emerald-700">{p.price > 0 ? fmt(p.price) : (bn ? 'দাম পার্টনার সাইটে' : 'Price at partner')}</span>
               {isDirect && !!p.cashback ? (
                 <span className="flex items-center gap-1 rounded-md bg-amber-100 px-1.5 py-1 text-[11px] font-extrabold text-amber-800">
-                  <Wallet size={12} /> {cbPct} পার্সেন্ট {bn ? 'ক্যাশব্যাক' : 'Cashback'}
+                  <Wallet size={12} /> {cbPct}% {bn ? 'ক্যাশব্যাক' : 'Cashback'}
                 </span>
               ) : !isDirect ? (
                 <span className="flex items-center gap-1 rounded-md bg-amber-100 px-1.5 py-1 text-[11px] font-extrabold text-amber-800">
-                  <Wallet size={12} /> {bn ? `সর্বোচ্চ ${pct} পার্সেন্ট ক্যাশব্যাক` : `Up to ${pct} পার্সেন্ট Cashback`}
+                  <Wallet size={12} /> {bn ? `সর্বোচ্চ ${pct}% ক্যাশব্যাক` : `Up to ${pct}% Cashback`}
                 </span>
               ) : null}
               {isDirect && (

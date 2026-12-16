@@ -189,7 +189,7 @@ function CashbackStrip({ max = 16 }: { max?: number }) {
       <div className="flex items-center gap-3 rounded-[20px] bg-gradient-to-r from-emerald-50 via-white to-amber-50 px-4 py-3 shadow-[0_12px_32px_-18px_rgba(2,44,34,.5)] ring-1 ring-emerald-900/10">
         <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-gradient-to-br from-emerald-600 to-forest-900 text-white shadow-md"><Banknote size={19} /></span>
         <p className="min-w-0 flex-1 text-[12px] font-bold leading-snug text-forest-950 sm:text-[13px]">
-          {lang === 'bn' ? `${pct} পার্সেন্ট পর্যন্ত ক্যাশব্যাক` : `Up to ${pct}% cashback`}
+          {lang === 'bn' ? `${pct}% পর্যন্ত ক্যাশব্যাক` : `Up to ${pct}% cashback`}
           <span className="block text-[11px] font-medium text-slate-500">
             {lang === 'bn' ? 'ডেলিভারি ও ৭ দিনের রিটার্ন সময় শেষে ওয়ালেটে যোগ হবে' : 'Credited to your wallet after delivery and the 7-day return window'}
           </span>

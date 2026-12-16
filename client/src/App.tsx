@@ -155,6 +155,11 @@ export default function App() {
           <Route path="/privacy" element={<Navigate to="/legal/privacy" replace />} />
           <Route path="/return-policy" element={<Navigate to="/legal/returns" replace />} />
           <Route path="/orders" element={<Navigate to="/dashboard/orders" replace />} />
+          <Route path="/shop" element={<Navigate to="/store" replace />} />
+          <Route path="/partners" element={<Navigate to="/stores" replace />} />
+          <Route path="/refer" element={<Navigate to="/referral" replace />} />
+          <Route path="/support" element={<Navigate to="/dashboard/support" replace />} />
+          <Route path="/profile" element={<Navigate to="/dashboard/profile" replace />} />
           <Route path="/vouchers" element={<Vouchers />} />
           <Route path="/referral" element={<ReferralPublic />} />
           <Route path="/cart" element={<CartPage />} />

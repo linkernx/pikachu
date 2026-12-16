@@ -495,7 +495,7 @@ function AllProducts() {
   const [loaded, setLoaded] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
-  const PAGE = 60;
+  const PAGE = 20;
   const [seed] = useState(() => Math.floor(Math.random() * 1000000000));
 
   useEffect(() => {
@@ -646,16 +646,18 @@ export default function Home() {
     <div className="pb-4">
       {/* Banner first (Huzaif: "Banner koi" — it was hidden below the
           fold under the hero + feature cards), then hero. */}
+      {/* FabriLife arrangement: banner, category tiles, New Arrival,
+          Top Selling, category sections, then cashback blocks. */}
       <HomeBanner />
+      <CategoryPhotoTiles />
+      <ProductSection title={lang === 'bn' ? 'নতুন এসেছে' : 'New Arrival'} link="/products?sort=newest" items={storeRail.slice(0, 8)} />
       <AudiencePills />
       <Reveal delay={60}><MaroonCategories /></Reveal>
-      <CategoryPhotoTiles />
       <FlashSale items={flashRail} settings={site?.settings} />
-      <ProductSection title={lang === 'bn' ? 'নতুন এসেছে' : 'New Arrivals'} link="/products?sort=newest" items={storeRail.slice(0, 8)} />
       <ProductSection title={lang === 'bn' ? 'সবচেয়ে বেশি বিক্রি' : 'Top Selling'} link="/products?sort=popular" items={dailyRail.slice(0, 8)} />
-      <Reveal noBlur><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
-      <FreeDeliverySection />
       <CategoryPosterRails />
+      <FreeDeliverySection />
+      <Reveal noBlur><OurAndAffiliate products={(((byKey['store']?.items || byKey['daily']?.items || []) as Product[]))} /></Reveal>
       <ProductSection title={lang === 'bn' ? 'আপনার জন্য সাজানো' : 'Recommended for You'} link="/products" items={recommendedRail.slice(0, 8)} />
       <Reveal><ReferBox /></Reveal>
       <Reveal><MaroonTrust /></Reveal>

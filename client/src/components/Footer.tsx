@@ -78,7 +78,7 @@ export default function Footer() {
   return (
     <footer className="mt-10 bg-[#04281c] text-emerald-50/80">
       {/* ---- main footer: four airy columns ---- */}
-      <div className="container-app grid grid-cols-2 gap-x-6 gap-y-7 py-8 lg:grid-cols-5 lg:py-11">
+      <div className="container-app grid grid-cols-2 gap-x-6 gap-y-6 py-7 lg:grid-cols-5 lg:py-10">
         <div className="col-span-2 lg:col-span-1">
           <div className="w-fit rounded-xl bg-white px-3 py-2"><Logo /></div>
           <p className="mt-3 max-w-[240px] text-[12px] leading-relaxed text-emerald-50/70">{lang === 'bn' ? 'কেনাকাটায় ক্যাশব্যাক পার্সেন্টে — Profit in Every Step।' : 'Cashback in percent on your shopping — Profit in Every Step.'}</p>
@@ -89,10 +89,10 @@ export default function Footer() {
           <h4 className="mb-2.5 text-[13.5px] font-extrabold tracking-wide text-white">
             {t('ft.customerService')}
           </h4>
-          <ul className="space-y-2.5 text-[11.5px] leading-tight">
+          <ul className="space-y-0.5 text-[12px] leading-tight">
             {serviceLinks.map(l => (
               <li key={l.to}>
-                <Link to={l.to} className="flex min-h-10 items-center text-emerald-50/70 transition hover:text-white">
+                <Link to={l.to} className="flex min-h-8 items-center text-emerald-50/70 transition hover:text-white">
                   {l.label}
                 </Link>
               </li>
@@ -105,10 +105,10 @@ export default function Footer() {
           <h4 className="mb-2.5 text-[13.5px] font-extrabold tracking-wide text-white">
             {t('ft.popularCategories')}
           </h4>
-          <ul className="space-y-2.5 text-[11.5px] leading-none">
+          <ul className="space-y-0.5 text-[12px] leading-none">
             {cats.map(c => (
               <li key={c.slug}>
-                <Link to={`/category/${c.slug}`} className="flex min-h-10 items-center text-emerald-50/70 transition hover:text-white">
+                <Link to={`/category/${c.slug}`} className="flex min-h-8 items-center text-emerald-50/70 transition hover:text-white">
                   {pick(c, 'name')}
                 </Link>
               </li>
@@ -176,26 +176,11 @@ export default function Footer() {
 
       {/* ---- bottom bar: white, hairline divider ---- */}
       <div className="border-t border-white/10 bg-black/20">
-        <div className="container-app grid grid-cols-[1fr_auto_1fr] items-center gap-3 py-2.5">
+        <div className="container-app flex flex-wrap items-center justify-between gap-2 py-3">
           <p className="text-[11.5px] font-semibold text-emerald-50/70">
             {`© RibhLife ${new Date().getFullYear()} — Profit in Every Step`}
           </p>
-          <div className="flex items-center justify-center gap-2">
-            {socials.map(({ href, label, Icon, bg, bare }) => (
-              <a
-                key={`b-${label}`}
-                href={href}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={label}
-                className={`grid h-8 w-8 place-items-center text-white transition hover:scale-105 ${bare ? '' : 'rounded-full shadow-sm'}`}
-                style={{ background: bg }}
-              >
-                <Icon size={bare ? 32 : 15} fill="currentColor" />
-              </a>
-            ))}
-          </div>
-          <span aria-hidden />
+          <span className="text-right text-[11.5px] font-semibold text-emerald-50/70">Shop Smart, Get Cashback</span>
         </div>
       </div>
     </footer>

@@ -29,7 +29,7 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
 }
 
 export function LogoMark({ className = 'h-3.5 w-auto' }: { className?: string }) {
-  return <img src="/ribhlife-mark-v3.png" alt="" aria-hidden="true" className={`${className} shrink-0 object-contain`} />;
+  return <img src="/ribhlife-mark-v4.png" alt="" aria-hidden="true" className={`${className} shrink-0 object-contain`} />;
 }
 
 export function CategoryIcon({ slug, size = 18, className = '' }: { slug?: string; size?: number; className?: string }) {
@@ -79,7 +79,7 @@ export function CashbackChip({ amount, price, pctOnly }: { amount: number; price
   if (!amount) return null;
   const pct = price && price > 0 ? Math.round((amount / price) * 100) : null;
   const pctNum = pct === null ? '' : pct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
-  const label = pct === null ? t('c.cashback') : lang === 'bn' ? `${pctNum} পার্সেন্ট ${t('c.cashback')}` : `${pctNum}% ${t('c.cashback')}`;
+  const label = pct === null ? t('c.cashback') : `${pctNum} পার্সেন্ট ${t('c.cashback')}`;
   if (pctOnly) return <span className="text-[10.5px] font-bold text-[#0a5a3c]">{label}</span>;
   return <span className="chip bg-[#eef6f0] text-[#0a5a3c] ring-1 ring-inset ring-amber-200">{label}</span>;
 }

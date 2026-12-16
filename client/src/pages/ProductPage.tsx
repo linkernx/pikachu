@@ -245,11 +245,11 @@ export default function ProductPage() {
               <span className="text-[22px] font-extrabold leading-none text-emerald-700">{p.price > 0 ? fmt(p.price) : (bn ? 'দাম পার্টনার সাইটে' : 'Price at partner')}</span>
               {isDirect && !!p.cashback ? (
                 <span className="flex items-center gap-1 rounded-md bg-amber-100 px-1.5 py-1 text-[11px] font-extrabold text-amber-800">
-                  <Wallet size={12} /> {cbPct}% {bn ? 'ক্যাশব্যাক' : 'Cashback'}
+                  <Wallet size={12} /> {cbPct} পার্সেন্ট {bn ? 'ক্যাশব্যাক' : 'Cashback'}
                 </span>
               ) : !isDirect ? (
                 <span className="flex items-center gap-1 rounded-md bg-amber-100 px-1.5 py-1 text-[11px] font-extrabold text-amber-800">
-                  <Wallet size={12} /> {bn ? `সর্বোচ্চ ${pct} পার্সেন্ট ক্যাশব্যাক` : `Up to ${pct}% Cashback`}
+                  <Wallet size={12} /> {bn ? `সর্বোচ্চ ${pct} পার্সেন্ট ক্যাশব্যাক` : `Up to ${pct} পার্সেন্ট Cashback`}
                 </span>
               ) : null}
               {isDirect && (
@@ -283,14 +283,14 @@ export default function ProductPage() {
             </div>
 
             {/* Copy / Share & Earn / voucher + referral — reference row */}
-            <div className="mt-3 grid grid-cols-[1fr_1.15fr_1.6fr] items-stretch gap-2">
+            <div className="mt-3 grid grid-cols-2 items-stretch gap-2 sm:grid-cols-[1fr_1.15fr_1.6fr]">
               <button onClick={copyLink} className="flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-1 py-2 text-[11px] font-bold text-slate-700 hover:border-emerald-300 sm:text-[12px]">
                 <Link2 size={13} className="shrink-0" /> {t('c.copyLink')}
               </button>
               <button onClick={shareIt} className="flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-slate-200 bg-white px-1 py-2 text-[11px] font-bold text-slate-700 hover:border-emerald-300 sm:text-[12px]">
                 <Share2 size={13} className="shrink-0" /> {bn ? 'শেয়ার ও আয়' : 'Share & Earn'}
               </button>
-              <div className="grid min-w-0 grid-cols-2 overflow-hidden rounded-lg border border-amber-200 bg-amber-50">
+              <div className="col-span-2 grid min-w-0 grid-cols-2 overflow-hidden rounded-lg border border-amber-200 bg-amber-50 sm:col-span-1">
                 <Link to="/vouchers" className="flex min-w-0 items-center gap-1 px-1.5 py-1.5 hover:bg-amber-100/70">
                   <Ticket size={15} className="shrink-0 text-amber-600" />
                   <span className="min-w-0 leading-tight">

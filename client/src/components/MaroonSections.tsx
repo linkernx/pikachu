@@ -176,13 +176,13 @@ function SectionTitle({ title, link, bn }: { title: string; link: string; bn: bo
 const AFF_TOP = [
   { name: 'FabriLife', logo: '/logos/fabrilife.png', pct: '2%', url: 'https://fabrilife.com/r/LINKERNX10', coupon: 'LINKERNX10' },
   { name: 'eB2b', logo: '/logos/eb2b.png', pct: null, url: null, coupon: null },
-  { name: 'W3Space', logo: '/logos/w3space.png', pct: '10%', url: 'https://eportal.w3space.net/aff.php?aff=199', coupon: null },
-  { name: 'Brrikkho', logo: '/logos/brrikkho.png', pct: '2.4–4.8%', url: null, coupon: null },
-  { name: 'CareerKor', logo: '/logos/careerkor.png', pct: '14%', url: null, coupon: null },
-  { name: 'inLantern', logo: '/logos/inlantern.png', pct: '16%', url: null, coupon: null },
-  { name: 'Axxis', logo: '/logos/axxis.png', pct: '0.8–2.4%', url: null, coupon: null },
-  { name: 'Shohor', logo: '/logos/shohor.png', pct: '0.8–4%', url: null, coupon: null },
-  { name: 'Instructory', logo: '/logos/instructory.png', pct: '20%', url: null, coupon: null },
+  { name: 'W3Space', logo: '/logos/w3space.png', pct: null, url: null, coupon: null },
+  { name: 'Brrikkho', logo: '/logos/brrikkho.png', pct: null, url: null, coupon: null },
+  { name: 'CareerKor', logo: '/logos/careerkor.png', pct: null, url: null, coupon: null },
+  { name: 'inLantern', logo: '/logos/inlantern.png', pct: null, url: null, coupon: null },
+  { name: 'Axxis', logo: '/logos/axxis.png', pct: null, url: null, coupon: null },
+  { name: 'Shohor', logo: '/logos/shohor.png', pct: null, url: null, coupon: null },
+  { name: 'Instructory', logo: '/logos/instructory.png', pct: null, url: null, coupon: null },
 ] as const;
 
 /* Daraz-style colour per partner box (Huzaif 2026-12-13: "affiliate
@@ -344,7 +344,7 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
                     text column it overflowed the card edge on phones. */}
                 <span aria-hidden={pct <= 0}
                   className={`mx-auto mt-1.5 w-fit max-w-full whitespace-nowrap rounded-full px-2 py-0.5 text-[9.5px] font-extrabold ring-1 ring-inset sm:text-[11px] ${c.pill} ${pct > 0 ? '' : 'invisible'}`}>
-                  {bn ? `${pct.toLocaleString('bn-BD')} পার্সেন্ট ক্যাশব্যাক পান` : `Earn ${pct}% Cashback`}
+                  {bn ? `${pct.toLocaleString('bn-BD')} পার্সেন্ট ক্যাশব্যাক পান` : `${pct} পার্সেন্ট Cashback`}
                 </span>
                 <div className="mt-2 flex flex-col items-center justify-center gap-1.5 border-t border-slate-50 pt-2">
                   {(p.sold ?? 0) > 0
@@ -394,7 +394,7 @@ export function OurAndAffiliate({ products }: { products: Product[] }) {
                 <b className="min-w-0 break-words text-[11.5px] font-extrabold leading-tight text-slate-900 sm:text-[13.5px]">{b.name}</b>
               </span>
               <span className={`mt-2 w-fit rounded-full px-2 py-0.5 text-[10.5px] font-extrabold leading-snug sm:text-[11.5px] ${c.pill}`}>
-                {b.pct ? (bn ? `সর্বোচ্চ ${b.pct.replace('%','')} পার্সেন্ট ক্যাশব্যাক` : `Up to ${b.pct} Cashback`)
+                {b.pct ? (bn ? `সর্বোচ্চ ${b.pct.replace('%','')} পার্সেন্ট ক্যাশব্যাক` : `Up to ${b.pct.replace('%','')} পার্সেন্ট Cashback`)
                        : (bn ? 'নিজের দামে কিনুন' : 'Shop at your price')}
               </span>
               {b.coupon && (

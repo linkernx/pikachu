@@ -211,7 +211,7 @@ export default function Stores() {
                     />
                   </div>
                   <span className="rounded-full bg-white/80 px-3 py-1 text-[12px] font-extrabold text-emerald-700 shadow-sm ring-1 ring-emerald-200">
-                    {lang === 'bn' ? `${s.rate.toLocaleString('bn-BD')} পার্সেন্ট ক্যাশব্যাক` : `${s.rate}% Cashback`}
+                    {lang === 'bn' ? `${s.rate.toLocaleString('bn-BD')} পার্সেন্ট ক্যাশব্যাক` : `${s.rate} পার্সেন্ট Cashback`}
                   </span>
                 </div>
                 <h2 className="mt-4 text-lg font-extrabold text-forest-900 group-hover:text-brand-700">

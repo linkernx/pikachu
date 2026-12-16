@@ -933,7 +933,7 @@ export function seed() {
         desc_bn: 'প্রিমিয়াম উষ্ণ প্যাডিং জ্যাকেট — ওয়াটার-রেজিস্ট্যান্ট শেল, কুইল্টেড লাইনিং ও দুটি জিপ পকেট। হালকা অথচ উষ্ণ — শীতের যাতায়াত ও ভ্রমণের জন্য আদর্শ।',
         cat: 'winter-collection', price: 950, old: 1200, stock: 25, cb: 100, cost: 620,
         imgs: ['/products/padding-jacket.jpg'],
-        variants: [['Size', ['M', 'L', 'XL', 'XXL']], ['Color', ['Black', 'Navy Blue', 'Olive']]],
+        variants: [['Size', ['M', 'L', 'XL', 'XXL']], ['Color', ['Black']]],
         feat: 1
       },
       {
@@ -1068,7 +1068,24 @@ export function migrateSupportAccess() {
   } catch(e) { console.error('migrateSupportAccess error', e.message); }
 }
 
-export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); };
+export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); migratePaddingJacketColor(); };
+
+/* Padding Jacket color fix (2026-12-16, Huzaif): product had Color
+   Black/Navy Blue/Olive but only one (black) picture exists — no
+   supplier/gallery photos for Navy/Olive. Keep only Black so
+   customers are not offered colors they cannot see. Idempotent. */
+export function migratePaddingJacketColor() {
+  try {
+    const row = db.prepare("SELECT variants FROM products WHERE slug='padding-jacket'").get();
+    if (!row) return;
+    const variants = JSON.parse(row.variants || '[]');
+    const color = variants.find(v => v.name === 'Color');
+    if (!color || (color.options.length === 1 && color.options[0] === 'Black')) return;
+    color.options = ['Black'];
+    db.prepare("UPDATE products SET variants=? WHERE slug='padding-jacket'").run(JSON.stringify(variants));
+    console.log('migratePaddingJacketColor: Color options reduced to Black (only pictured color)');
+  } catch (e) { console.error('migratePaddingJacketColor error', e.message); }
+}
 
 /* ------------------------------------------------------------------ */
 /* RENAME SUPPLIER (2026-12-08, Huzaif) — the seed supplier was named */

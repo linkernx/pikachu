@@ -933,7 +933,7 @@ export function seed() {
         desc_bn: 'প্রিমিয়াম উষ্ণ প্যাডিং জ্যাকেট — ওয়াটার-রেজিস্ট্যান্ট শেল, কুইল্টেড লাইনিং ও দুটি জিপ পকেট। হালকা অথচ উষ্ণ — শীতের যাতায়াত ও ভ্রমণের জন্য আদর্শ।',
         cat: 'winter-collection', price: 950, old: 1200, stock: 25, cb: 100, cost: 620,
         imgs: ['/products/padding-jacket.jpg'],
-        variants: [['Size', ['M', 'L', 'XL', 'XXL']], ['Color', ['Black', 'Navy Blue', 'Olive']]],
+        variants: [['Size', ['M', 'L', 'XL', 'XXL']], ['Color', ['Black']]],
         feat: 1
       },
       {
@@ -1072,6 +1072,17 @@ export function migrateProductDataFixes() {
   try {
     db.prepare("UPDATE products SET old_price=NULL WHERE old_price IS NOT NULL AND old_price < price").run();
     db.prepare("UPDATE products SET cashback=50 WHERE slug='rabbit-one-piece-baby-jumpsuit-aa7c' AND (cashback IS NULL OR cashback=0)").run();
+    /* Padding Jacket (2026-12-16, Huzaif): only one (black) picture
+       exists, no Navy/Olive supplier/gallery photos — keep Black only. */
+    const pj = db.prepare("SELECT variants FROM products WHERE slug='padding-jacket'").get();
+    if (pj) {
+      const variants = JSON.parse(pj.variants || '[]');
+      const color = variants.find(v => v.name === 'Color');
+      if (color && !(color.options.length === 1 && color.options[0] === 'Black')) {
+        color.options = ['Black'];
+        db.prepare("UPDATE products SET variants=? WHERE slug='padding-jacket'").run(JSON.stringify(variants));
+      }
+    }
   } catch(e) { console.error('migrateProductDataFixes error', e.message); }
 }
 export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); migrateProductDataFixes(); };

@@ -1,0 +1,11 @@
+.git
+.qa
+**/node_modules
+client/dist
+server/uploads
+server/data
+*.md
+docs
+deploy
+.env
+.env.*

@@ -16,14 +16,14 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
     // purono logo, notun logo boshao).
     return (
       <Link to="/" className="flex shrink-0 items-center rounded-lg bg-white px-2 py-1" aria-label="RibhLife home">
-        <img src="/ribhlife-logo-v3.png" alt="RibhLife — Profit in Every Step" className={`${h} w-auto`} />
+        <img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className={`${h} w-auto`} />
       </Link>
     );
   }
   // Light backgrounds: the full lockup (RL mark + "RibhLife" wordmark + tagline).
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="RibhLife home">
-      <img src="/ribhlife-logo-v3.png" alt="RibhLife — Profit in Every Step" className={`${h} w-auto`} />
+      <img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className={`${h} w-auto`} />
     </Link>
   );
 }

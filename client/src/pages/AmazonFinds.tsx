@@ -88,6 +88,9 @@ const badgeFor=(x:UsaProduct,i:number)=>{
   return 'Cozy Pick';
 };
 const ctaFor=(x:UsaProduct)=> x.section==='aliexpress' ? 'Check Current Price on AliExpress' : x.section==='etsy' ? 'Check Current Price on Etsy' : 'Check Current Price on Amazon';
+/* Huzaif 2026-12-17: short one-line medium button, same on every card
+   (gift card button was too big/thin, wrapping to 3 lines). */
+const CTA_BTN='usa-view mx-auto mt-2.5 flex h-9 w-[88%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-3 text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:h-10 sm:text-[13px]';
 const giftGroup=(x:UsaProduct)=>{
   const c=(x.category+' '+x.name).toLowerCase();
   if(x.section==='aliexpress') return 'Budget Finds';
@@ -270,7 +273,7 @@ export default function AmazonFinds() {
                   </span>
                   <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                   <h4 className="mt-0.5 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h4>
-                  <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" aria-label={`${ctaFor(x)}: ${x.name}`} className="usa-view mx-auto mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-3 py-2 text-center text-[11px] font-extrabold leading-tight tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 sm:text-[12.5px]">{ctaFor(x)} <span aria-hidden="true" className="usa-arrow shrink-0">→</span></a>
+                  <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" aria-label={`${ctaFor(x)}: ${x.name}`} className={CTA_BTN}>Check Price <span aria-hidden="true" className="usa-arrow shrink-0">→</span></a>
                   <p className="mt-1.5 text-center text-[9px] font-semibold text-slate-400 sm:text-[10.5px]">Paid link · price checked on {x.section==='aliexpress'?'AliExpress':x.section==='etsy'?'Etsy':'Amazon'}</p>
                 </article>
                 ))}
@@ -285,7 +288,7 @@ export default function AmazonFinds() {
             <article key={x.href+x.name} className="usa-card usa-in flex h-full flex-col rounded-[24px] border border-[#dce8de] bg-white p-1.5 shadow-[0_14px_30px_-24px_rgba(7,64,44,.5)] sm:p-4" style={{animationDelay:`${(i%6)*80}ms`}}>
               <span className={`block overflow-hidden rounded-[18px] ${CARD_TINTS[i%CARD_TINTS.length]}`}><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" /></span>
               <h3 className="mt-2 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
-              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mx-auto mt-2.5 flex w-[94%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-2 py-[7px] text-[11px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">Check Current Price <span aria-hidden="true" className="usa-arrow">→</span></a>
+              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className={CTA_BTN}>Check Price <span aria-hidden="true" className="usa-arrow">→</span></a>
             </article>
           ))}
         </div></>)}
@@ -307,8 +310,8 @@ export default function AmazonFinds() {
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                 <h3 className="mt-1 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mx-auto mt-2.5 flex w-[94%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-2 py-[7px] text-[11px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">
-                  Check Current Price <span aria-hidden="true" className="usa-arrow">→</span>
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className={CTA_BTN}>
+                  Check Price <span aria-hidden="true" className="usa-arrow">→</span>
                 </a>
                 <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on AliExpress</p>
               </div>
@@ -333,8 +336,8 @@ export default function AmazonFinds() {
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                 <h3 className="mt-1 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mx-auto mt-2.5 flex w-[94%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-2 py-[7px] text-[11px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">
-                  Check Current Price <span aria-hidden="true" className="usa-arrow">→</span>
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className={CTA_BTN}>
+                  Check Price <span aria-hidden="true" className="usa-arrow">→</span>
                 </a>
                 <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on Etsy</p>
               </div>

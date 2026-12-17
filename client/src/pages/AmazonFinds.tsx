@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, BadgeCheck, Check, ChefHat, ExternalLink, Gift, Heart, Home, Leaf, PackageCheck, RotateCcw, ShieldCheck, ShoppingBag, Sparkles, Truck } from 'lucide-react';
+import { ArrowRight, ChevronLeft, ChevronRight, BadgeCheck, Check, ChefHat, ExternalLink, Gift, Heart, Home, Leaf, PackageCheck, RotateCcw, ShieldCheck, ShoppingBag, Sparkles, Truck } from 'lucide-react';
 
 /* Reference: Pinterest design-4 tall green storefront — light hero with
    copy + visual, category icon row, Top Picks grid, promo tiles, trust
@@ -40,6 +40,50 @@ const PROMOS = [
   { icon: Home, title: 'Make Your Space Better', text: 'Simple home finds for calmer everyday routines.', tone: 'bg-[#f3ead9]' },
   { icon: Gift, title: 'Gifts She Will Use', text: 'Thoughtful ideas, rounded up in one place.', tone: 'bg-[#e3edf5]' },
 ];
+
+/* 4 banners together in one carousel right under the hero — same pattern
+   as the BD RibhLife homepage banner carousel: auto-slide, dots, arrows. */
+function BannerCarousel({ etsyLive }: { etsyLive: boolean }) {
+  const slides = [
+    { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', alt: 'Kitchen finds', href: '#top-picks' },
+    { line1: 'Find it here.', line2: 'Buy it on AliExpress.', img: '/amazon-finds-img/kitchen.webp', alt: 'Budget kitchen finds', href: '#aliexpress' },
+    { line1: 'Handmade finds.', line2: etsyLive ? 'Buy it on Etsy.' : 'Coming soon on Etsy.', img: '/amazon-finds-img/beauty-gift.webp', alt: 'Handmade and gift finds', href: '#etsy' },
+    { line1: 'New finds every week.', line2: 'Shop smarter, USA.', img: '/amazon-finds-img/home.webp', alt: 'Home finds', href: '#top-picks' },
+  ];
+  const [idx, setIdx] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    if (paused) return;
+    const t = setInterval(() => setIdx(i => (i + 1) % slides.length), 4500);
+    return () => clearInterval(t);
+  }, [paused, slides.length]);
+  let touchX = 0;
+  return (
+    <section className="relative mt-5 overflow-hidden rounded-[28px] bg-forest-950 text-white" aria-roledescription="carousel" aria-label="RibhLife USA banners"
+      onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
+      onTouchStart={e => { touchX = e.touches[0].clientX; setPaused(true); }}
+      onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) setIdx(i => (i + (dx < 0 ? 1 : slides.length - 1)) % slides.length); setPaused(false); }}>
+      <div className="flex transition-transform duration-700 ease-out" style={{ transform: `translateX(-${idx * 100}%)` }}>
+        {slides.map(sl => (
+          <a key={sl.line2} href={sl.href} className="flex w-full shrink-0 items-center gap-4 p-6 pb-10 sm:p-8 sm:pb-12" aria-label={`${sl.line1} ${sl.line2}`}>
+            <h2 className="flex-1 font-serif text-[26px] font-bold leading-tight sm:text-4xl">{sl.line1}<br/><span className="text-accent-400">{sl.line2}</span></h2>
+            <img src={sl.img} alt={sl.alt} className="w-[38%] shrink-0 rounded-2xl object-cover" loading="lazy" />
+          </a>
+        ))}
+      </div>
+      <button onClick={() => setIdx((idx - 1 + slides.length) % slides.length)} aria-label="Previous banner"
+        className="absolute left-2 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-black/25 p-2 text-white backdrop-blur transition hover:bg-black/40 sm:block"><ChevronLeft size={16} /></button>
+      <button onClick={() => setIdx((idx + 1) % slides.length)} aria-label="Next banner"
+        className="absolute right-2 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-black/25 p-2 text-white backdrop-blur transition hover:bg-black/40 sm:block"><ChevronRight size={16} /></button>
+      <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
+        {slides.map((_, i) => (
+          <button key={i} onClick={() => setIdx(i)} aria-label={`Banner ${i + 1}`}
+            className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-6 bg-white' : 'w-1.5 bg-white/50'}`} />
+        ))}
+      </div>
+    </section>
+  );
+}
 
 export default function AmazonFinds() {
   const goBd = () => { try { localStorage.setItem('ribhlife_region', 'bd'); } catch {} };
@@ -99,6 +143,10 @@ export default function AmazonFinds() {
           </div>
         </section>
 
+        {/* 4 banners together at the top, RibhLife homepage style */}
+        <BannerCarousel etsyLive={etsy.length > 0} />
+        <p className="mt-3 text-center text-[11.5px] font-semibold text-slate-500">As an Amazon Associate I earn from qualifying purchases. RibhLife may also earn commissions from AliExpress links, at no extra cost to you. #ad</p>
+
         <div className="mt-5 grid grid-cols-4 gap-2 text-center text-[11px] font-bold text-slate-600">
           {[[Check,'Curated picks'],[ExternalLink,'Amazon links'],[Heart,'Loved finds'],[Sparkles,'New weekly']].map(([Icon,label]:any)=>(
             <div key={label}><span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[#e4f0e6]"><Icon size={18} className="text-forest-900" /></span><p className="mt-1.5">{label}</p></div>
@@ -130,12 +178,6 @@ export default function AmazonFinds() {
           ))}
         </div>
 
-        {/* Dark band — exact sample */}
-        <section className="mt-6 flex items-center gap-4 overflow-hidden rounded-[28px] bg-forest-950 p-6 text-white sm:p-8">
-          <h2 className="flex-1 font-serif text-[26px] font-bold leading-tight sm:text-4xl">Find it here.<br/><span className="text-accent-400">Buy it on Amazon.</span></h2>
-          <img src="/amazon-finds-img/kitchen.webp" alt="Kitchen finds" className="w-[38%] shrink-0 object-cover" loading="lazy" />
-        </section>
-        <p className="mt-4 text-center text-[12px] font-semibold text-slate-500">As an Amazon Associate I earn from qualifying purchases. #ad</p>
 
         {/* USA affiliate programs — only programs with real links are
             shoppable; Etsy is pending approval, shown honestly. */}
@@ -162,12 +204,6 @@ export default function AmazonFinds() {
             </article>
             ))}
           </div>
-          {/* AliExpress banner — same dark band as Amazon banner */}
-          <section className="mt-6 flex items-center gap-4 overflow-hidden rounded-[28px] bg-forest-950 p-6 text-white sm:p-8">
-            <h2 className="flex-1 font-serif text-[26px] font-bold leading-tight sm:text-4xl">Find it here.<br/><span className="text-accent-400">Buy it on AliExpress.</span></h2>
-            <img src="/amazon-finds-img/kitchen.webp" alt="Kitchen finds" className="w-[38%] shrink-0 object-cover" loading="lazy" />
-          </section>
-          <p className="mt-4 text-center text-[12px] font-semibold text-slate-500">RibhLife may earn a commission from AliExpress links on this page, at no extra cost to you. #ad</p>
         </section>
 
         {etsy.length ? (
@@ -203,18 +239,7 @@ export default function AmazonFinds() {
         </section>
         )}
 
-        {/* Etsy banner — same dark band style */}
-        <section className="mt-6 flex items-center gap-4 overflow-hidden rounded-[28px] bg-forest-950 p-6 text-white sm:p-8">
-          <h2 className="flex-1 font-serif text-[26px] font-bold leading-tight sm:text-4xl">Handmade finds.<br/><span className="text-accent-400">{etsy.length ? "Buy it on Etsy." : "Coming soon on Etsy."}</span></h2>
-          <img src="/amazon-finds-img/beauty-gift.webp" alt="Handmade and gift finds" className="w-[38%] shrink-0 object-cover" loading="lazy" />
-        </section>
-        <p className="mt-4 text-center text-[12px] font-semibold text-slate-500">{etsy.length ? "RibhLife may earn a commission from Etsy links on this page, at no extra cost to you. #ad" : "Etsy affiliate application pending approval — no Etsy links yet."}</p>
 
-        {/* General RibhLife USA banner */}
-        <section className="mt-6 flex items-center gap-4 overflow-hidden rounded-[28px] bg-forest-950 p-6 text-white sm:p-8">
-          <h2 className="flex-1 font-serif text-[26px] font-bold leading-tight sm:text-4xl">New finds every week.<br/><span className="text-accent-400">Shop smarter, USA.</span></h2>
-          <img src="/amazon-finds-img/home.webp" alt="Home finds" className="w-[38%] shrink-0 object-cover" loading="lazy" />
-        </section>
 
         <p className="mt-5 text-[11.5px] leading-relaxed text-slate-500">
           Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. RibhLife may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned

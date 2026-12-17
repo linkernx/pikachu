@@ -61,15 +61,15 @@ export default function AmazonFinds() {
         RibhLife Picks · USA 
       </div>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur">
-        <div className="container-app flex h-[62px] items-center gap-3">
-          <a href="/usa" aria-label="RibhLife USA home" className="flex shrink-0 items-center gap-2">
-            <img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className="h-9 w-auto max-w-[150px] object-contain min-[430px]:max-w-none sm:h-11" />
-            <span className="text-[18px] font-extrabold text-accent-500 sm:text-[22px]">USA</span>
+        <div className="container-app flex h-[56px] items-center gap-1.5 sm:h-[62px] sm:gap-3">
+          <a href="/usa" aria-label="RibhLife USA home" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
+            <img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className="h-7 w-auto max-w-[104px] object-contain min-[430px]:max-w-[130px] sm:h-11 sm:max-w-none" />
+            <span className="text-[15px] font-extrabold text-accent-500 sm:text-[22px]">USA</span>
           </a>
-          <nav aria-label="USA finds" className="ml-auto flex items-center gap-1 text-[12.5px] font-extrabold sm:gap-2 sm:text-[13px]">
-            <a href="#top-picks" className="border-b-[3px] border-accent-500 px-2.5 py-2">Amazon</a>
-            <a href="#aliexpress" className="px-2.5 py-2 text-slate-500 hover:text-forest-950">AliExpress</a>
-            <a href="#etsy" className="rounded-full px-2.5 py-2 text-slate-500 hover:bg-slate-100">Etsy</a>
+          <nav aria-label="USA finds" className="ml-auto flex shrink-0 items-center gap-0 whitespace-nowrap text-[11px] font-extrabold min-[430px]:text-[12px] sm:gap-2 sm:text-[13px]">
+            <a href="#top-picks" className="border-b-[3px] border-accent-500 px-1.5 py-2 sm:px-2.5">Amazon</a>
+            <a href="#aliexpress" className="px-1.5 py-2 text-slate-500 hover:text-forest-950 sm:px-2.5">AliExpress</a>
+            <a href="#etsy" className="rounded-full px-1.5 py-2 text-slate-500 hover:bg-slate-100 sm:px-2.5">Etsy</a>
           </nav>
         </div>
       </header>
@@ -143,21 +143,21 @@ export default function AmazonFinds() {
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Budget finds</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">AliExpress Finds</h2>
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
-          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
             {aliexpress.map(x=>(
-            <article key={x.href+x.name} className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
-              <div className="relative min-h-[215px] overflow-hidden bg-[#f3ead9]">
-                <img src={x.image_url} alt={x.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-                <span className="absolute left-3 top-3 rounded-full bg-forest-950 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-accent-200">AliExpress</span>
+            <article key={x.href+x.name} className="overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-2.5 sm:p-4">
+              <div className="relative overflow-hidden">
+                <img src={x.image_url} alt={x.name} className="aspect-[4/5] w-full object-contain" loading="lazy" />
+                <span className="absolute left-1 top-1 rounded-full bg-forest-950 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-accent-200 sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">AliExpress</span>
               </div>
-              <div className="p-4">
-                <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-brand-600">{x.category}</p>
-                <h3 className="mt-1 text-[15px] font-extrabold">{x.name}</h3>
-                {x.description && <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-forest-950 px-4 py-2.5 text-[13px] font-extrabold text-white hover:bg-forest-800">
-                  View on AliExpress <ExternalLink size={13} />
+              <div>
+                <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
+                <h3 className="mt-1 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
+                {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-2 inline-flex items-center gap-1 rounded-full bg-forest-950 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-forest-800 sm:px-5 sm:py-2 sm:text-[12.5px]">
+                  View →
                 </a>
-                <p className="mt-1.5 text-center text-[10.5px] font-semibold text-slate-400">Paid link · price checked on AliExpress</p>
+                <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on AliExpress</p>
               </div>
             </article>
             ))}
@@ -169,21 +169,21 @@ export default function AmazonFinds() {
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Handmade &amp; gifts</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Etsy Finds</h2>
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
-          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
             {etsy.map(x=>(
-            <article key={x.href+x.name} className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
-              <div className="relative min-h-[215px] overflow-hidden bg-[#f3ead9]">
-                <img src={x.image_url} alt={x.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-                <span className="absolute left-3 top-3 rounded-full bg-forest-950 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-accent-200">Etsy</span>
+            <article key={x.href+x.name} className="overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-2.5 sm:p-4">
+              <div className="relative overflow-hidden">
+                <img src={x.image_url} alt={x.name} className="aspect-[4/5] w-full object-contain" loading="lazy" />
+                <span className="absolute left-1 top-1 rounded-full bg-forest-950 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-accent-200 sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">Etsy</span>
               </div>
-              <div className="p-4">
-                <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-brand-600">{x.category}</p>
-                <h3 className="mt-1 text-[15px] font-extrabold">{x.name}</h3>
-                {x.description && <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-forest-950 px-4 py-2.5 text-[13px] font-extrabold text-white hover:bg-forest-800">
-                  View on Etsy <ExternalLink size={13} />
+              <div>
+                <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
+                <h3 className="mt-1 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
+                {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-2 inline-flex items-center gap-1 rounded-full bg-forest-950 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-forest-800 sm:px-5 sm:py-2 sm:text-[12.5px]">
+                  View →
                 </a>
-                <p className="mt-1.5 text-center text-[10.5px] font-semibold text-slate-400">Paid link · price checked on Etsy</p>
+                <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on Etsy</p>
               </div>
             </article>
             ))}

@@ -72,9 +72,9 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2 }: { 
         <div className="h-full w-full shrink-0 overflow-hidden bg-[#e6f1e8] px-4 py-3 pb-6 text-forest-950 sm:p-8 sm:pb-12">
           <div className="flex h-full items-center gap-3 sm:gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-[9px] font-extrabold uppercase tracking-[.25em] text-accent-600 sm:text-[11px]">Hand-picked for you</p>
-              <h1 className="mt-1 font-serif text-[22px] font-bold leading-[1.05] tracking-tight sm:mt-2 sm:text-6xl">Upgrade your<br/>Everyday</h1>
-              <p className="mt-1 hidden text-[14px] text-slate-600 sm:mt-3 sm:block">Cozy home, kitchen, beauty &amp; fashion finds for the USA.</p>
+              <p className="text-[9px] font-extrabold uppercase tracking-[.25em] text-accent-600 sm:text-[11px]">Curated products for everyday living</p>
+              <h1 className="mt-1 font-serif text-[22px] font-bold leading-[1.05] tracking-tight sm:mt-2 sm:text-6xl">Discover Better Finds.<br/><span className="text-accent-600">Shop Smarter, Every Day.</span></h1>
+              <p className="mt-1 hidden text-[14px] text-slate-600 sm:mt-3 sm:block">Curated products for everyday living.</p>
               <a href="#top-picks" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-forest-950 px-3.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-forest-800 sm:mt-5 sm:gap-2 sm:px-6 sm:py-3.5 sm:text-[14px]">Shop top picks <ArrowRight size={14} /></a>
             </div>
             <div className="h-full w-[38%] shrink-0">
@@ -118,8 +118,10 @@ export default function AmazonFinds() {
   const amazon = all.filter(x => x.section === 'amazon');
   const aliexpress = all.filter(x => x.section === 'aliexpress');
   const etsy = all.filter(x => x.section === 'etsy');
+  const [platform,setPlatform]=useState<'all'|'amazon'|'aliexpress'|'etsy'>('all');
+  const show=(x:string)=>platform==='all'||platform===x;
   return (
-    <div className="bg-white text-forest-950">
+    <div className="overflow-x-hidden bg-white text-forest-950">
       {/* USA storefront chrome — standalone, no BD shop nav/products.
           BD visitors switch back explicitly; choice is remembered. */}
       <div className="bg-forest-950 px-4 py-2 text-center text-[11px] font-extrabold uppercase tracking-[.18em] text-accent-200">
@@ -131,9 +133,9 @@ export default function AmazonFinds() {
             <img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className="h-7 w-auto max-w-[104px] object-contain min-[430px]:max-w-[130px] sm:h-11 sm:max-w-none" />
           </a>
           <nav aria-label="USA finds" className="ml-auto flex shrink-0 items-center gap-0 whitespace-nowrap text-[11px] font-extrabold min-[430px]:text-[12px] sm:gap-2 sm:text-[13px]">
-            <a href="#top-picks" className="border-b-[3px] border-accent-500 px-1.5 py-2 sm:px-2.5">Amazon</a>
-            <a href="#aliexpress" className="px-1.5 py-2 text-slate-500 hover:text-forest-950 sm:px-2.5">AliExpress</a>
-            <a href="#etsy" className="rounded-full px-1.5 py-2 text-slate-500 hover:bg-slate-100 sm:px-2.5">Etsy</a>
+            <button onClick={()=>setPlatform(platform==='amazon'?'all':'amazon')} className={`${platform==='amazon'?'border-b-[3px] border-accent-500':'text-slate-500'} px-1.5 py-2 sm:px-2.5`}>Amazon</button>
+            <button onClick={()=>setPlatform(platform==='aliexpress'?'all':'aliexpress')} className={`${platform==='aliexpress'?'border-b-[3px] border-accent-500 text-forest-950':'text-slate-500'} px-1.5 py-2 sm:px-2.5`}>AliExpress</button>
+            <button onClick={()=>setPlatform(platform==='etsy'?'all':'etsy')} className={`${platform==='etsy'?'border-b-[3px] border-accent-500 text-forest-950':'text-slate-500'} px-1.5 py-2 sm:px-2.5`}>Etsy</button>
           </nav>
         </div>
       </header>
@@ -160,7 +162,7 @@ export default function AmazonFinds() {
         <div className="mt-3 grid grid-cols-4 gap-2.5">
           {[['Kitchen','/amazon-finds-img/kitchen.webp'],['Home','/amazon-finds-img/home.webp'],['Beauty','/amazon-finds-img/beauty-gift.webp'],['Fashion','/amazon-finds-img/hoodie.webp']].map(([label,img])=>(
             <a key={label} href="#top-picks" className="overflow-hidden rounded-3xl border border-slate-100 bg-white p-2 text-center shadow-card">
-              <img src={img} alt={label} className="aspect-square w-full rounded-2xl object-cover" loading="lazy" />
+              <img src={img} alt={label} className="aspect-[4/3] w-full rounded-2xl object-cover" loading="lazy" />
               <p className="py-2 text-[13px] font-extrabold">{label}</p>
             </a>
           ))}
@@ -170,21 +172,20 @@ export default function AmazonFinds() {
           As an Amazon Associate I earn from qualifying purchases. #ad
         </p>
 
-        {/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
-        <div id="top-picks" className="mt-4 grid grid-cols-3 gap-2.5 scroll-mt-24 sm:gap-4">
+        {show('amazon') && (<>{/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
+        <div id="top-picks" className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 scroll-mt-24 sm:gap-4">
           {amazon.map(x=>(
-            <article key={x.href+x.name} className="rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
+            <article key={x.href+x.name} className="flex h-full flex-col rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
               <img src={x.image_url} alt={x.name} className="aspect-[3/4] w-full scale-[1.12] object-contain" loading="lazy" />
-              <h3 className="mt-3 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
+              <h3 className="mt-3 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
               <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_4px_12px_rgba(6,60,40,.25)] ring-1 ring-accent-300/40 sm:px-7 sm:py-2 sm:text-[12.5px]">View <span aria-hidden="true">→</span></a>
             </article>
           ))}
-        </div>
-
+        </div></>)}
 
         {/* USA affiliate programs — only programs with real links are
             shoppable; Etsy is pending approval, shown honestly. */}
-        <section id="aliexpress" className="mt-7 scroll-mt-24">
+        {show('aliexpress') && <section id="aliexpress" className="mt-7 scroll-mt-24">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Budget finds</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">AliExpress Finds</h2>
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
@@ -207,14 +208,14 @@ export default function AmazonFinds() {
             </article>
             ))}
           </div>
-        </section>
+        </section>}
 
-        {etsy.length ? (
+        {show('etsy') && (etsy.length ? (
         <section id="etsy" className="mt-7 scroll-mt-24">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Handmade &amp; gifts</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Etsy Finds</h2>
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
-          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
             {etsy.map(x=>(
             <article key={x.href+x.name} className="overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
               <div className="relative overflow-hidden">
@@ -235,14 +236,12 @@ export default function AmazonFinds() {
           </div>
         </section>
         ) : (
-        <section id="etsy" className="mt-7 scroll-mt-24 rounded-3xl border border-dashed border-slate-300 bg-white p-6 text-center">
+        <section id="etsy" className="mt-7 scroll-mt-24 rounded-3xl border border-dashed border-slate-300 bg-white p-4 text-center">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Coming soon</p>
           <h2 className="mt-1 text-xl font-extrabold">Etsy Finds</h2>
           <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-slate-500">Handmade and gift picks from Etsy are on the way — our affiliate application is pending approval. No links until it is approved.</p>
         </section>
-        )}
-
-
+        ))}
 
         <p className="mt-5 text-[11.5px] leading-relaxed text-slate-500">
           Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. RibhLife may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned

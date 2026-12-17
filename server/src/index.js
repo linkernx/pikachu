@@ -2619,6 +2619,9 @@ app.get('/sitemap.xml', (_req, res) => {
     for (const c of db.prepare('SELECT slug FROM categories WHERE visible=1 ORDER BY sort_order, id').all()) {
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/category/${c.slug}`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
     }
+    for (const slug of ['free-delivery','under-299','under-499','winter-essentials-under-999','winter-gifts-under-500','best-value','under-200','best-deals','books']) {
+      urls.push(`  <url><loc>${escXml(`${SITE_URL}/collections/${slug}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
+    }
     for (const s of Object.keys(PARTNER_STORE_URLS)) {
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/stores/${s}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
     }
@@ -2645,6 +2648,7 @@ app.get(`/${INDEXNOW_KEY}.txt`, (_req, res) => {
   res.send(INDEXNOW_KEY);
 });
 
+app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
 app.use('/uploads', express.static(UPLOAD_DIR));
 app.use('/banners', express.static(path.join(CLIENT_DIST, 'banners'), {
   setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache, must-revalidate')
@@ -2701,12 +2705,12 @@ if (fs.existsSync(CLIENT_DIST)) {
     '/login', '/register', '/signup', '/reset-password', '/search', '/account', '/orders'];
   const absUrl = (u) => (!u ? '' : (/^https?:\/\//.test(u) ? u : SITE_URL + (u.startsWith('/') ? u : '/' + u)));
 
-  function renderShell(req, res, og) {
+  function renderShell(req, res, og, status = 200) {
     if (!indexHtml) return res.status(500).send('Client build missing');
     const origin = SITE_URL;
     const canonical = origin + (req.path === '/' ? '/' : req.path.replace(/\/$/, ''));
     const image = absUrl(og.image);
-    const noindex = NOINDEX_PATHS.some(p => req.path === p || req.path.startsWith(p + '/'));
+    const noindex = status !== 200 || og.noindex || NOINDEX_PATHS.some(p => req.path === p || req.path.startsWith(p + '/'));
     const tags = [
       `<meta name="description" content="${esc(og.description)}" />`,
       `<meta name="robots" content="${noindex ? 'noindex, nofollow' : 'index, follow, max-image-preview:large, max-snippet:-1'}" />`,
@@ -2724,7 +2728,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       `<meta name="twitter:title" content="${esc(og.title)}" />`,
       `<meta name="twitter:description" content="${esc(og.description)}" />`,
       image ? `<meta name="twitter:image" content="${esc(image)}" />` : '',
-      `<link rel="canonical" href="${esc(canonical)}" />`,
+      status === 200 ? `<link rel="canonical" href="${esc(canonical)}" />` : '',
       og.schema ? `<script type="application/ld+json">${JSON.stringify(og.schema).replace(/</g, '\\u003c')}</script>` : '',
       `<title>${esc(og.title)}</title>`
     ].filter(Boolean).join('\n    ');
@@ -2734,21 +2738,28 @@ if (fs.existsSync(CLIENT_DIST)) {
       .replace(/<title>[\s\S]*?<\/title>/, '')
       .replace(/<link rel="canonical"[^>]*>\s*/g, '')
       .replace(/<meta name="description"[^>]*>\s*/g, '')
+      .replace(/<meta name="robots"[^>]*>\s*/g, '')
       .replace(/<meta (?:property="og:[^"]*"|name="twitter:[^"]*")[^>]*>\s*/g, '')
       .replace('</head>', `    ${tags}\n  </head>`);
     res.setHeader('Content-Type', 'text/html; charset=utf-8');
     res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
     res.setHeader('Pragma', 'no-cache');
     res.setHeader('Expires', '0');
-    res.send(html);
+    res.status(status).send(html);
   }
 
   const money = (n) => `৳${Number(n || 0).toLocaleString('en-US')}`;
 
+  const renderNotFound = (req, res) => renderShell(req, res, {
+    title: 'Page not found | RibhLife',
+    description: 'This page does not exist on RibhLife. Browse the store for cash-on-delivery shopping with cashback.',
+    image: '/og-ribhlife-logo-v3.png', type: 'website', noindex: true
+  }, 404);
+
   app.get('/product/:slug', (req, res, next) => {
     try {
       const p = db.prepare("SELECT * FROM products WHERE slug = ? AND status = 'active'").get(req.params.slug);
-      if (!p) return next();
+      if (!p) return renderNotFound(req, res);
       const imgs = parseImages(p);
       const first = imgs[0] || '';
       const desc = (p.desc_en || '').replace(/\s+/g, ' ').slice(0, 180);
@@ -2793,10 +2804,26 @@ if (fs.existsSync(CLIENT_DIST)) {
 
   app.get(/^\/(?!api|go|uploads|media).*/, (req, res) => {
     const path_ = req.path;
-    /* Missing hashed asset (stale phone cache after a deploy) must 404,
-       never return the HTML shell — the browser would try to run HTML as
-       JS and /admin went blank white (Huzaif 2026-12-13). */
+    /* Missing hashed asset / static file must 404, never return the HTML
+       shell (browser would run HTML as JS; Google flags it Soft 404). */
     if (path_.startsWith('/assets/')) return res.status(404).send('Not found');
+    const lastSeg = path_.split('/').pop() || '';
+    if (/\.[a-z0-9]{2,8}$/i.test(lastSeg)) return res.status(404).send('Not found');
+    /* Trailing-slash variants -> one canonical URL. */
+    if (path_.length > 1 && path_.endsWith('/')) {
+      const qs = req.url.includes('?') ? req.url.slice(req.url.indexOf('?')) : '';
+      return res.redirect(301, path_.replace(/\/+$/, '') + qs);
+    }
+    /* Old/guessed URLs: real 301s instead of SPA 200s (Soft 404 fix,
+       Search Console 2026-12-17). */
+    const REDIRECTS = {
+      '/how-it-works': '/cashback', '/account': '/dashboard',
+      '/terms': '/legal/terms', '/privacy': '/legal/privacy',
+      '/return-policy': '/legal/returns', '/orders': '/dashboard/orders',
+      '/shop': '/store', '/partners': '/stores', '/refer': '/referral',
+      '/support': '/dashboard/support', '/profile': '/dashboard/profile'
+    };
+    if (REDIRECTS[path_]) return res.redirect(301, REDIRECTS[path_]);
     const base = {
       title: 'RibhLife — Shop Smart, Earn Cashback',
       description: 'RibhLife — Profit in Every Step. Bangladesh hybrid shopping platform: buy direct with cash on delivery, or shop partner deals and earn tracked cashback in your wallet.',
@@ -2845,32 +2872,58 @@ if (fs.existsSync(CLIENT_DIST)) {
       ]
     };
     if (path_ === '/' || path_ === '') return renderShell(req, res, base);
-    // /stores/<slug> must be matched before /store: startsWith('/store')
-    // would otherwise give every partner store the generic store title.
-    if (path_.startsWith('/stores/')) {
-      const storeSlug = path_.split('/')[2] || '';
-      const storeName = (PARTNER_STORE_URLS[storeSlug] || [])[0];
-      return renderShell(req, res, { ...base, title: storeName ? `${storeName} — Partner Store | RibhLife` : 'Partner Stores | RibhLife' });
+    const seg = path_.split('/').filter(Boolean);
+    const exact = {
+      '/store': 'RibhLife Store — cash on delivery | RibhLife',
+      '/stores': 'Partner Stores | RibhLife',
+      '/partner-deals': 'Partner Deals with cashback | RibhLife',
+      '/vouchers': 'Vouchers & offers | RibhLife',
+      '/products': 'All products | RibhLife',
+      '/books': 'Books — order books online in Bangladesh | RibhLife',
+      '/cashback': 'How cashback works | RibhLife',
+      '/collections': 'Collections | RibhLife',
+      '/referral': 'Refer & Earn | RibhLife',
+      '/help': 'Help & Support | RibhLife',
+      '/about': 'About RibhLife — Profit in Every Step',
+      '/search': 'Search products | RibhLife',
+      '/cart': 'Cart | RibhLife', '/checkout': 'Checkout | RibhLife',
+      '/wishlist': 'Wishlist | RibhLife', '/login': 'Login | RibhLife',
+      '/register': 'Create account | RibhLife', '/signup': 'Create account | RibhLife',
+      '/reset-password': 'Reset password | RibhLife',
+      '/admin-denied': 'Admin access | RibhLife'
+    };
+    if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });
+    if (seg[0] === 'stores' && seg.length === 2) {
+      const storeName = (PARTNER_STORE_URLS[seg[1]] || [])[0];
+      if (!storeName) return renderNotFound(req, res);
+      return renderShell(req, res, { ...base, title: `${storeName} — Partner Store | RibhLife` });
     }
-    if (path_ === '/stores') return renderShell(req, res, { ...base, title: 'Partner Stores | RibhLife' });
-    if (path_.startsWith('/store')) return renderShell(req, res, { ...base, title: 'RibhLife Store — cash on delivery | RibhLife' });
-    if (path_.startsWith('/partner-deals')) return renderShell(req, res, { ...base, title: 'Partner Deals with cashback | RibhLife' });
-    if (path_.startsWith('/vouchers')) return renderShell(req, res, { ...base, title: 'Vouchers & offers | RibhLife' });
-    if (path_.startsWith('/products')) return renderShell(req, res, { ...base, title: 'All products | RibhLife' });
-    if (path_.startsWith('/category/')) {
-      const catSlug = path_.split('/')[2] || '';
+    if (seg[0] === 'collections' && seg.length === 2) {
+      const COLLECTIONS = ['free-delivery','under-299','under-499','winter-essentials-under-999','winter-gifts-under-500','best-value','under-200','best-deals','books'];
+      if (!COLLECTIONS.includes(seg[1])) return renderNotFound(req, res);
+      return renderShell(req, res, { ...base, title: 'Collections | RibhLife' });
+    }
+    if (seg[0] === 'category' && seg.length === 2) {
       let catName = '';
-      try { catName = (db.prepare('SELECT name_en FROM categories WHERE slug=?').get(catSlug) || {}).name_en || ''; } catch { /* ignore */ }
-      return renderShell(req, res, { ...base, title: catName ? `${catName} — cash on delivery in Bangladesh | RibhLife` : 'Categories | RibhLife' });
+      try { catName = (db.prepare('SELECT name_en FROM categories WHERE slug=? AND visible=1').get(seg[1]) || {}).name_en || ''; } catch { /* ignore */ }
+      if (!catName) return renderNotFound(req, res);
+      return renderShell(req, res, { ...base, title: `${catName} — cash on delivery in Bangladesh | RibhLife` });
     }
-    if (path_.startsWith('/books')) return renderShell(req, res, { ...base, title: 'Books — order books online in Bangladesh | RibhLife' });
-    if (path_.startsWith('/cashback')) return renderShell(req, res, { ...base, title: 'How cashback works | RibhLife' });
-    if (path_.startsWith('/collections')) return renderShell(req, res, { ...base, title: 'Collections | RibhLife' });
-    if (path_.startsWith('/referral')) return renderShell(req, res, { ...base, title: 'Refer & Earn | RibhLife' });
-    if (path_.startsWith('/help')) return renderShell(req, res, { ...base, title: 'Help & Support | RibhLife' });
-    if (path_.startsWith('/about')) return renderShell(req, res, { ...base, title: 'About RibhLife — Profit in Every Step' });
-    if (path_.startsWith('/legal/')) return renderShell(req, res, { ...base, title: 'Legal | RibhLife' });
-    return renderShell(req, res, base);
+    if (seg[0] === 'legal' && seg.length === 2) {
+      if (!['terms','privacy','returns'].includes(seg[1])) return renderNotFound(req, res);
+      return renderShell(req, res, { ...base, title: 'Legal | RibhLife' });
+    }
+    if (seg[0] === 'dashboard') {
+      const dash = ['orders','book-requests','wallet','referral','withdrawals','notifications','profile','security','addresses','support'];
+      if (seg.length === 1 || (seg.length === 2 && dash.includes(seg[1])) ||
+          (seg.length === 3 && seg[1] === 'orders')) {
+        return renderShell(req, res, { ...base, title: 'My account | RibhLife' });
+      }
+      return renderNotFound(req, res);
+    }
+    if (seg[0] === 'admin') return renderShell(req, res, { ...base, title: 'Admin | RibhLife' });
+    /* Anything else does not exist: real 404 (was 200 shell = Soft 404). */
+    return renderNotFound(req, res);
   });
 }
 

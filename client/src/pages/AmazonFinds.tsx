@@ -67,7 +67,7 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2 }: { 
       onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) setIdx(i => (i + (dx < 0 ? 1 : slides.length)) % (slides.length + 1)); setPaused(false); }}>
       {/* Exact BD homepage banner size: wide 2.5:1 ratio on every screen
           (Huzaif 2026-12-17) — compact, not a tall hero. */}
-      <div className="flex aspect-[5/2] transition-transform duration-700 ease-out" style={{ transform: `translateX(-${idx * 100}%)` }}>
+      <div className="flex aspect-[2/1] sm:aspect-[5/2] transition-transform duration-700 ease-out" style={{ transform: `translateX(-${idx * 100}%)` }}>
         {/* First banner: the Upgrade your Everyday hero itself */}
         <div className="h-full w-full shrink-0 overflow-hidden bg-[#e6f1e8] px-4 py-3 pb-6 text-forest-950 sm:p-8 sm:pb-12">
           <div className="flex h-full items-center gap-3 sm:gap-4">

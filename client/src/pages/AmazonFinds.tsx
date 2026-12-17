@@ -39,7 +39,10 @@ export default function AmazonFinds() {
       </div>
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur">
         <div className="container-app flex h-[62px] items-center gap-3">
-          <a href="/usa" className="font-serif text-[26px] font-bold tracking-tight sm:text-[32px]">RibhLife <span className="font-sans text-[18px] font-extrabold text-accent-500 sm:text-[22px]">USA</span></a>
+          <a href="/usa" aria-label="RibhLife USA home" className="flex shrink-0 items-center gap-2">
+            <img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className="h-9 w-auto max-w-[150px] object-contain min-[430px]:max-w-none sm:h-11" />
+            <span className="text-[18px] font-extrabold text-accent-500 sm:text-[22px]">USA</span>
+          </a>
           <nav aria-label="USA finds" className="ml-auto flex items-center gap-1 text-[12.5px] font-extrabold sm:gap-2 sm:text-[13px]">
             <a href="#top-picks" className="border-b-[3px] border-accent-500 px-2.5 py-2">Amazon</a>
             <a href="#aliexpress" className="px-2.5 py-2 text-slate-500 hover:text-forest-950">AliExpress</a>
@@ -156,7 +159,10 @@ export default function AmazonFinds() {
 
       <footer className="mt-10 bg-forest-950 px-4 py-8 text-white">
         <div className="container-app">
-          <p className="font-serif text-lg font-bold">RibhLife <span className="text-accent-400">USA</span></p>
+          <p className="flex items-center gap-2">
+            <span className="inline-flex rounded-lg bg-white px-2 py-1"><img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className="h-8 w-auto object-contain" /></span>
+            <span className="text-lg font-extrabold text-accent-400">USA</span>
+          </p>
           <p className="mt-1 max-w-lg text-[12.5px] leading-relaxed text-white/70">
             Curated affiliate finds for shoppers in the USA. As an Amazon Associate I earn from qualifying purchases. RibhLife may also earn commissions from AliExpress links on this page, at no extra cost to you.
           </p>

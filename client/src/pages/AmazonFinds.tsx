@@ -31,81 +31,60 @@ const PROMOS = [
 export default function AmazonFinds() {
   const goBd = () => { try { localStorage.setItem('ribhlife_region', 'bd'); } catch {} };
   return (
-    <div className="bg-[#fbfaf7] text-forest-950">
+    <div className="bg-[#faf6ee] text-forest-950">
       {/* USA storefront chrome — standalone, no BD shop nav/products.
           BD visitors switch back explicitly; choice is remembered. */}
-      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+      <div className="bg-forest-950 px-4 py-2 text-center text-[11px] font-extrabold uppercase tracking-[.18em] text-accent-200">
+        RibhLife Picks · USA 
+      </div>
+      <header className="sticky top-0 z-40 bg-[#faf6ee]/95 backdrop-blur">
         <div className="container-app flex h-14 items-center gap-3">
           <a href="/usa" className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest-950 font-serif text-lg font-bold text-accent-400">R</span>
             <span className="leading-none">
-              <span className="block text-[15px] font-extrabold tracking-tight">RibhLife <span className="text-brand-700">USA</span></span>
-              <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Affiliate Finds</span>
+              <span className="block font-serif text-[19px] font-bold tracking-tight">RibhLife USA</span>
+              <span className="block text-[10px] font-bold uppercase tracking-widest text-accent-600">Affiliate Finds</span>
             </span>
           </a>
           <nav aria-label="USA finds" className="ml-auto flex items-center gap-1 text-[12.5px] font-extrabold sm:gap-2 sm:text-[13px]">
-            <a href="#top-picks" className="rounded-full px-2.5 py-2 hover:bg-slate-100">Amazon</a>
-            <a href="#aliexpress" className="rounded-full px-2.5 py-2 hover:bg-slate-100">AliExpress</a>
-            <a href="#etsy" className="hidden rounded-full px-2.5 py-2 hover:bg-slate-100 min-[420px]:block">Etsy</a>
-            <a href="/" onClick={goBd} className="ml-1 rounded-full border border-forest-950 px-3 py-2 text-forest-950 hover:bg-forest-950 hover:text-white">Bangladesh Shop</a>
+            <a href="#top-picks" className="border-b-[3px] border-accent-500 px-2.5 py-2">Amazon</a>
+            <a href="#aliexpress" className="px-2.5 py-2 text-slate-500 hover:text-forest-950">AliExpress</a>
+            <a href="#etsy" className="rounded-full px-2.5 py-2 text-slate-500 hover:bg-slate-100">Etsy</a>
           </nav>
         </div>
       </header>
-      <div className="bg-forest-950 px-4 py-2 text-center text-[11px] font-extrabold uppercase tracking-[.18em] text-accent-200">
-        RibhLife Picks · USA · New finds regularly
-      </div>
 
       <div className="container-app">
-        {/* Category icon row — like reference storefront */}
-        <nav aria-label="Amazon Finds categories" className="flex gap-2 overflow-x-auto py-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {CATS.map(({ icon: Icon, label }) => (
-            <a key={label} href="#top-picks" className="flex min-w-[72px] flex-col items-center gap-1.5 rounded-2xl px-2 py-1 text-center">
-              <span className="grid h-12 w-12 place-items-center rounded-full border border-slate-200 bg-white text-brand-700 shadow-sm"><Icon size={21} /></span>
-              <span className="text-[11.5px] font-extrabold">{label}</span>
-            </a>
-          ))}
-        </nav>
 
         {/* Light premium hero: copy left, visual collage right */}
-        <section className="relative overflow-hidden rounded-[28px] bg-[#eef0e6] shadow-card">
-          <div className="grid sm:grid-cols-2">
-            <div className="relative z-10 p-6 sm:p-10">
-              <p className="inline-flex items-center gap-1.5 rounded-full bg-forest-950 px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-widest text-accent-200">
-                <BadgeCheck size={13} /> Amazon Finds
-              </p>
-              <h1 className="mt-4 font-serif text-[38px] font-bold leading-[1.02] tracking-tight sm:text-6xl">
-                Elevate your <span className="text-brand-700">everyday.</span>
-              </h1>
-              <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-slate-600">
-                Useful Amazon finds for home, kitchen, beauty and gifts — hand-picked by RibhLife, bought safely on Amazon.
-              </p>
-              <a href="#top-picks" className="mt-5 inline-flex items-center gap-2 rounded-full bg-forest-950 px-5 py-3 text-[14px] font-extrabold text-white hover:bg-forest-800">
-                Shop top picks <ArrowRight size={16} />
-              </a>
-              <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] font-bold text-slate-600">
+        <section className="pt-4 text-center">
+            <div className="mx-auto max-w-2xl px-2">
+              <p className="text-[11px] font-extrabold uppercase tracking-[.35em] text-accent-600">Hand-picked for you</p>
+              <h1 className="mt-3 font-serif text-[42px] font-bold leading-[1.05] tracking-tight sm:text-6xl">Cozy finds for<br/>everyday living</h1>
+              <p className="mt-3 text-[14.5px] text-slate-500">Home · Kitchen · Beauty · Fashion</p>
+              <div className="mt-5 hidden flex-wrap justify-center gap-x-4 gap-y-1.5 text-[11.5px] font-bold text-slate-600">
                 <span className="inline-flex items-center gap-1"><ShieldCheck size={14} className="text-brand-700" /> Honest picks</span>
                 <span className="inline-flex items-center gap-1"><Truck size={14} className="text-brand-700" /> Shipped by Amazon</span>
                 <span className="inline-flex items-center gap-1"><RotateCcw size={14} className="text-brand-700" /> Amazon returns</span>
               </div>
             </div>
-            <div className="relative min-h-[240px] overflow-hidden sm:min-h-full">
-              <img src="/amazon-finds-img/hero.webp" alt="Useful Amazon finds for a bright modern kitchen" className="absolute inset-0 h-full w-full object-cover" loading="eager" />
-              <div className="absolute inset-0 bg-gradient-to-t from-forest-950/35 via-transparent to-transparent" />
-              <span className="absolute right-4 top-4 rounded-full bg-accent-400 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest">Top Picks</span>
-              <span className="absolute bottom-4 left-4 rounded-full bg-white/95 px-3 py-1.5 text-[11px] font-extrabold text-forest-950 shadow">Home · Kitchen · Beauty · Gifts</span>
+            <div className="mx-auto mt-6 max-w-3xl overflow-hidden rounded-t-[999px] rounded-b-[28px]">
+              <img src="/amazon-finds-img/hero.webp" alt="Useful Amazon finds for a bright modern kitchen" className="aspect-[16/10] w-full object-cover" loading="eager" />
             </div>
-          </div>
+              <a href="#top-picks" className="mt-6 inline-flex items-center gap-2 rounded-full bg-forest-950 px-6 py-3.5 text-[14px] font-extrabold text-white hover:bg-forest-800">
+                Shop top picks <ArrowRight size={16} />
+              </a>
         </section>
 
-        <p className="mt-3 text-[11.5px] font-semibold leading-relaxed text-slate-500">
+        <p className="mt-3 text-center text-[11.5px] font-semibold leading-relaxed text-slate-500">
           As an Amazon Associate I earn from qualifying purchases. #ad
         </p>
 
         {/* Top Picks grid */}
         <div id="top-picks" className="mt-7 flex items-end justify-between gap-3 scroll-mt-24">
           <div>
-            <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Curated for you</p>
-            <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Top Picks For You</h2>
+            
+            <h2 className="mt-1 flex items-center gap-3 font-serif text-3xl font-bold tracking-tight sm:text-4xl">Top Picks <span className="h-[2px] flex-1 bg-accent-500"/></h2>
           </div>
           <span className="hidden text-[12px] font-bold text-slate-400 sm:block">Updated by RibhLife</span>
         </div>
@@ -135,13 +114,11 @@ export default function AmazonFinds() {
           {PICKS.map(({ rank, icon: Icon, category, title, text, href, img, tone }) => (
             <article key={href} className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
               <div className={`relative min-h-[150px] overflow-hidden ${tone}`}>
-                <img src={img} alt={title} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
-                <span className="absolute left-3 top-3 rounded-full bg-forest-950 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-accent-200">#{rank} Pick</span>
-                <span className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white shadow-md"><Icon size={20} className="text-brand-700" /></span>
+                <img src={img} alt={title} className="absolute inset-0 h-full w-full object-contain p-2" loading="lazy" />
               </div>
               <div className="p-4">
-                <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-brand-600">{category}</p>
-                <h3 className="mt-1 text-[15px] font-extrabold">{title}</h3>
+                <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-accent-600">{category}</p>
+                <h3 className="mt-1 font-serif text-[16px] font-bold leading-snug">{title}</h3>
                 <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">{text}</p>
                 <a href={href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-forest-950 px-4 py-2.5 text-[13px] font-extrabold text-white hover:bg-forest-800">
                   View on Amazon <ExternalLink size={13} />
@@ -245,7 +222,7 @@ export default function AmazonFinds() {
             <a href="#top-picks" className="hover:text-accent-400">Amazon Finds</a>
             <a href="#aliexpress" className="hover:text-accent-400">AliExpress Finds</a>
             <a href="#etsy" className="hover:text-accent-400">Etsy Finds</a>
-            <a href="/" onClick={goBd} className="hover:text-accent-400">Bangladesh Shop</a>
+            <a href="/" onClick={goBd} className="text-[11px] text-white/50 hover:text-accent-400">Bangladesh Shop</a>
             <a href="mailto:ribhlife@gmail.com" className="hover:text-accent-400">ribhlife@gmail.com</a>
           </nav>
           <p className="mt-4 text-[11px] text-white/50">© RibhLife · USA affiliate storefront · #ad</p>

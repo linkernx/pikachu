@@ -203,6 +203,19 @@ export default function AmazonFinds() {
         </section>
         )}
 
+        {/* Etsy banner — same dark band style */}
+        <section className="mt-6 flex items-center gap-4 overflow-hidden rounded-[28px] bg-forest-950 p-6 text-white sm:p-8">
+          <h2 className="flex-1 font-serif text-[26px] font-bold leading-tight sm:text-4xl">Handmade finds.<br/><span className="text-accent-400">{etsy.length ? "Buy it on Etsy." : "Coming soon on Etsy."}</span></h2>
+          <img src="/amazon-finds-img/beauty-gift.webp" alt="Handmade and gift finds" className="w-[38%] shrink-0 object-cover" loading="lazy" />
+        </section>
+        <p className="mt-4 text-center text-[12px] font-semibold text-slate-500">{etsy.length ? "RibhLife may earn a commission from Etsy links on this page, at no extra cost to you. #ad" : "Etsy affiliate application pending approval — no Etsy links yet."}</p>
+
+        {/* General RibhLife USA banner */}
+        <section className="mt-6 flex items-center gap-4 overflow-hidden rounded-[28px] bg-forest-950 p-6 text-white sm:p-8">
+          <h2 className="flex-1 font-serif text-[26px] font-bold leading-tight sm:text-4xl">New finds every week.<br/><span className="text-accent-400">Shop smarter, USA.</span></h2>
+          <img src="/amazon-finds-img/home.webp" alt="Home finds" className="w-[38%] shrink-0 object-cover" loading="lazy" />
+        </section>
+
         <p className="mt-5 text-[11.5px] leading-relaxed text-slate-500">
           Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. RibhLife may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned
         </p>

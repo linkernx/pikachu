@@ -29,8 +29,28 @@ const PROMOS = [
 ];
 
 export default function AmazonFinds() {
+  const goBd = () => { try { localStorage.setItem('ribhlife_region', 'bd'); } catch {} };
   return (
-    <div className="bg-[#fbfaf7] pb-12 text-forest-950">
+    <div className="bg-[#fbfaf7] text-forest-950">
+      {/* USA storefront chrome — standalone, no BD shop nav/products.
+          BD visitors switch back explicitly; choice is remembered. */}
+      <header className="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
+        <div className="container-app flex h-14 items-center gap-3">
+          <a href="/usa" className="flex items-center gap-2">
+            <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest-950 font-serif text-lg font-bold text-accent-400">R</span>
+            <span className="leading-none">
+              <span className="block text-[15px] font-extrabold tracking-tight">RibhLife <span className="text-brand-700">USA</span></span>
+              <span className="block text-[10px] font-bold uppercase tracking-widest text-slate-400">Affiliate Finds</span>
+            </span>
+          </a>
+          <nav aria-label="USA finds" className="ml-auto flex items-center gap-1 text-[12.5px] font-extrabold sm:gap-2 sm:text-[13px]">
+            <a href="#top-picks" className="rounded-full px-2.5 py-2 hover:bg-slate-100">Amazon</a>
+            <a href="#aliexpress" className="rounded-full px-2.5 py-2 hover:bg-slate-100">AliExpress</a>
+            <a href="#etsy" className="hidden rounded-full px-2.5 py-2 hover:bg-slate-100 min-[420px]:block">Etsy</a>
+            <a href="/" onClick={goBd} className="ml-1 rounded-full border border-forest-950 px-3 py-2 text-forest-950 hover:bg-forest-950 hover:text-white">Bangladesh Shop</a>
+          </nav>
+        </div>
+      </header>
       <div className="bg-forest-950 px-4 py-2 text-center text-[11px] font-extrabold uppercase tracking-[.18em] text-accent-200">
         RibhLife Picks · USA · New finds regularly
       </div>
@@ -179,10 +199,58 @@ export default function AmazonFinds() {
           </div>
         </section>
 
+        {/* USA affiliate programs — only programs with real links are
+            shoppable; Etsy is pending approval, shown honestly. */}
+        <section id="aliexpress" className="mt-7 scroll-mt-24">
+          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Budget finds</p>
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">AliExpress Finds</h2>
+          <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            <article className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
+              <div className="relative min-h-[150px] overflow-hidden bg-[#f3ead9]">
+                <img src="/amazon-finds-img/kitchen.webp" alt="Kitchen organizer cabinet storage box" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                <span className="absolute left-3 top-3 rounded-full bg-forest-950 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-accent-200">AliExpress</span>
+              </div>
+              <div className="p-4">
+                <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-brand-600">Kitchen Organization</p>
+                <h3 className="mt-1 text-[15px] font-extrabold">Kitchen Organizer Cabinet Storage Box Wall Mounted Hanging Basket</h3>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">Hang it inside a cabinet door to keep small kitchen items tidy and easy to reach.</p>
+                <a href="https://s.click.aliexpress.com/e/_c4TpnDJF" target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-forest-950 px-4 py-2.5 text-[13px] font-extrabold text-white hover:bg-forest-800">
+                  View on AliExpress <ExternalLink size={13} />
+                </a>
+                <p className="mt-1.5 text-center text-[10.5px] font-semibold text-slate-400">Paid link · price checked on AliExpress</p>
+              </div>
+            </article>
+          </div>
+        </section>
+
+        <section id="etsy" className="mt-7 scroll-mt-24 rounded-3xl border border-dashed border-slate-300 bg-white p-6 text-center">
+          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Coming soon</p>
+          <h2 className="mt-1 text-xl font-extrabold">Etsy Finds</h2>
+          <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-slate-500">Handmade and gift picks from Etsy are on the way — our affiliate application is pending approval. No links until it is approved.</p>
+        </section>
+
         <p className="mt-5 text-[11.5px] leading-relaxed text-slate-500">
           Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. RibhLife may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned
         </p>
       </div>
+
+      <footer className="mt-10 bg-forest-950 px-4 py-8 text-white">
+        <div className="container-app">
+          <p className="font-serif text-lg font-bold">RibhLife <span className="text-accent-400">USA</span></p>
+          <p className="mt-1 max-w-lg text-[12.5px] leading-relaxed text-white/70">
+            Curated affiliate finds for shoppers in the USA. As an Amazon Associate I earn from qualifying purchases. RibhLife may also earn commissions from AliExpress links on this page, at no extra cost to you.
+          </p>
+          <nav aria-label="USA footer" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] font-bold">
+            <a href="#top-picks" className="hover:text-accent-400">Amazon Finds</a>
+            <a href="#aliexpress" className="hover:text-accent-400">AliExpress Finds</a>
+            <a href="#etsy" className="hover:text-accent-400">Etsy Finds</a>
+            <a href="/" onClick={goBd} className="hover:text-accent-400">Bangladesh Shop</a>
+            <a href="mailto:ribhlife@gmail.com" className="hover:text-accent-400">ribhlife@gmail.com</a>
+          </nav>
+          <p className="mt-4 text-[11px] text-white/50">© RibhLife · USA affiliate storefront · #ad</p>
+        </div>
+      </footer>
     </div>
   );
 }

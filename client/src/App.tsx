@@ -139,6 +139,16 @@ export default function App() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith('/admin');
   const isAuth = pathname === '/login' || pathname === '/register' || pathname === '/signup';
+  /* Two storefronts in one site (Huzaif 2026-12-17): USA affiliate
+     visitors (Pinterest pins land on /amazon-finds) see ONLY the USA
+     affiliate storefront — no BD header/footer/bottom-nav, no BD
+     products, prices or cashback. BD visitors see the BD shop.
+     No geo auto-redirect (SEO + wrong-country risk): clear switch
+     on both sides, choice remembered in localStorage. */
+  const isUsa = pathname === '/amazon-finds' || pathname === '/usa' || pathname.startsWith('/usa/');
+  React.useEffect(() => {
+    try { if (isUsa) localStorage.setItem('ribhlife_region', 'usa'); } catch {}
+  }, [isUsa]);
   return (
     <MotionConfig reducedMotion="never">
     <ConfirmProvider>
@@ -147,8 +157,8 @@ export default function App() {
       <PageViewTracker />
       <AutoReveal />
       {!isAdmin && <ScrollProgress />}
-      {!isAdmin && <Header />}
-      {!isAdmin && !isAuth && <DemoBanner />}
+      {!isAdmin && !isUsa && <Header />}
+      {!isAdmin && !isAuth && !isUsa && <DemoBanner />}
       {/* Page change: clearly visible Apple rise (Huzaif: animation
           dekha jay na) — 40px + scale + fade, Framer Motion. */}
       <motion.main key={pathname} className="flex-1"
@@ -167,6 +177,8 @@ export default function App() {
           <Route path="/books" element={<Books />} />
           <Route path="/partner-deals" element={<Shop mode="affiliate" />} />
           <Route path="/amazon-finds" element={<AmazonFinds />} />
+          <Route path="/usa" element={<AmazonFinds />} />
+          <Route path="/usa/amazon-finds" element={<Navigate to="/amazon-finds" replace />} />
           <Route path="/products" element={<Shop mode="all" />} />
           <Route path="/category/:slug" element={<Shop mode="all" categoryFromRoute />} />
           <Route path="/search" element={<Shop mode="all" searchMode />} />
@@ -219,11 +231,11 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.main>
-      {!isAdmin && <Footer />}
+      {!isAdmin && !isUsa && <Footer />}
       {/* Mobile bottom nav (sm and below only) + spacer so it never covers
           the footer or page content on phones. */}
-      {!isAdmin && <BottomNav />}
-      {!isAdmin && <div className="h-[86px] shrink-0 sm:hidden" aria-hidden />}
+      {!isAdmin && !isUsa && <BottomNav />}
+      {!isAdmin && !isUsa && <div className="h-[86px] shrink-0 sm:hidden" aria-hidden />}
     </div>
     </ConfirmProvider>
     </MotionConfig>

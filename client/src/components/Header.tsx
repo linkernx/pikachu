@@ -205,6 +205,7 @@ export default function Header() {
             <span className="flex items-center gap-4">
               <Link to={user ? '/dashboard/orders' : '/login'} className="hover:text-[#e7cf8a]">{lang === 'bn' ? 'অর্ডার ট্র্যাক করুন' : 'Track Order'}</Link>
               <Link to="/help" className="hover:text-[#e7cf8a]">{lang === 'bn' ? 'সাহায্য' : 'Contact Us'}</Link>
+              <Link to="/usa" className="rounded-full bg-[#e7cf8a] px-2.5 py-0.5 font-extrabold text-[#07402c] hover:brightness-110">USA Finds</Link>
               <a href="mailto:ribhlife@gmail.com" className="hover:text-[#e7cf8a]">ribhlife@gmail.com</a>
             </span>
           </div>

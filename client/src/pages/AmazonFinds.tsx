@@ -108,7 +108,6 @@ export default function AmazonFinds() {
         <div className="container-app flex h-[56px] items-center gap-1.5 sm:h-[62px] sm:gap-3">
           <a href="/usa" aria-label="RibhLife USA home" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
             <img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className="h-7 w-auto max-w-[104px] object-contain min-[430px]:max-w-[130px] sm:h-11 sm:max-w-none" />
-            <span className="text-[15px] font-extrabold text-accent-500 sm:text-[22px]">USA</span>
           </a>
           <nav aria-label="USA finds" className="ml-auto flex shrink-0 items-center gap-0 whitespace-nowrap text-[11px] font-extrabold min-[430px]:text-[12px] sm:gap-2 sm:text-[13px]">
             <a href="#top-picks" className="border-b-[3px] border-accent-500 px-1.5 py-2 sm:px-2.5">Amazon</a>
@@ -250,7 +249,6 @@ export default function AmazonFinds() {
         <div className="container-app">
           <p className="flex items-center gap-2">
             <span className="inline-flex rounded-lg bg-white px-2 py-1"><img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className="h-8 w-auto object-contain" /></span>
-            <span className="text-lg font-extrabold text-accent-400">USA</span>
           </p>
           <p className="mt-1 max-w-lg text-[12.5px] leading-relaxed text-white/70">
             Curated affiliate finds for shoppers in the USA. As an Amazon Associate I earn from qualifying purchases. RibhLife may also earn commissions from AliExpress links on this page, at no extra cost to you.

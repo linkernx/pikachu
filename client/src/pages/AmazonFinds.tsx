@@ -65,29 +65,30 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2 }: { 
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onTouchStart={e => { touchX = e.touches[0].clientX; setPaused(true); }}
       onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) setIdx(i => (i + (dx < 0 ? 1 : slides.length)) % (slides.length + 1)); setPaused(false); }}>
-      <div className="flex transition-transform duration-700 ease-out" style={{ transform: `translateX(-${idx * 100}%)` }}>
+      {/* Exact BD homepage banner size: wide 2.5:1 ratio on every screen
+          (Huzaif 2026-12-17) — compact, not a tall hero. */}
+      <div className="flex aspect-[5/2] transition-transform duration-700 ease-out" style={{ transform: `translateX(-${idx * 100}%)` }}>
         {/* First banner: the Upgrade your Everyday hero itself */}
-        <div className="w-full shrink-0 bg-[#e6f1e8] px-6 py-8 pb-12 text-forest-950 sm:p-10 sm:pb-14">
-          <div className="flex items-center gap-4">
+        <div className="h-full w-full shrink-0 overflow-hidden bg-[#e6f1e8] px-4 py-3 pb-6 text-forest-950 sm:p-8 sm:pb-12">
+          <div className="flex h-full items-center gap-3 sm:gap-4">
             <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-extrabold uppercase tracking-[.25em] text-accent-600">Hand-picked for you</p>
-              <h1 className="mt-2 font-serif text-[34px] font-bold leading-[1.05] tracking-tight sm:text-6xl">Upgrade your<br/>Everyday</h1>
-              <p className="mt-3 text-[14px] text-slate-600">Cozy home, kitchen, beauty &amp; fashion finds for the USA.</p>
-              <a href="#top-picks" className="mt-5 inline-flex items-center gap-2 rounded-full bg-forest-950 px-6 py-3.5 text-[14px] font-extrabold text-white hover:bg-forest-800">Shop top picks <ArrowRight size={16} /></a>
+              <p className="text-[9px] font-extrabold uppercase tracking-[.25em] text-accent-600 sm:text-[11px]">Hand-picked for you</p>
+              <h1 className="mt-1 font-serif text-[22px] font-bold leading-[1.05] tracking-tight sm:mt-2 sm:text-6xl">Upgrade your<br/>Everyday</h1>
+              <p className="mt-1 hidden text-[14px] text-slate-600 sm:mt-3 sm:block">Cozy home, kitchen, beauty &amp; fashion finds for the USA.</p>
+              <a href="#top-picks" className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-forest-950 px-3.5 py-1.5 text-[11px] font-extrabold text-white hover:bg-forest-800 sm:mt-5 sm:gap-2 sm:px-6 sm:py-3.5 sm:text-[14px]">Shop top picks <ArrowRight size={14} /></a>
             </div>
-            <div className="w-[38%] shrink-0">
-              <div className="grid grid-cols-2 gap-1.5">
-                <img src={heroImg1} alt={heroAlt1} className="aspect-[3/4] w-full bg-white object-contain" loading="eager" />
-                <img src={heroImg2} alt={heroAlt2} className="aspect-[3/4] w-full bg-white object-contain" loading="eager" />
+            <div className="h-full w-[38%] shrink-0">
+              <div className="grid h-full grid-cols-2 gap-1.5">
+                <img src={heroImg1} alt={heroAlt1} className="h-full w-full bg-white object-contain" loading="eager" />
+                <img src={heroImg2} alt={heroAlt2} className="h-full w-full bg-white object-contain" loading="eager" />
               </div>
-              <div className="mt-4 flex"><span className="h-5 flex-1 rounded-[50%] bg-[#cfe2d3]"/><span className="h-5 flex-1 rounded-[50%] bg-[#cfe2d3]"/></div>
             </div>
           </div>
         </div>
         {slides.map(sl => (
-          <a key={sl.line2} href={sl.href} className="flex w-full shrink-0 items-center gap-4 bg-forest-950 p-6 pb-10 sm:p-8 sm:pb-12" aria-label={`${sl.line1} ${sl.line2}`}>
-            <h2 className="flex-1 font-serif text-[26px] font-bold leading-tight sm:text-4xl">{sl.line1}<br/><span className="text-accent-400">{sl.line2}</span></h2>
-            <img src={sl.img} alt={sl.alt} className="w-[38%] shrink-0 rounded-2xl object-cover" loading="lazy" />
+          <a key={sl.line2} href={sl.href} className="flex h-full w-full shrink-0 items-center gap-3 overflow-hidden bg-forest-950 p-4 pb-6 sm:gap-4 sm:p-8 sm:pb-12" aria-label={`${sl.line1} ${sl.line2}`}>
+            <h2 className="flex-1 font-serif text-[19px] font-bold leading-tight sm:text-4xl">{sl.line1}<br/><span className="text-accent-400">{sl.line2}</span></h2>
+            <img src={sl.img} alt={sl.alt} className="h-full w-[38%] shrink-0 rounded-2xl object-cover" loading="lazy" />
           </a>
         ))}
       </div>

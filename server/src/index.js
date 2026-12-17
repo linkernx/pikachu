@@ -579,6 +579,21 @@ try {
     setSetting('usa_beauty_gift_images_v1', true);
   }
 } catch (e) { console.error('usa image fix failed:', e.message); }
+try {
+  if (!getSetting('usa_aliexpress_seed_v2', false)) {
+    const seed2 = [
+      ['Pantry Cabinet', 'Kitchen Organization', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3iWGQtj', '/amazon-finds-img/kitchen.webp', 'Keep pantry staples neat, visible and easy to reach.', 2],
+      ['Electric Kettle', 'Kitchen Gadgets', 'aliexpress', 'https://s.click.aliexpress.com/e/_c33q66mz', '/amazon-finds-img/kitchen.webp', 'Fast, easy hot water for tea, coffee and everyday cooking.', 3],
+      ['Makeup Organizer Fan Mirror', 'Beauty Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c2yk0tW1', '/amazon-finds-img/beauty.webp', 'A tidy makeup spot with a mirror and cooling fan in one.', 4],
+      ['Electric Cleaning Brush', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4aEE1DJ', '/amazon-finds-img/home.webp', 'Powered scrubbing help for bathroom and kitchen corners.', 5],
+      ['Smart Trash Can', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4thpxaD', '/amazon-finds-img/home.webp', 'A cleaner, hands-free way to handle everyday kitchen waste.', 6],
+      ['Star Projector', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3K0Gq57', '/amazon-finds-img/home.webp', 'Turn a bedroom ceiling into a calm starry night sky.', 7]
+    ];
+    const ins2 = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order) VALUES(?,?,?,?,?,?,?)`);
+    seed2.forEach(r => { if (!db.prepare('SELECT id FROM usa_affiliate_products WHERE affiliate_url=?').get(r[3])) ins2.run(...r); });
+    setSetting('usa_aliexpress_seed_v2', true);
+  }
+} catch (e) { console.error('usa aliexpress seed failed:', e.message); }
 
 const usaPublic = r => ({
   id: r.id, name: r.name, category: r.category, section: r.section,

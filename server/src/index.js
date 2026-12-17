@@ -521,6 +521,27 @@ function listProducts(query) {
 /* ================================================================== */
 app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'RibhLife API', time: nowISO(), mail_configured: !!mailer }));
 
+/* Visitor analytics beacon (2026-12-17): the client sends one POST per
+   public route change. Anonymous — visitor_id is a random browser id,
+   no IP/name/email stored. Bots and admin pages are not counted.
+   Always answers 204 so tracking can never break the shop. */
+const BOT_UA = /bot|crawl|spider|slurp|bingpreview|facebookexternalhit|whatsapp|telegram|headless|lighthouse|pingdom|uptimerobot/i;
+app.post('/api/analytics/pageview', (req, res) => {
+  try {
+    const ua = String(req.headers['user-agent'] || '');
+    const path = String(req.body?.path || '').slice(0, 200);
+    const vid = String(req.body?.visitor_id || '').slice(0, 64);
+    if (!BOT_UA.test(ua) && path.startsWith('/') && !path.startsWith('/admin') && /^[A-Za-z0-9_-]{8,64}$/.test(vid)) {
+      let refHost = null;
+      try { if (req.body?.referrer) refHost = new URL(String(req.body.referrer)).host.slice(0, 100); } catch { /* ignore */ }
+      if (refHost && /ribhlife\.com$/.test(refHost)) refHost = null;
+      db.prepare('INSERT INTO page_views(path, visitor_id, referrer_host) VALUES(?,?,?)')
+        .run(path.split('?')[0], vid, refHost);
+    }
+  } catch (e) { console.error('pageview failed:', e.message); }
+  res.sendStatus(204);
+});
+
 app.get('/api/public/bootstrap', (_req, res) => {
   const settings = db.prepare('SELECT key, value FROM settings').all();
   const s = {};
@@ -1585,6 +1606,18 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
   const recentOrders = db.prepare(`SELECT o.id,o.code,o.status,o.total,o.created_at,u.full_name FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 8`).all();
   const recentSubs = db.prepare(`SELECT s.id,s.daraz_order_id,s.status,s.submitted_at,u.full_name FROM daraz_order_submissions s JOIN users u ON u.id=s.user_id ORDER BY s.submitted_at DESC LIMIT 8`).all();
   const clicksToday = q("SELECT COUNT(*) c FROM daraz_clicks WHERE date(clicked_at) = date('now')").c;
+  /* Visitor analytics — "today" is Asia/Dhaka (UTC+6), created_at is UTC. */
+  const dhakaToday = "date(created_at, '+6 hours') = date('now', '+6 hours')";
+  const visitors = {
+    today_views: q(`SELECT COUNT(*) c FROM page_views WHERE ${dhakaToday}`).c,
+    today_unique: q(`SELECT COUNT(DISTINCT visitor_id) c FROM page_views WHERE ${dhakaToday}`).c,
+    total_views: q('SELECT COUNT(*) c FROM page_views').c,
+    total_unique: q('SELECT COUNT(DISTINCT visitor_id) c FROM page_views').c,
+    last7_views: q("SELECT COUNT(*) c FROM page_views WHERE created_at >= datetime('now', '-7 days')").c,
+    last7_unique: q("SELECT COUNT(DISTINCT visitor_id) c FROM page_views WHERE created_at >= datetime('now', '-7 days')").c,
+    top_pages: db.prepare(`SELECT path, COUNT(*) views, COUNT(DISTINCT visitor_id) visitors
+      FROM page_views WHERE ${dhakaToday} GROUP BY path ORDER BY views DESC LIMIT 8`).all()
+  };
   res.json({
     revenue: {
       direct_delivered_revenue: directDelivered.s, direct_orders_delivered: directDelivered.c,
@@ -1608,6 +1641,7 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
       pending_withdrawals: q("SELECT COUNT(*) c FROM withdrawal_requests WHERE status='pending'").c,
       subscribers: q('SELECT COUNT(*) c FROM subscribers').c
     },
+    visitors,
     submissions_by_status: subs,
     recent_orders: recentOrders,
     recent_submissions: recentSubs

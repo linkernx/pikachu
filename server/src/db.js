@@ -533,6 +533,20 @@ CREATE INDEX IF NOT EXISTS ix_products_cat ON products(category_id);
 CREATE INDEX IF NOT EXISTS ix_orders_user ON orders(user_id, created_at);
 CREATE INDEX IF NOT EXISTS ix_wallet_user ON wallet_transactions(user_id, status);
 CREATE INDEX IF NOT EXISTS ix_clicks_user ON daraz_clicks(customer_id, clicked_at);
+
+/* Visitor analytics (2026-12-17, Huzaif asked to see website visitors):
+   one row per public page view. visitor_id is an anonymous random id the
+   browser keeps in localStorage — no name/email/IP is stored, so unique
+   visitors = COUNT(DISTINCT visitor_id). Admin pages are never recorded. */
+CREATE TABLE IF NOT EXISTS page_views (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  path TEXT NOT NULL,
+  visitor_id TEXT NOT NULL,
+  referrer_host TEXT,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS ix_page_views_created ON page_views(created_at);
+CREATE INDEX IF NOT EXISTS ix_page_views_visitor ON page_views(visitor_id);
 CREATE INDEX IF NOT EXISTS ix_subs_status ON daraz_order_submissions(status);
 CREATE INDEX IF NOT EXISTS ix_subs_user ON daraz_order_submissions(user_id);
 `);

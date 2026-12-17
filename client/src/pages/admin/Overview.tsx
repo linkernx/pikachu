@@ -11,7 +11,7 @@ export default function Overview() {
   const { t, lang } = useLang();
   const { data: raw, error, loading, reload } = useFetch<any>('/api/admin/overview');
   /* Never crash to a blank page if a field is missing from the API. */
-  const d = raw ? { ...raw, revenue: raw.revenue || {}, counts: raw.counts || {} } : raw;
+  const d = raw ? { ...raw, revenue: raw.revenue || {}, counts: raw.counts || {}, visitors: raw.visitors || {} } : raw;
 
   return (
     <div>
@@ -64,7 +64,37 @@ export default function Overview() {
             <KPI label={t('a.pendingWithdrawals')} to="/admin/withdrawals" value={d.counts.pending_withdrawals} tone="amber" />
           </div>
 
+          {/* Visitor analytics (today = Asia/Dhaka) */}
+          <div className="mb-4 grid grid-cols-2 gap-2.5 md:grid-cols-3 xl:grid-cols-6">
+            <KPI label={lang === 'bn' ? 'আজকের ভিজিটর' : 'Visitors Today'} value={d.visitors.today_unique ?? 0} tone="blue" />
+            <KPI label={lang === 'bn' ? 'আজকের পেজ ভিউ' : 'Page Views Today'} value={d.visitors.today_views ?? 0} tone="blue" />
+            <KPI label={lang === 'bn' ? '৭ দিনের ভিজিটর' : 'Visitors (7 days)'} value={d.visitors.last7_unique ?? 0} />
+            <KPI label={lang === 'bn' ? '৭ দিনের পেজ ভিউ' : 'Page Views (7 days)'} value={d.visitors.last7_views ?? 0} />
+            <KPI label={lang === 'bn' ? 'মোট ভিজিটর' : 'Total Visitors'} value={d.visitors.total_unique ?? 0} tone="green" />
+            <KPI label={lang === 'bn' ? 'মোট পেজ ভিউ' : 'Total Page Views'} value={d.visitors.total_views ?? 0} tone="green" />
+          </div>
+
           <div className="grid min-w-0 gap-4 xl:grid-cols-2">
+            <section className="min-w-0 rounded-2xl border border-slate-100 bg-white shadow-card">
+              <h2 className="border-b border-slate-50 px-4 py-3 text-[13px] font-extrabold text-slate-900">{lang === 'bn' ? 'আজ সবচেয়ে বেশি দেখা পেজ' : 'Top Pages Today'}</h2>
+              <div className="table-wrap border-0 shadow-none">
+                <table className="table">
+                  <thead><tr><th>{lang === 'bn' ? 'পেজ' : 'Page'}</th><th>{lang === 'bn' ? 'ভিউ' : 'Views'}</th><th>{lang === 'bn' ? 'ভিজিটর' : 'Visitors'}</th></tr></thead>
+                  <tbody>
+                    {(d.visitors.top_pages || []).map((p: any) => (
+                      <tr key={p.path}>
+                        <td className="max-w-[220px] truncate text-[12px] font-bold text-slate-700">{p.path}</td>
+                        <td>{p.views}</td>
+                        <td>{p.visitors}</td>
+                      </tr>
+                    ))}
+                    {(d.visitors.top_pages || []).length === 0 && (
+                      <tr><td colSpan={3} className="py-8 text-center text-[12px] text-slate-400">{lang === 'bn' ? 'আজ এখনো কোনো ভিজিটর আসেনি' : 'No visitors yet today'}</td></tr>
+                    )}
+                  </tbody>
+                </table>
+              </div>
+            </section>
             <section className="min-w-0 rounded-2xl border border-slate-100 bg-white shadow-card">
               <h2 className="border-b border-slate-50 px-4 py-3 text-[13px] font-extrabold text-slate-900">{t('a.recentOrders')}</h2>
               <div className="table-wrap border-0 shadow-none">

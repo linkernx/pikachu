@@ -78,6 +78,28 @@ class ErrorBoundary extends React.Component<{ children: React.ReactNode }, { fai
   }
 }
 
+/* Visitor analytics: one anonymous beacon per public route change.
+   visitor_id is a random id in localStorage (no personal data). */
+function PageViewTracker() {
+  const { pathname } = useLocation();
+  React.useEffect(() => {
+    if (pathname.startsWith('/admin')) return;
+    try {
+      let vid = localStorage.getItem('ribhlife_vid');
+      if (!vid) {
+        vid = (crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2) + Date.now().toString(36)).replace(/-/g, '');
+        localStorage.setItem('ribhlife_vid', vid);
+      }
+      fetch('/api/analytics/pageview', {
+        method: 'POST', keepalive: true,
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ path: pathname, visitor_id: vid, referrer: document.referrer || '' })
+      }).catch(() => { /* tracking must never break the shop */ });
+    } catch { /* storage blocked — skip */ }
+  }, [pathname]);
+  return null;
+}
+
 function ScrollTop() {
   const { pathname } = useLocation();
   React.useEffect(() => { window.scrollTo({ top: 0, behavior: 'instant' as any }); }, [pathname]);
@@ -121,6 +143,7 @@ export default function App() {
     <ConfirmProvider>
     <div className="flex min-h-screen flex-col">
       <ScrollTop />
+      <PageViewTracker />
       <AutoReveal />
       {!isAdmin && <ScrollProgress />}
       {!isAdmin && <Header />}

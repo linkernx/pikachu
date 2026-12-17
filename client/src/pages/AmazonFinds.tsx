@@ -6,7 +6,6 @@ import { ArrowRight, ChevronLeft, ChevronRight, BadgeCheck, Check, ChefHat, Exte
    strip, dark-green closing band. Adapted to RibhLife green/gold.
    No invented/copied Amazon price, rating, review or product photo. */
 
-const AFFILIATE = 'https://a.co/d/01hBabPV';
 /* Products come from Admin -> USA Affiliate (owner-managed, click-tracked
    via /go/usa/:id). These hardcoded picks are only the fallback if the
    API is unreachable or returns nothing, so the page never goes blank. */
@@ -16,10 +15,6 @@ type UsaSettings = { announcement?: string; gifts_title?: string; category_image
 const FALLBACK: UsaProduct[] = [
   { name: 'Yeokou Sherpa Hoodie', category: 'Fashion Finds', section: 'amazon', image_url: '/amazon-finds-img/hoodie.webp', description: '', href: 'https://link.amazon/B06ISNFNp' },
   { name: 'EverFoams Slippers', category: 'Fashion Finds', section: 'amazon', image_url: '/amazon-finds-img/slippers.webp', description: '', href: 'https://link.amazon/B03kcuKXj' },
-  { name: 'Kitchen Gadget Find', category: 'Kitchen Gadgets', section: 'amazon', image_url: '/amazon-finds-img/kitchen.webp', description: '', href: AFFILIATE },
-  { name: 'Home Find Pick', category: 'Home Finds', section: 'amazon', image_url: '/amazon-finds-img/home.webp', description: '', href: 'https://link.amazon/B06MEPZ2Z' },
-  { name: 'Beauty Find Pick', category: 'Beauty Finds', section: 'amazon', image_url: '/amazon-finds-img/beauty.webp', description: '', href: 'https://link.amazon/B07qVffnO' },
-  { name: 'Gift Pick for Her', category: 'Gifts for Her', section: 'amazon', image_url: '/amazon-finds-img/gift.webp', description: '', href: 'https://link.amazon/B06To3ph1' },
   { name: 'Kitchen Organizer Cabinet Storage Box Wall Mounted Hanging Basket', category: 'Kitchen Organization', section: 'aliexpress', image_url: '/amazon-finds-img/kitchen.webp', description: 'Hang it inside a cabinet door to keep small kitchen items tidy and easy to reach.', href: 'https://s.click.aliexpress.com/e/_c4TpnDJF' },
   { name: 'Pantry Cabinet', category: 'Kitchen Organization', section: 'aliexpress', image_url: '/amazon-finds-img/kitchen.webp', description: 'Keep pantry staples neat, visible and easy to reach.', href: 'https://s.click.aliexpress.com/e/_c3iWGQtj' },
   { name: 'Electric Kettle', category: 'Kitchen Gadgets', section: 'aliexpress', image_url: '/amazon-finds-img/kitchen.webp', description: 'Fast, easy hot water for tea, coffee and everyday cooking.', href: 'https://s.click.aliexpress.com/e/_c33q66mz' },
@@ -29,11 +24,8 @@ const FALLBACK: UsaProduct[] = [
   { name: 'Star Projector', category: 'Home Finds', section: 'aliexpress', image_url: '/amazon-finds-img/home.webp', description: 'Turn a bedroom ceiling into a calm starry night sky.', href: 'https://s.click.aliexpress.com/e/_c3K0Gq57' },
 ];
 const PICKS = [
-  { rank: 2, icon: Heart, category: 'Fashion Finds', title: 'Yeokou Women Zip Up Hoodie Sherpa Lined Fleece Jacket Thermal Sweatshirt', text: 'Soft sherpa lining for warmth, a kangaroo pocket for cold hands, and a drawstring hood that fits snugly — an easy layer for fall and winter days.', href: 'https://link.amazon/B06ISNFNp', img: '/amazon-finds-img/hoodie.webp', tone: 'bg-[#f3ead9]' },
-  { rank: 3, icon: Heart, category: 'Fashion Finds', title: "EverFoams Women's Soft Curly Slippers Memory Foam Lightweight House Shoes", text: 'Memory foam insole for all-day comfort, a durable non-slip sole, and warm polar fleece lining — cozy house slippers for relaxing at home.', href: 'https://link.amazon/B03kcuKXj', img: '/amazon-finds-img/slippers.webp', tone: 'bg-[#f3ead9]' },
-  { rank: 4, icon: Home, category: 'Home Finds', title: 'Home Find Pick', text: 'A useful home find for calmer, tidier everyday routines.', href: 'https://link.amazon/B06MEPZ2Z', img: '/amazon-finds-img/home.webp', tone: 'bg-[#f3ead9]' },
-  { rank: 5, icon: Sparkles, category: 'Beauty Finds', title: 'Beauty Find Pick', text: 'A simple beauty essential to keep your routine easy.', href: 'https://link.amazon/B07qVffnO', img: '/amazon-finds-img/beauty.webp', tone: 'bg-[#f7e8ee]' },
-  { rank: 6, icon: Gift, category: 'Gifts for Her', title: 'Gift Pick for Her', text: 'A thoughtful gift idea she can actually use every day.', href: 'https://link.amazon/B06To3ph1', img: '/amazon-finds-img/gift.webp', tone: 'bg-[#e3edf5]' },
+  { rank: 1, icon: Heart, category: 'Fashion Finds', title: 'Yeokou Women Zip Up Hoodie Sherpa Lined Fleece Jacket Thermal Sweatshirt', text: 'Soft sherpa lining for warmth, a kangaroo pocket for cold hands, and a drawstring hood that fits snugly — an easy layer for fall and winter days.', href: 'https://link.amazon/B06ISNFNp', img: '/amazon-finds-img/hoodie.webp', tone: 'bg-[#f3ead9]' },
+  { rank: 2, icon: Heart, category: 'Fashion Finds', title: "EverFoams Women's Soft Curly Slippers Memory Foam Lightweight House Shoes", text: 'Memory foam insole for all-day comfort, a durable non-slip sole, and warm polar fleece lining — cozy house slippers for relaxing at home.', href: 'https://link.amazon/B03kcuKXj', img: '/amazon-finds-img/slippers.webp', tone: 'bg-[#f3ead9]' },
 ];
 const CATS = [
   { icon: ChefHat, label: 'Kitchen', note: 'Daily helpers' },

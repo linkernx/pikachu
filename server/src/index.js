@@ -560,10 +560,6 @@ try {
     const seed = [
       ['Yeokou Sherpa Hoodie', 'Fashion Finds', 'amazon', 'https://link.amazon/B06ISNFNp', '/amazon-finds-img/hoodie.webp', '', 1],
       ['EverFoams Slippers', 'Fashion Finds', 'amazon', 'https://link.amazon/B03kcuKXj', '/amazon-finds-img/slippers.webp', '', 2],
-      ['Kitchen Gadget Find', 'Kitchen Gadgets', 'amazon', 'https://a.co/d/01hBabPV', '/amazon-finds-img/kitchen.webp', '', 3],
-      ['Home Find Pick', 'Home Finds', 'amazon', 'https://link.amazon/B06MEPZ2Z', '/amazon-finds-img/home.webp', '', 4],
-      ['Beauty Find Pick', 'Beauty Finds', 'amazon', 'https://link.amazon/B07qVffnO', '/amazon-finds-img/beauty.webp', '', 5],
-      ['Gift Pick for Her', 'Gifts for Her', 'amazon', 'https://link.amazon/B06To3ph1', '/amazon-finds-img/gift.webp', '', 6],
       ['Kitchen Organizer Cabinet Storage Box Wall Mounted Hanging Basket', 'Kitchen Organization', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4TpnDJF', '/amazon-finds-img/kitchen.webp', 'Hang it inside a cabinet door to keep small kitchen items tidy and easy to reach.', 1]
     ];
     const ins = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order)
@@ -572,13 +568,17 @@ try {
     setSetting('usa_affiliate_seeded', true);
   }
 } catch (e) { console.error('usa seed failed:', e.message); }
+/* Huzaif 2026-12-17: remove the 4 generic Amazon picks he never sent
+   screenshots for (no real product picture). Yeokou + EverFoams stay.
+   One-time flag so they never come back; he can re-add via admin. */
 try {
-  if (!getSetting('usa_beauty_gift_images_v1', false)) {
-    db.prepare(`UPDATE usa_affiliate_products SET image_url='/amazon-finds-img/beauty.webp' WHERE name='Beauty Find Pick' AND image_url='/amazon-finds-img/beauty-gift.webp'`).run();
-    db.prepare(`UPDATE usa_affiliate_products SET image_url='/amazon-finds-img/gift.webp' WHERE name='Gift Pick for Her' AND image_url='/amazon-finds-img/beauty-gift.webp'`).run();
-    setSetting('usa_beauty_gift_images_v1', true);
+  if (!getSetting('usa_generic_amazon_removed_v1', false)) {
+    const del = db.prepare('DELETE FROM usa_affiliate_products WHERE affiliate_url = ?');
+    ['https://a.co/d/01hBabPV','https://link.amazon/B06MEPZ2Z','https://link.amazon/B07qVffnO','https://link.amazon/B06To3ph1']
+      .forEach(u => del.run(u));
+    setSetting('usa_generic_amazon_removed_v1', true);
   }
-} catch (e) { console.error('usa image fix failed:', e.message); }
+} catch (e) { console.error('usa generic removal failed:', e.message); }
 try {
   if (!getSetting('usa_aliexpress_seed_v2', false)) {
     const seed2 = [

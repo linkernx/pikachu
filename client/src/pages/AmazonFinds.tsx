@@ -41,9 +41,11 @@ const PROMOS = [
   { icon: Gift, title: 'Gifts She Will Use', text: 'Thoughtful ideas, rounded up in one place.', tone: 'bg-[#e3edf5]' },
 ];
 
-/* 4 banners together in one carousel right under the hero — same pattern
-   as the BD RibhLife homepage banner carousel: auto-slide, dots, arrows. */
-function BannerCarousel({ etsyLive }: { etsyLive: boolean }) {
+/* Banner carousel right under the search bar — same pattern as the BD
+   RibhLife homepage banner carousel: auto-slide, dots, arrows. The
+   "Upgrade your Everyday" hero is the FIRST banner, not a separate
+   section (Huzaif 2026-12-17). Then Amazon/AliExpress/Etsy/general. */
+function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2 }: { etsyLive: boolean; heroImg1: string; heroImg2: string; heroAlt1: string; heroAlt2: string }) {
   const slides = [
     { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', alt: 'Kitchen finds', href: '#top-picks' },
     { line1: 'Find it here.', line2: 'Buy it on AliExpress.', img: '/amazon-finds-img/kitchen.webp', alt: 'Budget kitchen finds', href: '#aliexpress' },
@@ -54,7 +56,7 @@ function BannerCarousel({ etsyLive }: { etsyLive: boolean }) {
   const [paused, setPaused] = useState(false);
   useEffect(() => {
     if (paused) return;
-    const t = setInterval(() => setIdx(i => (i + 1) % slides.length), 4500);
+    const t = setInterval(() => setIdx(i => (i + 1) % (slides.length + 1)), 4500);
     return () => clearInterval(t);
   }, [paused, slides.length]);
   let touchX = 0;
@@ -62,23 +64,41 @@ function BannerCarousel({ etsyLive }: { etsyLive: boolean }) {
     <section className="relative mt-5 overflow-hidden rounded-[28px] bg-forest-950 text-white" aria-roledescription="carousel" aria-label="RibhLife USA banners"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onTouchStart={e => { touchX = e.touches[0].clientX; setPaused(true); }}
-      onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) setIdx(i => (i + (dx < 0 ? 1 : slides.length - 1)) % slides.length); setPaused(false); }}>
+      onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) setIdx(i => (i + (dx < 0 ? 1 : slides.length)) % (slides.length + 1)); setPaused(false); }}>
       <div className="flex transition-transform duration-700 ease-out" style={{ transform: `translateX(-${idx * 100}%)` }}>
+        {/* First banner: the Upgrade your Everyday hero itself */}
+        <div className="w-full shrink-0 bg-[#e6f1e8] px-6 py-8 pb-12 text-forest-950 sm:p-10 sm:pb-14">
+          <div className="flex items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-extrabold uppercase tracking-[.25em] text-accent-600">Hand-picked for you</p>
+              <h1 className="mt-2 font-serif text-[34px] font-bold leading-[1.05] tracking-tight sm:text-6xl">Upgrade your<br/>Everyday</h1>
+              <p className="mt-3 text-[14px] text-slate-600">Cozy home, kitchen, beauty &amp; fashion finds for the USA.</p>
+              <a href="#top-picks" className="mt-5 inline-flex items-center gap-2 rounded-full bg-forest-950 px-6 py-3.5 text-[14px] font-extrabold text-white hover:bg-forest-800">Shop top picks <ArrowRight size={16} /></a>
+            </div>
+            <div className="w-[38%] shrink-0">
+              <div className="grid grid-cols-2 gap-1.5">
+                <img src={heroImg1} alt={heroAlt1} className="aspect-[3/4] w-full bg-white object-contain" loading="eager" />
+                <img src={heroImg2} alt={heroAlt2} className="aspect-[3/4] w-full bg-white object-contain" loading="eager" />
+              </div>
+              <div className="mt-4 flex"><span className="h-5 flex-1 rounded-[50%] bg-[#cfe2d3]"/><span className="h-5 flex-1 rounded-[50%] bg-[#cfe2d3]"/></div>
+            </div>
+          </div>
+        </div>
         {slides.map(sl => (
-          <a key={sl.line2} href={sl.href} className="flex w-full shrink-0 items-center gap-4 p-6 pb-10 sm:p-8 sm:pb-12" aria-label={`${sl.line1} ${sl.line2}`}>
+          <a key={sl.line2} href={sl.href} className="flex w-full shrink-0 items-center gap-4 bg-forest-950 p-6 pb-10 sm:p-8 sm:pb-12" aria-label={`${sl.line1} ${sl.line2}`}>
             <h2 className="flex-1 font-serif text-[26px] font-bold leading-tight sm:text-4xl">{sl.line1}<br/><span className="text-accent-400">{sl.line2}</span></h2>
             <img src={sl.img} alt={sl.alt} className="w-[38%] shrink-0 rounded-2xl object-cover" loading="lazy" />
           </a>
         ))}
       </div>
-      <button onClick={() => setIdx((idx - 1 + slides.length) % slides.length)} aria-label="Previous banner"
+      <button onClick={() => setIdx((idx + slides.length) % (slides.length + 1))} aria-label="Previous banner"
         className="absolute left-2 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-black/25 p-2 text-white backdrop-blur transition hover:bg-black/40 sm:block"><ChevronLeft size={16} /></button>
-      <button onClick={() => setIdx((idx + 1) % slides.length)} aria-label="Next banner"
+      <button onClick={() => setIdx((idx + 1) % (slides.length + 1))} aria-label="Next banner"
         className="absolute right-2 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-black/25 p-2 text-white backdrop-blur transition hover:bg-black/40 sm:block"><ChevronRight size={16} /></button>
       <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
-        {slides.map((_, i) => (
+        {Array.from({ length: slides.length + 1 }).map((_, i) => (
           <button key={i} onClick={() => setIdx(i)} aria-label={`Banner ${i + 1}`}
-            className={`h-1.5 rounded-full transition-all ${i === idx ? 'w-6 bg-white' : 'w-1.5 bg-white/50'}`} />
+            className={`h-1.5 rounded-full transition-all ${i === idx ? `w-6 ${idx === 0 ? 'bg-forest-950' : 'bg-white'}` : `w-1.5 ${idx === 0 ? 'bg-forest-950/30' : 'bg-white/50'}`}`} />
         ))}
       </div>
     </section>
@@ -123,27 +143,10 @@ export default function AmazonFinds() {
           <span className="font-serif text-[22px] font-bold leading-none">Q</span>
         </label>
 
-        {/* Green everyday hero (Huzaif approved sample) */}
-        <section className="mt-5 overflow-hidden rounded-[36px] bg-[#e6f1e8] px-6 py-8 sm:p-10">
-          <div className="flex items-center gap-4">
-            <div className="min-w-0 flex-1">
-              <p className="text-[11px] font-extrabold uppercase tracking-[.25em] text-accent-600">Hand-picked for you</p>
-              <h1 className="mt-2 font-serif text-[34px] font-bold leading-[1.05] tracking-tight sm:text-6xl">Upgrade your<br/>Everyday</h1>
-              <p className="mt-3 text-[14px] text-slate-600">Cozy home, kitchen, beauty &amp; fashion finds for the USA.</p>
-              <a href="#top-picks" className="mt-5 inline-flex items-center gap-2 rounded-full bg-forest-950 px-6 py-3.5 text-[14px] font-extrabold text-white hover:bg-forest-800">Shop top picks <ArrowRight size={16} /></a>
-            </div>
-            <div className="w-[38%] shrink-0">
-              <div className="grid grid-cols-2 gap-1.5">
-                <img src={amazon[0]?.image_url || '/amazon-finds-img/hoodie.webp'} alt={amazon[0]?.name || 'Yeokou sherpa hoodie'} className="aspect-[3/4] w-full bg-white object-contain" loading="eager" />
-                <img src={amazon[1]?.image_url || '/amazon-finds-img/slippers.webp'} alt={amazon[1]?.name || 'EverFoams slippers'} className="aspect-[3/4] w-full bg-white object-contain" loading="eager" />
-              </div>
-              <div className="mt-4 flex"><span className="h-5 flex-1 rounded-[50%] bg-[#cfe2d3]"/><span className="h-5 flex-1 rounded-[50%] bg-[#cfe2d3]"/></div>
-            </div>
-          </div>
-        </section>
-
-        {/* 4 banners together at the top, RibhLife homepage style */}
-        <BannerCarousel etsyLive={etsy.length > 0} />
+        {/* Banner carousel right under the search bar; hero is banner 1 */}
+        <BannerCarousel etsyLive={etsy.length > 0}
+          heroImg1={amazon[0]?.image_url || '/amazon-finds-img/hoodie.webp'} heroAlt1={amazon[0]?.name || 'Yeokou sherpa hoodie'}
+          heroImg2={amazon[1]?.image_url || '/amazon-finds-img/slippers.webp'} heroAlt2={amazon[1]?.name || 'EverFoams slippers'} />
         <p className="mt-3 text-center text-[11.5px] font-semibold text-slate-500">As an Amazon Associate I earn from qualifying purchases. RibhLife may also earn commissions from AliExpress links, at no extra cost to you. #ad</p>
 
         <div className="mt-5 grid grid-cols-4 gap-2 text-center text-[11px] font-bold text-slate-600">
@@ -184,7 +187,7 @@ export default function AmazonFinds() {
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Budget finds</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">AliExpress Finds</h2>
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
-          <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
+          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
             {aliexpress.map(x=>(
             <article key={x.href+x.name} className="overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-2.5 sm:p-4">
               <div className="relative overflow-hidden">
@@ -193,7 +196,7 @@ export default function AmazonFinds() {
               </div>
               <div>
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
-                <h3 className="mt-1 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
+                <h3 className="mt-1 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
                 <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-2 inline-flex items-center gap-1 rounded-full bg-forest-950 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-forest-800 sm:px-5 sm:py-2 sm:text-[12.5px]">
                   View →

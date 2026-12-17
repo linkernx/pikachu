@@ -220,9 +220,12 @@ export default function AmazonFinds() {
         </div>
 
         <div className="usa-in mt-10 flex items-end justify-between"><h2 className="text-3xl font-semibold tracking-[-0.025em]">Shop by <span className="bg-gradient-to-r from-forest-800 to-accent-600 bg-clip-text text-transparent">Category</span></h2><a href="#top-picks" className="text-[13px] font-extrabold text-accent-600">See all →</a></div>
-        {/* Pinterest ref style (Huzaif 2026-12-17): white rounded tile,
-            big 3D realistic icon in the centre, label below, soft shadow,
-            all four tiles identical in size and spacing. */}
+        {/* Category icons like other professional brands (Huzaif 2026-12-17):
+            one consistent 3D brand-style icon set — same green/gold palette,
+            same cream background, same size/angle in every tile
+            (Kitchen kettle, Home lamp+plant, Beauty lipstick+brush,
+            Fashion folded hoodie). White rounded tile, label below.
+            Admin category image override still wins when the owner sets one. */}
         <div className="mt-3 grid grid-cols-4 gap-2.5 sm:gap-4">
           {[['Kitchen','/amazon-finds-img/icon-kitchen.webp'],['Home','/amazon-finds-img/icon-home.webp'],['Beauty','/amazon-finds-img/icon-beauty.webp'],['Fashion','/amazon-finds-img/icon-fashion.webp']].map(([label,img],i)=>{ const catImg = usaSettings.category_images?.[label] || img; return (
             <a key={label} href="#top-picks" className="usa-cat usa-in rounded-[22px] bg-white p-1.5 pb-2.5 text-center shadow-[0_10px_30px_-10px_rgba(0,0,0,.14)] ring-1 ring-black/[.04] sm:rounded-[26px] sm:p-2 sm:pb-3" style={{animationDelay:`${i*90}ms`}}>

@@ -28,6 +28,7 @@ import Stores from './pages/Stores';
 import Help from './pages/Help';
 import Collections from './pages/Collections';
 import Books from './pages/Books';
+import AmazonFinds from './pages/AmazonFinds';
 import NotFound from './pages/NotFound';
 
 /* customer dashboard */
@@ -165,6 +166,7 @@ export default function App() {
           <Route path="/collections/:slug" element={<Collections />} />
           <Route path="/books" element={<Books />} />
           <Route path="/partner-deals" element={<Shop mode="affiliate" />} />
+          <Route path="/amazon-finds" element={<AmazonFinds />} />
           <Route path="/products" element={<Shop mode="all" />} />
           <Route path="/category/:slug" element={<Shop mode="all" categoryFromRoute />} />
           <Route path="/search" element={<Shop mode="all" searchMode />} />

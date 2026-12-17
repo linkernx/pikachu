@@ -2583,7 +2583,7 @@ app.delete('/api/admin/media/:id', requireAdmin, (req, res) => {
    static middleware so these win over client/public copies.        */
 /* ================================================================== */
 const SEO_STATIC_PAGES = [
-  ['/', '1.0'], ['/store', '0.9'], ['/products', '0.9'], ['/partner-deals', '0.9'],
+  ['/', '1.0'], ['/store', '0.9'], ['/products', '0.9'], ['/partner-deals', '0.9'], ['/amazon-finds', '0.8'],
   ['/stores', '0.8'], ['/collections', '0.8'], ['/books', '0.8'], ['/cashback', '0.7'],
   ['/vouchers', '0.7'], ['/referral', '0.7'], ['/help', '0.6'], ['/about', '0.6'],
   ['/legal/terms', '0.3'], ['/legal/privacy', '0.3'], ['/legal/returns', '0.3']
@@ -2877,6 +2877,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       '/store': 'RibhLife Store — cash on delivery | RibhLife',
       '/stores': 'Partner Stores | RibhLife',
       '/partner-deals': 'Partner Deals with cashback | RibhLife',
+      '/amazon-finds': 'Amazon Finds — home & kitchen picks | RibhLife',
       '/vouchers': 'Vouchers & offers | RibhLife',
       '/products': 'All products | RibhLife',
       '/books': 'Books — order books online in Bangladesh | RibhLife',

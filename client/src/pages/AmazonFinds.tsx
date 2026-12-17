@@ -173,10 +173,10 @@ export default function AmazonFinds() {
         {/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
         <div id="top-picks" className="mt-4 grid grid-cols-3 gap-2.5 scroll-mt-24 sm:gap-4">
           {amazon.map(x=>(
-            <article key={x.href+x.name} className="rounded-[24px] border border-[#dce8de] bg-white p-2.5 sm:p-4">
-              <img src={x.image_url} alt={x.name} className="aspect-[4/5] w-full object-contain" loading="lazy" />
+            <article key={x.href+x.name} className="rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
+              <img src={x.image_url} alt={x.name} className="aspect-[3/4] w-full scale-[1.12] object-contain" loading="lazy" />
               <h3 className="mt-3 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
-              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-2 inline-flex rounded-full bg-forest-950 px-5 py-2 text-[12.5px] font-extrabold text-white">View →</a>
+              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2 flex w-fit items-center justify-center gap-1 whitespace-nowrap rounded-full bg-forest-950 px-4 py-1 text-[11.5px] font-extrabold leading-none text-white sm:px-5 sm:py-1.5 sm:text-[12.5px]">View <span aria-hidden="true">→</span></a>
             </article>
           ))}
         </div>
@@ -190,17 +190,17 @@ export default function AmazonFinds() {
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
           <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
             {aliexpress.map(x=>(
-            <article key={x.href+x.name} className="overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-2.5 sm:p-4">
+            <article key={x.href+x.name} className="overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
               <div className="relative overflow-hidden">
-                <img src={x.image_url} alt={x.name} className="aspect-[4/5] w-full object-contain" loading="lazy" />
+                <img src={x.image_url} alt={x.name} className="aspect-[3/4] w-full scale-[1.12] object-contain" loading="lazy" />
                 <span className="absolute left-1 top-1 rounded-full bg-forest-950 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-accent-200 sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">AliExpress</span>
               </div>
               <div>
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                 <h3 className="mt-1 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-2 inline-flex items-center gap-1 rounded-full bg-forest-950 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-forest-800 sm:px-5 sm:py-2 sm:text-[12.5px]">
-                  View →
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2 flex w-fit items-center justify-center gap-1 whitespace-nowrap rounded-full bg-forest-950 px-4 py-1 text-[11.5px] font-extrabold leading-none text-white hover:bg-forest-800 sm:px-5 sm:py-1.5 sm:text-[12.5px]">
+                  View <span aria-hidden="true">→</span>
                 </a>
                 <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on AliExpress</p>
               </div>
@@ -216,17 +216,17 @@ export default function AmazonFinds() {
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
           <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
             {etsy.map(x=>(
-            <article key={x.href+x.name} className="overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-2.5 sm:p-4">
+            <article key={x.href+x.name} className="overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
               <div className="relative overflow-hidden">
-                <img src={x.image_url} alt={x.name} className="aspect-[4/5] w-full object-contain" loading="lazy" />
+                <img src={x.image_url} alt={x.name} className="aspect-[3/4] w-full scale-[1.12] object-contain" loading="lazy" />
                 <span className="absolute left-1 top-1 rounded-full bg-forest-950 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-accent-200 sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">Etsy</span>
               </div>
               <div>
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                 <h3 className="mt-1 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-2 inline-flex items-center gap-1 rounded-full bg-forest-950 px-3 py-1.5 text-[11px] font-extrabold text-white hover:bg-forest-800 sm:px-5 sm:py-2 sm:text-[12.5px]">
-                  View →
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2 flex w-fit items-center justify-center gap-1 whitespace-nowrap rounded-full bg-forest-950 px-4 py-1 text-[11.5px] font-extrabold leading-none text-white hover:bg-forest-800 sm:px-5 sm:py-1.5 sm:text-[12.5px]">
+                  View <span aria-hidden="true">→</span>
                 </a>
                 <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on Etsy</p>
               </div>

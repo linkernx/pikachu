@@ -569,6 +569,17 @@ CREATE TABLE IF NOT EXISTS usa_affiliate_clicks (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS ix_usa_clicks_product ON usa_affiliate_clicks(product_id, created_at);
+CREATE TABLE IF NOT EXISTS usa_affiliate_banners (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  title TEXT NOT NULL,
+  subtitle TEXT NOT NULL DEFAULT '',
+  image_url TEXT NOT NULL DEFAULT '',
+  link_url TEXT NOT NULL DEFAULT '',
+  active INTEGER NOT NULL DEFAULT 1,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE INDEX IF NOT EXISTS ix_page_views_visitor ON page_views(visitor_id);
 CREATE INDEX IF NOT EXISTS ix_subs_status ON daraz_order_submissions(status);
 CREATE INDEX IF NOT EXISTS ix_subs_user ON daraz_order_submissions(user_id);

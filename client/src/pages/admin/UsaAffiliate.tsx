@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, MousePointerClick, Pencil, Plus, Trash2, Upload, Users } from 'lucide-react';
+import { Eye, Image as ImageIcon, Megaphone, MousePointerClick, Pencil, Plus, Trash2, Upload, Users } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 import { useAuth, useToast, isOwnerUser } from '../../lib/store';
 import { AdminHead, KPI, LoadError } from './ui';
@@ -21,20 +21,32 @@ const SECTIONS = [
   { v: 'etsy', label: 'Etsy' }
 ];
 const empty = { name: '', category: '', section: 'amazon', affiliate_url: '', image_url: '', description: '', active: true, sort_order: 0 };
+type B = { id: number; title: string; subtitle: string; image_url: string; link_url: string; active: number; sort_order: number };
+const emptyBanner = { title: '', subtitle: '', image_url: '', link_url: '', active: true, sort_order: 0 };
+const CATS = ['Kitchen', 'Home', 'Beauty', 'Fashion'];
 const input = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13px] outline-none focus:border-brand-500';
 const label = 'mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-slate-500';
 
 export default function UsaAffiliate() {
   const { user } = useAuth();
   const { push: toast } = useToast();
-  const [data, setData] = useState<{ products: P[]; stats: any } | null>(null);
+  const [data, setData] = useState<{ products: P[]; banners?: B[]; settings?: any; stats: any } | null>(null);
   const [error, setError] = useState<any>(null);
   const [form, setForm] = useState<any>(empty);
   const [editId, setEditId] = useState<number | null>(null);
   const [saving, setSaving] = useState(false);
   const [uploading, setUploading] = useState(false);
+  const [bForm, setBForm] = useState<any>(emptyBanner);
+  const [bEditId, setBEditId] = useState<number | null>(null);
+  const [bSaving, setBSaving] = useState(false);
+  const [settings, setSettings] = useState<any>(null);
+  const [sSaving, setSSaving] = useState(false);
 
-  const load = () => api.get('/api/admin/usa').then(d => { setData(d); setError(null); }).catch(setError);
+  const load = () => api.get('/api/admin/usa').then(d => {
+    setData(d); setError(null);
+    setSettings((prev: any) => prev ?? { announcement: d.settings?.announcement || '', gifts_title: d.settings?.gifts_title || '',
+      category_images: { ...(d.settings?.category_images || {}) } });
+  }).catch(setError);
   const owner = isOwnerUser(user);
   useEffect(() => { if (owner) load(); }, [owner]);
 
@@ -48,7 +60,7 @@ export default function UsaAffiliate() {
   if (error && !data) return <LoadError error={error} onRetry={load} />;
 
   /* Resize on the phone before upload so pictures stay light (bandwidth). */
-  const pickImage = async (file?: File | null) => {
+  const pickImage = async (file?: File | null, apply?: (url: string) => void) => {
     if (!file) return;
     setUploading(true);
     try {
@@ -59,7 +71,7 @@ export default function UsaAffiliate() {
       canvas.getContext('2d')!.drawImage(bmp, 0, 0, canvas.width, canvas.height);
       const dataUrl = canvas.toDataURL('image/jpeg', 0.85);
       const r = await api.post<{ url: string }>('/api/admin/usa/media', { filename: file.name, data_url: dataUrl });
-      setForm((f: any) => ({ ...f, image_url: r.url }));
+      if (apply) apply(r.url); else setForm((f: any) => ({ ...f, image_url: r.url }));
       toast('ছবি upload হয়েছে');
     } catch (e: any) {
       toast(e instanceof ApiError ? (e.data?.error || e.message) : 'ছবি upload হয়নি', 'error');
@@ -95,8 +107,54 @@ export default function UsaAffiliate() {
     catch (e: any) { toast(e?.data?.error || 'Delete হয়নি', 'error'); }
   };
 
+  const saveBanner = async () => {
+    if (!bForm.title.trim()) return toast('Banner-এর title দাও', 'error');
+    setBSaving(true);
+    try {
+      if (bEditId) await api.put(`/api/admin/usa/banners/${bEditId}`, bForm);
+      else await api.post('/api/admin/usa/banners', bForm);
+      toast(bEditId ? 'Banner update হয়েছে' : 'Banner add হয়েছে — /usa carousel-এ দেখা যাবে');
+      setBForm(emptyBanner); setBEditId(null); load();
+    } catch (e: any) {
+      toast(e instanceof ApiError ? (e.data?.error || e.message) : 'Banner save হয়নি', 'error');
+    } finally { setBSaving(false); }
+  };
+  const editBanner = (b: B) => {
+    setBEditId(b.id);
+    setBForm({ title: b.title, subtitle: b.subtitle, image_url: b.image_url, link_url: b.link_url, active: !!b.active, sort_order: b.sort_order });
+  };
+  const toggleBanner = async (b: B) => {
+    try { await api.put(`/api/admin/usa/banners/${b.id}`, { ...b, active: !b.active }); load(); }
+    catch (e: any) { toast(e?.data?.error || 'হয়নি', 'error'); }
+  };
+  const removeBanner = async (b: B) => {
+    if (!window.confirm(`"${b.title}" banner delete করবে?`)) return;
+    try { await api.del(`/api/admin/usa/banners/${b.id}`); toast('Banner delete হয়েছে'); load(); }
+    catch (e: any) { toast(e?.data?.error || 'Delete হয়নি', 'error'); }
+  };
+  const saveSettings = async () => {
+    if (!settings) return;
+    setSSaving(true);
+    try {
+      const r = await api.put<any>('/api/admin/usa/settings', settings);
+      setSettings({ announcement: r.settings?.announcement || '', gifts_title: r.settings?.gifts_title || '',
+        category_images: { ...(r.settings?.category_images || {}) } });
+      toast('Page settings save হয়েছে — /usa page-এ দেখা যাবে');
+    } catch (e: any) {
+      toast(e instanceof ApiError ? (e.data?.error || e.message) : 'Save হয়নি', 'error');
+    } finally { setSSaving(false); }
+  };
+  const uploadBtn = (apply: (url: string) => void) => (
+    <label className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2.5 text-[12px] font-bold text-white ${uploading ? 'bg-slate-400' : 'bg-forest-900 hover:bg-forest-800'}`}>
+      <Upload size={13} /> {uploading ? 'Upload হচ্ছে…' : 'ছবি upload করো'}
+      <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" disabled={uploading}
+        onChange={e => pickImage(e.target.files?.[0], apply)} />
+    </label>
+  );
+
   const s = data?.stats || {};
   const products = data?.products || [];
+  const banners = data?.banners || [];
   return (
     <div>
       <AdminHead title="USA Affiliate" sub="শুধু তোমার (Owner) জন্য — /usa page-এর product, link, ছবি এখান থেকে বদলাও। দাম লেখা যাবে না।" />
@@ -158,6 +216,95 @@ export default function UsaAffiliate() {
             className="rounded-xl bg-slate-100 px-4 py-2.5 text-[13px] font-bold text-slate-700">বাতিল</button>}
         </div>
       </section>
+
+      <section className="mt-4 rounded-3xl border border-slate-100 bg-white p-4 shadow-card">
+        <h2 className="flex items-center gap-2 text-[15px] font-extrabold"><ImageIcon size={16} /> {bEditId ? 'Banner edit করো' : 'নতুন banner add করো'}</h2>
+        <p className="mt-1 text-[12px] text-slate-500">Banner /usa page-এর উপরের carousel-এ যাবে (প্রথম hero banner-এর পরে)। নিজের banner add করলে আগের তৈরি banner গুলোর বদলে এগুলোই দেখাবে; সব বন্ধ/delete করলে আগের গুলো ফিরে আসবে।</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div><label className={label}>Banner title *</label>
+            <input className={input} value={bForm.title} onChange={e => setBForm({ ...bForm, title: e.target.value })} placeholder="Find it here." /></div>
+          <div><label className={label}>দ্বিতীয় লাইন (subtitle)</label>
+            <input className={input} value={bForm.subtitle} onChange={e => setBForm({ ...bForm, subtitle: e.target.value })} placeholder="Buy it on Amazon." /></div>
+          <div><label className={label}>Banner link (click করলে কোথায় যাবে)</label>
+            <input className={input} value={bForm.link_url} onChange={e => setBForm({ ...bForm, link_url: e.target.value })}
+              placeholder="#top-picks বা https:// affiliate link" /></div>
+          <div><label className={label}>সাজানোর নম্বর (ছোট = আগে)</label>
+            <input type="number" min={0} className={input} value={bForm.sort_order}
+              onChange={e => setBForm({ ...bForm, sort_order: Number(e.target.value) || 0 })} /></div>
+          <div className="sm:col-span-2"><label className={label}>Banner-এর ছবি</label>
+            <div className="flex flex-wrap items-center gap-2">
+              {uploadBtn(url => setBForm((f: any) => ({ ...f, image_url: url })))}
+              <input className={`${input} min-w-[200px] flex-1`} value={bForm.image_url}
+                onChange={e => setBForm({ ...bForm, image_url: e.target.value })} placeholder="অথবা ছবির https:// link বসাও" />
+              {bForm.image_url && <img src={bForm.image_url} alt="Banner preview" className="h-14 w-24 rounded-xl border border-slate-100 object-cover" />}
+            </div></div>
+        </div>
+        <div className="mt-3 flex flex-wrap items-center gap-3">
+          <label className="flex items-center gap-2 text-[13px] font-bold">
+            <input type="checkbox" checked={bForm.active} onChange={e => setBForm({ ...bForm, active: e.target.checked })} className="h-4 w-4" />
+            Live দেখাও (carousel-এ)
+          </label>
+          <button onClick={saveBanner} disabled={bSaving}
+            className="ml-auto flex items-center gap-1.5 rounded-xl bg-forest-950 px-4 py-2.5 text-[13px] font-extrabold text-white disabled:bg-slate-400">
+            <Plus size={14} /> {bSaving ? 'Save হচ্ছে…' : bEditId ? 'Banner update করো' : 'Banner add করো'}
+          </button>
+          {bEditId && <button onClick={() => { setBEditId(null); setBForm(emptyBanner); }}
+            className="rounded-xl bg-slate-100 px-4 py-2.5 text-[13px] font-bold text-slate-700">বাতিল</button>}
+        </div>
+        {banners.length > 0 && (
+          <div className="mt-4 space-y-2">
+            {banners.map(b => (
+              <article key={b.id} className={`flex items-center gap-3 rounded-2xl border border-slate-100 bg-slate-50 p-3 ${b.active ? '' : 'opacity-55'}`}>
+                {b.image_url
+                  ? <img src={b.image_url} alt={b.title} className="h-12 w-20 shrink-0 rounded-xl object-cover" loading="lazy" />
+                  : <span className="grid h-12 w-20 shrink-0 place-items-center rounded-xl bg-slate-100 text-[10px] font-bold text-slate-400">ছবি নেই</span>}
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[13.5px] font-extrabold">{b.title}{b.subtitle ? ` — ${b.subtitle}` : ''}</p>
+                  <p className="truncate text-[11px] text-slate-500">{b.link_url || 'link নেই'} · নম্বর {b.sort_order}{b.active ? '' : ' · বন্ধ আছে'}</p>
+                </div>
+                <button onClick={() => toggleBanner(b)} className="shrink-0 rounded-lg bg-white px-2.5 py-2 text-[11px] font-extrabold text-slate-700">
+                  {b.active ? 'বন্ধ করো' : 'Live করো'}
+                </button>
+                <button onClick={() => editBanner(b)} aria-label="Edit banner" className="shrink-0 rounded-lg bg-white p-2 text-slate-700"><Pencil size={14} /></button>
+                <button onClick={() => removeBanner(b)} aria-label="Delete banner" className="shrink-0 rounded-lg bg-red-50 p-2 text-red-600"><Trash2 size={14} /></button>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
+      {settings && (
+      <section className="mt-4 rounded-3xl border border-slate-100 bg-white p-4 shadow-card">
+        <h2 className="flex items-center gap-2 text-[15px] font-extrabold"><Megaphone size={16} /> Page settings</h2>
+        <p className="mt-1 text-[12px] text-slate-500">খালি রাখলে আগের লেখা/ছবিই থাকবে।</p>
+        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <div><label className={label}>উপরের announcement লেখা</label>
+            <input className={input} value={settings.announcement}
+              onChange={e => setSettings({ ...settings, announcement: e.target.value })}
+              placeholder="RibhLife Picks · USA" /></div>
+          <div><label className={label}>Gift section-এর title</label>
+            <input className={input} value={settings.gifts_title}
+              onChange={e => setSettings({ ...settings, gifts_title: e.target.value })}
+              placeholder="Curated Gifts People Actually Use" /></div>
+          {CATS.map(cat => (
+            <div key={cat} className="sm:col-span-2"><label className={label}>{cat} category-র ছবি</label>
+              <div className="flex flex-wrap items-center gap-2">
+                {uploadBtn(url => setSettings((prev: any) => ({ ...prev, category_images: { ...prev.category_images, [cat]: url } })))}
+                <input className={`${input} min-w-[200px] flex-1`} value={settings.category_images?.[cat] || ''}
+                  onChange={e => setSettings({ ...settings, category_images: { ...settings.category_images, [cat]: e.target.value } })}
+                  placeholder="অথবা ছবির https:// link বসাও" />
+                {settings.category_images?.[cat] && <img src={settings.category_images[cat]} alt={cat} className="h-12 w-16 rounded-xl border border-slate-100 object-cover" />}
+              </div></div>
+          ))}
+        </div>
+        <div className="mt-3 flex justify-end">
+          <button onClick={saveSettings} disabled={sSaving}
+            className="rounded-xl bg-forest-950 px-4 py-2.5 text-[13px] font-extrabold text-white disabled:bg-slate-400">
+            {sSaving ? 'Save হচ্ছে…' : 'Settings save করো'}
+          </button>
+        </div>
+      </section>
+      )}
 
       <section className="mt-4 space-y-2.5">
         {SECTIONS.map(sec => {

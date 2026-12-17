@@ -11,6 +11,8 @@ const AFFILIATE = 'https://a.co/d/01hBabPV';
    via /go/usa/:id). These hardcoded picks are only the fallback if the
    API is unreachable or returns nothing, so the page never goes blank. */
 type UsaProduct = { id?: number; name: string; category: string; section: string; image_url: string; description: string; href: string };
+type UsaBanner = { id: number; title: string; subtitle: string; image_url: string; link_url: string };
+type UsaSettings = { announcement?: string; gifts_title?: string; category_images?: Record<string, string> };
 const FALLBACK: UsaProduct[] = [
   { name: 'Yeokou Sherpa Hoodie', category: 'Fashion Finds', section: 'amazon', image_url: '/amazon-finds-img/hoodie.webp', description: '', href: 'https://link.amazon/B06ISNFNp' },
   { name: 'EverFoams Slippers', category: 'Fashion Finds', section: 'amazon', image_url: '/amazon-finds-img/slippers.webp', description: '', href: 'https://link.amazon/B03kcuKXj' },
@@ -91,13 +93,20 @@ const giftGroup=(x:UsaProduct)=>{
    RibhLife homepage banner carousel: auto-slide, dots, arrows. The
    "Upgrade your Everyday" hero is the FIRST banner, not a separate
    section (Huzaif 2026-12-17). Then Amazon/AliExpress/Etsy/general. */
-function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2 }: { etsyLive: boolean; heroImg1: string; heroImg2: string; heroAlt1: string; heroAlt2: string }) {
-  const slides = [
+function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBanners }: { etsyLive: boolean; heroImg1: string; heroImg2: string; heroAlt1: string; heroAlt2: string; dbBanners?: UsaBanner[] }) {
+  const fallbackSlides = [
     { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', alt: 'Kitchen finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#04281c,#0a5a3c_55%,#a9822e)]', accent: 'text-accent-200' },
     { line1: 'Find it here.', line2: 'Buy it on AliExpress.', img: '/amazon-finds-img/kitchen.webp', alt: 'Budget kitchen finds', href: '#aliexpress', bg: 'bg-[linear-gradient(115deg,#7c2d12,#c2410c_55%,#e8a33d)]', accent: 'text-amber-200' },
     { line1: 'Handmade finds.', line2: etsyLive ? 'Buy it on Etsy.' : 'Coming soon on Etsy.', img: '/amazon-finds-img/beauty-gift.webp', alt: 'Handmade and gift finds', href: '#etsy', bg: 'bg-[linear-gradient(115deg,#4a1530,#9d2c54_55%,#d98a68)]', accent: 'text-rose-200' },
     { line1: 'New finds every week.', line2: 'Shop smarter, USA.', img: '/amazon-finds-img/home.webp', alt: 'Home finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#083344,#0e7490_55%,#34d399)]', accent: 'text-teal-200' },
   ];
+  /* Owner banners from Admin -> USA Affiliate replace the built-in
+     slides (hero stays first); none added yet = current banners. */
+  const slides = dbBanners && dbBanners.length ? dbBanners.map((b, i) => ({
+    line1: b.title, line2: b.subtitle || '', img: b.image_url || '/amazon-finds-img/home.webp',
+    alt: b.title, href: b.link_url || '#top-picks',
+    bg: fallbackSlides[i % fallbackSlides.length].bg, accent: fallbackSlides[i % fallbackSlides.length].accent
+  })) : fallbackSlides;
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
@@ -105,6 +114,7 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2 }: { 
     const t = setInterval(() => setIdx(i => (i + 1) % (slides.length + 1)), 4500);
     return () => clearInterval(t);
   }, [paused, slides.length]);
+  useEffect(() => { if (idx > slides.length) setIdx(0); }, [slides.length, idx]);
   let touchX = 0;
   return (
     <section className="usa-in relative mt-5 overflow-hidden rounded-[28px] bg-forest-950 text-white shadow-[0_24px_48px_-24px_rgba(7,64,44,.55)]" aria-roledescription="carousel" aria-label="RibhLife USA banners"
@@ -133,8 +143,8 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2 }: { 
             </div>
           </div>
         </div>
-        {slides.map(sl => (
-          <a key={sl.line2} href={sl.href} className={`relative flex h-full w-full shrink-0 items-center gap-3 overflow-hidden p-4 pb-6 sm:gap-4 sm:p-8 sm:pb-12 ${sl.bg}`} aria-label={`${sl.line1} ${sl.line2}`}>
+        {slides.map((sl, i) => (
+          <a key={i + sl.line1 + sl.line2} href={sl.href} {...(/^https:\/\//.test(sl.href) ? { target: '_blank', rel: 'nofollow sponsored noopener noreferrer' } : {})} className={`relative flex h-full w-full shrink-0 items-center gap-3 overflow-hidden p-4 pb-6 sm:gap-4 sm:p-8 sm:pb-12 ${sl.bg}`} aria-label={`${sl.line1} ${sl.line2}`}>
             <span aria-hidden="true" className="usa-float pointer-events-none absolute -left-8 -top-10 h-28 w-28 rounded-full bg-white/15 blur-2xl" />
             <h2 className="relative flex-1 font-serif text-[19px] font-bold leading-tight drop-shadow sm:text-4xl">{sl.line1}<br/><span className={sl.accent}>{sl.line2}</span></h2>
             <img src={sl.img} alt={sl.alt} className="relative h-full w-[38%] shrink-0 rounded-2xl object-cover shadow-[0_16px_32px_-16px_rgba(0,0,0,.55)] ring-1 ring-white/30" loading="lazy" />
@@ -158,9 +168,16 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2 }: { 
 export default function AmazonFinds() {
   const goBd = () => { try { localStorage.setItem('ribhlife_region', 'bd'); } catch {} };
   const [dbProducts, setDbProducts] = useState<UsaProduct[] | null>(null);
+  const [dbBanners, setDbBanners] = useState<UsaBanner[]>([]);
+  const [usaSettings, setUsaSettings] = useState<UsaSettings>({});
   useEffect(() => {
     fetch('/api/usa/products').then(r => r.ok ? r.json() : null)
-      .then(d => { if (d && Array.isArray(d.products) && d.products.length) setDbProducts(d.products); })
+      .then(d => {
+        if (!d) return;
+        if (Array.isArray(d.products) && d.products.length) setDbProducts(d.products);
+        if (Array.isArray(d.banners)) setDbBanners(d.banners);
+        if (d.settings) setUsaSettings(d.settings);
+      })
       .catch(() => { /* keep hardcoded fallback */ });
   }, []);
   const all = dbProducts || FALLBACK;
@@ -175,7 +192,7 @@ export default function AmazonFinds() {
       {/* USA storefront chrome — standalone, no BD shop nav/products.
           BD visitors switch back explicitly; choice is remembered. */}
       <div className="usa-topbar px-4 py-2 text-center text-[11px] font-extrabold uppercase tracking-[.18em] text-accent-100">
-        RibhLife Picks · USA 
+        {usaSettings.announcement || 'RibhLife Picks · USA'}
       </div>
       <header className="sticky top-0 z-40 border-b border-accent-200/70 bg-white/90 shadow-[0_10px_30px_-22px_rgba(7,64,44,.5)] backdrop-blur">
         <div className="container-app flex h-[56px] items-center gap-1.5 sm:h-[62px] sm:gap-3">
@@ -203,7 +220,7 @@ export default function AmazonFinds() {
         </label>
 
         {/* Banner carousel right under the search bar; hero is banner 1 */}
-        <BannerCarousel etsyLive={etsy.length > 0}
+        <BannerCarousel dbBanners={dbBanners} etsyLive={etsy.length > 0}
           heroImg1={amazon[0]?.image_url || '/amazon-finds-img/hoodie.webp'} heroAlt1={amazon[0]?.name || 'Yeokou sherpa hoodie'}
           heroImg2={amazon[1]?.image_url || '/amazon-finds-img/slippers.webp'} heroAlt2={amazon[1]?.name || 'EverFoams slippers'} />
 
@@ -215,12 +232,12 @@ export default function AmazonFinds() {
 
         <div className="usa-in mt-7 flex items-end justify-between"><h2 className="font-serif text-3xl font-bold tracking-tight">Shop by <span className="bg-gradient-to-r from-forest-800 to-accent-600 bg-clip-text text-transparent">Category</span></h2><a href="#top-picks" className="text-[13px] font-extrabold text-accent-600">See all →</a></div>
         <div className="mt-3 grid grid-cols-4 gap-2.5">
-          {[['Kitchen','/amazon-finds-img/kitchen.webp','bg-[#e9f4ec]','bg-emerald-500'],['Home','/amazon-finds-img/home.webp','bg-[#fbf3df]','bg-accent-500'],['Beauty','/amazon-finds-img/beauty.webp','bg-[#f9e9ef]','bg-rose-500'],['Fashion','/amazon-finds-img/hoodie.webp','bg-[#e8f0f7]','bg-sky-600']].map(([label,img,tone,dot],i)=>(
+          {[['Kitchen','/amazon-finds-img/kitchen.webp','bg-[#e9f4ec]','bg-emerald-500'],['Home','/amazon-finds-img/home.webp','bg-[#fbf3df]','bg-accent-500'],['Beauty','/amazon-finds-img/beauty.webp','bg-[#f9e9ef]','bg-rose-500'],['Fashion','/amazon-finds-img/hoodie.webp','bg-[#e8f0f7]','bg-sky-600']].map(([label,img,tone,dot],i)=>{ const catImg = usaSettings.category_images?.[label] || img; return (
             <a key={label} href="#top-picks" className={`usa-cat usa-in overflow-hidden rounded-3xl border border-white p-2 text-center shadow-card ${tone}`} style={{animationDelay:`${i*90}ms`}}>
-              <span className="block overflow-hidden rounded-2xl"><img src={img} alt={label} className="aspect-[4/3] w-full object-cover" loading="lazy" /></span>
+              <span className="block overflow-hidden rounded-2xl"><img src={catImg} alt={label} className="aspect-[4/3] w-full object-cover" loading="lazy" /></span>
               <p className="flex items-center justify-center gap-1.5 py-2 text-[13px] font-extrabold"><span className={`h-2 w-2 rounded-full ${dot}`} />{label}</p>
             </a>
-          ))}
+          ); })}
         </div>
 
 
@@ -228,7 +245,9 @@ export default function AmazonFinds() {
             existing products only, no fake price/discount */}
         <section id="gifts" className="mt-8 scroll-mt-24">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-accent-600">Offers &amp; Gifts</p>
-          <h2 className="mt-1 font-serif text-3xl font-bold tracking-tight">Curated Gifts <span className="bg-gradient-to-r from-forest-800 to-accent-600 bg-clip-text text-transparent">People Actually Use</span></h2>
+          {usaSettings.gifts_title
+            ? <h2 className="mt-1 font-serif text-3xl font-bold tracking-tight">{usaSettings.gifts_title}</h2>
+            : <h2 className="mt-1 font-serif text-3xl font-bold tracking-tight">Curated Gifts <span className="bg-gradient-to-r from-forest-800 to-accent-600 bg-clip-text text-transparent">People Actually Use</span></h2>}
           <p className="mt-1 text-[12.5px] font-semibold text-slate-500">Grouped for easy choosing — check the current price on the store page before you buy.</p>
           {['For Her','Cozy & Home','Budget Finds'].map(group=>{
             const items=all.filter(x=>giftGroup(x)===group && (platform==='all'||platform===x.section));

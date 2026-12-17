@@ -585,10 +585,19 @@ const usaPublic = r => ({
   image_url: r.image_url, description: r.description, sort_order: r.sort_order,
   href: `/go/usa/${r.id}`
 });
+const usaContent = () => ({
+  banners: db.prepare(`SELECT id,title,subtitle,image_url,link_url,sort_order FROM usa_affiliate_banners
+    WHERE active = 1 ORDER BY sort_order, id`).all(),
+  settings: {
+    announcement: String(getSetting('usa_announcement_text', '') || ''),
+    gifts_title: String(getSetting('usa_gifts_title', '') || ''),
+    category_images: getSetting('usa_category_images', {}) || {}
+  }
+});
 app.get('/api/usa/products', (_req, res) => {
   const rows = db.prepare(`SELECT * FROM usa_affiliate_products WHERE active = 1
     ORDER BY section, sort_order, id`).all();
-  res.json({ products: rows.map(usaPublic) });
+  res.json({ products: rows.map(usaPublic), ...usaContent() });
 });
 /* Tracked affiliate redirect — counts the click, then sends the visitor
    to the real affiliate link. Bots are not counted. */
@@ -626,8 +635,11 @@ app.get('/api/admin/usa', requireOwner, (_req, res) => {
         AND date(c.created_at, '+6 hours') = date('now', '+6 hours')) clicks_today
     FROM usa_affiliate_products p ORDER BY p.section, p.sort_order, p.id`).all();
   const q = sql => db.prepare(sql).get().c;
+  const banners = db.prepare('SELECT * FROM usa_affiliate_banners ORDER BY sort_order, id').all();
   res.json({
     products,
+    banners,
+    settings: usaContent().settings,
     stats: {
       views_today: q(`SELECT COUNT(*) c FROM page_views WHERE path IN ('/usa','/amazon-finds') AND ${dhakaToday}`),
       views_total: q(`SELECT COUNT(*) c FROM page_views WHERE path IN ('/usa','/amazon-finds')`),
@@ -663,6 +675,64 @@ app.delete('/api/admin/usa/products/:id', requireOwner, (req, res) => {
   db.prepare('DELETE FROM usa_affiliate_products WHERE id = ?').run(row.id);
   audit(req.user.id, 'usa.product.delete', 'usa_product', row.id, { name: row.name });
   res.json({ ok: true });
+});
+function usaBannerValidate(b) {
+  const title = String(b.title || '').trim().slice(0, 120);
+  const subtitle = String(b.subtitle || '').trim().slice(0, 160);
+  const image_url = String(b.image_url || '').trim().slice(0, 1000);
+  const link_url = String(b.link_url || '').trim().slice(0, 1000);
+  if (!title) return { error: 'Banner title is required' };
+  if (image_url && !/^https:\/\//.test(image_url) && !image_url.startsWith('/'))
+    return { error: 'Banner picture must be an https:// URL or an uploaded picture' };
+  if (link_url && !/^https:\/\//.test(link_url) && !link_url.startsWith('/') && !link_url.startsWith('#'))
+    return { error: 'Banner link must start with https://, / or #' };
+  return { title, subtitle, image_url, link_url,
+    active: b.active === false || b.active === 0 ? 0 : 1,
+    sort_order: Math.max(0, Math.min(9999, num(b.sort_order, 0))) };
+}
+app.post('/api/admin/usa/banners', requireOwner, (req, res) => {
+  const v = usaBannerValidate(req.body || {});
+  if (v.error) return res.status(400).json({ error: v.error });
+  const info = db.prepare(`INSERT INTO usa_affiliate_banners(title,subtitle,image_url,link_url,active,sort_order)
+    VALUES(?,?,?,?,?,?)`).run(v.title, v.subtitle, v.image_url, v.link_url, v.active, v.sort_order);
+  audit(req.user.id, 'usa.banner.create', 'usa_banner', info.lastInsertRowid, { title: v.title });
+  res.json({ ok: true, id: info.lastInsertRowid });
+});
+app.put('/api/admin/usa/banners/:id', requireOwner, (req, res) => {
+  const row = db.prepare('SELECT id FROM usa_affiliate_banners WHERE id = ?').get(num(req.params.id));
+  if (!row) return res.status(404).json({ error: 'Banner not found' });
+  const v = usaBannerValidate(req.body || {});
+  if (v.error) return res.status(400).json({ error: v.error });
+  db.prepare(`UPDATE usa_affiliate_banners SET title=?,subtitle=?,image_url=?,link_url=?,active=?,sort_order=?,updated_at=datetime('now') WHERE id=?`)
+    .run(v.title, v.subtitle, v.image_url, v.link_url, v.active, v.sort_order, row.id);
+  audit(req.user.id, 'usa.banner.update', 'usa_banner', row.id, { title: v.title, active: v.active });
+  res.json({ ok: true });
+});
+app.delete('/api/admin/usa/banners/:id', requireOwner, (req, res) => {
+  const row = db.prepare('SELECT id,title FROM usa_affiliate_banners WHERE id = ?').get(num(req.params.id));
+  if (!row) return res.status(404).json({ error: 'Banner not found' });
+  db.prepare('DELETE FROM usa_affiliate_banners WHERE id = ?').run(row.id);
+  audit(req.user.id, 'usa.banner.delete', 'usa_banner', row.id, { title: row.title });
+  res.json({ ok: true });
+});
+/* Owner page settings: announcement bar text, gift section title and
+   category tile pictures. Empty value = built-in default on /usa. */
+app.put('/api/admin/usa/settings', requireOwner, (req, res) => {
+  const b = req.body || {};
+  const announcement = String(b.announcement || '').trim().slice(0, 160);
+  const gifts_title = String(b.gifts_title || '').trim().slice(0, 120);
+  const cats = {};
+  for (const k of ['Kitchen', 'Home', 'Beauty', 'Fashion']) {
+    const v = String((b.category_images || {})[k] || '').trim().slice(0, 1000);
+    if (v && !/^https:\/\//.test(v) && !v.startsWith('/'))
+      return res.status(400).json({ error: `${k} picture must be an https:// URL or an uploaded picture` });
+    if (v) cats[k] = v;
+  }
+  setSetting('usa_announcement_text', announcement);
+  setSetting('usa_gifts_title', gifts_title);
+  setSetting('usa_category_images', cats);
+  audit(req.user.id, 'usa.settings.update', 'usa_settings', 0, { announcement: !!announcement, gifts_title: !!gifts_title, categories: Object.keys(cats) });
+  res.json({ ok: true, settings: usaContent().settings });
 });
 /* Owner-only picture upload for USA products (same DB media store as
    product photos, but Rakib/support cannot use this route). */

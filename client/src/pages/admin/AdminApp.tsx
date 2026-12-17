@@ -21,6 +21,7 @@ import Content from './Content';
 import SettingsPage from './Settings';
 import Logs from './Logs';
 import SupportCenter from './Support';
+import UsaAffiliate from './UsaAffiliate';
 
 /* Never show a blank white page inside /admin again. */
 function AdminNotFound() {
@@ -58,6 +59,8 @@ export default function AdminApp() {
     { to: '/admin', end: true, icon: Home, label: t('a.dashboard') },
     { to: '/admin/support', icon: Headset, label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' },
     { to: '/admin/products', icon: Package, label: t('a.products') },
+    /* USA Affiliate is owner-only (Huzaif): other admins never see it */
+    ...(user?.is_owner ? [{ to: '/admin/usa', icon: MousePointerClick, label: 'USA Affiliate' }] : []),
     { to: '/admin/orders', icon: Store, label: t('a.orders') },
     { to: '/admin/book-requests', icon: BookOpen, label: t('a.bookRequests') },
     { to: '/admin/customers', icon: Users, label: t('a.customers') },
@@ -127,6 +130,7 @@ export default function AdminApp() {
             <Route path="customers" element={<Customers />} />
             {/* Products and Categories & Suppliers are two tabs of one screen */}
             <Route path="products" element={<Products />} />
+            <Route path="usa" element={<UsaAffiliate />} />
             <Route path="categories" element={<Categories />} />
             <Route path="content" element={<Content />} />
             {/* Deep links into the Homepage Sections / Banners / Vouchers tabs */}

@@ -542,6 +542,138 @@ app.post('/api/analytics/pageview', (req, res) => {
   res.sendStatus(204);
 });
 
+
+/* ================================================================== */
+/* USA AFFILIATE STOREFRONT (2026-12-17, Huzaif)                       */
+/* Products for /usa are managed in Admin -> USA Affiliate, OWNER      */
+/* ONLY (requireOwner — Rakib's full admin and support get 403).       */
+/* Clicks go through /go/usa/:id so they can be counted; the event     */
+/* row stores no IP/name/email. Views come from page_views (/usa +     */
+/* /amazon-finds). No price is ever stored or shown.                   */
+/* ================================================================== */
+const USA_SECTIONS = ['amazon', 'aliexpress', 'etsy'];
+/* One-time seed of the picks that were hardcoded on /usa, so the owner
+   sees and can edit them in admin from day one. Guarded by a settings
+   flag: deleting every product later does not resurrect them. */
+try {
+  if (!getSetting('usa_affiliate_seeded', false)) {
+    const seed = [
+      ['Yeokou Sherpa Hoodie', 'Fashion Finds', 'amazon', 'https://link.amazon/B06ISNFNp', '/amazon-finds-img/hoodie.webp', '', 1],
+      ['EverFoams Slippers', 'Fashion Finds', 'amazon', 'https://link.amazon/B03kcuKXj', '/amazon-finds-img/slippers.webp', '', 2],
+      ['Kitchen Gadget Find', 'Kitchen Gadgets', 'amazon', 'https://a.co/d/01hBabPV', '/amazon-finds-img/kitchen.webp', '', 3],
+      ['Home Find Pick', 'Home Finds', 'amazon', 'https://link.amazon/B06MEPZ2Z', '/amazon-finds-img/home.webp', '', 4],
+      ['Beauty Find Pick', 'Beauty Finds', 'amazon', 'https://link.amazon/B07qVffnO', '/amazon-finds-img/beauty-gift.webp', '', 5],
+      ['Gift Pick for Her', 'Gifts for Her', 'amazon', 'https://link.amazon/B06To3ph1', '/amazon-finds-img/beauty-gift.webp', '', 6],
+      ['Kitchen Organizer Cabinet Storage Box Wall Mounted Hanging Basket', 'Kitchen Organization', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4TpnDJF', '/amazon-finds-img/kitchen.webp', 'Hang it inside a cabinet door to keep small kitchen items tidy and easy to reach.', 1]
+    ];
+    const ins = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order)
+      VALUES(?,?,?,?,?,?,?)`);
+    seed.forEach(r => ins.run(...r));
+    setSetting('usa_affiliate_seeded', true);
+  }
+} catch (e) { console.error('usa seed failed:', e.message); }
+
+const usaPublic = r => ({
+  id: r.id, name: r.name, category: r.category, section: r.section,
+  image_url: r.image_url, description: r.description, sort_order: r.sort_order,
+  href: `/go/usa/${r.id}`
+});
+app.get('/api/usa/products', (_req, res) => {
+  const rows = db.prepare(`SELECT * FROM usa_affiliate_products WHERE active = 1
+    ORDER BY section, sort_order, id`).all();
+  res.json({ products: rows.map(usaPublic) });
+});
+/* Tracked affiliate redirect — counts the click, then sends the visitor
+   to the real affiliate link. Bots are not counted. */
+app.get('/go/usa/:id', (req, res) => {
+  const row = db.prepare('SELECT * FROM usa_affiliate_products WHERE id = ? AND active = 1').get(num(req.params.id));
+  if (!row) return res.redirect('/usa');
+  try {
+    if (!BOT_UA.test(String(req.headers['user-agent'] || '')))
+      db.prepare('INSERT INTO usa_affiliate_clicks(product_id) VALUES(?)').run(row.id);
+  } catch (e) { console.error('usa click failed:', e.message); }
+  res.redirect(302, row.affiliate_url);
+});
+
+function usaValidate(b) {
+  const name = String(b.name || '').trim().slice(0, 200);
+  const category = String(b.category || '').trim().slice(0, 80);
+  const section = USA_SECTIONS.includes(b.section) ? b.section : 'amazon';
+  const affiliate_url = String(b.affiliate_url || '').trim().slice(0, 1000);
+  const image_url = String(b.image_url || '').trim().slice(0, 1000);
+  const description = String(b.description || '').trim().slice(0, 500);
+  if (!name) return { error: 'Product name is required' };
+  let u; try { u = new URL(affiliate_url); } catch { return { error: 'Affiliate link must be a valid https:// URL' }; }
+  if (u.protocol !== 'https:') return { error: 'Affiliate link must start with https://' };
+  if (image_url && !/^https:\/\//.test(image_url) && !image_url.startsWith('/'))
+    return { error: 'Picture must be an https:// URL or an uploaded picture' };
+  return { name, category, section, affiliate_url, image_url, description,
+    active: b.active === false || b.active === 0 ? 0 : 1,
+    sort_order: Math.max(0, Math.min(9999, num(b.sort_order, 0))) };
+}
+app.get('/api/admin/usa', requireOwner, (_req, res) => {
+  const dhakaToday = "date(created_at, '+6 hours') = date('now', '+6 hours')";
+  const products = db.prepare(`SELECT p.*,
+      (SELECT COUNT(*) FROM usa_affiliate_clicks c WHERE c.product_id = p.id) clicks_total,
+      (SELECT COUNT(*) FROM usa_affiliate_clicks c WHERE c.product_id = p.id
+        AND date(c.created_at, '+6 hours') = date('now', '+6 hours')) clicks_today
+    FROM usa_affiliate_products p ORDER BY p.section, p.sort_order, p.id`).all();
+  const q = sql => db.prepare(sql).get().c;
+  res.json({
+    products,
+    stats: {
+      views_today: q(`SELECT COUNT(*) c FROM page_views WHERE path IN ('/usa','/amazon-finds') AND ${dhakaToday}`),
+      views_total: q(`SELECT COUNT(*) c FROM page_views WHERE path IN ('/usa','/amazon-finds')`),
+      visitors_today: q(`SELECT COUNT(DISTINCT visitor_id) c FROM page_views WHERE path IN ('/usa','/amazon-finds') AND ${dhakaToday}`),
+      visitors_total: q(`SELECT COUNT(DISTINCT visitor_id) c FROM page_views WHERE path IN ('/usa','/amazon-finds')`),
+      clicks_today: q(`SELECT COUNT(*) c FROM usa_affiliate_clicks WHERE ${dhakaToday}`),
+      clicks_total: q('SELECT COUNT(*) c FROM usa_affiliate_clicks')
+    }
+  });
+});
+app.post('/api/admin/usa/products', requireOwner, (req, res) => {
+  const v = usaValidate(req.body || {});
+  if (v.error) return res.status(400).json({ error: v.error });
+  const info = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,active,sort_order)
+    VALUES(?,?,?,?,?,?,?,?)`).run(v.name, v.category, v.section, v.affiliate_url, v.image_url, v.description, v.active, v.sort_order);
+  audit(req.user.id, 'usa.product.create', 'usa_product', info.lastInsertRowid, { name: v.name, section: v.section });
+  res.json({ ok: true, id: info.lastInsertRowid });
+});
+app.put('/api/admin/usa/products/:id', requireOwner, (req, res) => {
+  const row = db.prepare('SELECT id FROM usa_affiliate_products WHERE id = ?').get(num(req.params.id));
+  if (!row) return res.status(404).json({ error: 'Product not found' });
+  const v = usaValidate(req.body || {});
+  if (v.error) return res.status(400).json({ error: v.error });
+  db.prepare(`UPDATE usa_affiliate_products SET name=?,category=?,section=?,affiliate_url=?,image_url=?,description=?,active=?,sort_order=?,updated_at=datetime('now') WHERE id=?`)
+    .run(v.name, v.category, v.section, v.affiliate_url, v.image_url, v.description, v.active, v.sort_order, row.id);
+  audit(req.user.id, 'usa.product.update', 'usa_product', row.id, { name: v.name, section: v.section, active: v.active });
+  res.json({ ok: true });
+});
+app.delete('/api/admin/usa/products/:id', requireOwner, (req, res) => {
+  const row = db.prepare('SELECT id,name FROM usa_affiliate_products WHERE id = ?').get(num(req.params.id));
+  if (!row) return res.status(404).json({ error: 'Product not found' });
+  db.prepare('DELETE FROM usa_affiliate_clicks WHERE product_id = ?').run(row.id);
+  db.prepare('DELETE FROM usa_affiliate_products WHERE id = ?').run(row.id);
+  audit(req.user.id, 'usa.product.delete', 'usa_product', row.id, { name: row.name });
+  res.json({ ok: true });
+});
+/* Owner-only picture upload for USA products (same DB media store as
+   product photos, but Rakib/support cannot use this route). */
+app.post('/api/admin/usa/media', requireOwner, (req, res) => {
+  const { filename, data_url } = req.body || {};
+  const m = typeof data_url === 'string' && data_url.match(/^data:(image\/[a-z+]+);base64,(.+)$/);
+  if (!m || !['image/png', 'image/jpeg', 'image/webp', 'image/gif'].includes(m[1].toLowerCase()))
+    return res.status(400).json({ error: 'Upload a PNG, JPG, WebP or GIF picture' });
+  const buf = Buffer.from(m[2], 'base64');
+  if (!buf.length || buf.length > 5 * 1024 * 1024)
+    return res.status(413).json({ error: 'Picture must be under 5 MB' });
+  const clean = String(filename || 'usa-product').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
+  const info = db.prepare('INSERT INTO media_assets(filename,mime,bytes,data,uploaded_by) VALUES(?,?,?,?,?)')
+    .run(clean, m[1].toLowerCase(), buf.length, buf, req.user.id);
+  audit(req.user.id, 'usa.media.upload', 'media', info.lastInsertRowid, { filename: clean, bytes: buf.length });
+  res.json({ ok: true, id: info.lastInsertRowid, url: `/media/${info.lastInsertRowid}` });
+});
+
 app.get('/api/public/bootstrap', (_req, res) => {
   const settings = db.prepare('SELECT key, value FROM settings').all();
   const s = {};

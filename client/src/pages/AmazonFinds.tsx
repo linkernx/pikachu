@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import { ArrowRight, BadgeCheck, Check, ChefHat, ExternalLink, Gift, Heart, Home, Leaf, PackageCheck, RotateCcw, ShieldCheck, ShoppingBag, Sparkles, Truck } from 'lucide-react';
 
 /* Reference: Pinterest design-4 tall green storefront — light hero with
@@ -7,6 +7,19 @@ import { ArrowRight, BadgeCheck, Check, ChefHat, ExternalLink, Gift, Heart, Home
    No invented/copied Amazon price, rating, review or product photo. */
 
 const AFFILIATE = 'https://a.co/d/01hBabPV';
+/* Products come from Admin -> USA Affiliate (owner-managed, click-tracked
+   via /go/usa/:id). These hardcoded picks are only the fallback if the
+   API is unreachable or returns nothing, so the page never goes blank. */
+type UsaProduct = { id?: number; name: string; category: string; section: string; image_url: string; description: string; href: string };
+const FALLBACK: UsaProduct[] = [
+  { name: 'Yeokou Sherpa Hoodie', category: 'Fashion Finds', section: 'amazon', image_url: '/amazon-finds-img/hoodie.webp', description: '', href: 'https://link.amazon/B06ISNFNp' },
+  { name: 'EverFoams Slippers', category: 'Fashion Finds', section: 'amazon', image_url: '/amazon-finds-img/slippers.webp', description: '', href: 'https://link.amazon/B03kcuKXj' },
+  { name: 'Kitchen Gadget Find', category: 'Kitchen Gadgets', section: 'amazon', image_url: '/amazon-finds-img/kitchen.webp', description: '', href: AFFILIATE },
+  { name: 'Home Find Pick', category: 'Home Finds', section: 'amazon', image_url: '/amazon-finds-img/home.webp', description: '', href: 'https://link.amazon/B06MEPZ2Z' },
+  { name: 'Beauty Find Pick', category: 'Beauty Finds', section: 'amazon', image_url: '/amazon-finds-img/beauty-gift.webp', description: '', href: 'https://link.amazon/B07qVffnO' },
+  { name: 'Gift Pick for Her', category: 'Gifts for Her', section: 'amazon', image_url: '/amazon-finds-img/beauty-gift.webp', description: '', href: 'https://link.amazon/B06To3ph1' },
+  { name: 'Kitchen Organizer Cabinet Storage Box Wall Mounted Hanging Basket', category: 'Kitchen Organization', section: 'aliexpress', image_url: '/amazon-finds-img/kitchen.webp', description: 'Hang it inside a cabinet door to keep small kitchen items tidy and easy to reach.', href: 'https://s.click.aliexpress.com/e/_c4TpnDJF' },
+];
 const PICKS = [
   { rank: 2, icon: Heart, category: 'Fashion Finds', title: 'Yeokou Women Zip Up Hoodie Sherpa Lined Fleece Jacket Thermal Sweatshirt', text: 'Soft sherpa lining for warmth, a kangaroo pocket for cold hands, and a drawstring hood that fits snugly — an easy layer for fall and winter days.', href: 'https://link.amazon/B06ISNFNp', img: '/amazon-finds-img/hoodie.webp', tone: 'bg-[#f3ead9]' },
   { rank: 3, icon: Heart, category: 'Fashion Finds', title: "EverFoams Women's Soft Curly Slippers Memory Foam Lightweight House Shoes", text: 'Memory foam insole for all-day comfort, a durable non-slip sole, and warm polar fleece lining — cozy house slippers for relaxing at home.', href: 'https://link.amazon/B03kcuKXj', img: '/amazon-finds-img/slippers.webp', tone: 'bg-[#f3ead9]' },
@@ -30,6 +43,16 @@ const PROMOS = [
 
 export default function AmazonFinds() {
   const goBd = () => { try { localStorage.setItem('ribhlife_region', 'bd'); } catch {} };
+  const [dbProducts, setDbProducts] = useState<UsaProduct[] | null>(null);
+  useEffect(() => {
+    fetch('/api/usa/products').then(r => r.ok ? r.json() : null)
+      .then(d => { if (d && Array.isArray(d.products) && d.products.length) setDbProducts(d.products); })
+      .catch(() => { /* keep hardcoded fallback */ });
+  }, []);
+  const all = dbProducts || FALLBACK;
+  const amazon = all.filter(x => x.section === 'amazon');
+  const aliexpress = all.filter(x => x.section === 'aliexpress');
+  const etsy = all.filter(x => x.section === 'etsy');
   return (
     <div className="bg-white text-forest-950">
       {/* USA storefront chrome — standalone, no BD shop nav/products.
@@ -68,8 +91,8 @@ export default function AmazonFinds() {
             </div>
             <div className="w-[38%] shrink-0">
               <div className="grid grid-cols-2 gap-1.5">
-                <img src="/amazon-finds-img/hoodie.webp" alt="Yeokou sherpa hoodie" className="aspect-[3/4] w-full bg-white object-contain" loading="eager" />
-                <img src="/amazon-finds-img/slippers.webp" alt="EverFoams slippers" className="aspect-[3/4] w-full bg-white object-contain" loading="eager" />
+                <img src={amazon[0]?.image_url || '/amazon-finds-img/hoodie.webp'} alt={amazon[0]?.name || 'Yeokou sherpa hoodie'} className="aspect-[3/4] w-full bg-white object-contain" loading="eager" />
+                <img src={amazon[1]?.image_url || '/amazon-finds-img/slippers.webp'} alt={amazon[1]?.name || 'EverFoams slippers'} className="aspect-[3/4] w-full bg-white object-contain" loading="eager" />
               </div>
               <div className="mt-4 flex"><span className="h-5 flex-1 rounded-[50%] bg-[#cfe2d3]"/><span className="h-5 flex-1 rounded-[50%] bg-[#cfe2d3]"/></div>
             </div>
@@ -97,18 +120,11 @@ export default function AmazonFinds() {
         </p>
 
         {/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
-        <div className="mt-4 grid grid-cols-3 gap-2.5 sm:gap-4">
-          {[
-            {title:'Yeokou Sherpa Hoodie',href:'https://link.amazon/B06ISNFNp',img:'/amazon-finds-img/hoodie.webp'},
-            {title:'EverFoams Slippers',href:'https://link.amazon/B03kcuKXj',img:'/amazon-finds-img/slippers.webp'},
-            {title:'Kitchen Gadget Find',href:AFFILIATE,img:'/amazon-finds-img/kitchen.webp'},
-            {title:'Home Find Pick',href:'https://link.amazon/B06MEPZ2Z',img:'/amazon-finds-img/home.webp'},
-            {title:'Beauty Find Pick',href:'https://link.amazon/B07qVffnO',img:'/amazon-finds-img/beauty-gift.webp'},
-            {title:'Gift Pick for Her',href:'https://link.amazon/B06To3ph1',img:'/amazon-finds-img/beauty-gift.webp'},
-          ].map(x=>(
-            <article key={x.href+x.title} className="rounded-[24px] border border-[#dce8de] bg-white p-2.5 sm:p-4">
-              <img src={x.img} alt={x.title} className="aspect-[4/5] w-full object-contain" loading="lazy" />
-              <h3 className="mt-3 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.title}</h3>
+        <div id="top-picks" className="mt-4 grid grid-cols-3 gap-2.5 scroll-mt-24 sm:gap-4">
+          {amazon.map(x=>(
+            <article key={x.href+x.name} className="rounded-[24px] border border-[#dce8de] bg-white p-2.5 sm:p-4">
+              <img src={x.image_url} alt={x.name} className="aspect-[4/5] w-full object-contain" loading="lazy" />
+              <h3 className="mt-3 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
               <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-2 inline-flex rounded-full bg-forest-950 px-5 py-2 text-[12.5px] font-extrabold text-white">View →</a>
             </article>
           ))}
@@ -128,29 +144,58 @@ export default function AmazonFinds() {
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">AliExpress Finds</h2>
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            <article className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
+            {aliexpress.map(x=>(
+            <article key={x.href+x.name} className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
               <div className="relative min-h-[215px] overflow-hidden bg-[#f3ead9]">
-                <img src="/amazon-finds-img/kitchen.webp" alt="Kitchen organizer cabinet storage box" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                <img src={x.image_url} alt={x.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
                 <span className="absolute left-3 top-3 rounded-full bg-forest-950 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-accent-200">AliExpress</span>
               </div>
               <div className="p-4">
-                <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-brand-600">Kitchen Organization</p>
-                <h3 className="mt-1 text-[15px] font-extrabold">Kitchen Organizer Cabinet Storage Box Wall Mounted Hanging Basket</h3>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">Hang it inside a cabinet door to keep small kitchen items tidy and easy to reach.</p>
-                <a href="https://s.click.aliexpress.com/e/_c4TpnDJF" target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-forest-950 px-4 py-2.5 text-[13px] font-extrabold text-white hover:bg-forest-800">
+                <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-brand-600">{x.category}</p>
+                <h3 className="mt-1 text-[15px] font-extrabold">{x.name}</h3>
+                {x.description && <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">{x.description}</p>}
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-forest-950 px-4 py-2.5 text-[13px] font-extrabold text-white hover:bg-forest-800">
                   View on AliExpress <ExternalLink size={13} />
                 </a>
                 <p className="mt-1.5 text-center text-[10.5px] font-semibold text-slate-400">Paid link · price checked on AliExpress</p>
               </div>
             </article>
+            ))}
           </div>
         </section>
 
+        {etsy.length ? (
+        <section id="etsy" className="mt-7 scroll-mt-24">
+          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Handmade &amp; gifts</p>
+          <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Etsy Finds</h2>
+          <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {etsy.map(x=>(
+            <article key={x.href+x.name} className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
+              <div className="relative min-h-[215px] overflow-hidden bg-[#f3ead9]">
+                <img src={x.image_url} alt={x.name} className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
+                <span className="absolute left-3 top-3 rounded-full bg-forest-950 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-accent-200">Etsy</span>
+              </div>
+              <div className="p-4">
+                <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-brand-600">{x.category}</p>
+                <h3 className="mt-1 text-[15px] font-extrabold">{x.name}</h3>
+                {x.description && <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">{x.description}</p>}
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-3 inline-flex w-full items-center justify-center gap-1.5 rounded-full bg-forest-950 px-4 py-2.5 text-[13px] font-extrabold text-white hover:bg-forest-800">
+                  View on Etsy <ExternalLink size={13} />
+                </a>
+                <p className="mt-1.5 text-center text-[10.5px] font-semibold text-slate-400">Paid link · price checked on Etsy</p>
+              </div>
+            </article>
+            ))}
+          </div>
+        </section>
+        ) : (
         <section id="etsy" className="mt-7 scroll-mt-24 rounded-3xl border border-dashed border-slate-300 bg-white p-6 text-center">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Coming soon</p>
           <h2 className="mt-1 text-xl font-extrabold">Etsy Finds</h2>
           <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-slate-500">Handmade and gift picks from Etsy are on the way — our affiliate application is pending approval. No links until it is approved.</p>
         </section>
+        )}
 
         <p className="mt-5 text-[11.5px] leading-relaxed text-slate-500">
           Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. RibhLife may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned

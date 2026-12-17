@@ -546,6 +546,29 @@ CREATE TABLE IF NOT EXISTS page_views (
   created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
 CREATE INDEX IF NOT EXISTS ix_page_views_created ON page_views(created_at);
+
+/* USA affiliate storefront (2026-12-17, Huzaif): products managed from the
+   admin panel by the OWNER only (requireOwner). Clicks are anonymous
+   events — no IP/name/email stored. */
+CREATE TABLE IF NOT EXISTS usa_affiliate_products (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  name TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT '',
+  section TEXT NOT NULL DEFAULT 'amazon',
+  affiliate_url TEXT NOT NULL,
+  image_url TEXT NOT NULL DEFAULT '',
+  description TEXT NOT NULL DEFAULT '',
+  active INTEGER NOT NULL DEFAULT 1,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE TABLE IF NOT EXISTS usa_affiliate_clicks (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  product_id INTEGER NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS ix_usa_clicks_product ON usa_affiliate_clicks(product_id, created_at);
 CREATE INDEX IF NOT EXISTS ix_page_views_visitor ON page_views(visitor_id);
 CREATE INDEX IF NOT EXISTS ix_subs_status ON daraz_order_submissions(status);
 CREATE INDEX IF NOT EXISTS ix_subs_user ON daraz_order_submissions(user_id);

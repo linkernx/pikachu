@@ -162,6 +162,12 @@ export default function AmazonFinds() {
             </article>
             ))}
           </div>
+          {/* AliExpress banner — same dark band as Amazon banner */}
+          <section className="mt-6 flex items-center gap-4 overflow-hidden rounded-[28px] bg-forest-950 p-6 text-white sm:p-8">
+            <h2 className="flex-1 font-serif text-[26px] font-bold leading-tight sm:text-4xl">Find it here.<br/><span className="text-accent-400">Buy it on AliExpress.</span></h2>
+            <img src="/amazon-finds-img/kitchen.webp" alt="Kitchen finds" className="w-[38%] shrink-0 object-cover" loading="lazy" />
+          </section>
+          <p className="mt-4 text-center text-[12px] font-semibold text-slate-500">RibhLife may earn a commission from AliExpress links on this page, at no extra cost to you. #ad</p>
         </section>
 
         {etsy.length ? (

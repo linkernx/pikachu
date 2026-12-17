@@ -16,16 +16,16 @@ const FALLBACK: UsaProduct[] = [
   { name: 'EverFoams Slippers', category: 'Fashion Finds', section: 'amazon', image_url: '/amazon-finds-img/slippers.webp', description: '', href: 'https://link.amazon/B03kcuKXj' },
   { name: 'Kitchen Gadget Find', category: 'Kitchen Gadgets', section: 'amazon', image_url: '/amazon-finds-img/kitchen.webp', description: '', href: AFFILIATE },
   { name: 'Home Find Pick', category: 'Home Finds', section: 'amazon', image_url: '/amazon-finds-img/home.webp', description: '', href: 'https://link.amazon/B06MEPZ2Z' },
-  { name: 'Beauty Find Pick', category: 'Beauty Finds', section: 'amazon', image_url: '/amazon-finds-img/beauty-gift.webp', description: '', href: 'https://link.amazon/B07qVffnO' },
-  { name: 'Gift Pick for Her', category: 'Gifts for Her', section: 'amazon', image_url: '/amazon-finds-img/beauty-gift.webp', description: '', href: 'https://link.amazon/B06To3ph1' },
+  { name: 'Beauty Find Pick', category: 'Beauty Finds', section: 'amazon', image_url: '/amazon-finds-img/beauty.webp', description: '', href: 'https://link.amazon/B07qVffnO' },
+  { name: 'Gift Pick for Her', category: 'Gifts for Her', section: 'amazon', image_url: '/amazon-finds-img/gift.webp', description: '', href: 'https://link.amazon/B06To3ph1' },
   { name: 'Kitchen Organizer Cabinet Storage Box Wall Mounted Hanging Basket', category: 'Kitchen Organization', section: 'aliexpress', image_url: '/amazon-finds-img/kitchen.webp', description: 'Hang it inside a cabinet door to keep small kitchen items tidy and easy to reach.', href: 'https://s.click.aliexpress.com/e/_c4TpnDJF' },
 ];
 const PICKS = [
   { rank: 2, icon: Heart, category: 'Fashion Finds', title: 'Yeokou Women Zip Up Hoodie Sherpa Lined Fleece Jacket Thermal Sweatshirt', text: 'Soft sherpa lining for warmth, a kangaroo pocket for cold hands, and a drawstring hood that fits snugly — an easy layer for fall and winter days.', href: 'https://link.amazon/B06ISNFNp', img: '/amazon-finds-img/hoodie.webp', tone: 'bg-[#f3ead9]' },
   { rank: 3, icon: Heart, category: 'Fashion Finds', title: "EverFoams Women's Soft Curly Slippers Memory Foam Lightweight House Shoes", text: 'Memory foam insole for all-day comfort, a durable non-slip sole, and warm polar fleece lining — cozy house slippers for relaxing at home.', href: 'https://link.amazon/B03kcuKXj', img: '/amazon-finds-img/slippers.webp', tone: 'bg-[#f3ead9]' },
   { rank: 4, icon: Home, category: 'Home Finds', title: 'Home Find Pick', text: 'A useful home find for calmer, tidier everyday routines.', href: 'https://link.amazon/B06MEPZ2Z', img: '/amazon-finds-img/home.webp', tone: 'bg-[#f3ead9]' },
-  { rank: 5, icon: Sparkles, category: 'Beauty Finds', title: 'Beauty Find Pick', text: 'A simple beauty essential to keep your routine easy.', href: 'https://link.amazon/B07qVffnO', img: '/amazon-finds-img/beauty-gift.webp', tone: 'bg-[#f7e8ee]' },
-  { rank: 6, icon: Gift, category: 'Gifts for Her', title: 'Gift Pick for Her', text: 'A thoughtful gift idea she can actually use every day.', href: 'https://link.amazon/B06To3ph1', img: '/amazon-finds-img/beauty-gift.webp', tone: 'bg-[#e3edf5]' },
+  { rank: 5, icon: Sparkles, category: 'Beauty Finds', title: 'Beauty Find Pick', text: 'A simple beauty essential to keep your routine easy.', href: 'https://link.amazon/B07qVffnO', img: '/amazon-finds-img/beauty.webp', tone: 'bg-[#f7e8ee]' },
+  { rank: 6, icon: Gift, category: 'Gifts for Her', title: 'Gift Pick for Her', text: 'A thoughtful gift idea she can actually use every day.', href: 'https://link.amazon/B06To3ph1', img: '/amazon-finds-img/gift.webp', tone: 'bg-[#e3edf5]' },
 ];
 const CATS = [
   { icon: ChefHat, label: 'Kitchen', note: 'Daily helpers' },
@@ -160,7 +160,7 @@ export default function AmazonFinds() {
 
         <div className="mt-7 flex items-end justify-between"><h2 className="font-serif text-3xl font-bold tracking-tight">Shop by Category</h2><a href="#top-picks" className="text-[13px] font-extrabold">See all →</a></div>
         <div className="mt-3 grid grid-cols-4 gap-2.5">
-          {[['Kitchen','/amazon-finds-img/kitchen.webp'],['Home','/amazon-finds-img/home.webp'],['Beauty','/amazon-finds-img/beauty-gift.webp'],['Fashion','/amazon-finds-img/hoodie.webp']].map(([label,img])=>(
+          {[['Kitchen','/amazon-finds-img/kitchen.webp'],['Home','/amazon-finds-img/home.webp'],['Beauty','/amazon-finds-img/beauty.webp'],['Fashion','/amazon-finds-img/hoodie.webp']].map(([label,img])=>(
             <a key={label} href="#top-picks" className="overflow-hidden rounded-3xl border border-slate-100 bg-white p-2 text-center shadow-card">
               <img src={img} alt={label} className="aspect-[4/3] w-full rounded-2xl object-cover" loading="lazy" />
               <p className="py-2 text-[13px] font-extrabold">{label}</p>
@@ -168,17 +168,13 @@ export default function AmazonFinds() {
           ))}
         </div>
 
-<p className="mt-3 text-center text-[11.5px] font-semibold leading-relaxed text-slate-500">
-          As an Amazon Associate I earn from qualifying purchases. #ad
-        </p>
-
         {show('amazon') && (<>{/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
         <div id="top-picks" className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 scroll-mt-24 sm:gap-4">
           {amazon.map(x=>(
             <article key={x.href+x.name} className="flex h-full flex-col rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
-              <img src={x.image_url} alt={x.name} className="aspect-[3/4] w-full scale-[1.12] object-contain" loading="lazy" />
-              <h3 className="mt-3 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
-              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_4px_12px_rgba(6,60,40,.25)] ring-1 ring-accent-300/40 sm:px-7 sm:py-2 sm:text-[12.5px]">View <span aria-hidden="true">→</span></a>
+              <img src={x.image_url} alt={x.name} className="aspect-square w-full rounded-[18px] bg-[#f7faf7] object-contain" loading="lazy" />
+              <h3 className="mt-2 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
+              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">View <span aria-hidden="true">→</span></a>
             </article>
           ))}
         </div></>)}
@@ -189,18 +185,18 @@ export default function AmazonFinds() {
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Budget finds</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">AliExpress Finds</h2>
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
+          <div className={aliexpress.length===1 ? "mx-auto mt-4 grid max-w-[240px] grid-cols-1 sm:max-w-[280px]" : "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"}>
             {aliexpress.map(x=>(
-            <article key={x.href+x.name} className="overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
+            <article key={x.href+x.name} className="flex h-full flex-col overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
               <div className="relative overflow-hidden">
-                <img src={x.image_url} alt={x.name} className="aspect-[3/4] w-full scale-[1.12] object-contain" loading="lazy" />
+                <img src={x.image_url} alt={x.name} className="aspect-square w-full rounded-[18px] bg-[#f7faf7] object-contain" loading="lazy" />
                 <span className="absolute left-1 top-1 rounded-full bg-forest-950 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-accent-200 sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">AliExpress</span>
               </div>
               <div>
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                 <h3 className="mt-1 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_4px_12px_rgba(6,60,40,.25)] ring-1 ring-accent-300/40 sm:px-7 sm:py-2 sm:text-[12.5px]">
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">
                   View <span aria-hidden="true">→</span>
                 </a>
                 <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on AliExpress</p>
@@ -215,18 +211,18 @@ export default function AmazonFinds() {
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Handmade &amp; gifts</p>
           <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Etsy Finds</h2>
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
-          <div className="mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
+          <div className={etsy.length===1 ? "mx-auto mt-4 grid max-w-[240px] grid-cols-1 sm:max-w-[280px]" : "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"}>
             {etsy.map(x=>(
-            <article key={x.href+x.name} className="overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
+            <article key={x.href+x.name} className="flex h-full flex-col overflow-hidden rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
               <div className="relative overflow-hidden">
-                <img src={x.image_url} alt={x.name} className="aspect-[3/4] w-full scale-[1.12] object-contain" loading="lazy" />
+                <img src={x.image_url} alt={x.name} className="aspect-square w-full rounded-[18px] bg-[#f7faf7] object-contain" loading="lazy" />
                 <span className="absolute left-1 top-1 rounded-full bg-forest-950 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-accent-200 sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">Etsy</span>
               </div>
               <div>
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                 <h3 className="mt-1 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_4px_12px_rgba(6,60,40,.25)] ring-1 ring-accent-300/40 sm:px-7 sm:py-2 sm:text-[12.5px]">
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">
                   View <span aria-hidden="true">→</span>
                 </a>
                 <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on Etsy</p>

@@ -562,8 +562,8 @@ try {
       ['EverFoams Slippers', 'Fashion Finds', 'amazon', 'https://link.amazon/B03kcuKXj', '/amazon-finds-img/slippers.webp', '', 2],
       ['Kitchen Gadget Find', 'Kitchen Gadgets', 'amazon', 'https://a.co/d/01hBabPV', '/amazon-finds-img/kitchen.webp', '', 3],
       ['Home Find Pick', 'Home Finds', 'amazon', 'https://link.amazon/B06MEPZ2Z', '/amazon-finds-img/home.webp', '', 4],
-      ['Beauty Find Pick', 'Beauty Finds', 'amazon', 'https://link.amazon/B07qVffnO', '/amazon-finds-img/beauty-gift.webp', '', 5],
-      ['Gift Pick for Her', 'Gifts for Her', 'amazon', 'https://link.amazon/B06To3ph1', '/amazon-finds-img/beauty-gift.webp', '', 6],
+      ['Beauty Find Pick', 'Beauty Finds', 'amazon', 'https://link.amazon/B07qVffnO', '/amazon-finds-img/beauty.webp', '', 5],
+      ['Gift Pick for Her', 'Gifts for Her', 'amazon', 'https://link.amazon/B06To3ph1', '/amazon-finds-img/gift.webp', '', 6],
       ['Kitchen Organizer Cabinet Storage Box Wall Mounted Hanging Basket', 'Kitchen Organization', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4TpnDJF', '/amazon-finds-img/kitchen.webp', 'Hang it inside a cabinet door to keep small kitchen items tidy and easy to reach.', 1]
     ];
     const ins = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order)
@@ -572,6 +572,13 @@ try {
     setSetting('usa_affiliate_seeded', true);
   }
 } catch (e) { console.error('usa seed failed:', e.message); }
+try {
+  if (!getSetting('usa_beauty_gift_images_v1', false)) {
+    db.prepare(`UPDATE usa_affiliate_products SET image_url='/amazon-finds-img/beauty.webp' WHERE name='Beauty Find Pick' AND image_url='/amazon-finds-img/beauty-gift.webp'`).run();
+    db.prepare(`UPDATE usa_affiliate_products SET image_url='/amazon-finds-img/gift.webp' WHERE name='Gift Pick for Her' AND image_url='/amazon-finds-img/beauty-gift.webp'`).run();
+    setSetting('usa_beauty_gift_images_v1', true);
+  }
+} catch (e) { console.error('usa image fix failed:', e.message); }
 
 const usaPublic = r => ({
   id: r.id, name: r.name, category: r.category, section: r.section,

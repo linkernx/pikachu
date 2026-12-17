@@ -66,6 +66,26 @@ const USA_STYLE = `
 @media(prefers-reduced-motion:reduce){.usa-in,.usa-float,.usa-topbar{animation:none}.usa-card,.usa-cat,.usa-card img,.usa-cat img,.usa-view,.usa-view .usa-arrow{transition:none}.usa-card:hover,.usa-cat:hover,.usa-card:active,.usa-cat:active{transform:none}.usa-card:hover img,.usa-cat:hover img{transform:none}}
 `;
 const CARD_TINTS = ['bg-[#e9f4ec]','bg-[#fbf3df]','bg-[#fdeee6]','bg-[#f9e9ef]','bg-[#e8f0f7]','bg-[#f1ecfb]'];
+/* Gemini advice (Huzaif 2026-12-17): gift/offer grouping, badges,
+   clear CTA, disclosure at top, jump links. Existing products only —
+   no invented price, discount or budget amount. */
+const badgeFor=(x:UsaProduct,i:number)=>{
+  const c=(x.category+' '+x.name).toLowerCase();
+  if(x.section==='aliexpress') return 'Budget Gem';
+  if(c.includes('gift')) return 'Gift Idea';
+  if(c.includes('beauty')) return 'Self-Care Pick';
+  if(c.includes('kitchen')) return 'Practical Pick';
+  if(c.includes('home')) return 'Home Upgrade';
+  if(i===0) return 'Top Pick';
+  return 'Cozy Pick';
+};
+const ctaFor=(x:UsaProduct)=> x.section==='aliexpress' ? 'Check Current Price on AliExpress' : x.section==='etsy' ? 'Check Current Price on Etsy' : 'Check Current Price on Amazon';
+const giftGroup=(x:UsaProduct)=>{
+  const c=(x.category+' '+x.name).toLowerCase();
+  if(x.section==='aliexpress') return 'Budget Finds';
+  if(/gift|beauty|hoodie|slipper|fashion|women/.test(c)) return 'For Her';
+  return 'Cozy & Home';
+};
 
 /* Banner carousel right under the search bar — same pattern as the BD
    RibhLife homepage banner carousel: auto-slide, dots, arrows. The
@@ -171,6 +191,12 @@ export default function AmazonFinds() {
       </header>
 
       <div className="container-app">
+        <p className="usa-in mt-3 rounded-2xl border border-accent-200 bg-[#fffaf0] px-4 py-2.5 text-center text-[11.5px] font-semibold leading-relaxed text-slate-600">Reader-supported: As an Amazon Associate I earn from qualifying purchases. RibhLife may also earn commissions from AliExpress links, at no extra cost to you. #ad</p>
+        <nav aria-label="Jump to sections" className="usa-in mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {[['#gifts','Gift Ideas'],['#top-picks','Top Picks'],['#aliexpress','Budget Finds'],['#etsy','Handmade']].map(([href,label])=>(
+            <a key={href} href={href} className="shrink-0 rounded-full border border-[#cfe0d2] bg-white px-4 py-2 text-[12px] font-extrabold text-forest-900 shadow-card transition hover:border-accent-500 hover:text-accent-600">{label}</a>
+          ))}
+        </nav>
         <label className="usa-in mt-1 flex items-center gap-3 rounded-full border border-[#cfe0d2] bg-white/90 px-5 py-3.5 shadow-[0_12px_28px_-20px_rgba(7,64,44,.55)] transition focus-within:border-accent-500 focus-within:ring-4 focus-within:ring-accent-200/60">
           <input aria-label="Search finds" placeholder="Search home, kitchen, fashion finds" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-slate-500" />
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-gradient-to-br from-forest-800 to-accent-600 font-serif text-[16px] font-bold leading-none text-white">Q</span>
@@ -180,7 +206,6 @@ export default function AmazonFinds() {
         <BannerCarousel etsyLive={etsy.length > 0}
           heroImg1={amazon[0]?.image_url || '/amazon-finds-img/hoodie.webp'} heroAlt1={amazon[0]?.name || 'Yeokou sherpa hoodie'}
           heroImg2={amazon[1]?.image_url || '/amazon-finds-img/slippers.webp'} heroAlt2={amazon[1]?.name || 'EverFoams slippers'} />
-        <p className="mt-3 text-center text-[11.5px] font-semibold text-slate-500">As an Amazon Associate I earn from qualifying purchases. RibhLife may also earn commissions from AliExpress links, at no extra cost to you. #ad</p>
 
         <div className="mt-5 grid grid-cols-4 gap-2 text-center text-[11px] font-bold text-slate-600">
           {[[Check,'Curated picks','bg-[#e4f0e6] text-forest-800'],[ExternalLink,'Amazon links','bg-[#fbf3df] text-accent-600'],[Heart,'Loved finds','bg-[#fde8ef] text-rose-600'],[Sparkles,'New weekly','bg-[#e8f0f7] text-sky-700']].map(([Icon,label,tone]:any,i:number)=>(
@@ -198,13 +223,44 @@ export default function AmazonFinds() {
           ))}
         </div>
 
+
+        {/* Gift / Offer section — grouped by recipient & budget style,
+            existing products only, no fake price/discount */}
+        <section id="gifts" className="mt-8 scroll-mt-24">
+          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-accent-600">Offers &amp; Gifts</p>
+          <h2 className="mt-1 font-serif text-3xl font-bold tracking-tight">Curated Gifts <span className="bg-gradient-to-r from-forest-800 to-accent-600 bg-clip-text text-transparent">People Actually Use</span></h2>
+          <p className="mt-1 text-[12.5px] font-semibold text-slate-500">Grouped for easy choosing — check the current price on the store page before you buy.</p>
+          {['For Her','Cozy & Home','Budget Finds'].map(group=>{
+            const items=all.filter(x=>giftGroup(x)===group && (platform==='all'||platform===x.section));
+            if(!items.length) return null;
+            return (
+            <div key={group} className="mt-5">
+              <h3 className="flex items-center gap-2 text-[15px] font-extrabold"><Gift size={16} className="text-accent-600" />{group}</h3>
+              <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
+                {items.map((x,i)=>(
+                <article key={'gift-'+x.href+x.name} className="usa-card usa-in flex h-full flex-col rounded-[24px] border border-accent-200/70 bg-white p-1.5 shadow-[0_14px_30px_-24px_rgba(7,64,44,.5)] sm:p-4" style={{animationDelay:`${(i%6)*80}ms`}}>
+                  <span className="relative block overflow-hidden rounded-[18px] bg-[#fbf3df]">
+                    <img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" />
+                    <span className="absolute left-1.5 top-1.5 rounded-full bg-gradient-to-r from-forest-950 to-accent-600 px-2 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-white shadow sm:text-[10px]">{badgeFor(x,i)}</span>
+                  </span>
+                  <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
+                  <h4 className="mt-0.5 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h4>
+                  <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" aria-label={`${ctaFor(x)}: ${x.name}`} className="usa-view mx-auto mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-3 py-2 text-center text-[11px] font-extrabold leading-tight tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 sm:text-[12.5px]">{ctaFor(x)} <span aria-hidden="true" className="usa-arrow shrink-0">→</span></a>
+                  <p className="mt-1.5 text-center text-[9px] font-semibold text-slate-400 sm:text-[10.5px]">Paid link · price checked on {x.section==='aliexpress'?'AliExpress':x.section==='etsy'?'Etsy':'Amazon'}</p>
+                </article>
+                ))}
+              </div>
+            </div>);
+          })}
+        </section>
+
         {show('amazon') && (<>{/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
         <div id="top-picks" className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 scroll-mt-24 sm:gap-4">
           {amazon.map((x,i)=>(
             <article key={x.href+x.name} className="usa-card usa-in flex h-full flex-col rounded-[24px] border border-[#dce8de] bg-white p-1.5 shadow-[0_14px_30px_-24px_rgba(7,64,44,.5)] sm:p-4" style={{animationDelay:`${(i%6)*80}ms`}}>
               <span className={`block overflow-hidden rounded-[18px] ${CARD_TINTS[i%CARD_TINTS.length]}`}><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" /></span>
               <h3 className="mt-2 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
-              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">View <span aria-hidden="true" className="usa-arrow">→</span></a>
+              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mx-auto mt-2.5 flex w-[94%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-2 py-[7px] text-[11px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">Check Current Price <span aria-hidden="true" className="usa-arrow">→</span></a>
             </article>
           ))}
         </div></>)}
@@ -226,8 +282,8 @@ export default function AmazonFinds() {
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                 <h3 className="mt-1 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">
-                  View <span aria-hidden="true" className="usa-arrow">→</span>
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mx-auto mt-2.5 flex w-[94%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-2 py-[7px] text-[11px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">
+                  Check Current Price <span aria-hidden="true" className="usa-arrow">→</span>
                 </a>
                 <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on AliExpress</p>
               </div>
@@ -252,8 +308,8 @@ export default function AmazonFinds() {
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                 <h3 className="mt-1 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">
-                  View <span aria-hidden="true" className="usa-arrow">→</span>
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mx-auto mt-2.5 flex w-[94%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-2 py-[7px] text-[11px] font-extrabold leading-none tracking-wide text-white shadow-[0_3px_10px_rgba(6,60,40,.22)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-700/50 active:shadow-[0_2px_6px_rgba(6,60,40,.2)] sm:px-7 sm:py-2 sm:text-[12.5px]">
+                  Check Current Price <span aria-hidden="true" className="usa-arrow">→</span>
                 </a>
                 <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on Etsy</p>
               </div>

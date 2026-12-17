@@ -123,17 +123,21 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBa
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onTouchStart={e => { touchX = e.touches[0].clientX; setPaused(true); }}
       onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) setIdx(i => (i + (dx < 0 ? 1 : slides.length)) % (slides.length + 1)); setPaused(false); }}>
-      {/* Exact BD homepage banner size: wide 2.5:1 ratio on every screen
-          (Huzaif 2026-12-17) — compact, not a tall hero. */}
-      <div className="flex aspect-[2/1] sm:aspect-[5/2] transition-transform duration-700 ease-out" style={{ transform: `translateX(-${idx * 100}%)` }}>
+      {/* Banner images are 1600x640 = 2.5:1, so the carousel keeps the
+          exact 5/2 ratio on every screen too — a taller mobile ratio
+          (2/1) made object-cover crop the left/right text off
+          (Huzaif 2026-12-18: "Purota ase nai"). object-contain below
+          is the safety net for owner banners of any other ratio:
+          whole banner always visible, text never cut. */}
+      <div className="flex aspect-[5/2] transition-transform duration-700 ease-out" style={{ transform: `translateX(-${idx * 100}%)` }}>
         {/* First banner: designed professional brand banner (Huzaif) */}
         <a href="#top-picks" className="relative block h-full w-full shrink-0 overflow-hidden" aria-label="Discover Better Finds. Shop Smarter, Every Day.">
           <h1 className="sr-only">Discover Better Finds. Shop Smarter, Every Day.</h1>
-          <img src="/amazon-finds-img/banner-hero.webp" alt="RibhLife USA — Discover Better Finds" className="h-full w-full object-cover" loading="eager" />
+          <img src="/amazon-finds-img/banner-hero.webp" alt="RibhLife USA — Discover Better Finds" className="h-full w-full object-contain" loading="eager" />
         </a>
         {slides.map((sl, i) => (
           <a key={i + sl.line1 + sl.line2} href={sl.href} {...(/^https:\/\//.test(sl.href) ? { target: '_blank', rel: 'nofollow sponsored noopener noreferrer' } : {})} className={`relative flex h-full w-full shrink-0 items-center gap-3 overflow-hidden p-4 pb-6 sm:gap-4 sm:p-8 sm:pb-12 ${sl.bg}`} aria-label={`${sl.line1} ${sl.line2}`}>
-            {sl.banner ? <img src={sl.banner} alt={sl.alt} className="absolute inset-0 h-full w-full object-cover" loading="lazy" /> : null}
+            {sl.banner ? <img src={sl.banner} alt={sl.alt} className="absolute inset-0 h-full w-full object-contain" loading="lazy" /> : null}
             <span aria-hidden="true" className="usa-float pointer-events-none absolute -left-8 -top-10 h-28 w-28 rounded-full bg-white/15 blur-2xl" />
             {!sl.banner && <h2 className="relative flex-1 text-[19px] font-semibold leading-tight tracking-[-0.02em] drop-shadow sm:text-4xl">{sl.line1}<br/><span className={sl.accent}>{sl.line2}</span></h2>}
             {!sl.banner && <img src={sl.img} alt={sl.alt} className="relative h-full w-[38%] shrink-0 rounded-2xl object-cover shadow-[0_16px_32px_-16px_rgba(0,0,0,.55)] ring-1 ring-white/30" loading="lazy" />}

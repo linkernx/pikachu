@@ -176,7 +176,7 @@ export default function AmazonFinds() {
             <article key={x.href+x.name} className="rounded-[24px] border border-[#dce8de] bg-white p-1.5 sm:p-4">
               <img src={x.image_url} alt={x.name} className="aspect-[3/4] w-full scale-[1.12] object-contain" loading="lazy" />
               <h3 className="mt-3 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
-              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2 flex w-fit items-center justify-center gap-1 whitespace-nowrap rounded-full bg-forest-950 px-4 py-1 text-[11.5px] font-extrabold leading-none text-white sm:px-5 sm:py-1.5 sm:text-[12.5px]">View <span aria-hidden="true">→</span></a>
+              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_4px_12px_rgba(6,60,40,.25)] ring-1 ring-accent-300/40 sm:px-7 sm:py-2 sm:text-[12.5px]">View <span aria-hidden="true">→</span></a>
             </article>
           ))}
         </div>
@@ -199,7 +199,7 @@ export default function AmazonFinds() {
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                 <h3 className="mt-1 line-clamp-2 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2 flex w-fit items-center justify-center gap-1 whitespace-nowrap rounded-full bg-forest-950 px-4 py-1 text-[11.5px] font-extrabold leading-none text-white hover:bg-forest-800 sm:px-5 sm:py-1.5 sm:text-[12.5px]">
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_4px_12px_rgba(6,60,40,.25)] ring-1 ring-accent-300/40 sm:px-7 sm:py-2 sm:text-[12.5px]">
                   View <span aria-hidden="true">→</span>
                 </a>
                 <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on AliExpress</p>
@@ -225,7 +225,7 @@ export default function AmazonFinds() {
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                 <h3 className="mt-1 min-h-[38px] text-[13px] font-extrabold leading-snug sm:text-[16px]">{x.name}</h3>
                 {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-slate-500 sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2 flex w-fit items-center justify-center gap-1 whitespace-nowrap rounded-full bg-forest-950 px-4 py-1 text-[11.5px] font-extrabold leading-none text-white hover:bg-forest-800 sm:px-5 sm:py-1.5 sm:text-[12.5px]">
+                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mx-auto mt-2.5 flex w-[82%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-gradient-to-r from-forest-950 to-forest-800 px-6 py-[7px] text-[12px] font-extrabold leading-none tracking-wide text-white shadow-[0_4px_12px_rgba(6,60,40,.25)] ring-1 ring-accent-300/40 sm:px-7 sm:py-2 sm:text-[12.5px]">
                   View <span aria-hidden="true">→</span>
                 </a>
                 <p className="mt-1.5 text-[9px] font-semibold leading-tight text-slate-400 sm:text-[10.5px]">Paid link · price checked on Etsy</p>

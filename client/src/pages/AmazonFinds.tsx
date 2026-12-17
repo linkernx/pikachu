@@ -1,320 +1,164 @@
 import React from 'react';
-import {
-  ArrowRight,
-  BadgeCheck,
-  Check,
-  ChefHat,
-  ChevronDown,
-  ExternalLink,
-  Gift,
-  Home,
-  ShieldCheck,
-  Sparkles,
-  Trophy,
-  Truck,
-  X,
-} from 'lucide-react';
+import { ArrowRight, BadgeCheck, Check, ChefHat, ExternalLink, Gift, Heart, Home, Leaf, PackageCheck, RotateCcw, ShieldCheck, ShoppingBag, Sparkles, Truck } from 'lucide-react';
 
-/* Amazon Finds (Huzaif 2026-12-17): Pinterest bridge roundup page.
-   Pins land here; the Amazon Associates link lives on this page we own.
-   Problem → solution framing, ranked pick, board-style categories.
-   Generic wording only — no copied/invented Amazon price, rating or photo.
-   Disclosure sits above the first CTA. */
+/* Reference: Pinterest design-4 tall green storefront — light hero with
+   copy + visual, category icon row, Top Picks grid, promo tiles, trust
+   strip, dark-green closing band. Adapted to RibhLife green/gold.
+   No invented/copied Amazon price, rating, review or product photo. */
 
-const PICKS = [
-  {
-    rank: 1,
-    id: 'kitchen-gadget',
-    badge: 'Best Overall',
-    category: 'Kitchen Gadgets',
-    title: 'Kitchen Gadget Pick',
-    verdict: 'Our #1 pick for small kitchens that need an easier daily routine.',
-    problem: 'Cramped counters, slow prep, and tools that never earn their space.',
-    solution:
-      'A handy everyday helper chosen for small kitchens and busy routines — the kind of pick you reach for again and again during prep.',
-    bestFor: ['Small kitchens & apartments', 'Busy daily cooking', 'Anyone who loves practical upgrades'],
-    notFor: ['People who want a big, feature-heavy appliance'],
-    benefits: [
-      'Made for everyday cooking and prep',
-      'Great fit for small kitchens',
-      'Simple, practical, no fuss',
-    ],
-    href: 'https://a.co/d/01hBabPV',
-  },
+const AFFILIATE = 'https://a.co/d/01hBabPV';
+const CATS = [
+  { icon: ChefHat, label: 'Kitchen', note: 'Daily helpers' },
+  { icon: Home, label: 'Home', note: 'Every corner' },
+  { icon: Sparkles, label: 'Beauty', note: 'Essentials' },
+  { icon: Gift, label: 'Gifts', note: 'For her' },
+  { icon: Leaf, label: 'Organize', note: 'Small spaces' },
+  { icon: Heart, label: 'Favorites', note: 'Most pinned' },
 ];
-
-const CATEGORIES = [
-  { icon: ChefHat, label: 'Kitchen Gadgets', note: 'Smart helpers for daily cooking', tag: 'Most pinned' },
-  { icon: Home, label: 'Home Finds', note: 'Useful picks for every corner', tag: 'New finds' },
-  { icon: Sparkles, label: 'Beauty Finds', note: 'Everyday beauty essentials', tag: 'Trending' },
-  { icon: Gift, label: 'Gifts for Her', note: 'Thoughtful gift ideas', tag: 'Gift guide' },
-];
-
-const FAQS = [
-  [
-    'Why does the button go to Amazon?',
-    'RibhLife finds and recommends the picks; Amazon handles the price, checkout, delivery and returns. You always see the current details on Amazon before you buy.',
-  ],
-  [
-    'Does it cost me extra?',
-    'No. If you buy through a link on this page, RibhLife may earn a small commission from Amazon at no extra cost to you.',
-  ],
-  [
-    'Are prices shown here?',
-    'No — Amazon prices and availability change often, so we never copy a price here. Tap “View on Amazon” to see the live price.',
-  ],
+const PROMOS = [
+  { icon: ChefHat, title: 'Small Kitchen, Big Help', text: 'Practical picks that earn their counter space.', tone: 'bg-[#e7efe4]' },
+  { icon: Home, title: 'Make Your Space Better', text: 'Simple home finds for calmer everyday routines.', tone: 'bg-[#f3ead9]' },
+  { icon: Gift, title: 'Gifts She Will Use', text: 'Thoughtful ideas, rounded up in one place.', tone: 'bg-[#e3edf5]' },
 ];
 
 export default function AmazonFinds() {
-  const top = PICKS[0];
   return (
-    <div className="bg-[#f7f5ef] pb-10">
-      {/* Hero — problem first, like a Pinterest roundup */}
-      <section className="relative overflow-hidden border-b-2 border-accent-400/70 bg-forest-950 text-white">
-        <div
-          aria-hidden
-          className="pointer-events-none absolute inset-0 opacity-70"
-          style={{
-            background:
-              'radial-gradient(600px 300px at 85% -10%, rgba(201,162,75,.35), transparent 60%), radial-gradient(500px 260px at -10% 110%, rgba(10,90,60,.55), transparent 60%)',
-          }}
-        />
-        <div className="container-app relative py-7 sm:py-12">
-          <p className="inline-flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[11px] font-extrabold uppercase tracking-widest text-accent-200">
-            <BadgeCheck size={13} /> RibhLife Picks · USA
-          </p>
-          <h1 className="mt-3 max-w-2xl text-[32px] font-extrabold leading-[1.05] tracking-tight sm:text-5xl">
-            Small kitchen?
-            <span className="block text-accent-400">These finds make it easier.</span>
-          </h1>
-          <p className="mt-2.5 max-w-xl text-[14.5px] leading-relaxed text-white/80 sm:text-base">
-            We rounded up the Amazon finds worth your click — starting with our
-            #1 kitchen pick — so you can skip the endless scrolling.
-          </p>
-          <div className="mt-4 flex flex-wrap gap-1.5 text-[12px] font-bold text-white/85">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
-              <Trophy size={14} className="text-accent-400" /> Ranked picks
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
-              <ShieldCheck size={14} className="text-accent-400" /> Honest, no hype
-            </span>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1.5">
-              <Truck size={14} className="text-accent-400" /> Sold &amp; shipped by Amazon
-            </span>
-          </div>
-          <a
-            href="#top-pick"
-            className="mt-5 inline-flex items-center gap-2 rounded-2xl bg-accent-400 px-5 py-3 text-[14.5px] font-extrabold text-forest-950 transition-colors hover:bg-accent-500"
-          >
-            See the #1 pick <ChevronDown size={16} />
-          </a>
-        </div>
-      </section>
+    <div className="bg-[#fbfaf7] pb-12 text-forest-950">
+      <div className="bg-forest-950 px-4 py-2 text-center text-[11px] font-extrabold uppercase tracking-[.18em] text-accent-200">
+        RibhLife Picks · USA · New finds regularly
+      </div>
 
       <div className="container-app">
-        {/* Disclosure — above the first Amazon CTA */}
-        <p className="mt-3 rounded-xl border border-accent-200/70 bg-white/70 px-3 py-2 text-[11.5px] font-semibold leading-relaxed text-accent-600">
+        {/* Category icon row — like reference storefront */}
+        <nav aria-label="Amazon Finds categories" className="flex gap-2 overflow-x-auto py-4 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          {CATS.map(({ icon: Icon, label }) => (
+            <a key={label} href="#top-picks" className="flex min-w-[72px] flex-col items-center gap-1.5 rounded-2xl px-2 py-1 text-center">
+              <span className="grid h-12 w-12 place-items-center rounded-full border border-slate-200 bg-white text-brand-700 shadow-sm"><Icon size={21} /></span>
+              <span className="text-[11.5px] font-extrabold">{label}</span>
+            </a>
+          ))}
+        </nav>
+
+        {/* Light premium hero: copy left, visual collage right */}
+        <section className="relative overflow-hidden rounded-[28px] bg-[#eef0e6] shadow-card">
+          <div className="grid sm:grid-cols-2">
+            <div className="relative z-10 p-6 sm:p-10">
+              <p className="inline-flex items-center gap-1.5 rounded-full bg-forest-950 px-3 py-1 text-[10.5px] font-extrabold uppercase tracking-widest text-accent-200">
+                <BadgeCheck size={13} /> Amazon Finds
+              </p>
+              <h1 className="mt-4 font-serif text-[38px] font-bold leading-[1.02] tracking-tight sm:text-6xl">
+                Elevate your <span className="text-brand-700">everyday.</span>
+              </h1>
+              <p className="mt-3 max-w-md text-[14.5px] leading-relaxed text-slate-600">
+                Useful Amazon finds for home, kitchen, beauty and gifts — hand-picked by RibhLife, bought safely on Amazon.
+              </p>
+              <a href="#top-picks" className="mt-5 inline-flex items-center gap-2 rounded-full bg-forest-950 px-5 py-3 text-[14px] font-extrabold text-white hover:bg-forest-800">
+                Shop top picks <ArrowRight size={16} />
+              </a>
+              <div className="mt-5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] font-bold text-slate-600">
+                <span className="inline-flex items-center gap-1"><ShieldCheck size={14} className="text-brand-700" /> Honest picks</span>
+                <span className="inline-flex items-center gap-1"><Truck size={14} className="text-brand-700" /> Shipped by Amazon</span>
+                <span className="inline-flex items-center gap-1"><RotateCcw size={14} className="text-brand-700" /> Amazon returns</span>
+              </div>
+            </div>
+            <div aria-hidden className="relative min-h-[230px] overflow-hidden bg-gradient-to-br from-[#dce8d8] via-[#f3ead9] to-[#d9e6dd] sm:min-h-full">
+              <div className="absolute -right-10 -top-10 h-52 w-52 rounded-full bg-accent-400/30" />
+              <div className="absolute bottom-8 left-8 h-28 w-28 rounded-full bg-brand-600/15" />
+              <div className="absolute left-[12%] top-[16%] grid h-24 w-24 rotate-[-6deg] place-items-center rounded-[26px] bg-white shadow-xl"><ChefHat size={46} className="text-forest-900" /></div>
+              <div className="absolute right-[14%] top-[30%] grid h-28 w-28 rotate-[5deg] place-items-center rounded-[30px] bg-forest-950 shadow-xl"><ShoppingBag size={50} className="text-accent-400" /></div>
+              <div className="absolute bottom-[12%] left-[38%] grid h-20 w-20 rotate-[-3deg] place-items-center rounded-[22px] bg-white shadow-xl"><Gift size={38} className="text-brand-700" /></div>
+              <span className="absolute right-4 top-4 rounded-full bg-accent-400 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest">Top Pick</span>
+            </div>
+          </div>
+        </section>
+
+        <p className="mt-3 text-[11.5px] font-semibold leading-relaxed text-slate-500">
           As an Amazon Associate I earn from qualifying purchases. #ad
         </p>
 
-        {/* Quick verdict */}
-        <section className="mt-5 rounded-3xl border border-slate-100 bg-white p-4 shadow-card sm:p-6">
-          <h2 className="text-[13px] font-extrabold uppercase tracking-widest text-brand-600">
-            Quick verdict
-          </h2>
-          <p className="mt-1.5 text-[16px] font-bold leading-relaxed text-forest-950 sm:text-lg">
-            Short on time? Start with our #1 pick below — it is the one we
-            recommend first for everyday cooking in a small kitchen.
-          </p>
-        </section>
-
-        {/* Ranked pick */}
-        <div className="mt-7 flex items-end justify-between gap-3">
-          <h2 className="text-xl font-extrabold tracking-tight text-forest-950 sm:text-2xl">
-            The ranked list
-          </h2>
-          <p className="text-[12px] font-bold uppercase tracking-widest text-brand-600">
-            Updated by RibhLife
-          </p>
-        </div>
-
-        <div className="mt-3 space-y-3">
-          {PICKS.map((pick) => (
-            <article
-              key={pick.id}
-              id="top-pick"
-              className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card"
-            >
-              <div className="relative bg-gradient-to-br from-forest-800 via-forest-900 to-forest-950 px-5 pb-5 pt-5 text-white sm:px-7">
-                <span className="absolute right-4 top-4 inline-flex items-center gap-1 rounded-full bg-accent-400 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-forest-950">
-                  <Trophy size={11} /> {pick.badge}
-                </span>
-                <span className="grid h-12 w-12 place-items-center rounded-2xl bg-white/10 text-[20px] font-extrabold text-accent-400">
-                  #{pick.rank}
-                </span>
-                <p className="mt-3 text-[11px] font-extrabold uppercase tracking-widest text-white/60">
-                  {pick.category}
-                </p>
-                <h3 className="mt-1 text-[24px] font-extrabold leading-tight sm:text-3xl">
-                  {pick.title}
-                </h3>
-                <p className="mt-1.5 max-w-xl text-[14px] leading-relaxed text-white/80">
-                  {pick.verdict}
-                </p>
-              </div>
-
-              <div className="p-4 sm:p-6">
-                {/* Problem → Solution */}
-                <div className="grid gap-2.5 sm:grid-cols-2">
-                  <div className="rounded-2xl bg-red-50 px-4 py-3">
-                    <p className="text-[11px] font-extrabold uppercase tracking-widest text-red-500">
-                      The problem
-                    </p>
-                    <p className="mt-1 text-[13.5px] font-semibold leading-relaxed text-slate-700">
-                      {pick.problem}
-                    </p>
-                  </div>
-                  <div className="rounded-2xl bg-brand-50 px-4 py-3">
-                    <p className="text-[11px] font-extrabold uppercase tracking-widest text-brand-700">
-                      The solution
-                    </p>
-                    <p className="mt-1 text-[13.5px] font-semibold leading-relaxed text-slate-700">
-                      {pick.solution}
-                    </p>
-                  </div>
-                </div>
-
-                <ul className="mt-4 space-y-1.5">
-                  {pick.benefits.map((b) => (
-                    <li key={b} className="flex items-start gap-2 text-[13.5px] font-semibold text-slate-700">
-                      <span className="mt-0.5 grid h-4 w-4 shrink-0 place-items-center rounded-full bg-brand-50 text-brand-700">
-                        <Check size={11} strokeWidth={3} />
-                      </span>
-                      {b}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-4 grid gap-2.5 sm:grid-cols-2">
-                  <div>
-                    <p className="text-[12px] font-extrabold uppercase tracking-widest text-forest-950">
-                      Best for
-                    </p>
-                    <ul className="mt-1.5 space-y-1">
-                      {pick.bestFor.map((b) => (
-                        <li key={b} className="flex items-start gap-1.5 text-[13px] text-slate-600">
-                          <Check size={14} className="mt-0.5 shrink-0 text-brand-600" strokeWidth={3} /> {b}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                  <div>
-                    <p className="text-[12px] font-extrabold uppercase tracking-widest text-forest-950">
-                      Skip if
-                    </p>
-                    <ul className="mt-1.5 space-y-1">
-                      {pick.notFor.map((b) => (
-                        <li key={b} className="flex items-start gap-1.5 text-[13px] text-slate-600">
-                          <X size={14} className="mt-0.5 shrink-0 text-red-400" strokeWidth={3} /> {b}
-                        </li>
-                      ))}
-                    </ul>
-                  </div>
-                </div>
-
-                <a
-                  href={pick.href}
-                  target="_blank"
-                  rel="nofollow sponsored noopener noreferrer"
-                  className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-forest-900 px-5 py-4 text-[15.5px] font-extrabold text-white transition-colors hover:bg-forest-800 active:scale-[.99]"
-                >
-                  View on Amazon <ExternalLink size={16} />
-                </a>
-                <p className="mt-2 text-center text-[11.5px] font-semibold text-slate-400">
-                  See current price &amp; details on Amazon (paid link)
-                </p>
-              </div>
-            </article>
-          ))}
-        </div>
-
-        <p className="mt-3 text-center text-[13px] font-semibold text-slate-500">
-          More ranked finds are being added — save this page and check back.
-        </p>
-
-        {/* Categories — board style */}
-        <h2 className="mt-8 text-xl font-extrabold tracking-tight text-forest-950 sm:text-2xl">
-          Browse by board
-        </h2>
-        <p className="mt-1 text-[13.5px] text-slate-500">
-          The same boards you follow on Pinterest, rounded up here.
-        </p>
-        <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
-          {CATEGORIES.map(({ icon: Icon, label, note, tag }) => (
-            <div
-              key={label}
-              className="relative rounded-2xl border border-slate-100 bg-white p-3.5 shadow-card sm:p-5"
-            >
-              <span className="absolute right-3 top-3 rounded-full bg-accent-400/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-wide text-accent-600">
-                {tag}
-              </span>
-              <span className="grid h-11 w-11 place-items-center rounded-2xl bg-brand-50 text-brand-700">
-                <Icon size={22} />
-              </span>
-              <h3 className="mt-3 text-[15px] font-extrabold text-forest-950">{label}</h3>
-              <p className="mt-0.5 text-[12.5px] leading-relaxed text-slate-500">{note}</p>
-            </div>
-          ))}
-        </div>
-
-        {/* How we pick */}
-        <section className="mt-8 rounded-3xl bg-forest-950 px-5 py-6 text-white sm:px-8">
-          <h2 className="text-xl font-extrabold tracking-tight sm:text-2xl">How we pick</h2>
-          <div className="mt-4 grid gap-4 sm:grid-cols-3">
-            {[
-              ['1', 'Problem first', 'Every roundup starts with a real everyday problem, not a product.'],
-              ['2', 'Practical over hype', 'We favour simple, useful finds that earn their space at home.'],
-              ['3', 'You buy on Amazon', 'Price, checkout, delivery and returns are handled by Amazon.'],
-            ].map(([n, t, d]) => (
-              <div key={n} className="flex gap-3">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-accent-400 text-[15px] font-extrabold text-forest-950">
-                  {n}
-                </span>
-                <div>
-                  <h3 className="text-[15px] font-extrabold">{t}</h3>
-                  <p className="mt-0.5 text-[13px] leading-relaxed text-white/70">{d}</p>
-                </div>
-              </div>
-            ))}
+        {/* Top Picks grid */}
+        <div id="top-picks" className="mt-7 flex items-end justify-between gap-3 scroll-mt-24">
+          <div>
+            <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-brand-600">Curated for you</p>
+            <h2 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Top Picks For You</h2>
           </div>
-          <a
-            href={top.href}
-            target="_blank"
-            rel="nofollow sponsored noopener noreferrer"
-            className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-accent-400 px-5 py-3.5 text-[15px] font-extrabold text-forest-950 transition-colors hover:bg-accent-500 sm:w-auto"
-          >
-            See the #1 pick on Amazon <ArrowRight size={16} />
-          </a>
-        </section>
+          <span className="hidden text-[12px] font-bold text-slate-400 sm:block">Updated by RibhLife</span>
+        </div>
 
-        {/* FAQ */}
-        <h2 className="mt-8 text-xl font-extrabold tracking-tight text-forest-950 sm:text-2xl">
-          Questions
-        </h2>
-        <div className="mt-3 space-y-2.5">
-          {FAQS.map(([q, a]) => (
-            <div key={q} className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card">
-              <h3 className="text-[14.5px] font-extrabold text-forest-950">{q}</h3>
-              <p className="mt-1 text-[13.5px] leading-relaxed text-slate-600">{a}</p>
+        <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+          <article className="col-span-2 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card lg:col-span-2">
+            <div className="relative grid min-h-[190px] place-items-center bg-gradient-to-br from-[#e7efe4] to-[#f3ead9]">
+              <span className="absolute left-4 top-4 rounded-full bg-forest-950 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-accent-200">#1 Best Overall</span>
+              <span className="grid h-28 w-28 place-items-center rounded-[32px] bg-white shadow-xl"><ChefHat size={58} className="text-forest-900" /></span>
+            </div>
+            <div className="p-5">
+              <p className="text-[11px] font-extrabold uppercase tracking-widest text-brand-600">Kitchen Gadgets</p>
+              <h3 className="mt-1 text-xl font-extrabold">Kitchen Gadget Pick</h3>
+              <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-600">Our first pick for small kitchens and busy daily cooking — practical, simple, no fuss.</p>
+              <ul className="mt-3 space-y-1.5 text-[13px] font-semibold text-slate-700">
+                {['Made for everyday prep', 'Great for small kitchens', 'See live price on Amazon'].map((b) => (
+                  <li key={b} className="flex items-center gap-2"><Check size={15} strokeWidth={3} className="text-brand-600" />{b}</li>
+                ))}
+              </ul>
+              <a href={AFFILIATE} target="_blank" rel="nofollow sponsored noopener noreferrer" className="mt-4 inline-flex w-full items-center justify-center gap-2 rounded-full bg-forest-950 px-5 py-3.5 text-[14.5px] font-extrabold text-white hover:bg-forest-800">
+                View on Amazon <ExternalLink size={15} />
+              </a>
+              <p className="mt-2 text-center text-[11px] font-semibold text-slate-400">Paid link · price checked on Amazon</p>
+            </div>
+          </article>
+
+          {CATS.slice(1, 5).map(({ icon: Icon, label, note }) => (
+            <div key={label} className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
+              <div className="grid min-h-[128px] place-items-center bg-[#f4f1e8]">
+                <span className="grid h-16 w-16 place-items-center rounded-[20px] bg-white shadow-md"><Icon size={32} className="text-brand-700" /></span>
+              </div>
+              <div className="p-4">
+                <h3 className="text-[15px] font-extrabold">{label} Finds</h3>
+                <p className="mt-0.5 text-[12.5px] text-slate-500">{note}</p>
+                <p className="mt-3 text-[11px] font-extrabold uppercase tracking-widest text-accent-600">New picks coming</p>
+              </div>
             </div>
           ))}
         </div>
+
+        {/* Promo tiles */}
+        <div className="mt-4 grid gap-3 sm:grid-cols-3">
+          {PROMOS.map(({ icon: Icon, title, text, tone }) => (
+            <section key={title} className={`flex items-center gap-4 rounded-3xl p-5 ${tone}`}>
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/80 shadow-sm"><Icon size={28} className="text-forest-900" /></span>
+              <div><h3 className="text-[15.5px] font-extrabold leading-tight">{title}</h3><p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">{text}</p></div>
+            </section>
+          ))}
+        </div>
+
+        {/* Trust strip */}
+        <section className="mt-4 grid grid-cols-2 gap-3 rounded-3xl border border-slate-100 bg-white p-5 shadow-card lg:grid-cols-4">
+          {[
+            [PackageCheck, 'Bought on Amazon', 'Checkout handled by Amazon'],
+            [Truck, 'Delivery by Amazon', 'Fast, tracked shipping'],
+            [RotateCcw, 'Easy returns', 'Amazon return policy applies'],
+            [ShieldCheck, 'No extra cost', 'Commission paid by Amazon'],
+          ].map(([Icon, title, text]: any) => (
+            <div key={title} className="flex gap-3"><Icon size={24} className="shrink-0 text-brand-700" /><div><h3 className="text-[13.5px] font-extrabold">{title}</h3><p className="text-[12px] leading-relaxed text-slate-500">{text}</p></div></div>
+          ))}
+        </section>
+
+        {/* Dark closing band */}
+        <section className="mt-4 overflow-hidden rounded-[28px] bg-forest-950 px-6 py-7 text-white sm:px-10">
+          <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-accent-400">How it works</p>
+              <h2 className="mt-1.5 text-2xl font-extrabold">Find it here. Buy it on Amazon.</h2>
+              <p className="mt-1.5 max-w-lg text-[13.5px] leading-relaxed text-white/70">Discover a pick, tap View on Amazon, and purchase directly on Amazon at the live price.</p>
+            </div>
+            <a href={AFFILIATE} target="_blank" rel="nofollow sponsored noopener noreferrer" className="inline-flex shrink-0 items-center justify-center gap-2 rounded-full bg-accent-400 px-6 py-3.5 text-[14.5px] font-extrabold text-forest-950 hover:bg-accent-500">
+              See the #1 pick <ArrowRight size={16} />
+            </a>
+          </div>
+        </section>
 
         <p className="mt-5 text-[11.5px] leading-relaxed text-slate-500">
-          Prices and availability on Amazon can change at any time — always
-          check the Amazon page before you buy. RibhLife may earn a commission
-          from qualifying purchases made through links on this page, at no
-          extra cost to you. #ad #CommissionsEarned
+          Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. RibhLife may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned
         </p>
       </div>
     </div>

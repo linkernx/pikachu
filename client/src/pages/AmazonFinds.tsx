@@ -97,16 +97,16 @@ const giftGroup=(x:UsaProduct)=>{
    section (Huzaif 2026-12-17). Then Amazon/AliExpress/Etsy/general. */
 function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBanners }: { etsyLive: boolean; heroImg1: string; heroImg2: string; heroAlt1: string; heroAlt2: string; dbBanners?: UsaBanner[] }) {
   const fallbackSlides = [
-    { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', alt: 'Kitchen finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#04281c,#0a5a3c_55%,#a9822e)]', accent: 'text-accent-200' },
-    { line1: 'Find it here.', line2: 'Buy it on AliExpress.', img: '/amazon-finds-img/kitchen.webp', alt: 'Budget kitchen finds', href: '#aliexpress', bg: 'bg-[linear-gradient(115deg,#7c2d12,#c2410c_55%,#e8a33d)]', accent: 'text-amber-200' },
-    { line1: 'Handmade finds.', line2: etsyLive ? 'Buy it on Etsy.' : 'Coming soon on Etsy.', img: '/amazon-finds-img/beauty-gift.webp', alt: 'Handmade and gift finds', href: '#etsy', bg: 'bg-[linear-gradient(115deg,#4a1530,#9d2c54_55%,#d98a68)]', accent: 'text-rose-200' },
-    { line1: 'New finds every week.', line2: 'Shop smarter, USA.', img: '/amazon-finds-img/home.webp', alt: 'Home finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#083344,#0e7490_55%,#34d399)]', accent: 'text-teal-200' },
+    { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-amazon.webp', alt: 'Kitchen finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#04281c,#0a5a3c_55%,#a9822e)]', accent: 'text-accent-200' },
+    { line1: 'Find it here.', line2: 'Buy it on AliExpress.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-aliexpress.webp', alt: 'Budget kitchen finds', href: '#aliexpress', bg: 'bg-[linear-gradient(115deg,#7c2d12,#c2410c_55%,#e8a33d)]', accent: 'text-amber-200' },
+    { line1: 'Handmade finds.', line2: etsyLive ? 'Buy it on Etsy.' : 'Coming soon on Etsy.', img: '/amazon-finds-img/beauty-gift.webp', banner: '/amazon-finds-img/banner-gifts.webp', alt: 'Handmade and gift finds', href: '#etsy', bg: 'bg-[linear-gradient(115deg,#4a1530,#9d2c54_55%,#d98a68)]', accent: 'text-rose-200' },
+    { line1: 'New finds every week.', line2: 'Shop smarter, USA.', img: '/amazon-finds-img/home.webp', banner: '/amazon-finds-img/banner-new.webp', alt: 'Home finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#083344,#0e7490_55%,#34d399)]', accent: 'text-teal-200' },
   ];
   /* Owner banners from Admin -> USA Affiliate replace the built-in
      slides (hero stays first); none added yet = current banners. */
   const slides = dbBanners && dbBanners.length ? dbBanners.map((b, i) => ({
     line1: b.title, line2: b.subtitle || '', img: b.image_url || '/amazon-finds-img/home.webp',
-    alt: b.title, href: b.link_url || '#top-picks',
+    alt: b.title, href: b.link_url || '#top-picks', banner: undefined as string | undefined,
     bg: fallbackSlides[i % fallbackSlides.length].bg, accent: fallbackSlides[i % fallbackSlides.length].accent
   })) : fallbackSlides;
   const [idx, setIdx] = useState(0);
@@ -126,30 +126,17 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBa
       {/* Exact BD homepage banner size: wide 2.5:1 ratio on every screen
           (Huzaif 2026-12-17) — compact, not a tall hero. */}
       <div className="flex aspect-[2/1] sm:aspect-[5/2] transition-transform duration-700 ease-out" style={{ transform: `translateX(-${idx * 100}%)` }}>
-        {/* First banner: the Upgrade your Everyday hero itself */}
-        <div className="relative h-full w-full shrink-0 overflow-hidden bg-[linear-gradient(115deg,#f5f5f7,#eef6f0_60%,#fbf6ea)] px-4 py-3 pb-6 text-forest-950 sm:p-8 sm:pb-12">
-          <span aria-hidden="true" className="usa-float pointer-events-none absolute -right-8 -top-10 h-32 w-32 rounded-full bg-accent-400/25 blur-2xl" />
-          <span aria-hidden="true" className="pointer-events-none absolute -bottom-12 left-1/3 h-28 w-28 rounded-full bg-emerald-400/20 blur-2xl" />
-          <div className="flex h-full items-center gap-3 sm:gap-4">
-            <div className="min-w-0 flex-1">
-              <p className="text-[9px] font-extrabold uppercase tracking-[.25em] text-accent-600 sm:text-[11px]">Curated products for everyday living</p>
-              <h1 className="mt-1 text-[22px] font-semibold leading-[1.08] tracking-[-0.03em] sm:mt-2 sm:text-6xl">Discover Better Finds.<br/><span className="text-accent-600">Shop Smarter, Every Day.</span></h1>
-              <p className="mt-1 hidden text-[14px] text-slate-600 sm:mt-3 sm:block">Curated products for everyday living.</p>
-              <a href="#top-picks" className="usa-view mt-2 inline-flex items-center gap-1.5 rounded-full bg-forest-900 px-3.5 py-1.5 text-[11px] font-semibold text-white shadow-[0_8px_20px_-8px_rgba(7,64,44,.6)] sm:mt-5 sm:gap-2 sm:px-6 sm:py-3.5 sm:text-[14px]">Shop top picks <ArrowRight size={14} className="usa-arrow" /></a>
-            </div>
-            <div className="h-full w-[38%] shrink-0">
-              <div className="grid h-full grid-cols-2 gap-1.5">
-                <img src={heroImg1} alt={heroAlt1} className="usa-float h-full w-full rounded-2xl bg-white/80 object-contain shadow-card" loading="eager" />
-                <img src={heroImg2} alt={heroAlt2} className="usa-float h-full w-full rounded-2xl bg-white/80 object-contain shadow-card [animation-delay:1.2s]" loading="eager" />
-              </div>
-            </div>
-          </div>
-        </div>
+        {/* First banner: designed professional brand banner (Huzaif) */}
+        <a href="#top-picks" className="relative block h-full w-full shrink-0 overflow-hidden" aria-label="Discover Better Finds. Shop Smarter, Every Day.">
+          <h1 className="sr-only">Discover Better Finds. Shop Smarter, Every Day.</h1>
+          <img src="/amazon-finds-img/banner-hero.webp" alt="RibhLife USA — Discover Better Finds" className="h-full w-full object-cover" loading="eager" />
+        </a>
         {slides.map((sl, i) => (
           <a key={i + sl.line1 + sl.line2} href={sl.href} {...(/^https:\/\//.test(sl.href) ? { target: '_blank', rel: 'nofollow sponsored noopener noreferrer' } : {})} className={`relative flex h-full w-full shrink-0 items-center gap-3 overflow-hidden p-4 pb-6 sm:gap-4 sm:p-8 sm:pb-12 ${sl.bg}`} aria-label={`${sl.line1} ${sl.line2}`}>
+            {sl.banner ? <img src={sl.banner} alt={sl.alt} className="absolute inset-0 h-full w-full object-cover" loading="lazy" /> : null}
             <span aria-hidden="true" className="usa-float pointer-events-none absolute -left-8 -top-10 h-28 w-28 rounded-full bg-white/15 blur-2xl" />
-            <h2 className="relative flex-1 text-[19px] font-semibold leading-tight tracking-[-0.02em] drop-shadow sm:text-4xl">{sl.line1}<br/><span className={sl.accent}>{sl.line2}</span></h2>
-            <img src={sl.img} alt={sl.alt} className="relative h-full w-[38%] shrink-0 rounded-2xl object-cover shadow-[0_16px_32px_-16px_rgba(0,0,0,.55)] ring-1 ring-white/30" loading="lazy" />
+            {!sl.banner && <h2 className="relative flex-1 text-[19px] font-semibold leading-tight tracking-[-0.02em] drop-shadow sm:text-4xl">{sl.line1}<br/><span className={sl.accent}>{sl.line2}</span></h2>}
+            {!sl.banner && <img src={sl.img} alt={sl.alt} className="relative h-full w-[38%] shrink-0 rounded-2xl object-cover shadow-[0_16px_32px_-16px_rgba(0,0,0,.55)] ring-1 ring-white/30" loading="lazy" />}
           </a>
         ))}
       </div>

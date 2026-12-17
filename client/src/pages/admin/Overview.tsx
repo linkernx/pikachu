@@ -5,10 +5,12 @@ import { useFetch } from '../../lib/useFetch';
 import { useLang } from '../../i18n';
 import { AdminHead, KPI, LoadError, Money } from './ui';
 import { Spinner, StatusChip } from '../../components/ui';
-import { Plus, Package, Store, LayoutGrid } from 'lucide-react';
+import { Plus, Package, Store, LayoutGrid, MousePointerClick } from 'lucide-react';
+import { useAuth, isOwnerUser } from '../../lib/store';
 
 export default function Overview() {
   const { t, lang } = useLang();
+  const { user } = useAuth();
   const { data: raw, error, loading, reload } = useFetch<any>('/api/admin/overview');
   /* Never crash to a blank page if a field is missing from the API. */
   const d = raw ? { ...raw, revenue: raw.revenue || {}, counts: raw.counts || {}, visitors: raw.visitors || {} } : raw;
@@ -33,6 +35,12 @@ export default function Overview() {
           className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-[12.5px] font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 sm:justify-start sm:px-4">
           <Store size={15} /> {lang === 'bn' ? 'অর্ডার দেখুন' : 'View Orders'}
         </Link>
+        {isOwnerUser(user) && (
+          <Link to="/admin/usa"
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-3 py-2.5 text-[12.5px] font-extrabold text-forest-950 shadow-sm transition hover:bg-amber-300 sm:justify-start sm:px-4">
+            <MousePointerClick size={15} /> USA Affiliate
+          </Link>
+        )}
         <Link to="/admin/content"
           className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-[12.5px] font-bold text-slate-700 ring-1 ring-slate-200 transition hover:bg-slate-50 sm:justify-start sm:px-4">
           <LayoutGrid size={15} /> {lang === 'bn' ? 'হোমপেজ ও ভাউচার' : 'Homepage & Vouchers'}

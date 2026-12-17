@@ -78,6 +78,15 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 }
 export const useAuth = () => useContext(AuthCtx);
 
+/* Owner = Huzaif's main admin only. Server sends is_owner, but fall back
+   to the owner email so a stale cached /api/auth/me response (from before
+   is_owner existed) can never hide owner menus from Huzaif. Other admins
+   (Rakib) match neither check. Server still enforces requireOwner. */
+export const OWNER_EMAIL = 'abuhuzaifasnote@gmail.com';
+export const isOwnerUser = (u: User | null | undefined) =>
+  !!u && u.role === 'admin' &&
+  (!!u.is_owner || String(u.email || '').trim().toLowerCase() === OWNER_EMAIL);
+
 /* ------------------------------------------------------------------ */
 /* CART (localStorage, server revalidates prices at checkout)          */
 /* ------------------------------------------------------------------ */

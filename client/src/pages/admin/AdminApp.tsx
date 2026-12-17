@@ -6,7 +6,7 @@ import {
   ScrollText, Settings, ShieldCheck, Store, Tags, Users, X
 } from 'lucide-react';
 import { useLang } from '../../i18n';
-import { useAuth } from '../../lib/store';
+import { useAuth, isOwnerUser } from '../../lib/store';
 import { Logo } from '../../components/ui';
 import Overview from './Overview';
 import AdminBell from './AdminBell';
@@ -60,7 +60,7 @@ export default function AdminApp() {
     { to: '/admin/support', icon: Headset, label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' },
     { to: '/admin/products', icon: Package, label: t('a.products') },
     /* USA Affiliate is owner-only (Huzaif): other admins never see it */
-    ...(user?.is_owner ? [{ to: '/admin/usa', icon: MousePointerClick, label: 'USA Affiliate' }] : []),
+    ...(isOwnerUser(user) ? [{ to: '/admin/usa', icon: MousePointerClick, label: 'USA Affiliate' }] : []),
     { to: '/admin/orders', icon: Store, label: t('a.orders') },
     { to: '/admin/book-requests', icon: BookOpen, label: t('a.bookRequests') },
     { to: '/admin/customers', icon: Users, label: t('a.customers') },

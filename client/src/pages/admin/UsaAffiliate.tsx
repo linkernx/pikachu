@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { Eye, MousePointerClick, Pencil, Plus, Trash2, Upload, Users } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
-import { useAuth, useToast } from '../../lib/store';
+import { useAuth, useToast, isOwnerUser } from '../../lib/store';
 import { AdminHead, KPI, LoadError } from './ui';
 
 /* USA Affiliate (2026-12-17, Huzaif): OWNER ONLY — only Abu Huzaifa's
@@ -35,9 +35,10 @@ export default function UsaAffiliate() {
   const [uploading, setUploading] = useState(false);
 
   const load = () => api.get('/api/admin/usa').then(d => { setData(d); setError(null); }).catch(setError);
-  useEffect(() => { if (user?.is_owner) load(); }, [user?.is_owner]);
+  const owner = isOwnerUser(user);
+  useEffect(() => { if (owner) load(); }, [owner]);
 
-  if (!user?.is_owner) return (
+  if (!owner) return (
     <div className="mx-auto max-w-md py-16 text-center">
       <p className="text-4xl">🔒</p>
       <h1 className="mt-3 text-lg font-extrabold text-slate-900">শুধু Owner-এর জন্য</h1>

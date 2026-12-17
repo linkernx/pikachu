@@ -257,7 +257,7 @@ const isOwnerAdmin = user => {
   if (!user) return false;
   const fresh = db.prepare('SELECT email,role,is_active FROM users WHERE id = ?').get(user.id);
   return !!fresh && !!fresh.is_active && fresh.role === 'admin' &&
-    String(fresh.email || '').toLowerCase() === ADMIN_EMAIL;
+    String(fresh.email || '').trim().toLowerCase() === ADMIN_EMAIL;
 };
 const requireOwner = (req, res, next) => {
   if (!req.user) return res.status(401).json({ error: 'Authentication required' });
@@ -272,7 +272,7 @@ function publicUser(u) {
   return {
     id: u.id, full_name: u.full_name, email: u.email, mobile: u.mobile,
     pay_number: u.pay_number, pay_type: u.pay_type, referral_code: u.referral_code,
-    role: u.role, is_owner: u.role === 'admin' && String(u.email || '').toLowerCase() === ADMIN_EMAIL,
+    role: u.role, is_owner: u.role === 'admin' && String(u.email || '').trim().toLowerCase() === ADMIN_EMAIL,
     email_verified: !!u.email_verified, provider: u.provider,
     created_at: u.created_at,
     wallet: { available: wallet.available, pending: wallet.pending }

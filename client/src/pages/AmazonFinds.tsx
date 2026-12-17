@@ -56,7 +56,7 @@ const USA_STYLE = `
 .usa-card:active{transform:scale(.98)}
 .usa-cat{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease}
 .usa-cat img{transition:transform .7s cubic-bezier(.22,1,.36,1)}
-@media(hover:hover){.usa-cat:hover{transform:translateY(-4px);box-shadow:0 16px 40px -18px rgba(0,0,0,.16)}.usa-cat:hover img{transform:scale(1.18)}}
+@media(hover:hover){.usa-cat:hover{transform:translateY(-4px);box-shadow:0 16px 40px -18px rgba(0,0,0,.16)}.usa-cat:hover img{transform:scale(1.06)}}
 .usa-cat:active{transform:scale(.97)}
 .usa-float{animation:usaFloat 4.5s ease-in-out infinite}
 .usa-topbar{background:linear-gradient(90deg,#0a2e22,#0a5a3c,#a9822e,#0a5a3c,#0a2e22);background-size:220% 100%;animation:usaShine 9s ease-in-out infinite}
@@ -233,12 +233,14 @@ export default function AmazonFinds() {
         </div>
 
         <div className="usa-in mt-10 flex items-end justify-between"><h2 className="text-3xl font-semibold tracking-[-0.025em]">Shop by <span className="bg-gradient-to-r from-forest-800 to-accent-600 bg-clip-text text-transparent">Category</span></h2><a href="#top-picks" className="text-[13px] font-extrabold text-accent-600">See all →</a></div>
-        <div className="mt-3 grid grid-cols-4 gap-2.5">
-          {[['Kitchen','/amazon-finds-img/icon-kitchen.webp','bg-[#e9f4ec]','bg-emerald-500'],['Home','/amazon-finds-img/icon-home.webp','bg-[#fbf3df]','bg-accent-500'],['Beauty','/amazon-finds-img/icon-beauty.webp','bg-[#f9e9ef]','bg-rose-500'],['Fashion','/amazon-finds-img/icon-fashion.webp','bg-[#e8f0f7]','bg-sky-600']].map(([label,img,tone,dot],i)=>{ const catImg = usaSettings.category_images?.[label] || img; return (
-            <a key={label} href="#top-picks" className={`usa-cat usa-in overflow-hidden rounded-[24px] px-2 py-3.5 text-center shadow-[0_8px_28px_rgba(0,0,0,.05)] ring-1 ring-black/5 ${tone}`} style={{animationDelay:`${i*90}ms`}}>
-              {/* Realistic icon: small photo inside an Apple-style squircle chip */}
-              <span className="mx-auto block h-14 w-14 overflow-hidden rounded-[18px] shadow-[0_6px_16px_rgba(0,0,0,.16)] ring-1 ring-black/10 sm:h-[72px] sm:w-[72px] sm:rounded-[22px]"><img src={catImg} alt={label} className="h-full w-full scale-110 object-cover" loading="lazy" /></span>
-              <p className="flex items-center justify-center gap-1.5 pt-2.5 text-[13px] font-extrabold"><span className={`h-2 w-2 rounded-full ${dot}`} />{label}</p>
+        {/* Pinterest ref style (Huzaif 2026-12-17): white rounded tile,
+            big 3D realistic icon in the centre, label below, soft shadow,
+            all four tiles identical in size and spacing. */}
+        <div className="mt-3 grid grid-cols-4 gap-2.5 sm:gap-4">
+          {[['Kitchen','/amazon-finds-img/icon-kitchen.webp'],['Home','/amazon-finds-img/icon-home.webp'],['Beauty','/amazon-finds-img/icon-beauty.webp'],['Fashion','/amazon-finds-img/icon-fashion.webp']].map(([label,img],i)=>{ const catImg = usaSettings.category_images?.[label] || img; return (
+            <a key={label} href="#top-picks" className="usa-cat usa-in rounded-[22px] bg-white p-1.5 pb-2.5 text-center shadow-[0_10px_30px_-10px_rgba(0,0,0,.14)] ring-1 ring-black/[.04] sm:rounded-[26px] sm:p-2 sm:pb-3" style={{animationDelay:`${i*90}ms`}}>
+              <span className="block aspect-square w-full overflow-hidden rounded-[16px] sm:rounded-[20px]"><img src={catImg} alt={label} className="h-full w-full object-cover" loading="lazy" /></span>
+              <p className="pt-2 text-[13px] font-bold tracking-[-0.01em] text-[#1d1d1f] sm:text-sm">{label}</p>
             </a>
           ); })}
         </div>

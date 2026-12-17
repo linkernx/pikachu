@@ -31,13 +31,13 @@ const PROMOS = [
 export default function AmazonFinds() {
   const goBd = () => { try { localStorage.setItem('ribhlife_region', 'bd'); } catch {} };
   return (
-    <div className="bg-[#faf6ee] text-forest-950">
+    <div className="bg-white text-forest-950">
       {/* USA storefront chrome — standalone, no BD shop nav/products.
           BD visitors switch back explicitly; choice is remembered. */}
       <div className="bg-forest-950 px-4 py-2 text-center text-[11px] font-extrabold uppercase tracking-[.18em] text-accent-200">
         RibhLife Picks · USA 
       </div>
-      <header className="sticky top-0 z-40 bg-[#faf6ee]/95 backdrop-blur">
+      <header className="sticky top-0 z-40 bg-white/95 backdrop-blur">
         <div className="container-app flex h-14 items-center gap-3">
           <a href="/usa" className="flex items-center gap-2">
             <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest-950 font-serif text-lg font-bold text-accent-400">R</span>
@@ -56,27 +56,43 @@ export default function AmazonFinds() {
 
       <div className="container-app">
 
-        {/* Light premium hero: copy left, visual collage right */}
-        <section className="pt-4 text-center">
-            <div className="mx-auto max-w-2xl px-2">
-              <p className="text-[11px] font-extrabold uppercase tracking-[.35em] text-accent-600">Hand-picked for you</p>
-              <h1 className="mt-3 font-serif text-[42px] font-bold leading-[1.05] tracking-tight sm:text-6xl">Cozy finds for<br/>everyday living</h1>
-              <p className="mt-3 text-[14.5px] text-slate-500">Home · Kitchen · Beauty · Fashion</p>
-              <div className="mt-5 hidden flex-wrap justify-center gap-x-4 gap-y-1.5 text-[11.5px] font-bold text-slate-600">
-                <span className="inline-flex items-center gap-1"><ShieldCheck size={14} className="text-brand-700" /> Honest picks</span>
-                <span className="inline-flex items-center gap-1"><Truck size={14} className="text-brand-700" /> Shipped by Amazon</span>
-                <span className="inline-flex items-center gap-1"><RotateCcw size={14} className="text-brand-700" /> Amazon returns</span>
-              </div>
+        {/* Green everyday hero (Huzaif approved sample) */}
+        <section className="mt-4 overflow-hidden rounded-[28px] bg-[#e4f0e6] p-6 sm:p-8">
+          <div className="flex items-center gap-4">
+            <div className="min-w-0 flex-1">
+              <p className="text-[11px] font-extrabold uppercase tracking-[.25em] text-accent-600">Hand-picked for you</p>
+              <h1 className="mt-2 font-serif text-[38px] font-bold leading-[1.05] tracking-tight sm:text-6xl">Upgrade your<br/>Everyday</h1>
+              <p className="mt-3 text-[14px] text-slate-600">Cozy home, kitchen, beauty &amp; fashion finds for the USA.</p>
+              <a href="#top-picks" className="mt-5 inline-flex items-center gap-2 rounded-full bg-forest-950 px-6 py-3.5 text-[14px] font-extrabold text-white hover:bg-forest-800">Shop top picks <ArrowRight size={16} /></a>
             </div>
-            <div className="mx-auto mt-6 max-w-3xl overflow-hidden rounded-t-[999px] rounded-b-[28px]">
-              <img src="/amazon-finds-img/hero.webp" alt="Useful Amazon finds for a bright modern kitchen" className="aspect-[16/10] w-full object-cover" loading="eager" />
+            <div className="hidden w-[42%] shrink-0 grid-cols-2 gap-2 sm:grid">
+              <img src="/amazon-finds-img/hoodie.webp" alt="Yeokou sherpa hoodie" className="aspect-[3/4] w-full rounded-2xl bg-white object-contain p-1" loading="eager" />
+              <img src="/amazon-finds-img/slippers.webp" alt="EverFoams slippers" className="aspect-[3/4] w-full rounded-2xl bg-white object-contain p-1" loading="eager" />
             </div>
-              <a href="#top-picks" className="mt-6 inline-flex items-center gap-2 rounded-full bg-forest-950 px-6 py-3.5 text-[14px] font-extrabold text-white hover:bg-forest-800">
-                Shop top picks <ArrowRight size={16} />
-              </a>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-2 sm:hidden">
+            <img src="/amazon-finds-img/hoodie.webp" alt="Yeokou sherpa hoodie" className="aspect-[4/3] w-full rounded-2xl bg-white object-contain p-1" loading="eager" />
+            <img src="/amazon-finds-img/slippers.webp" alt="EverFoams slippers" className="aspect-[4/3] w-full rounded-2xl bg-white object-contain p-1" loading="eager" />
+          </div>
         </section>
 
-        <p className="mt-3 text-center text-[11.5px] font-semibold leading-relaxed text-slate-500">
+        <div className="mt-5 grid grid-cols-4 gap-2 text-center text-[11px] font-bold text-slate-600">
+          {[[Check,'Curated picks'],[ExternalLink,'Amazon links'],[Heart,'Loved finds'],[Sparkles,'New weekly']].map(([Icon,label]:any)=>(
+            <div key={label}><span className="mx-auto grid h-11 w-11 place-items-center rounded-full bg-[#e4f0e6]"><Icon size={18} className="text-forest-900" /></span><p className="mt-1.5">{label}</p></div>
+          ))}
+        </div>
+
+        <h2 className="mt-7 font-serif text-3xl font-bold tracking-tight">Shop by Category</h2>
+        <div className="mt-3 grid grid-cols-4 gap-2.5">
+          {[['Kitchen','/amazon-finds-img/kitchen.webp'],['Home','/amazon-finds-img/home.webp'],['Beauty','/amazon-finds-img/beauty-gift.webp'],['Fashion','/amazon-finds-img/hoodie.webp']].map(([label,img])=>(
+            <a key={label} href="#top-picks" className="overflow-hidden rounded-3xl border border-slate-100 bg-white p-2 text-center shadow-card">
+              <img src={img} alt={label} className="aspect-square w-full rounded-2xl object-cover" loading="lazy" />
+              <p className="py-2 text-[13px] font-extrabold">{label}</p>
+            </a>
+          ))}
+        </div>
+
+<p className="mt-3 text-center text-[11.5px] font-semibold leading-relaxed text-slate-500">
           As an Amazon Associate I earn from qualifying purchases. #ad
         </p>
 
@@ -84,14 +100,14 @@ export default function AmazonFinds() {
         <div id="top-picks" className="mt-7 flex items-end justify-between gap-3 scroll-mt-24">
           <div>
             
-            <h2 className="mt-1 flex items-center gap-3 font-serif text-3xl font-bold tracking-tight sm:text-4xl">Top Picks <span className="h-[2px] flex-1 bg-accent-500"/></h2>
+            <h2 className="mt-1 flex items-center gap-3 font-serif text-3xl font-bold tracking-tight sm:text-4xl">Today's Top Picks <span className="h-[2px] flex-1 bg-accent-500"/></h2>
           </div>
           <span className="hidden text-[12px] font-bold text-slate-400 sm:block">Updated by RibhLife</span>
         </div>
 
         <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
           <article className="col-span-2 overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card lg:col-span-2">
-            <div className="relative min-h-[220px] overflow-hidden">
+            <div className="relative min-h-[280px] overflow-hidden">
               <img src="/amazon-finds-img/kitchen.webp" alt="Kitchen gadget and organizer picks" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
               <span className="absolute left-4 top-4 rounded-full bg-forest-950 px-3 py-1 text-[10px] font-extrabold uppercase tracking-widest text-accent-200">#1 Best Overall</span>
             </div>
@@ -113,8 +129,8 @@ export default function AmazonFinds() {
 
           {PICKS.map(({ rank, icon: Icon, category, title, text, href, img, tone }) => (
             <article key={href} className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
-              <div className={`relative min-h-[150px] overflow-hidden ${tone}`}>
-                <img src={img} alt={title} className="absolute inset-0 h-full w-full object-contain p-2" loading="lazy" />
+              <div className={`relative min-h-[215px] overflow-hidden ${tone}`}>
+                <img src={img} alt={title} className="absolute inset-0 h-full w-full object-contain p-1" loading="lazy" />
               </div>
               <div className="p-4">
                 <p className="text-[10.5px] font-extrabold uppercase tracking-widest text-accent-600">{category}</p>
@@ -128,7 +144,7 @@ export default function AmazonFinds() {
             </article>
           ))}
           <div className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
-            <div className="relative min-h-[150px] overflow-hidden">
+            <div className="relative min-h-[215px] overflow-hidden">
               <img src="/amazon-finds-img/home.webp" alt="Home organization finds" className="absolute inset-0 h-full w-full object-cover object-bottom" loading="lazy" />
               <span className="absolute bottom-3 right-3 grid h-10 w-10 place-items-center rounded-full bg-white shadow-md"><Leaf size={20} className="text-brand-700" /></span>
             </div>
@@ -184,7 +200,7 @@ export default function AmazonFinds() {
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             <article className="overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-card">
-              <div className="relative min-h-[150px] overflow-hidden bg-[#f3ead9]">
+              <div className="relative min-h-[215px] overflow-hidden bg-[#f3ead9]">
                 <img src="/amazon-finds-img/kitchen.webp" alt="Kitchen organizer cabinet storage box" className="absolute inset-0 h-full w-full object-cover" loading="lazy" />
                 <span className="absolute left-3 top-3 rounded-full bg-forest-950 px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-widest text-accent-200">AliExpress</span>
               </div>

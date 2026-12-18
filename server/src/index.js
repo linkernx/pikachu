@@ -615,6 +615,20 @@ try {
   }
 } catch (e) { console.error('usa ali real images failed:', e.message); }
 
+/* Direct product link slug (Huzaif 2026-12-18): /usa/p/<slug> from a
+   Pinterest pin opens the USA page on that exact product. Same
+   slugify rule as the client + admin copy button. */
+const slugifyUsa = (v) => String(v || '').toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const findUsaBySlug = (target) => {
+  const t = slugifyUsa(target);
+  if (!t) return null;
+  const rows = db.prepare('SELECT * FROM usa_affiliate_products WHERE active = 1 ORDER BY section, sort_order, id').all();
+  return rows.find(r => slugifyUsa(r.name) === t)
+    || rows.find(r => String(r.id) === t)
+    || rows.find(r => slugifyUsa(r.name).includes(t))
+    || rows.find(r => slugifyUsa(r.name).length > 3 && t.includes(slugifyUsa(r.name)))
+    || null;
+};
 const usaPublic = r => ({
   id: r.id, name: r.name, category: r.category, section: r.section,
   image_url: r.image_url, description: r.description, sort_order: r.sort_order,
@@ -676,10 +690,10 @@ app.get('/api/admin/usa', requireOwner, (_req, res) => {
     banners,
     settings: usaContent().settings,
     stats: {
-      views_today: q(`SELECT COUNT(*) c FROM page_views WHERE path IN ('/usa','/amazon-finds') AND ${dhakaToday}`),
-      views_total: q(`SELECT COUNT(*) c FROM page_views WHERE path IN ('/usa','/amazon-finds')`),
-      visitors_today: q(`SELECT COUNT(DISTINCT visitor_id) c FROM page_views WHERE path IN ('/usa','/amazon-finds') AND ${dhakaToday}`),
-      visitors_total: q(`SELECT COUNT(DISTINCT visitor_id) c FROM page_views WHERE path IN ('/usa','/amazon-finds')`),
+      views_today: q(`SELECT COUNT(*) c FROM page_views WHERE (path LIKE '/usa%' OR path LIKE '/amazon-finds%') AND ${dhakaToday}`),
+      views_total: q(`SELECT COUNT(*) c FROM page_views WHERE (path LIKE '/usa%' OR path LIKE '/amazon-finds%')`),
+      visitors_today: q(`SELECT COUNT(DISTINCT visitor_id) c FROM page_views WHERE (path LIKE '/usa%' OR path LIKE '/amazon-finds%') AND ${dhakaToday}`),
+      visitors_total: q(`SELECT COUNT(DISTINCT visitor_id) c FROM page_views WHERE (path LIKE '/usa%' OR path LIKE '/amazon-finds%')`),
       clicks_today: q(`SELECT COUNT(*) c FROM usa_affiliate_clicks WHERE ${dhakaToday}`),
       clicks_total: q('SELECT COUNT(*) c FROM usa_affiliate_clicks')
     }
@@ -2869,6 +2883,11 @@ app.get('/sitemap.xml', (_req, res) => {
     for (const s of Object.keys(PARTNER_STORE_URLS)) {
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/stores/${s}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
     }
+    try {
+      for (const u of db.prepare('SELECT name FROM usa_affiliate_products WHERE active = 1 ORDER BY section, sort_order, id').all()) {
+        urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/p/${slugifyUsa(u.name)}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
+      }
+    } catch { /* usa table absent on very old DBs — sitemap still works */ }
     const products = db.prepare(
       "SELECT slug, created_at FROM products WHERE status='active' ORDER BY id").all();
     for (const p of products) {
@@ -3138,6 +3157,21 @@ if (fs.existsSync(CLIENT_DIST)) {
       '/reset-password': 'Reset password | RibhLife',
       '/admin-denied': 'Admin access | RibhLife'
     };
+    /* Direct product link (Pinterest pin -> exact product): real
+       product gets its own title/OG image; an unknown slug still
+       lands on the USA page (customer sees all finds) but noindex,
+       so it never becomes a soft-404 in Search Console. */
+    if ((seg[0] === 'usa' || seg[0] === 'amazon-finds') && seg[1] === 'p' && seg.length === 3) {
+      let u = null;
+      try { u = findUsaBySlug(seg[2]); } catch { /* fall through to generic USA shell */ }
+      if (u) return renderShell(req, res, {
+        ...base, type: 'product',
+        title: `${u.name} | RibhLife USA`,
+        description: `${u.name} — curated USA find on RibhLife. Affiliate link: RibhLife may earn a commission from qualifying purchases, at no extra cost to you. #ad`,
+        image: u.image_url || base.image
+      });
+      return renderShell(req, res, { ...base, title: exact['/usa'], noindex: true });
+    }
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });
     if (seg[0] === 'stores' && seg.length === 2) {
       const storeName = (PARTNER_STORE_URLS[seg[1]] || [])[0];

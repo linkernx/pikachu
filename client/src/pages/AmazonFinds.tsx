@@ -64,7 +64,9 @@ const USA_STYLE = `
 .usa-view:hover{filter:brightness(1.12);box-shadow:0 10px 22px -8px rgba(6,60,40,.5)}
 .usa-view .usa-arrow{transition:transform .35s cubic-bezier(.22,1,.36,1)}
 .usa-view:hover .usa-arrow{transform:translateX(3px)}
-@media(prefers-reduced-motion:reduce){.usa-in,.usa-float,.usa-topbar{animation:none}.usa-card,.usa-cat,.usa-card img,.usa-cat img,.usa-view,.usa-view .usa-arrow{transition:none}.usa-card:hover,.usa-cat:hover,.usa-card:active,.usa-cat:active{transform:none}.usa-card:hover img,.usa-cat:hover img{transform:none}}
+@keyframes usaPulse{0%,100%{box-shadow:0 0 0 3px rgba(184,154,69,.95),0 18px 44px -18px rgba(0,0,0,.28)}50%{box-shadow:0 0 0 8px rgba(184,154,69,.30),0 18px 44px -18px rgba(0,0,0,.28)}}
+.usa-highlight{animation:usaPulse 1.1s ease-in-out 4;border-color:rgba(184,154,69,.95)!important;scroll-margin-top:110px}
+@media(prefers-reduced-motion:reduce){.usa-in,.usa-float,.usa-topbar,.usa-highlight{animation:none}.usa-highlight{box-shadow:0 0 0 3px rgba(184,154,69,.95)}.usa-card,.usa-cat,.usa-card img,.usa-cat img,.usa-view,.usa-view .usa-arrow{transition:none}.usa-card:hover,.usa-cat:hover,.usa-card:active,.usa-cat:active{transform:none}.usa-card:hover img,.usa-cat:hover img{transform:none}}
 `;
 const CARD_TINTS = ['bg-[#e9f4ec]','bg-[#fbf3df]','bg-[#fdeee6]','bg-[#f9e9ef]','bg-[#e8f0f7]','bg-[#f1ecfb]'];
 /* Gemini advice (Huzaif 2026-12-17): gift/offer grouping, badges,
@@ -89,6 +91,30 @@ const giftGroup=(x:UsaProduct)=>{
   if(x.section==='aliexpress') return 'Budget Finds';
   if(/gift|beauty|hoodie|slipper|fashion|women/.test(c)) return 'For Her';
   return 'Cozy & Home';
+};
+
+/* Direct product link (Huzaif 2026-12-18): a Pinterest pin for ONE
+   product links to /usa/p/<slug> (also /usa?product=<slug>), so the
+   customer lands on that exact product — page auto-scrolls to its
+   card and highlights it gold, instead of hunting through the page.
+   Slug = product name slugified, same rule in Admin (copy button)
+   and on the server (title/OG + sitemap). Partial slug also matches
+   (e.g. ?product=hoodie), and the numeric id works too. */
+const slugifyUsa=(s:string)=>s.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
+const usaTargetFromUrl=()=>{
+  try{
+    const u=new URL(window.location.href);
+    const m=u.pathname.match(/^\/(?:usa|amazon-finds)\/p\/([^/]+)/);
+    const raw=m?decodeURIComponent(m[1]):(u.searchParams.get('product')||u.searchParams.get('p')||'');
+    return slugifyUsa(raw);
+  }catch{ return ''; }
+};
+const findUsaProduct=(list:UsaProduct[],target:string)=>{
+  if(!target) return undefined;
+  return list.find(x=>slugifyUsa(x.name)===target)
+    || list.find(x=>x.id!=null && String(x.id)===target)
+    || list.find(x=>slugifyUsa(x.name).includes(target))
+    || list.find(x=>slugifyUsa(x.name).length>3 && target.includes(slugifyUsa(x.name)));
 };
 
 /* Banner carousel right under the search bar — same pattern as the BD
@@ -179,6 +205,25 @@ export default function AmazonFinds() {
   const etsy = all.filter(x => x.section === 'etsy');
   const [platform,setPlatform]=useState<'all'|'amazon'|'aliexpress'|'etsy'>('all');
   const show=(x:string)=>platform==='all'||platform===x;
+  /* Direct-link target: highlight + scroll to that product's card.
+     Runs on first paint (fallback list) and again when the live DB
+     list arrives, so the customer always ends up on the product. */
+  const [target]=useState(usaTargetFromUrl);
+  const targetProduct=findUsaProduct(all,target);
+  const targetSlug=targetProduct?slugifyUsa(targetProduct.name):'';
+  const hl=(x:UsaProduct)=>!!targetSlug && slugifyUsa(x.name)===targetSlug;
+  useEffect(()=>{
+    if(!targetSlug) return;
+    setPlatform('all');
+    if(targetProduct) document.title=`${targetProduct.name} | RibhLife USA`;
+    const scroll=()=>{
+      const el=document.querySelector(`[data-usa-main="${targetSlug}"]`)||document.querySelector(`[data-usa-product="${targetSlug}"]`);
+      el?.scrollIntoView({behavior:'smooth',block:'center'});
+    };
+    const timers=[350,1000,1800].map(ms=>setTimeout(scroll,ms));
+    return ()=>timers.forEach(clearTimeout);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[targetSlug,dbProducts]);
   return (
     <div className="overflow-x-hidden bg-[#f5f5f7] text-[#1d1d1f] antialiased" style={{fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',Inter,'Helvetica Neue',Arial,sans-serif"}}>
       <style>{USA_STYLE}</style>
@@ -256,10 +301,10 @@ export default function AmazonFinds() {
               <h3 className="flex items-center gap-2 text-[15px] font-extrabold"><Gift size={16} className="text-accent-600" />{group}</h3>
               <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
                 {items.map((x,i)=>(
-                <article key={'gift-'+x.href+x.name} className="usa-card usa-in flex h-full flex-col rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4" style={{animationDelay:`${(i%6)*80}ms`}}>
+                <article key={'gift-'+x.href+x.name} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
                   <span className="relative block overflow-hidden rounded-[20px] bg-[#fbf3df]">
                     <img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" />
-                    <span className="absolute left-1.5 top-1.5 rounded-full bg-black/55 px-2 py-0.5 backdrop-blur-md text-[8.5px] font-extrabold uppercase tracking-wide text-white shadow sm:text-[10px]">{badgeFor(x,i)}</span>
+                    <span className={`absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 backdrop-blur-md text-[8.5px] font-extrabold uppercase tracking-wide text-white shadow sm:text-[10px] ${hl(x)?'bg-accent-600':'bg-black/55'}`}>{hl(x)?'You selected this':badgeFor(x,i)}</span>
                   </span>
                   <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
                   <h4 className="mt-0.5 line-clamp-2 min-h-[38px] text-[13px] font-semibold leading-snug tracking-[-0.01em] sm:text-[16px]">{x.name}</h4>
@@ -275,8 +320,8 @@ export default function AmazonFinds() {
         {show('amazon') && (<>{/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
         <div id="top-picks" className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 scroll-mt-24 sm:gap-4">
           {amazon.map((x,i)=>(
-            <article key={x.href+x.name} className="usa-card usa-in flex h-full flex-col rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4" style={{animationDelay:`${(i%6)*80}ms`}}>
-              <span className={`block overflow-hidden rounded-[20px] ${CARD_TINTS[i%CARD_TINTS.length]}`}><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" /></span>
+            <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
+              <span className={`relative block overflow-hidden rounded-[20px] ${CARD_TINTS[i%CARD_TINTS.length]}`}><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" />{hl(x)&&<span className="absolute left-1.5 top-1.5 rounded-full bg-accent-600 px-2 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-white shadow sm:text-[10px]">You selected this</span>}</span>
               <h3 className="mt-2 line-clamp-2 min-h-[38px] text-[13px] font-semibold leading-snug tracking-[-0.01em] sm:text-[16px]">{x.name}</h3>
               <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className={CTA_BTN}>Check Price <span aria-hidden="true" className="usa-arrow">→</span></a>
             </article>
@@ -291,10 +336,10 @@ export default function AmazonFinds() {
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
           <div className={aliexpress.length===1 ? "mx-auto mt-4 grid max-w-[240px] grid-cols-1 sm:max-w-[280px]" : "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"}>
             {aliexpress.map((x,i)=>(
-            <article key={x.href+x.name} className="usa-card usa-in flex h-full flex-col overflow-hidden rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4" style={{animationDelay:`${(i%6)*80}ms`}}>
+            <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col overflow-hidden rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
               <div className="relative overflow-hidden">
                 <span className="block overflow-hidden rounded-[20px] bg-[#fdeee6]"><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" /></span>
-                <span className="absolute left-1 top-1 rounded-full bg-black/55 px-1.5 py-0.5 backdrop-blur-md text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">AliExpress</span>
+                <span className="absolute left-1 top-1 rounded-full bg-black/55 px-1.5 py-0.5 backdrop-blur-md text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">AliExpress</span>{hl(x)&&<span className="absolute right-1 top-1 rounded-full bg-accent-600 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:right-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">You selected this</span>}
               </div>
               <div>
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>
@@ -317,10 +362,10 @@ export default function AmazonFinds() {
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
           <div className={etsy.length===1 ? "mx-auto mt-4 grid max-w-[240px] grid-cols-1 sm:max-w-[280px]" : "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"}>
             {etsy.map((x,i)=>(
-            <article key={x.href+x.name} className="usa-card usa-in flex h-full flex-col overflow-hidden rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4" style={{animationDelay:`${(i%6)*80}ms`}}>
+            <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col overflow-hidden rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
               <div className="relative overflow-hidden">
                 <span className="block overflow-hidden rounded-[20px] bg-[#f9e9ef]"><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" /></span>
-                <span className="absolute left-1 top-1 rounded-full bg-black/55 px-1.5 py-0.5 backdrop-blur-md text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">Etsy</span>
+                <span className="absolute left-1 top-1 rounded-full bg-black/55 px-1.5 py-0.5 backdrop-blur-md text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">Etsy</span>{hl(x)&&<span className="absolute right-1 top-1 rounded-full bg-accent-600 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:right-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">You selected this</span>}
               </div>
               <div>
                 <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-brand-600 sm:text-[10.5px]">{x.category}</p>

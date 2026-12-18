@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Eye, Image as ImageIcon, Megaphone, MousePointerClick, Pencil, Plus, Trash2, Upload, Users } from 'lucide-react';
+import { Copy, Eye, Image as ImageIcon, Megaphone, MousePointerClick, Pencil, Plus, Trash2, Upload, Users } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 import { useAuth, useToast, isOwnerUser } from '../../lib/store';
 import { AdminHead, KPI, LoadError } from './ui';
@@ -25,6 +25,11 @@ type B = { id: number; title: string; subtitle: string; image_url: string; link_
 const emptyBanner = { title: '', subtitle: '', image_url: '', link_url: '', active: true, sort_order: 0 };
 const CATS = ['Kitchen', 'Home', 'Beauty', 'Fashion'];
 const input = 'w-full rounded-xl border border-slate-200 bg-white px-3 py-2.5 text-[13px] outline-none focus:border-brand-500';
+/* Direct product link for Pinterest pins (Huzaif 2026-12-18): pin
+   destination = this link, customer lands on that exact product
+   highlighted. Same slugify rule as client + server. */
+const slugifyUsa = (v: string) => v.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const directLink = (p: P) => `https://ribhlife.com/usa/p/${slugifyUsa(p.name)}`;
 const label = 'mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-slate-500';
 
 export default function UsaAffiliate() {
@@ -324,6 +329,11 @@ export default function UsaAffiliate() {
                       <p className="truncate text-[11px] text-slate-500">{p.category || '—'} · {p.affiliate_url}</p>
                       <p className="mt-0.5 text-[11.5px] font-bold text-forest-800">
                         Click: আজ {p.clicks_today} · মোট {p.clicks_total}{p.active ? '' : ' · বন্ধ আছে'}
+                      </p>
+                      <p className="mt-1 flex items-center gap-1.5">
+                        <span className="min-w-0 truncate text-[11px] font-semibold text-brand-700">Pin link: ribhlife.com/usa/p/{slugifyUsa(p.name)}</span>
+                        <button onClick={async () => { try { await navigator.clipboard.writeText(directLink(p)); toast('Pin link copy হয়েছে — Pinterest pin-এ এই link দাও'); } catch { toast(directLink(p)); } }}
+                          className="inline-flex shrink-0 items-center gap-1 rounded-md bg-brand-50 px-1.5 py-0.5 text-[10px] font-extrabold text-brand-700"><Copy size={11} /> Copy</button>
                       </p>
                     </div>
                     <button onClick={() => toggle(p)} className="shrink-0 rounded-lg bg-slate-100 px-2.5 py-2 text-[11px] font-extrabold text-slate-700">

@@ -145,7 +145,7 @@ export default function App() {
      products, prices or cashback. BD visitors see the BD shop.
      No geo auto-redirect (SEO + wrong-country risk): clear switch
      on both sides, choice remembered in localStorage. */
-  const isUsa = pathname === '/amazon-finds' || pathname === '/usa' || pathname.startsWith('/usa/');
+  const isUsa = pathname === '/amazon-finds' || pathname === '/usa' || pathname.startsWith('/usa/') || pathname.startsWith('/amazon-finds/');
   React.useEffect(() => {
     try { if (isUsa) localStorage.setItem('ribhlife_region', 'usa'); } catch {}
   }, [isUsa]);
@@ -178,6 +178,11 @@ export default function App() {
           <Route path="/partner-deals" element={<Shop mode="affiliate" />} />
           <Route path="/amazon-finds" element={<AmazonFinds />} />
           <Route path="/usa" element={<AmazonFinds />} />
+          {/* Direct product link for Pinterest pins: /usa/p/<slug>
+              opens the USA page scrolled to + highlighting that
+              exact product (Huzaif 2026-12-18). */}
+          <Route path="/usa/p/:slug" element={<AmazonFinds />} />
+          <Route path="/amazon-finds/p/:slug" element={<AmazonFinds />} />
           <Route path="/usa/amazon-finds" element={<Navigate to="/amazon-finds" replace />} />
           <Route path="/products" element={<Shop mode="all" />} />
           <Route path="/category/:slug" element={<Shop mode="all" categoryFromRoute />} />

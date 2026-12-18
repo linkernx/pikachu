@@ -614,6 +614,22 @@ try {
     setSetting('usa_ali_real_images_v1', true);
   }
 } catch (e) { console.error('usa ali real images failed:', e.message); }
+/* Huzaif 2026-12-18: 6 more AliExpress picks with real product photos. */
+try {
+  if (!getSetting('usa_aliexpress_seed_v3', false)) {
+    const seed3 = [
+      ['Kitchen Storage', 'Kitchen Organization', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4sLStv7', '/amazon-finds-img/ali-kitchen-storage.webp', 'Keep wraps, foil and bags sorted in one tidy drawer organizer.', 8],
+      ['Bedside Lamp', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3TqQ5O5', '/amazon-finds-img/ali-bedside-lamp.webp', 'A soft glowing flower lamp for a calm, cozy bedside corner.', 9],
+      ['Spin Scrubber', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3rnkBez', '/amazon-finds-img/ali-spin-scrubber.webp', 'Powered spinning scrubber heads for bathroom and kitchen cleaning.', 10],
+      ['Aroma Diffuser', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c2yx1fz3', '/amazon-finds-img/ali-aroma-diffuser.webp', 'A flame-effect aroma diffuser for a relaxing room scent.', 11],
+      ['Shoe Organizer', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4DU6jXf', '/amazon-finds-img/ali-shoe-organizer.webp', 'Clear stackable storage to keep shoes neat and easy to see.', 12],
+      ['Mini Blender', 'Kitchen Gadgets', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3BFJaTT', '/amazon-finds-img/ali-mini-blender.webp', 'A portable mini blender for quick smoothies anywhere.', 13]
+    ];
+    const ins3 = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order) VALUES(?,?,?,?,?,?,?)`);
+    seed3.forEach(r => { if (!db.prepare('SELECT id FROM usa_affiliate_products WHERE affiliate_url=?').get(r[3])) ins3.run(...r); });
+    setSetting('usa_aliexpress_seed_v3', true);
+  }
+} catch (e) { console.error('usa aliexpress seed v3 failed:', e.message); }
 
 /* Direct product link slug (Huzaif 2026-12-18): /usa/p/<slug> from a
    Pinterest pin opens the USA page on that exact product. Same

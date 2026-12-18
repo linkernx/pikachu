@@ -631,6 +631,23 @@ try {
   }
 } catch (e) { console.error('usa aliexpress seed v3 failed:', e.message); }
 
+/* Huzaif 2026-12-18: 6 best-selling AliExpress picks, exact photos, no price. */
+try {
+  if (!getSetting('usa_aliexpress_seed_v4', false)) {
+    const seed4 = [
+      ['Sunset Projection Lamp', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3eQL51b', '/amazon-finds-img/ali-sunset-lamp.webp', 'A USB sunset projection lamp for a warm, cozy room glow.', 14],
+      ['Light Up Keyboard Keychain', 'Gift Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3hZ5Lbf', '/amazon-finds-img/ali-keyboard-keychain.webp', 'A light-up keyboard keychain for desks, bags and fidget breaks.', 15],
+      ['Disposable Food Covers', 'Kitchen Organization', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3lgeeud', '/amazon-finds-img/ali-food-covers.webp', 'Disposable stretch food covers for bowls, plates and leftovers.', 16],
+      ['Gold Hoop Earrings Set', 'Fashion Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3vTz7nX', '/amazon-finds-img/ali-gold-earrings.webp', 'A gold-tone hoop earrings set with pearl styles for daily wear.', 17],
+      ['Cobblestone Bathroom Mat', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4TdYkNr', '/amazon-finds-img/ali-bathroom-mat.webp', 'A cobblestone-embossed absorbent mat for bathroom and doorway.', 18],
+      ['Star Pimple Patches', 'Beauty Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c319t8sH', '/amazon-finds-img/ali-pimple-patches.webp', 'Colorful star hydrocolloid patches for a fun skincare routine.', 19]
+    ];
+    const ins4 = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order) VALUES(?,?,?,?,?,?,?)`);
+    seed4.forEach(r => { if (!db.prepare('SELECT id FROM usa_affiliate_products WHERE affiliate_url=?').get(r[3])) ins4.run(...r); });
+    setSetting('usa_aliexpress_seed_v4', true);
+  }
+} catch (e) { console.error('usa aliexpress seed v4 failed:', e.message); }
+
 /* Direct product link slug (Huzaif 2026-12-18): /usa/p/<slug> from a
    Pinterest pin opens the USA page on that exact product. Same
    slugify rule as the client + admin copy button. */

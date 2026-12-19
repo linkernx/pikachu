@@ -90,6 +90,65 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );`);
   try { db.exec('ALTER TABLE reseller_orders ADD COLUMN coupon_discount REAL NOT NULL DEFAULT 0'); } catch {}
+  /* Awin-like order / tracking / account system (2026-12-19): additive
+     columns + tables only, existing rows keep working. */
+  const addCol = (t, c, def) => { try { db.exec(`ALTER TABLE ${t} ADD COLUMN ${c} ${def}`); } catch {} };
+  addCol('reseller_clicks', 'click_id', 'TEXT');
+  addCol('reseller_clicks', 'shop_id', 'INTEGER');
+  addCol('reseller_clicks', 'sub_id', 'TEXT');
+  addCol('reseller_clicks', 'referrer', 'TEXT');
+  addCol('reseller_clicks', 'user_agent', 'TEXT');
+  addCol('reseller_orders', 'click_id', 'TEXT');
+  addCol('reseller_orders', 'sub_id', 'TEXT');
+  addCol('reseller_orders', 'source', "TEXT NOT NULL DEFAULT 'link'");
+  addCol('reseller_orders', 'courier_name', 'TEXT');
+  addCol('reseller_orders', 'tracking_code', 'TEXT');
+  addCol('reseller_orders', 'validation_due_at', 'TEXT');
+  addCol('reseller_profiles', 'display_name', 'TEXT');
+  addCol('reseller_profiles', 'promotional_type', "TEXT NOT NULL DEFAULT 'social'");
+  addCol('reseller_profiles', 'website_url', 'TEXT');
+  addCol('reseller_profiles', 'payout_method', "TEXT NOT NULL DEFAULT 'bkash'");
+  addCol('reseller_profiles', 'payout_threshold', 'REAL NOT NULL DEFAULT 500');
+  addCol('reseller_shops', 'type', "TEXT NOT NULL DEFAULT 'internal'");
+  addCol('reseller_shops', 'website_url', 'TEXT');
+  addCol('reseller_shops', 'commission_note', 'TEXT');
+  addCol('reseller_shops', 'owner_user_id', 'INTEGER');
+  addCol('reseller_payout_requests', 'admin_note', 'TEXT');
+  addCol('reseller_payout_requests', 'decided_at', 'TEXT');
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS reseller_order_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES reseller_orders(id) ON DELETE CASCADE,
+    actor TEXT NOT NULL DEFAULT 'system', event_type TEXT NOT NULL,
+    note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE IF NOT EXISTS reseller_channels (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    channel_type TEXT NOT NULL DEFAULT 'social', url TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE TABLE IF NOT EXISTS brand_applications (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    brand_name TEXT NOT NULL, website_url TEXT, category TEXT,
+    commission_offer TEXT, contact_note TEXT,
+    status TEXT NOT NULL DEFAULT 'pending', shop_id INTEGER,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')), decided_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS ix_reseller_clicks_click ON reseller_clicks(click_id);
+  CREATE INDEX IF NOT EXISTS ix_reseller_events_order ON reseller_order_events(order_id, id);`);
+  const logEvent = (orderId, actor, type, note) => {
+    try { db.prepare('INSERT INTO reseller_order_events(order_id,actor,event_type,note) VALUES(?,?,?,?)')
+      .run(orderId, actor, type, note || null); } catch {}
+  };
+  const eventsOf = orderId => db.prepare(
+    'SELECT event_type,actor,note,created_at FROM reseller_order_events WHERE order_id=? ORDER BY id').all(orderId);
+  const cleanSub = v => String(v || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60) || null;
+  const parseCookie = (req, name) => {
+    const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
+    return m ? decodeURIComponent(m[1]) : null;
+  };
   const insShop = db.prepare(`INSERT OR IGNORE INTO reseller_shops(slug,name,niche_bn,category_slugs,icon,sort_order)
     VALUES(?,?,?,?,?,?)`);
   SHOPS.forEach((s, i) => insShop.run(s[0], s[1], s[2], JSON.stringify(s[3]), s[4], i));
@@ -111,7 +170,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const count = cats.length ? db.prepare(`SELECT COUNT(*) c FROM products p JOIN categories c ON c.id=p.category_id
       WHERE p.status='active' AND p.product_type='direct' AND c.slug IN (${ph})`).get(...cats).c : 0;
     return { id: s.id, slug: s.slug, name: s.name, niche_bn: s.niche_bn, icon: s.icon,
-      type: 'internal', profit_share_pct: s.profit_share_pct, product_count: count,
+      type: s.type || 'internal', website_url: s.website_url || null, commission_note: s.commission_note || null,
+      profit_share_pct: s.profit_share_pct, product_count: count,
       delivery_days: '2–3', delivery_charge_dhaka: 60, delivery_charge_outside: 120,
       return_policy: 'Return হলে commission বাদ' };
   };
@@ -136,6 +196,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     customer_name: o.customer_name, customer_phone: o.customer_phone,
     customer_address: o.customer_address, status: o.status,
     call_status: o.call_status, commission_status: o.commission_status,
+    click_id: o.click_id || null, sub_id: o.sub_id || null, source: o.source || 'link',
+    courier_name: o.courier_name || null, tracking_code: o.tracking_code || null,
+    validation_due_at: o.validation_due_at || null, delivered_at: o.delivered_at || null,
     created_at: o.created_at, updated_at: o.updated_at
   });
 
@@ -182,8 +245,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (!prof) return res.status(400).json({ error: 'আগে reseller join করো — bKash number দাও' });
     const shop = shopBySlug(req.params.slug);
     if (!shop) return res.status(404).json({ error: 'Shop not found' });
-    db.prepare(`INSERT OR IGNORE INTO reseller_shop_joins(user_id,shop_id,status) VALUES(?,?,'approved')`)
-      .run(req.user.id, shop.id);
+    const joinStatus = (shop.type || 'internal') === 'external' ? 'pending' : 'approved';
+    db.prepare(`INSERT OR IGNORE INTO reseller_shop_joins(user_id,shop_id,status) VALUES(?,?,?)`)
+      .run(req.user.id, shop.id, joinStatus);
     const join = db.prepare('SELECT status FROM reseller_shop_joins WHERE user_id=? AND shop_id=?')
       .get(req.user.id, shop.id);
     res.json({ ok: true, shop_slug: shop.slug, status: join.status });
@@ -202,11 +266,21 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   /* Tracking link: /r/<code>/<product-slug> -> product page, click counted. */
   app.get('/r/:code/:slug', (req, res) => {
     const prof = profileByCode(req.params.code);
-    const p = db.prepare("SELECT id,slug FROM products WHERE slug=? AND status='active'").get(String(req.params.slug || ''));
+    const p = db.prepare("SELECT * FROM products WHERE slug=? AND status='active'").get(String(req.params.slug || ''));
     if (prof && p) {
-      try { db.prepare('INSERT INTO reseller_clicks(reseller_id,product_id) VALUES(?,?)').run(prof.user_id, p.id); } catch {}
+      const clickId = 'CLK' + crypto.randomBytes(6).toString('hex').toUpperCase();
+      const subId = cleanSub(req.query.clickref || req.query.sub_id);
+      const shop = shopForProduct(p);
+      try { db.prepare(`INSERT INTO reseller_clicks(reseller_id,product_id,click_id,shop_id,sub_id,referrer,user_agent)
+        VALUES(?,?,?,?,?,?,?)`).run(prof.user_id, p.id, clickId, shop?.id || null, subId,
+        String(req.headers.referer || '').slice(0, 300) || null,
+        String(req.headers['user-agent'] || '').slice(0, 300) || null); } catch {}
+      /* Last-click attribution cookie, 30 days (Awin-style cookie window). */
+      res.setHeader('Set-Cookie',
+        `rl_attr=${encodeURIComponent([prof.code, clickId, subId || ''].join('.'))}; Max-Age=${30 * 86400}; Path=/; SameSite=Lax`);
       const disc = req.query.discount === '50' ? '&discount=50' : '';
-      return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}${disc}`);
+      const sub = subId ? `&clickref=${encodeURIComponent(subId)}` : '';
+      return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}&click=${clickId}${sub}${disc}`);
     }
     return res.redirect(302, '/reseller');
   });
@@ -239,13 +313,31 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       ? money(Math.min(50, baseCommission)) : 0;
     const commission = money(baseCommission - couponDiscount);
     const delivery = area === 'dhaka' ? 60 : 120;
+    /* Attribution: explicit click > 30-day cookie > coupon code only. */
+    let clickId = String(b.click_id || '').trim() || null;
+    let subId = cleanSub(b.sub_id || b.clickref);
+    let source = clickId ? 'link' : 'coupon';
+    if (!clickId) {
+      const attr = (parseCookie(req, 'rl_attr') || '').split('.');
+      if (attr[0] && attr[0].toUpperCase() === prof.code.toUpperCase() && attr[1]) {
+        clickId = attr[1]; subId = subId || cleanSub(attr[2]); source = 'cookie';
+      }
+    }
+    if (clickId && !db.prepare('SELECT 1 FROM reseller_clicks WHERE click_id=? AND reseller_id=?').get(clickId, prof.user_id)) {
+      clickId = null; source = 'coupon';
+    }
+    const validationDue = new Date(Date.now() + 7 * 86400000).toISOString();
     const code = 'RLR' + crypto.randomBytes(4).toString('hex').toUpperCase();
     const info = db.prepare(`INSERT INTO reseller_orders(code,reseller_id,shop_id,product_id,product_name,
       qty,sell_price,buy_cost,profit,commission,network_share,delivery_charge,total,
-      customer_name,customer_phone,customer_address,customer_area,coupon_discount)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
+      customer_name,customer_phone,customer_address,customer_area,coupon_discount,
+      click_id,sub_id,source,validation_due_at)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
       p.name_bn || p.name_en, qty, sell, buy, money(profit - couponDiscount), commission, money(profit - baseCommission),
-      delivery, money(sell - couponDiscount + delivery), name, phone, address, area, couponDiscount);
+      delivery, money(sell - couponDiscount + delivery), name, phone, address, area, couponDiscount,
+      clickId, subId, source, validationDue);
+    logEvent(Number(info.lastInsertRowid), 'buyer', 'order_created',
+      `Order created via ${source}${subId ? ' · clickref ' + subId : ''}`);
     try { notify(prof.user_id, 'New reseller order', 'নতুন reseller order', `${code}: call the customer to confirm.`, `${code} — ক্রেতাকে কল করে confirm করো।`, '/reseller'); } catch {}
     res.status(201).json({ ok: true, code, total: money(sell - couponDiscount + delivery),
       coupon_discount: couponDiscount, id: Number(info.lastInsertRowid) });
@@ -273,7 +365,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const joined_shops = db.prepare(`SELECT j.shop_id, j.status, s.slug shop_slug
       FROM reseller_shop_joins j JOIN reseller_shops s ON s.id=j.shop_id WHERE j.user_id=?`)
       .all(req.user.id);
-    res.json({ profile: prof, earnings: earnings(req.user.id), clicks, orders, joined_shops });
+    const channels = db.prepare('SELECT id,channel_type,url FROM reseller_channels WHERE user_id=? ORDER BY id').all(req.user.id);
+    const payout_requests = db.prepare(`SELECT id,amount,number,status,admin_note,created_at,decided_at
+      FROM reseller_payout_requests WHERE reseller_id=? ORDER BY id DESC LIMIT 20`).all(req.user.id);
+    const brand_applications = db.prepare(`SELECT id,brand_name,website_url,category,commission_offer,status,shop_id,created_at
+      FROM brand_applications WHERE user_id=? ORDER BY id DESC LIMIT 20`).all(req.user.id);
+    res.json({ profile: prof, earnings: earnings(req.user.id), clicks, orders, joined_shops,
+      channels, payout_requests, brand_applications });
   });
   /* Reseller calls the customer: confirmed / no_answer / refused.
      Only own orders. Refused cancels; confirmed unlocks system confirm. */
@@ -296,7 +394,139 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     } else {
       db.prepare("UPDATE reseller_orders SET call_status='no_answer',updated_at=? WHERE id=?").run(nowISO(), o.id);
     }
+    logEvent(o.id, 'reseller', 'call_' + result, `Customer call: ${result}`);
     res.json({ order: resellerOrder(db.prepare('SELECT * FROM reseller_orders WHERE id=?').get(o.id)) });
+  });
+
+  /* Order detail + timeline (own orders only). */
+  app.get('/api/reseller/my/orders/:id', requireUser, (req, res) => {
+    const o = db.prepare('SELECT * FROM reseller_orders WHERE id=? AND reseller_id=?')
+      .get(num(req.params.id), req.user.id);
+    if (!o) return res.status(404).json({ error: 'Order পাওয়া যায়নি' });
+    const shop = o.shop_id ? db.prepare('SELECT name,slug,type FROM reseller_shops WHERE id=?').get(o.shop_id) : null;
+    res.json({ order: resellerOrder(o), shop, events: eventsOf(o.id) });
+  });
+
+  /* Buyer order tracking: order code + phone, no account needed.
+     Never exposes commission / buy cost / reseller. */
+  app.post('/api/reseller/track', (req, res) => {
+    const code = String(req.body?.code || '').trim().toUpperCase();
+    const phone = String(req.body?.phone || '').replace(/\D/g, '');
+    const o = db.prepare('SELECT * FROM reseller_orders WHERE code=? COLLATE NOCASE').get(code);
+    if (!o || !phone || o.customer_phone.replace(/\D/g, '').slice(-11) !== phone.slice(-11))
+      return res.status(404).json({ error: 'Order code / mobile number মিলছে না' });
+    res.json({ order: { code: o.code, product_name: o.product_name, qty: o.qty,
+      total: o.total, delivery_charge: o.delivery_charge, status: o.status,
+      call_status: o.call_status, courier_name: o.courier_name || null,
+      tracking_code: o.tracking_code || null, created_at: o.created_at,
+      updated_at: o.updated_at, delivered_at: o.delivered_at || null },
+      events: eventsOf(o.id).map(e => ({ event_type: e.event_type, note: e.note, created_at: e.created_at })) });
+  });
+
+  /* Transactions (Awin-style): every order is a commission transaction
+     pending -> confirmed (delivered) / declined (returned/cancelled). */
+  const txnView = o => ({ ...resellerOrder(o),
+    transaction_status: o.commission_status === 'confirmed' ? 'confirmed'
+      : o.commission_status === 'cancelled' ? 'declined' : 'pending' });
+  app.get('/api/reseller/transactions', requireUser, (req, res) => {
+    let rows = db.prepare('SELECT * FROM reseller_orders WHERE reseller_id=? ORDER BY id DESC LIMIT 500')
+      .all(req.user.id).map(txnView);
+    const st = String(req.query.status || '');
+    if (['pending', 'confirmed', 'declined'].includes(st))
+      rows = rows.filter(r => r.transaction_status === st);
+    res.json({ transactions: rows });
+  });
+
+  /* Reports: clicks / orders / delivered / commission / conversion / EPC
+     by day, shop, product and clickref (sub_id). Real data only. */
+  app.get('/api/reseller/reports', requireUser, (req, res) => {
+    const days = Math.min(365, Math.max(1, Math.floor(num(req.query.days, 30))));
+    const since = `datetime('now', '-${days} days')`;
+    const uid = req.user.id;
+    const clicks = db.prepare(`SELECT * FROM reseller_clicks WHERE reseller_id=? AND created_at>=${since}`).all(uid);
+    const orders = db.prepare(`SELECT * FROM reseller_orders WHERE reseller_id=? AND created_at>=${since}`).all(uid);
+    const live = orders.filter(o => !['returned', 'cancelled'].includes(o.status));
+    const delivered = orders.filter(o => o.status === 'delivered');
+    const commission = money(live.reduce((a, o) => a + o.commission, 0));
+    const group = (rows, keyFn, labelFn) => {
+      const m = new Map();
+      rows.forEach(r => { const k = keyFn(r); if (!m.has(k)) m.set(k, { key: k, label: labelFn(r), clicks: 0, orders: 0, delivered: 0, commission: 0 });
+        const g = m.get(k); g.clicks += r._c || 0; g.orders += r._o || 0; g.delivered += r._d || 0; g.commission = money(g.commission + (r._m || 0)); });
+      return [...m.values()].map(g => ({ ...g,
+        conversion_pct: g.clicks ? Math.round(g.orders / g.clicks * 1000) / 10 : null,
+        epc: g.clicks ? money(g.commission / g.clicks) : null }))
+        .sort((a, b) => b.orders - a.orders || b.clicks - a.clicks).slice(0, 30);
+    };
+    const shopName = id => id ? (db.prepare('SELECT name FROM reseller_shops WHERE id=?').get(id)?.name || 'Shop') : '—';
+    const clickRows = clicks.map(c => ({ ...c, _c: 1 }));
+    const orderRows = live.map(o => ({ ...o, _o: 1, _d: o.status === 'delivered' ? 1 : 0, _m: o.commission }));
+    res.json({ days, summary: { clicks: clicks.length, orders: live.length,
+        delivered: delivered.length, returned: orders.filter(o => o.status === 'returned').length,
+        cancelled: orders.filter(o => o.status === 'cancelled').length, commission,
+        conversion_pct: clicks.length ? Math.round(live.length / clicks.length * 1000) / 10 : null,
+        epc: clicks.length ? money(commission / clicks.length) : null,
+        reversal_pct: orders.length ? Math.round(orders.filter(o => ['returned','cancelled'].includes(o.status)).length / orders.length * 1000) / 10 : null },
+      by_day: group([...clickRows, ...orderRows], r => String(r.created_at).slice(0, 10), r => String(r.created_at).slice(0, 10))
+        .sort((a, b) => a.key.localeCompare(b.key)),
+      by_shop: group([...clickRows, ...orderRows], r => r.shop_id || 0, r => shopName(r.shop_id)),
+      by_product: group(orderRows, r => r.product_id, r => r.product_name),
+      by_clickref: group([...clickRows, ...orderRows], r => r.sub_id || '(none)', r => r.sub_id || '(none)') });
+  });
+
+  /* Account system: publisher profile, payout details, promoted channels. */
+  app.put('/api/reseller/account', requireUser, (req, res) => {
+    const prof = profileOf(req.user.id);
+    if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    const b = req.body || {};
+    const bkash = String(b.bkash_number ?? prof.bkash_number ?? '').replace(/[^\d+]/g, '').slice(0, 15);
+    if (bkash && bkash.replace(/\D/g, '').length < 11)
+      return res.status(400).json({ error: 'সঠিক bKash number দাও' });
+    const threshold = Math.max(500, money(num(b.payout_threshold, prof.payout_threshold || 500)));
+    const promo = ['social', 'website', 'video', 'messaging', 'other'].includes(b.promotional_type)
+      ? b.promotional_type : (prof.promotional_type || 'social');
+    db.prepare(`UPDATE reseller_profiles SET bkash_number=?,display_name=?,promotional_type=?,
+      website_url=?,payout_method='bkash',payout_threshold=? WHERE user_id=?`).run(
+      bkash || null, String(b.display_name ?? prof.display_name ?? '').trim().slice(0, 80) || null,
+      promo, String(b.website_url ?? prof.website_url ?? '').trim().slice(0, 300) || null,
+      threshold, req.user.id);
+    if (Array.isArray(b.channels)) {
+      db.prepare('DELETE FROM reseller_channels WHERE user_id=?').run(req.user.id);
+      const ins = db.prepare('INSERT INTO reseller_channels(user_id,channel_type,url) VALUES(?,?,?)');
+      b.channels.slice(0, 10).forEach(c => {
+        const url = String(c?.url || c || '').trim().slice(0, 300);
+        if (url) ins.run(req.user.id, String(c?.channel_type || 'social').slice(0, 30), url);
+      });
+    }
+    audit(req.user.id, 'reseller.account.update', 'user', req.user.id, {});
+    res.json({ ok: true, profile: profileOf(req.user.id),
+      channels: db.prepare('SELECT id,channel_type,url FROM reseller_channels WHERE user_id=?').all(req.user.id) });
+  });
+
+  /* Deep-link builder with clickref (sub_id) for channel-wise tracking. */
+  app.post('/api/reseller/link-builder', requireUser, (req, res) => {
+    const prof = profileOf(req.user.id);
+    if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    const p = db.prepare("SELECT slug FROM products WHERE slug=? AND status='active'")
+      .get(String(req.body?.product_slug || ''));
+    if (!p) return res.status(404).json({ error: 'Product পাওয়া যায়নি' });
+    const subId = cleanSub(req.body?.clickref);
+    const qs = [subId ? `clickref=${encodeURIComponent(subId)}` : '',
+      num(req.body?.discount) === 50 ? 'discount=50' : ''].filter(Boolean).join('&');
+    res.json({ url: `/r/${prof.code}/${p.slug}${qs ? '?' + qs : ''}`, coupon: prof.code, clickref: subId });
+  });
+
+  /* Brand (advertiser) account application — external brand onboarding. */
+  app.post('/api/brand-applications', requireUser, (req, res) => {
+    const b = req.body || {};
+    const brand = String(b.brand_name || '').trim().slice(0, 100);
+    if (brand.length < 2) return res.status(400).json({ error: 'Brand name দাও' });
+    const info = db.prepare(`INSERT INTO brand_applications(user_id,brand_name,website_url,category,commission_offer,contact_note)
+      VALUES(?,?,?,?,?,?)`).run(req.user.id, brand,
+      String(b.website_url || '').trim().slice(0, 300) || null,
+      String(b.category || '').trim().slice(0, 80) || null,
+      String(b.commission_offer || '').trim().slice(0, 120) || null,
+      String(b.contact_note || '').trim().slice(0, 400) || null);
+    res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), status: 'pending' });
   });
 
   /* Reseller requests bKash payout (min 500, capped at payable). */
@@ -305,7 +535,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
     const amount = money(req.body?.amount);
     const payable = earnings(req.user.id).payable;
-    if (amount < 500) return res.status(400).json({ error: 'Minimum payout BDT 500' });
+    const threshold = Math.max(500, num(prof.payout_threshold, 500));
+    if (amount < threshold) return res.status(400).json({ error: `Minimum payout BDT ${threshold}` });
     if (amount > payable) return res.status(400).json({ error: `Payable BDT ${payable} — এর বেশি request করা যাবে না` });
     const number = String(req.body?.number || prof.bkash_number || '').trim().slice(0, 15);
     if (!number) return res.status(400).json({ error: 'bKash number দাও' });
@@ -339,7 +570,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       FROM reseller_payout_requests pr JOIN users u ON u.id=pr.reseller_id
       LEFT JOIN reseller_profiles rp ON rp.user_id=pr.reseller_id
       ORDER BY pr.id DESC LIMIT 100`).all();
-    res.json({ shops, orders, resellers, stats, payout_requests });
+    const brand_applications = db.prepare(`SELECT ba.*, u.full_name, u.email FROM brand_applications ba
+      JOIN users u ON u.id=ba.user_id ORDER BY ba.id DESC LIMIT 100`).all();
+    const pending_joins = db.prepare(`SELECT j.user_id, j.shop_id, j.status, u.full_name, s.name shop_name
+      FROM reseller_shop_joins j JOIN users u ON u.id=j.user_id
+      JOIN reseller_shops s ON s.id=j.shop_id WHERE j.status='pending' ORDER BY j.created_at DESC`).all();
+    const clicks_total = db.prepare('SELECT COUNT(*) c FROM reseller_clicks').get().c;
+    res.json({ shops, orders, resellers, stats: { ...stats, clicks_total },
+      payout_requests, brand_applications, pending_joins });
   });
   app.put('/api/admin/reseller/shops/:id', requireAdmin, (req, res) => {
     const s = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(num(req.params.id));
@@ -368,6 +606,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       delivered_at=CASE WHEN ?='delivered' THEN ? ELSE delivered_at END,updated_at=? WHERE id=?`)
       .run(status, commissionStatus, String(req.body?.admin_note || o.admin_note || '').slice(0, 400) || null,
         status, nowISO(), nowISO(), o.id);
+    logEvent(o.id, 'admin', 'status_' + status, `Status: ${o.status} → ${status}`);
     audit(req.user.id, 'reseller.order.status', 'reseller_order', o.id, { from: o.status, to: status });
     try { notify(o.reseller_id, 'Reseller order update', 'Reseller order update', `${o.code}: ${status}`, `${o.code}: ${status}`, '/reseller'); } catch {}
     res.json({ ok: true, order: db.prepare('SELECT * FROM reseller_orders WHERE id=?').get(o.id) });
@@ -386,5 +625,68 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       String(req.body?.note || '').slice(0, 200) || null);
     audit(req.user.id, 'reseller.payout', 'user', userId, { amount });
     res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), earnings: earnings(userId) });
+  });
+  /* Courier tracking code on an order (buyer sees it on tracking page). */
+  app.post('/api/admin/reseller/orders/:id/tracking', requireAdmin, (req, res) => {
+    const o = db.prepare('SELECT * FROM reseller_orders WHERE id=?').get(num(req.params.id));
+    if (!o) return res.status(404).json({ error: 'Order not found' });
+    const courier = String(req.body?.courier_name || '').trim().slice(0, 80) || null;
+    const tracking = String(req.body?.tracking_code || '').trim().slice(0, 80) || null;
+    db.prepare('UPDATE reseller_orders SET courier_name=?,tracking_code=?,updated_at=? WHERE id=?')
+      .run(courier, tracking, nowISO(), o.id);
+    logEvent(o.id, 'admin', 'tracking_added', [courier, tracking].filter(Boolean).join(' · ') || 'Tracking updated');
+    audit(req.user.id, 'reseller.order.tracking', 'reseller_order', o.id, { courier, tracking });
+    res.json({ ok: true });
+  });
+  /* Payout request approve / reject (payment itself via payouts endpoint). */
+  app.post('/api/admin/reseller/payout-requests/:id/decision', requireAdmin, (req, res) => {
+    const pr = db.prepare('SELECT * FROM reseller_payout_requests WHERE id=?').get(num(req.params.id));
+    if (!pr) return res.status(404).json({ error: 'Request not found' });
+    const decision = req.body?.decision === 'approved' ? 'approved' : 'rejected';
+    db.prepare('UPDATE reseller_payout_requests SET status=?,admin_note=?,decided_at=? WHERE id=?')
+      .run(decision, String(req.body?.note || '').slice(0, 200) || null, nowISO(), pr.id);
+    try { notify(pr.reseller_id, 'Payout request ' + decision, 'Payout request ' + decision,
+      `BDT ${pr.amount}: ${decision}`, `BDT ${pr.amount}: ${decision}`, '/reseller'); } catch {}
+    audit(req.user.id, 'reseller.payout_request.decision', 'reseller_payout_request', pr.id, { decision });
+    res.json({ ok: true, status: decision });
+  });
+  /* Publisher account suspend / activate. */
+  app.post('/api/admin/reseller/publishers/:id/status', requireAdmin, (req, res) => {
+    const prof = profileOf(num(req.params.id));
+    if (!prof) return res.status(404).json({ error: 'Reseller পাওয়া যায়নি' });
+    const status = req.body?.status === 'suspended' ? 'suspended' : 'active';
+    db.prepare('UPDATE reseller_profiles SET status=? WHERE user_id=?').run(status, prof.user_id);
+    audit(req.user.id, 'reseller.publisher.status', 'user', prof.user_id, { status });
+    res.json({ ok: true, status });
+  });
+  /* External shop join approve / reject. */
+  app.post('/api/admin/reseller/joins/decision', requireAdmin, (req, res) => {
+    const status = req.body?.decision === 'approved' ? 'approved' : 'rejected';
+    const info = db.prepare('UPDATE reseller_shop_joins SET status=? WHERE user_id=? AND shop_id=?')
+      .run(status, num(req.body?.user_id), num(req.body?.shop_id));
+    if (!info.changes) return res.status(404).json({ error: 'Join request not found' });
+    audit(req.user.id, 'reseller.join.decision', 'reseller_shop', num(req.body?.shop_id), { status });
+    res.json({ ok: true, status });
+  });
+  /* Brand application approve -> creates external shop program; reject closes it. */
+  app.post('/api/admin/brand-applications/:id/decision', requireAdmin, (req, res) => {
+    const ba = db.prepare('SELECT * FROM brand_applications WHERE id=?').get(num(req.params.id));
+    if (!ba) return res.status(404).json({ error: 'Application not found' });
+    if (ba.status !== 'pending') return res.status(400).json({ error: 'Already decided' });
+    if (req.body?.decision !== 'approved') {
+      db.prepare("UPDATE brand_applications SET status='rejected',decided_at=? WHERE id=?").run(nowISO(), ba.id);
+      return res.json({ ok: true, status: 'rejected' });
+    }
+    let slug = ba.brand_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'brand';
+    if (db.prepare('SELECT 1 FROM reseller_shops WHERE slug=?').get(slug)) slug += '-' + ba.id;
+    const share = Math.min(100, Math.max(0, num(req.body?.profit_share_pct, 60)));
+    const info = db.prepare(`INSERT INTO reseller_shops(slug,name,niche_bn,category_slugs,icon,sort_order,
+      type,website_url,commission_note,owner_user_id,profit_share_pct) VALUES(?,?,?,?,?,99,'external',?,?,?,?)`)
+      .run(slug, ba.brand_name, ba.category || 'External Brand', '[]', '🏬',
+        ba.website_url, ba.commission_offer, ba.user_id, share);
+    db.prepare("UPDATE brand_applications SET status='approved',shop_id=?,decided_at=? WHERE id=?")
+      .run(Number(info.lastInsertRowid), nowISO(), ba.id);
+    audit(req.user.id, 'brand.application.approved', 'reseller_shop', Number(info.lastInsertRowid), { slug });
+    res.json({ ok: true, status: 'approved', shop_id: Number(info.lastInsertRowid), slug });
   });
 }

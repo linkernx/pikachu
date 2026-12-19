@@ -29,7 +29,7 @@ import Collections from './pages/Collections';
 import Books from './pages/Books';
 import AmazonFinds from './pages/AmazonFinds';
 import NotFound from './pages/NotFound';
-import Reseller, { ResellerOrder } from './pages/Reseller';
+import Reseller, { ResellerOrder, ResellerTrack } from './pages/Reseller';
 
 /* customer dashboard */
 import DashboardLayout from './pages/dashboard/Layout';
@@ -206,6 +206,7 @@ export default function App() {
           <Route path="/vouchers" element={<Vouchers />} />
           <Route path="/reseller" element={<Reseller />} />
           <Route path="/reseller/order/:slug" element={<ResellerOrder />} />
+          <Route path="/reseller/track" element={<ResellerTrack />} />
           <Route path="/reseller/:shopSlug" element={<Reseller />} />
           <Route path="/referral" element={<ReferralPublic />} />
           <Route path="/cart" element={<CartPage />} />

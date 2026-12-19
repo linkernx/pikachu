@@ -86,11 +86,34 @@ export default function Reseller() {
   const [progStatus, setProgStatus] = useState<'all' | 'joined' | 'notjoined'>('all');
   const [progSort, setProgSort] = useState<'recommended' | 'products' | 'name'>('recommended');
   const [progView, setProgView] = useState<'card' | 'list'>('card');
+  /* Order / tracking / account system */
+  const [clickref, setClickref] = useState('');
+  const [reports, setReports] = useState<any>(null);
+  const [txns, setTxns] = useState<any[]>([]);
+  const [txnFilter, setTxnFilter] = useState('');
+  const [orderDetail, setOrderDetail] = useState<Record<number, any>>({});
+  const [acct, setAcct] = useState<any>(null);
+  const [brandForm, setBrandForm] = useState({ brand_name: '', website_url: '', category: '', commission_offer: '' });
 
   const loadMe = () => { if (user) api.get('/api/reseller/me').then(setMe).catch(() => {}); };
   const loadAdmin = () => { if (user?.role === 'admin') api.get('/api/admin/reseller').then(setAdmin).catch(() => {}); };
   useEffect(() => { api.get('/api/reseller/shops').then(r => setShops(r.shops)).catch(() => {}); }, []);
   useEffect(() => { loadMe(); loadAdmin(); }, [user?.id]);
+  useEffect(() => {
+    if (tab !== 'mine' || !user) return;
+    api.get('/api/reseller/reports?days=30').then(setReports).catch(() => {});
+    api.get(`/api/reseller/transactions${txnFilter ? '?status=' + txnFilter : ''}`)
+      .then(r => setTxns(r.transactions)).catch(() => {});
+  }, [tab, user?.id, txnFilter]);
+  useEffect(() => {
+    if (tab === 'account' && me?.profile && !acct) setAcct({
+      bkash_number: me.profile.bkash_number || '', display_name: me.profile.display_name || '',
+      promotional_type: me.profile.promotional_type || 'social',
+      website_url: me.profile.website_url || '',
+      payout_threshold: me.profile.payout_threshold || 500,
+      channels: (me.channels || []).map((c: any) => c.url).join('\n'),
+    });
+  }, [tab, me]);
   useEffect(() => {
     setOffer(null);
     if (!shopSlug) { setShop(null); setProducts([]); return; }
@@ -133,8 +156,45 @@ export default function Reseller() {
     } catch (e: any) { toast.push(e.message || 'Join হয়নি', 'error'); }
   };
   const viewProducts = (slug: string) => { setProdShop(slug); setTab('products'); window.scrollTo({ top: 0 }); };
-  const trackLink = (p: any, discount = false) =>
-    code ? `${window.location.origin}/r/${code}/${p.slug}${discount ? '?discount=50' : ''}` : '';
+  const trackLink = (p: any, discount = false) => {
+    if (!code) return '';
+    const qs = [clickref.trim() ? `clickref=${encodeURIComponent(clickref.trim())}` : '',
+      discount ? 'discount=50' : ''].filter(Boolean).join('&');
+    return `${window.location.origin}/r/${code}/${p.slug}${qs ? '?' + qs : ''}`;
+  };
+  const toggleOrder = async (id: number) => {
+    if (orderDetail[id]) { setOrderDetail(d => ({ ...d, [id]: null })); return; }
+    try { const r = await api.get(`/api/reseller/my/orders/${id}`);
+      setOrderDetail(d => ({ ...d, [id]: r })); }
+    catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
+  };
+  const saveAccount = async () => {
+    try {
+      await api.put('/api/reseller/account', { ...acct,
+        payout_threshold: Number(acct.payout_threshold) || 500,
+        channels: String(acct.channels || '').split('\n').map((u: string) => u.trim()).filter(Boolean)
+          .map((url: string) => ({ channel_type: 'social', url })) });
+      toast.push('Account save হয়েছে'); loadMe();
+    } catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
+  };
+  const submitBrand = async () => {
+    try { await api.post('/api/brand-applications', brandForm);
+      toast.push('Brand application পাঠানো হয়েছে — approval pending');
+      setBrandForm({ brand_name: '', website_url: '', category: '', commission_offer: '' }); loadMe(); }
+    catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
+  };
+  const adminPost = async (url: string, body: any, msg: string) => {
+    try { await api.post(url, body); loadAdmin(); toast.push(msg); }
+    catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
+  };
+  const setTracking = async (o: any) => {
+    const courier = window.prompt('Courier name', o.courier_name || '');
+    if (courier === null) return;
+    const tracking = window.prompt('Tracking code', o.tracking_code || '');
+    if (tracking === null) return;
+    adminPost(`/api/admin/reseller/orders/${o.id}/tracking`,
+      { courier_name: courier, tracking_code: tracking }, 'Tracking save হয়েছে');
+  };
   const needJoin = () => { toast.push('আগে reseller join করো — উপরে bKash number দাও', 'error'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const captionFor = (p: any) => [
     p.name_bn || p.name_en,
@@ -181,7 +241,7 @@ export default function Reseller() {
 
   const niches = useMemo(() => Array.from(new Set(shops.map(s => nicheEn(s)))), [shops]);
   const visible = shops.filter(s =>
-    type !== 'external' &&
+    (type === 'all' || (s.type || 'internal') === type) &&
     (progStatus === 'all' || (progStatus === 'joined') === joinedSlugs.has(s.slug)) &&
     (!cats.length || cats.includes(nicheEn(s))) &&
     (!q.trim() || `${s.name} ${nicheEn(s)} ${s.niche_bn}`.toLowerCase().includes(q.trim().toLowerCase())))
@@ -223,8 +283,15 @@ export default function Reseller() {
     <div className="mt-3 rounded-xl border border-slate-200 p-4 sm:mt-4">
       <p className="text-[14px] font-extrabold text-slate-900">Payout Requests</p>
       {admin.payout_requests.map((r: any) => (
-        <p key={r.id} className="mt-1.5 flex justify-between gap-2 text-[12.5px] text-slate-600">
-          <span>{r.full_name} ({r.code}) · {r.number}</span><b className="text-slate-900">{tk(r.amount)} · {r.status}</b>
+        <p key={r.id} className="mt-1.5 flex flex-wrap items-center justify-between gap-2 text-[12.5px] text-slate-600">
+          <span>{r.full_name} ({r.code}) · {r.number}</span>
+          <span className="flex items-center gap-1"><b className="text-slate-900">{tk(r.amount)} · {r.status}</b>
+          {r.status === 'pending' && <>
+            <button onClick={() => adminPost(`/api/admin/reseller/payout-requests/${r.id}/decision`, { decision: 'approved' }, 'Payout approved')}
+              className="rounded bg-emerald-600 px-2 py-1 font-bold text-white">Approve</button>
+            <button onClick={() => adminPost(`/api/admin/reseller/payout-requests/${r.id}/decision`, { decision: 'rejected' }, 'Payout rejected')}
+              className="rounded bg-red-50 px-2 py-1 font-bold text-red-700">Reject</button></>}
+          </span>
         </p>
       ))}
     </div>
@@ -235,10 +302,16 @@ export default function Reseller() {
       {admin.resellers.map((r: any) => (
         <p key={r.user_id} className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
           <span className="font-bold text-slate-800">{r.full_name} ({r.code}) · payable {tk(r.earnings.payable)}</span>
+          <span className="flex gap-1">
+          <button onClick={() => adminPost(`/api/admin/reseller/publishers/${r.user_id}/status`,
+              { status: r.status === 'suspended' ? 'active' : 'suspended' },
+              r.status === 'suspended' ? 'Publisher active' : 'Publisher suspended')}
+            className="rounded-lg bg-slate-100 px-3 py-1.5 text-[12px] font-extrabold text-slate-700">
+            {r.status === 'suspended' ? 'Activate' : 'Suspend'}</button>
           <button disabled={r.earnings.payable <= 0} onClick={() => payout(r)}
             className="rounded-lg px-3 py-1.5 text-[12px] font-extrabold text-white disabled:opacity-40" style={{ background: ORANGE }}>
             Withdraw via bKash
-          </button>
+          </button></span>
         </p>
       ))}
       {!admin.resellers.length && <p className="mt-2 text-[12.5px] text-slate-500">এখনো reseller নেই।</p>}
@@ -664,6 +737,9 @@ export default function Reseller() {
             <input value={prodQ} onChange={e => setProdQ(e.target.value)} placeholder="Product খোঁজো (নাম / SKU)..."
               className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-[13.5px] outline-none focus:border-rose-500" />
           </div>
+          <input value={clickref} onChange={e => setClickref(e.target.value.replace(/[^a-zA-Z0-9_-]/g, ''))}
+            placeholder="Clickref (optional) — যেমন facebook / tiktok, channel অনুযায়ী tracking"
+            className="mt-2 w-full rounded-lg border border-dashed border-[#e3c9cc] bg-[#fdf3f2] px-3 py-2.5 text-[13px] outline-none focus:border-rose-500" />
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <select value={prodShop} onChange={e => setProdShop(e.target.value)} aria-label="Shop বাছাই"
               className="rounded-lg border border-slate-300 px-2.5 py-2 text-[13px] font-bold text-slate-800">
@@ -804,6 +880,52 @@ export default function Reseller() {
                 </p>
               </div>
 
+              {reports && (
+                <div className="mt-4 rounded-xl border border-slate-200 p-4">
+                  <p className="text-[15px] font-extrabold text-slate-900">Reports — last {reports.days} days</p>
+                  <p className="mt-1 text-[12.5px] text-slate-600">
+                    Clicks <b>{reports.summary.clicks}</b> · Orders <b>{reports.summary.orders}</b> ·
+                    Delivered <b>{reports.summary.delivered}</b> · Commission <b>{tk(reports.summary.commission)}</b> ·
+                    Conversion <b>{reports.summary.conversion_pct ?? '—'}%</b> ·
+                    EPC <b>{reports.summary.epc != null ? tk(reports.summary.epc) : '—'}</b> ·
+                    Reversal <b>{reports.summary.reversal_pct ?? '—'}%</b>
+                  </p>
+                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
+                    {[['By Shop', reports.by_shop], ['By Product', reports.by_product], ['By Clickref', reports.by_clickref]].map(([title, rows]: any) => (
+                      <div key={title}>
+                        <p className="text-[12px] font-extrabold uppercase tracking-wide text-slate-500">{title}</p>
+                        <ul className="mt-1 space-y-1">
+                          {(rows || []).slice(0, 5).map((r: any) => (
+                            <li key={r.key} className="truncate text-[12px] text-slate-600">
+                              {r.label}: {r.clicks} click · {r.orders} order · {tk(r.commission)}
+                            </li>))}
+                          {!(rows || []).length && <li className="text-[12px] text-slate-400">Data নেই</li>}
+                        </ul>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+              <div className="mt-4 rounded-xl border border-slate-200 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-[15px] font-extrabold text-slate-900">Transactions</p>
+                  <span className="flex gap-1">
+                    {[['', 'All'], ['pending', 'Pending'], ['confirmed', 'Confirmed'], ['declined', 'Declined']].map(([v, l]) => (
+                      <button key={v} onClick={() => setTxnFilter(v)}
+                        className={`rounded-full px-2.5 py-1 text-[11.5px] font-bold ${txnFilter === v ? 'bg-[#7f1424] text-white' : 'bg-slate-100 text-slate-700'}`}>{l}</button>
+                    ))}
+                  </span>
+                </div>
+                <div className="mt-2 divide-y divide-slate-100">
+                  {txns.slice(0, 10).map((t: any) => (
+                    <p key={t.id} className="flex justify-between gap-3 py-2 text-[12.5px]">
+                      <span className="min-w-0 truncate"><b>{t.code}</b> · {t.product_name}</span>
+                      <span className="shrink-0 font-bold">{tk(t.commission)} · {t.transaction_status}</span>
+                    </p>))}
+                  {!txns.length && <p className="py-3 text-[12.5px] text-slate-500">Transaction নেই</p>}
+                </div>
+              </div>
+
               <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_300px]">
                 <div className="rounded-xl border border-slate-200 p-4">
                   <p className="text-[15px] font-extrabold text-slate-900">Recent Orders</p>
@@ -823,6 +945,21 @@ export default function Reseller() {
                             </span>
                           </div>
                         </div>
+                        <p className="mt-1 text-[11.5px] text-slate-500">
+                          Source: {o.source || 'link'}{o.sub_id ? ` · clickref: ${o.sub_id}` : ''}
+                          {o.tracking_code ? ` · ${o.courier_name || 'Courier'}: ${o.tracking_code}` : ''}
+                          {' '}<button onClick={() => toggleOrder(o.id)} className="font-bold text-[#7f1424] underline">
+                            {orderDetail[o.id] ? 'Timeline বন্ধ' : 'Timeline'}</button>
+                        </p>
+                        {orderDetail[o.id] && (
+                          <ol className="mt-2 space-y-1.5 border-l-2 border-[#f0d9dc] pl-3">
+                            {(orderDetail[o.id].events || []).map((e: any, i: number) => (
+                              <li key={i} className="text-[12px] text-slate-600">
+                                <b className="text-slate-900">{e.event_type}</b> — {e.note || ''} <span className="text-slate-400">{String(e.created_at).slice(0, 16)}</span>
+                              </li>))}
+                            {!orderDetail[o.id].events?.length && <li className="text-[12px] text-slate-500">Event নেই</li>}
+                          </ol>
+                        )}
                         {!['delivered', 'returned', 'cancelled'].includes(o.status) && (
                           <div className="mt-2 flex flex-wrap gap-1.5">
                             <a href={`tel:${o.customer_phone}`} className="flex items-center gap-1 rounded-lg bg-[#1d1d1f] px-2.5 py-1.5 text-[11.5px] font-bold text-white">
@@ -868,6 +1005,9 @@ export default function Reseller() {
                     Request bKash Payout
                   </button>
                   <p className="mt-2 text-[11.5px] text-slate-500">Available: {tk(me.earnings.payable)} · Payment পেয়েছো: {tk(me.earnings.paid)}</p>
+                  {(me.payout_requests || []).slice(0, 5).map((r: any) => (
+                    <p key={r.id} className="mt-1 flex justify-between text-[11.5px] text-slate-600">
+                      <span>{tk(r.amount)}</span><b>{r.status}</b></p>))}
                 </div>
                 </div>
               </div>
@@ -934,6 +1074,52 @@ export default function Reseller() {
                     <ChevronRight size={17} className="shrink-0 text-slate-400" />
                   </button>
                 ))}
+              </div>
+
+              {acct && (
+                <div className="mt-3 rounded-xl border border-slate-200 p-4">
+                  <p className="text-[15px] font-extrabold text-slate-900">Account Settings</p>
+                  <div className="mt-3 space-y-2.5">
+                    <input value={acct.display_name} onChange={e => setAcct({ ...acct, display_name: e.target.value })}
+                      placeholder="Display name" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" />
+                    <input value={acct.bkash_number} onChange={e => setAcct({ ...acct, bkash_number: e.target.value })}
+                      placeholder="bKash number" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" />
+                    <select value={acct.promotional_type} onChange={e => setAcct({ ...acct, promotional_type: e.target.value })}
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]">
+                      <option value="social">Social media</option><option value="website">Website / blog</option>
+                      <option value="video">Video</option><option value="messaging">Messaging</option><option value="other">Other</option>
+                    </select>
+                    <input value={acct.website_url} onChange={e => setAcct({ ...acct, website_url: e.target.value })}
+                      placeholder="Website / page link" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" />
+                    <textarea value={acct.channels} onChange={e => setAcct({ ...acct, channels: e.target.value })}
+                      placeholder="Promoted channels — প্রতি লাইনে একটা link (Facebook/TikTok/YouTube)"
+                      className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" rows={3} />
+                    <label className="block text-[11.5px] font-semibold text-slate-500">Payout threshold (min BDT 500)
+                      <input value={acct.payout_threshold} inputMode="numeric"
+                        onChange={e => setAcct({ ...acct, payout_threshold: e.target.value })}
+                        className="mt-0.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" /></label>
+                    <button onClick={saveAccount} className="w-full rounded-lg bg-[#1d1d1f] py-3 text-[13.5px] font-extrabold text-white">Save account</button>
+                  </div>
+                </div>
+              )}
+              <div className="mt-3 rounded-xl border border-slate-200 p-4">
+                <p className="text-[15px] font-extrabold text-slate-900">Brand Account — নিজের shop/brand add করো</p>
+                <p className="mt-1 text-[12px] text-slate-500">Application approve হলে External shop হিসেবে Programs-এ আসবে, reseller-রা join করতে পারবে।</p>
+                <div className="mt-3 space-y-2.5">
+                  <input value={brandForm.brand_name} onChange={e => setBrandForm({ ...brandForm, brand_name: e.target.value })}
+                    placeholder="Brand / shop name" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" />
+                  <input value={brandForm.website_url} onChange={e => setBrandForm({ ...brandForm, website_url: e.target.value })}
+                    placeholder="Website / Facebook page link" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" />
+                  <input value={brandForm.category} onChange={e => setBrandForm({ ...brandForm, category: e.target.value })}
+                    placeholder="Category (Fashion / Gadgets…)" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" />
+                  <input value={brandForm.commission_offer} onChange={e => setBrandForm({ ...brandForm, commission_offer: e.target.value })}
+                    placeholder="Commission offer (যেমন: লাভের 60%)" className="w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" />
+                  <button onClick={submitBrand} className="w-full rounded-lg py-3 text-[13.5px] font-extrabold text-white" style={{ background: ORANGE }}>
+                    Brand application পাঠাও</button>
+                  {(me.brand_applications || []).map((b: any) => (
+                    <p key={b.id} className="flex justify-between text-[12px] text-slate-600">
+                      <span>{b.brand_name}</span><b>{b.status}</b></p>))}
+                </div>
               </div>
 
               <button onClick={() => setTab('mine')}
@@ -1129,6 +1315,9 @@ export default function Reseller() {
                           {(STATUS[o.status] || STATUS.new)[0]}
                         </span>
                         {statusButtons(o)}
+                        <button onClick={() => setTracking(o)}
+                          className="mt-1 rounded bg-[#7f1424] px-2 py-1.5 text-[11px] font-bold text-white">
+                          Courier tracking{o.tracking_code ? `: ${o.tracking_code}` : ''}</button>
                       </td>
                     </tr>
                   ))}
@@ -1142,6 +1331,34 @@ export default function Reseller() {
           {resellerPaymentBlock}
           {shopManagementBlock}
 
+          <div className="mt-4 rounded-xl border border-slate-200 p-4">
+            <p className="text-[14px] font-extrabold text-slate-900">Brand Applications &amp; Join Requests</p>
+            <div className="mt-2 divide-y divide-slate-100">
+              {(admin.brand_applications || []).map((b: any) => (
+                <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[12.5px]">
+                  <span><b>{b.brand_name}</b> · {b.full_name} · {b.category || '—'} · {b.commission_offer || '—'}
+                    <span className="block text-slate-500">{b.website_url || ''}</span></span>
+                  {b.status === 'pending' ? (
+                    <span className="flex gap-1">
+                      <button onClick={() => adminPost(`/api/admin/brand-applications/${b.id}/decision`, { decision: 'approved' }, 'Brand approved — External shop তৈরি')}
+                        className="rounded bg-emerald-600 px-2.5 py-1.5 font-bold text-white">Approve</button>
+                      <button onClick={() => adminPost(`/api/admin/brand-applications/${b.id}/decision`, { decision: 'rejected' }, 'Brand rejected')}
+                        className="rounded bg-red-50 px-2.5 py-1.5 font-bold text-red-700">Reject</button>
+                    </span>) : <b>{b.status}</b>}
+                </div>))}
+              {!(admin.brand_applications || []).length && <p className="py-2 text-[12.5px] text-slate-500">Brand application নেই</p>}
+              {(admin.pending_joins || []).map((j: any) => (
+                <div key={j.user_id + '-' + j.shop_id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[12.5px]">
+                  <span>Join: <b>{j.full_name}</b> → {j.shop_name}</span>
+                  <span className="flex gap-1">
+                    <button onClick={() => adminPost('/api/admin/reseller/joins/decision', { user_id: j.user_id, shop_id: j.shop_id, decision: 'approved' }, 'Join approved')}
+                      className="rounded bg-emerald-600 px-2.5 py-1.5 font-bold text-white">Approve</button>
+                    <button onClick={() => adminPost('/api/admin/reseller/joins/decision', { user_id: j.user_id, shop_id: j.shop_id, decision: 'rejected' }, 'Join rejected')}
+                      className="rounded bg-red-50 px-2.5 py-1.5 font-bold text-red-700">Reject</button>
+                  </span>
+                </div>))}
+            </div>
+          </div>
           <div className="mt-4 rounded-xl border border-slate-200 p-4">
             <p className="text-[14px] font-extrabold text-slate-900">External Brand Onboarding &amp; Plans</p>
             <p className="mt-2 inline-block rounded bg-emerald-100 px-2 py-1 text-[12px] font-bold text-emerald-700">
@@ -1234,7 +1451,9 @@ export function ResellerOrder() {
   useEffect(() => { api.get(`/api/products/${slug}`).then(setProduct).catch(() => {}); }, [slug]);
   const submit = async () => {
     try {
-      const r = await api.post('/api/reseller/orders', { ...form, product_id: product.id, reseller_code: ref, coupon_discount: couponDiscount });
+      const r = await api.post('/api/reseller/orders', { ...form, product_id: product.id, reseller_code: ref,
+        coupon_discount: couponDiscount, click_id: params.get('click') || undefined,
+        clickref: params.get('clickref') || undefined });
       setDone(r.code);
     } catch (e: any) { toast.push(e.message || 'Order হয়নি', 'error'); }
   };
@@ -1243,7 +1462,10 @@ export function ResellerOrder() {
       <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-100 text-emerald-600"><Check size={28} /></span>
       <h1 className="mt-3 text-[22px] font-extrabold text-slate-900">Order হয়েছে: {done}</h1>
       <p className="mt-2 text-[13.5px] text-slate-600">কল করে confirm করা হবে। ক্যাশ অন ডেলিভারি।</p>
-      <button onClick={() => navigate('/')} className="mt-5 rounded-lg px-6 py-3 text-[13.5px] font-extrabold text-white" style={{ background: ORANGE }}>Home</button>
+      <div className="mt-5 flex justify-center gap-2">
+        <button onClick={() => navigate(`/reseller/track?code=${done}`)} className="rounded-lg px-6 py-3 text-[13.5px] font-extrabold text-white" style={{ background: ORANGE }}>Order track করো</button>
+        <button onClick={() => navigate('/')} className="rounded-lg border border-slate-300 px-6 py-3 text-[13.5px] font-extrabold text-slate-800">Home</button>
+      </div>
     </div>
   );
   if (!product) return <div className="py-16 text-center text-[13px] text-slate-500">Product load হচ্ছে…</div>;
@@ -1279,6 +1501,47 @@ export function ResellerOrder() {
           </div>
         </div>
       </div>
+    </div>
+  );
+}
+
+
+/* Buyer order tracking page: order code + mobile number. */
+export function ResellerTrack() {
+  const [params] = useSearchParams();
+  const toast = useToast();
+  const [form, setForm] = useState({ code: params.get('code') || '', phone: '' });
+  const [result, setResult] = useState<any>(null);
+  const input = 'w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-rose-500';
+  const submit = async () => {
+    try { setResult(await api.post('/api/reseller/track', form)); }
+    catch (e: any) { setResult(null); toast.push(e.message || 'Order পাওয়া যায়নি', 'error'); }
+  };
+  return (
+    <div className="mx-auto w-full max-w-[560px] bg-white px-4 py-6 sm:my-6 sm:rounded-2xl sm:border sm:border-slate-200 sm:px-6">
+      <h1 className="flex items-center gap-2 text-[19px] font-extrabold text-slate-900"><Package size={20} /> Order Track করো</h1>
+      <div className="mt-4 space-y-3">
+        <input className={input} placeholder="Order code (RLR…)" value={form.code}
+          onChange={e => setForm({ ...form, code: e.target.value })} />
+        <input className={input} placeholder="Mobile number" value={form.phone}
+          onChange={e => setForm({ ...form, phone: e.target.value })} />
+        <button onClick={submit} className="w-full rounded-xl py-3.5 text-[15px] font-extrabold text-white" style={{ background: ORANGE }}>
+          Track করো</button>
+      </div>
+      {result && (
+        <div className="mt-5 rounded-xl border border-slate-200 p-4">
+          <p className="text-[15px] font-extrabold text-slate-900">{result.order.code} — {(STATUS[result.order.status] || STATUS.new)[0]}</p>
+          <p className="mt-1 text-[13px] text-slate-600">{result.order.product_name} · মোট {tk(result.order.total)} (ক্যাশ অন ডেলিভারি)</p>
+          {result.order.tracking_code &&
+            <p className="mt-1 text-[13px] font-bold text-slate-800">{result.order.courier_name || 'Courier'} tracking: {result.order.tracking_code}</p>}
+          <ol className="mt-3 space-y-2 border-l-2 border-[#f0d9dc] pl-3">
+            {(result.events || []).map((e: any, i: number) => (
+              <li key={i} className="text-[12.5px] text-slate-600">
+                <b className="text-slate-900">{e.event_type}</b> — {e.note || ''}
+                <span className="block text-slate-400">{String(e.created_at).slice(0, 16)}</span></li>))}
+          </ol>
+        </div>
+      )}
     </div>
   );
 }

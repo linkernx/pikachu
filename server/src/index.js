@@ -3158,8 +3158,8 @@ if (fs.existsSync(CLIENT_DIST)) {
     };
     if (REDIRECTS[path_]) return res.redirect(301, REDIRECTS[path_]);
     const base = {
-      title: 'RibhLife — Shop Smart, Earn Cashback',
-      description: 'RibhLife — Profit in Every Step. Bangladesh hybrid shopping platform: buy direct with cash on delivery, or shop partner deals and earn tracked cashback in your wallet.',
+      title: 'RibhLife — Profit in Every Step',
+      description: 'RibhLife — Profit in Every Step. Bangladesh reseller network: 10 separate shops, tracking links and coupons, commission on delivered orders, cash on delivery.',
       /* Actual RibhLife logo (2026-12-13): v2 filename so Google/social
          caches drop the old logo instead of reusing the cached URL. */
       image: '/og-ribhlife-logo-v3.png',

@@ -44,8 +44,8 @@ const SHOP_LOGO_GRADIENT: Record<string, string> = {
   'fitmove-bd': 'from-[#16a34a] to-[#65a30d]',
   'sheetbazar-bd': 'from-[#0284c7] to-[#2563eb]',
 };
-export function ShopLogo({ name, slug, size = 'md' }: { name: string; slug?: string; size?: 'sm' | 'md' | 'lg' }) {
-  const box = size === 'lg' ? 'h-14 w-14 rounded-2xl text-[26px]' : size === 'sm' ? 'h-10 w-10 rounded-xl text-[18px]' : 'h-11 w-11 rounded-xl text-[20px]';
+export function ShopLogo({ name, slug, size = 'md' }: { name: string; slug?: string; size?: 'xs' | 'sm' | 'md' | 'lg' }) {
+  const box = size === 'xs' ? 'h-6 w-6 rounded-lg text-[12px]' : size === 'lg' ? 'h-14 w-14 rounded-2xl text-[26px]' : size === 'sm' ? 'h-10 w-10 rounded-xl text-[18px]' : 'h-11 w-11 rounded-xl text-[20px]';
   const grad = (slug && SHOP_LOGO_GRADIENT[slug]) || 'from-[#7c3aed] to-[#f96302]';
   const letter = (name || 'R').trim().charAt(0).toUpperCase() || 'R';
   return (

@@ -754,45 +754,63 @@ export default function Reseller() {
       {/* ---------- products: ready to post (separate from Programs) ---------- */}
       {tab === 'products' && (
         <div key="products" className="rl-tab-in mx-auto w-full max-w-[1240px] px-4 pt-3 sm:px-6">
-          <p className="text-[12.5px] text-[#66547e]">
-            Post করার জন্য তৈরি product — ছবি, দাম, commission, এক click-এ link/coupon/caption copy।
-          </p>
-          <div className="relative mt-3">
-            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#8b7aa8]" />
-            <input value={prodQ} onChange={e => setProdQ(e.target.value)} placeholder="Product খোঁজো (নাম / SKU)..."
-              className="w-full rounded-lg border border-[#d9cdef] py-2.5 pl-9 pr-3 text-[13.5px] outline-none focus:border-[#6d28d9]" />
+          <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#211133] via-[#5b21b6] to-[#6d28d9] p-5 text-white shadow-[0_24px_48px_-28px_rgba(91,33,182,.8)]">
+            <div aria-hidden className="absolute -right-10 -top-14 h-40 w-40 rotate-12 rounded-[36px] bg-[#f96302]/80" />
+            <div className="relative">
+              <p className="text-[11px] font-extrabold uppercase tracking-[.18em] text-white/70">Ready to post</p>
+              <h2 className="mt-1 text-[24px] font-extrabold leading-tight">ছবি, দাম আর commission<br/>এক জায়গায়</h2>
+              <p className="mt-2 max-w-[420px] text-[13px] leading-relaxed text-white/75">এক click-এ tracking link, coupon আর ready caption copy করে post করো।</p>
+              <div className="mt-4 flex flex-wrap gap-2 text-[11.5px] font-extrabold">
+                <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">{prodTotal.toLocaleString('en-IN')} products</span>
+                <span className="rounded-full bg-[#f96302] px-3 py-1.5">60% Net Profit</span>
+                <span className="rounded-full bg-white/15 px-3 py-1.5 backdrop-blur">Cash on Delivery</span>
+              </div>
+            </div>
           </div>
-          <input value={clickref} onChange={e => setClickref(e.target.value.replace(/[^a-zA-Z0-9_-]/g, ''))}
-            placeholder="Clickref (optional) — যেমন facebook / tiktok, channel অনুযায়ী tracking"
-            className="mt-2 w-full rounded-lg border border-dashed border-[#ffc9a8] bg-[#fff4ec] px-3 py-2.5 text-[13px] outline-none focus:border-[#6d28d9]" />
-          <div className="mt-3 flex flex-wrap items-center gap-2">
-            <select value={prodShop} onChange={e => setProdShop(e.target.value)} aria-label="Shop বাছাই"
-              className="rounded-lg border border-[#d9cdef] px-2.5 py-2 text-[13px] font-bold text-[#211133]">
-              <option value="">সব Shop</option>
-              {shops.map(s => <option key={s.id} value={s.slug}>{s.name}</option>)}
-            </select>
-            <select value={prodSort} onChange={e => setProdSort(e.target.value as any)} aria-label="সাজানো"
-              className="rounded-lg border border-[#d9cdef] px-2.5 py-2 text-[13px] font-bold text-[#211133]">
-              <option value="best_selling">Best Selling</option>
-              <option value="commission">High Commission</option>
-              <option value="newest">Newest</option>
-            </select>
-            <button onClick={() => setInStockOnly(v => !v)} aria-pressed={inStockOnly}
-              className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[13px] font-bold ${inStockOnly ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : 'border-[#d9cdef] text-[#66547e]'}`}>
-              <span className={`relative h-5 w-9 rounded-full ${inStockOnly ? 'bg-emerald-600' : 'bg-[#d9cdef]'}`}>
-                <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${inStockOnly ? 'left-[18px]' : 'left-0.5'}`} />
-              </span>
-              শুধু In Stock
-            </button>
-            <span className="text-[12px] font-semibold text-[#66547e]">{prodTotal}টা product</span>
+          <div className="sticky top-2 z-30 mt-3 rounded-3xl border border-[#e9e2f4] bg-white/95 p-3 shadow-[0_18px_40px_-30px_rgba(33,17,51,.55)] backdrop-blur">
+            <div className="relative">
+              <Search size={17} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b7aa8]" />
+              <input value={prodQ} onChange={e => setProdQ(e.target.value)} placeholder="Product খোঁজো (নাম / SKU)..."
+                className="w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] py-3 pl-10 pr-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" />
+            </div>
+            <div className="no-scrollbar -mx-1 mt-3 flex gap-2 overflow-x-auto px-1 pb-1">
+              <button onClick={() => setProdShop('')} className={`shrink-0 rounded-full px-3.5 py-2 text-[12.5px] font-extrabold ${!prodShop ? 'bg-[#211133] text-white' : 'bg-[#f3eaff] text-[#4b3a63]'}`}>সব Shop</button>
+              {shops.map(sh => (
+                <button key={sh.id} onClick={() => setProdShop(sh.slug)} className={`flex shrink-0 items-center gap-1.5 rounded-full py-1.5 pl-1.5 pr-3.5 text-[12.5px] font-extrabold ${prodShop === sh.slug ? 'bg-[#f96302] text-white' : 'bg-[#f3eaff] text-[#4b3a63]'}`}>
+                  <ShopLogo name={sh.name} slug={sh.slug} size="xs" />{sh.name}
+                </button>))}
+            </div>
+            <div className="mt-2 grid grid-cols-2 gap-2">
+              <select value={prodSort} onChange={e => setProdSort(e.target.value as any)} aria-label="সাজানো"
+                className="rounded-2xl border border-[#e9e2f4] bg-white px-3 py-2.5 text-[13px] font-extrabold text-[#211133]">
+                <option value="best_selling">Best Selling</option>
+                <option value="commission">High Commission</option>
+                <option value="newest">Newest</option>
+              </select>
+              <button onClick={() => setInStockOnly(v => !v)} aria-pressed={inStockOnly}
+                className={`flex items-center justify-center gap-2 rounded-2xl border px-3 py-2.5 text-[13px] font-extrabold ${inStockOnly ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : 'border-[#e9e2f4] text-[#66547e]'}`}>
+                <span className={`relative h-5 w-9 shrink-0 rounded-full ${inStockOnly ? 'bg-emerald-600' : 'bg-[#d9cdef]'}`}>
+                  <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${inStockOnly ? 'left-[18px]' : 'left-0.5'}`} />
+                </span>শুধু In Stock
+              </button>
+            </div>
+            <details className="group mt-2">
+              <summary className="cursor-pointer list-none rounded-2xl bg-[#fff4ec] px-3.5 py-2.5 text-[12.5px] font-extrabold text-[#d94f00]">Clickref tracking <span className="font-semibold text-[#8b7aa8]">(optional — facebook / tiktok)</span></summary>
+              <input value={clickref} onChange={e => setClickref(e.target.value.replace(/[^a-zA-Z0-9_-]/g, ''))}
+                placeholder="যেমন: facebook"
+                className="mt-2 w-full rounded-2xl border border-dashed border-[#ffc9a8] bg-white px-3.5 py-2.5 text-[13px] outline-none focus:border-[#f96302]" />
+            </details>
           </div>
-
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {products.map((p, i) => (
               <article key={p.id} className="saas-card rl-in overflow-hidden rounded-2xl border border-[#e9e2f4] bg-white shadow-[0_10px_28px_-24px_rgba(249,99,2,.4)]" style={{ '--d': `${Math.min(i, 11) * 55}ms` } as React.CSSProperties}>
                 <button onClick={() => setOffer(p)} className="block w-full text-left">
-                  <img src={p.images?.[0] || ''} alt={p.name_bn || p.name_en} loading="lazy"
-                    className="aspect-square w-full bg-white object-contain" />
+                  <span className="relative block overflow-hidden bg-[#f7f4fc]">
+                    <img src={p.images?.[0] || ''} alt={p.name_bn || p.name_en} loading="lazy"
+                      className="aspect-square w-full object-contain transition duration-500 hover:scale-[1.04]" />
+                    {p.commission_tk != null && <span className="absolute left-2 top-2 rounded-full bg-[#f96302] px-2.5 py-1 text-[10.5px] font-extrabold text-white shadow">+{tk(p.commission_tk)}</span>}
+                    <span className={`absolute right-2 top-2 rounded-full px-2.5 py-1 text-[10.5px] font-extrabold text-white ${p.stock > 0 ? 'bg-emerald-600' : 'bg-red-600'}`}>{p.stock > 0 ? 'In Stock' : 'Stock শেষ'}</span>
+                  </span>
                   <span className="block px-3 pt-3">
                     <span className="line-clamp-2 block min-h-[36px] text-[13px] font-bold leading-snug text-[#211133]">{p.name_bn || p.name_en}</span>
                     <span className="mt-0.5 block truncate text-[11px] text-[#8b7aa8]">SKU: {p.sku} • {p.shop_name}</span>
@@ -837,9 +855,15 @@ export default function Reseller() {
               </article>
             ))}
           </div>
-          {prodLoading && <p className="py-8 text-center text-[13px] text-[#66547e]">Product load হচ্ছে…</p>}
-          {!prodLoading && !products.length &&
-            <p className="py-8 text-center text-[13px] text-[#66547e]">No products match this filter.</p>}
+          {prodLoading && !products.length && (
+            <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">{Array.from({length:8}).map((_,i)=><div key={i} className="skeleton aspect-[3/4] rounded-2xl" />)}</div>)}
+          {!prodLoading && !products.length && (
+            <div className="mt-4 rounded-3xl border border-dashed border-[#d9cdef] bg-white px-6 py-12 text-center">
+              <ShoppingBag className="mx-auto text-[#b8a6cf]" size={36} />
+              <p className="mt-3 text-[15px] font-extrabold text-[#211133]">এই filter-এ product নেই</p>
+              <p className="mt-1 text-[12.5px] text-[#66547e]">অন্য shop বাছো বা search মুছে দাও।</p>
+              <button onClick={() => { setProdQ(''); setProdShop(''); }} className="mt-4 rounded-full bg-[#f96302] px-5 py-2.5 text-[13px] font-extrabold text-white">সব product দেখাও</button>
+            </div>)}
           {products.length < prodTotal && (
             <button onClick={loadMoreProducts}
               className="mx-auto mt-5 block rounded-lg border border-[#d9cdef] px-6 py-2.5 text-[13px] font-extrabold text-[#211133]">
@@ -892,7 +916,7 @@ export default function Reseller() {
                 </button>
                 {callPending > 0 && <span className="flex items-center rounded-full bg-[#ffe8d9] px-3 py-2 text-[12px] font-extrabold text-[#d94f00]">{callPending}টা order-এ কল confirm বাকি</span>}
               </div>
-              <div className="bg-white mt-4 hidden rounded-xl border border-[#e9e2f4] p-4 sm:block">
+              <div className="mt-4 hidden rounded-3xl border border-[#e9e2f4] bg-white p-5 shadow-[0_16px_38px_-30px_rgba(33,17,51,.5)] sm:block">
                 <div className="flex items-center justify-between">
                   <p className="text-[13.5px] font-extrabold text-[#211133]">Clicks vs Delivered Orders</p>
                   <span className="rounded border border-[#e9e2f4] px-2 py-0.5 text-[11px] font-semibold text-[#66547e]">30 days</span>
@@ -906,54 +930,77 @@ export default function Reseller() {
               </div>
 
               {reports && (
-                <div className="bg-white mt-4 rounded-xl border border-[#e9e2f4] p-4">
-                  <p className="text-[15px] font-extrabold text-[#211133]">Reports — last {reports.days} days</p>
-                  <p className="mt-1 text-[12.5px] text-[#66547e]">
-                    Clicks <b>{reports.summary.clicks}</b> · Orders <b>{reports.summary.orders}</b> ·
-                    Delivered <b>{reports.summary.delivered}</b> · Commission <b>{tk(reports.summary.commission)}</b> ·
-                    Conversion <b>{reports.summary.conversion_pct ?? '—'}%</b> ·
-                    EPC <b>{reports.summary.epc != null ? tk(reports.summary.epc) : '—'}</b> ·
-                    Reversal <b>{reports.summary.reversal_pct ?? '—'}%</b>
-                  </p>
-                  <div className="mt-3 grid gap-3 sm:grid-cols-3">
-                    {[['By Shop', reports.by_shop], ['By Product', reports.by_product], ['By Clickref', reports.by_clickref]].map(([title, rows]: any) => (
-                      <div key={title}>
-                        <p className="text-[12px] font-extrabold uppercase tracking-wide text-[#66547e]">{title}</p>
-                        <ul className="mt-1 space-y-1">
-                          {(rows || []).slice(0, 5).map((r: any) => (
-                            <li key={r.key} className="truncate text-[12px] text-[#66547e]">
-                              {r.label}: {r.clicks} click · {r.orders} order · {tk(r.commission)}
-                            </li>))}
-                          {!(rows || []).length && <li className="text-[12px] text-[#8b7aa8]">Data নেই</li>}
-                        </ul>
-                      </div>
-                    ))}
+                <div className="relative mt-4 overflow-hidden rounded-3xl bg-[#211133] p-5 text-white shadow-[0_28px_56px_-32px_rgba(33,17,51,.9)]">
+                  <div aria-hidden className="absolute -right-14 -top-20 h-52 w-52 rotate-12 rounded-[44px] bg-gradient-to-br from-[#6d28d9] to-[#f96302] opacity-80" />
+                  <div aria-hidden className="absolute -bottom-24 -left-10 h-44 w-44 rounded-full bg-[#6d28d9]/40 blur-2xl" />
+                  <div className="relative">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="flex items-center gap-2.5 text-[16px] font-extrabold"><span className="grid h-9 w-9 place-items-center rounded-xl bg-white/12 ring-1 ring-white/25"><TrendingUp size={17}/></span>Tracking Report</p>
+                      <span className="rounded-full bg-white/12 px-3 py-1 text-[11px] font-extrabold ring-1 ring-white/25">Last {reports.days} days</span>
+                    </div>
+                    <div className="mt-4 grid grid-cols-3 gap-2.5">
+                      {[
+                        ['Clicks', reports.summary.clicks], ['Orders', reports.summary.orders], ['Delivered', reports.summary.delivered],
+                        ['Commission', tk(reports.summary.commission)],
+                        ['Conversion', reports.summary.conversion_pct != null ? reports.summary.conversion_pct + '%' : '—'],
+                        ['EPC', reports.summary.epc != null ? tk(reports.summary.epc) : '—'],
+                      ].map(([label, v]: any) => (
+                        <div key={label} className="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
+                          <p className="text-[9.5px] font-extrabold uppercase tracking-[.14em] text-white/60">{label}</p>
+                          <p className="mt-0.5 truncate text-[16px] font-extrabold tracking-tight">{v}</p>
+                        </div>))}
+                    </div>
+                    <p className="mt-3 text-[11.5px] font-semibold text-white/65">Reversal {reports.summary.reversal_pct ?? '—'}% · click থেকে delivery পর্যন্ত সব tracking এখানে।</p>
+                    <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                      {[['By Shop', reports.by_shop], ['By Product', reports.by_product], ['By Clickref', reports.by_clickref]].map(([title, rows]: any) => {
+                        const maxC = Math.max(1, ...(rows || []).map((r: any) => Number(r.clicks || 0)));
+                        return (
+                        <div key={title} className="rounded-2xl bg-white/[.07] p-3.5 ring-1 ring-white/10">
+                          <p className="text-[10.5px] font-extrabold uppercase tracking-[.14em] text-[#ffb27a]">{title}</p>
+                          <ul className="mt-2.5 space-y-2.5">
+                            {(rows || []).slice(0, 5).map((r: any) => (
+                              <li key={r.key}>
+                                <span className="flex justify-between gap-2 text-[11.5px]"><span className="min-w-0 truncate font-bold">{r.label}</span><span className="shrink-0 text-white/65">{r.clicks} click · {r.orders} order</span></span>
+                                <span className="mt-1 block h-1.5 overflow-hidden rounded-full bg-white/15"><span className="rl-bar block h-full rounded-full bg-gradient-to-r from-[#6d28d9] to-[#f96302]" style={{ width: `${Math.max(6, Number(r.clicks || 0) / maxC * 100)}%` }} /></span>
+                                <span className="mt-0.5 block text-[10.5px] font-semibold text-white/55">Commission {tk(r.commission)}</span>
+                              </li>))}
+                            {!(rows || []).length && <li className="text-[12px] text-white/55">Data নেই — link share করলে এখানে আসবে।</li>}
+                          </ul>
+                        </div>); })}
+                    </div>
                   </div>
                 </div>
               )}
-              <div className="bg-white mt-4 rounded-xl border border-[#e9e2f4] p-4">
+              <div className="mt-4 rounded-3xl border border-[#e9e2f4] bg-white p-5 shadow-[0_16px_38px_-30px_rgba(33,17,51,.5)]">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-[15px] font-extrabold text-[#211133]">Transactions</p>
+                  <p className="flex items-center gap-2.5 text-[16px] font-extrabold text-[#211133]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#ffe8d9] text-[#f96302]"><ClipboardList size={17}/></span>Transactions</p>
                   <span className="flex gap-1">
                     {[['', 'All'], ['pending', 'Pending'], ['confirmed', 'Confirmed'], ['declined', 'Declined']].map(([v, l]) => (
                       <button key={v} onClick={() => setTxnFilter(v)}
-                        className={`rounded-full px-2.5 py-1 text-[11.5px] font-bold ${txnFilter === v ? 'bg-[#f96302] text-white' : 'bg-[#f3eaff] text-[#4b3a63]'}`}>{l}</button>
+                        className={`rounded-full px-3 py-1.5 text-[11.5px] font-extrabold transition ${txnFilter === v ? 'bg-[#211133] text-white' : 'bg-[#f3eaff] text-[#4b3a63] hover:bg-[#ffe8d9]'}`}>{l}</button>
                     ))}
                   </span>
                 </div>
                 <div className="mt-2 divide-y divide-[#e9e2f4]">
                   {txns.slice(0, 10).map((t: any) => (
-                    <p key={t.id} className="flex justify-between gap-3 py-2 text-[12.5px]">
-                      <span className="min-w-0 truncate"><b>{t.code}</b> · {t.product_name}</span>
-                      <span className="shrink-0 font-bold">{tk(t.commission)} · {t.transaction_status}</span>
-                    </p>))}
+                    <div key={t.id} className="flex items-center gap-3 py-3">
+                      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${t.transaction_status === 'confirmed' ? 'bg-emerald-50 text-emerald-600' : t.transaction_status === 'declined' ? 'bg-red-50 text-red-600' : 'bg-[#fff4ec] text-[#f96302]'}`}><Wallet size={16}/></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block truncate text-[13px] font-extrabold text-[#211133]">{t.code}</span>
+                        <span className="block truncate text-[11.5px] text-[#66547e]">{t.product_name}</span>
+                      </span>
+                      <span className="shrink-0 text-right">
+                        <span className="block text-[13.5px] font-extrabold text-[#211133]">{tk(t.commission)}</span>
+                        <span className={`mt-0.5 inline-block rounded-full px-2 py-0.5 text-[10px] font-extrabold capitalize ${t.transaction_status === 'confirmed' ? 'bg-emerald-100 text-emerald-700' : t.transaction_status === 'declined' ? 'bg-red-100 text-red-700' : 'bg-[#ffe8d9] text-[#d94f00]'}`}>{t.transaction_status}</span>
+                      </span>
+                    </div>))}
                   {!txns.length && <p className="py-3 text-[12.5px] text-[#66547e]">Transaction নেই</p>}
                 </div>
               </div>
 
               <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_300px]">
-                <div className="bg-white rounded-xl border border-[#e9e2f4] p-4">
-                  <p className="text-[15px] font-extrabold text-[#211133]">Recent Orders</p>
+                <div className="rounded-3xl border border-[#e9e2f4] bg-white p-5 shadow-[0_16px_38px_-30px_rgba(33,17,51,.5)]">
+                  <p className="flex items-center gap-2.5 text-[16px] font-extrabold text-[#211133]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f3eaff] text-[#6d28d9]"><Package size={17}/></span>Recent Orders</p>
                   <div className="mt-2 divide-y divide-[#e9e2f4]">
                     {me.orders.map((o: any) => (
                       <div key={o.id} className="py-2.5">
@@ -1002,8 +1049,8 @@ export default function Reseller() {
                 </div>
 
                 <div className="space-y-4">
-                <div className="bg-white rounded-xl border border-[#e9e2f4] p-4">
-                  <p className="text-[15px] font-extrabold text-[#211133]">Activity</p>
+                <div className="rounded-3xl border border-[#e9e2f4] bg-white p-5 shadow-[0_16px_38px_-30px_rgba(33,17,51,.5)]">
+                  <p className="flex items-center gap-2.5 text-[16px] font-extrabold text-[#211133]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#ffe8d9] text-[#f96302]"><Sparkles size={17}/></span>Activity</p>
                   <ol className="mt-2 space-y-2.5">
                     {me.orders.slice(0, 5).map((o: any) => (
                       <li key={o.id} className="relative pl-5 text-[12.5px] text-[#66547e]">
@@ -1014,17 +1061,17 @@ export default function Reseller() {
                     {!me.orders.length && <li className="text-[12.5px] text-[#66547e]">Link share করলে activity এখানে আসবে।</li>}
                   </ol>
                 </div>
-                <div className="bg-white h-fit rounded-xl border border-[#e9e2f4] p-4">
+                <div className="h-fit overflow-hidden rounded-3xl border border-[#ffe0cc] bg-gradient-to-b from-[#fffaf6] to-white p-5 shadow-[0_16px_38px_-30px_rgba(249,99,2,.65)]">
                   <p className="flex items-center justify-between text-[15px] font-extrabold text-[#211133]">
                     bKash Payout <span className="text-[11px] font-semibold text-[#66547e]">Min. BDT 500</span>
                   </p>
                   <label className="mt-3 block text-[11px] font-semibold text-[#66547e]">bKash Number</label>
                   <input value={bkash || me.profile?.bkash_number || ''} onChange={e => setBkash(e.target.value)}
-                    className="mt-0.5 w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" />
+                    className="mt-1 w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" />
                   <label className="mt-3 block text-[11px] font-semibold text-[#66547e]">Amount</label>
                   <input value={payAmt} onChange={e => setPayAmt(e.target.value)} inputMode="numeric"
                     placeholder={String(Math.round(me.earnings.payable))}
-                    className="mt-0.5 w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" />
+                    className="mt-1 w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" />
                   <button onClick={requestPayout}
                     className="mt-3.5 w-full rounded-lg bg-[#f96302] py-3 text-[13.5px] font-extrabold text-white">
                     Request bKash Payout
@@ -1048,15 +1095,16 @@ export default function Reseller() {
           {user && !code && <p className="py-6 text-[13.5px] text-[#66547e]">আগে reseller join করো — উপরে bKash number দাও।</p>}
           {code && me && (
             <>
-              <div className="bg-white rounded-xl border border-[#e9e2f4] p-4">
-                <div className="flex items-start justify-between gap-3">
-                  <div className="flex items-center gap-3">
-                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-[#e9e2f4] text-[17px] font-extrabold text-[#4b3a63]">
+              <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#211133] via-[#5b21b6] to-[#6d28d9] p-5 text-white shadow-[0_24px_48px_-28px_rgba(91,33,182,.85)]">
+                <div aria-hidden className="absolute -right-12 -top-16 h-44 w-44 rotate-12 rounded-[40px] bg-[#f96302]/80" />
+                <div className="relative flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3.5">
+                    <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-white/15 text-[20px] font-extrabold text-white ring-1 ring-white/30 backdrop-blur">
                       {(user?.full_name || 'R').slice(0, 1)}
                     </span>
                     <div>
-                      <p className="text-[16px] font-extrabold leading-tight text-[#211133]">{user?.full_name}</p>
-                      <p className="text-[12px] text-[#66547e]">Publisher ID: #{code}</p>
+                      <p className="text-[18px] font-extrabold leading-tight text-white">{user?.full_name}</p>
+                      <p className="text-[12px] font-semibold text-white/70">Publisher ID: #{code}</p>
                     </div>
                   </div>
                   {me.profile?.status === 'active' && (
@@ -1066,23 +1114,25 @@ export default function Reseller() {
                   )}
                 </div>
                 <button onClick={() => copy(code)}
-                  className="mt-3 flex items-center gap-1.5 rounded-lg border border-[#e9e2f4] bg-[#f7f4fc] px-2.5 py-1.5 text-[12px] font-bold text-[#4b3a63]">
-                  <Tag size={13} /> My Coupon: {code}
+                  className="relative mt-4 flex w-full items-center justify-between rounded-2xl bg-white/12 px-4 py-3 text-[13px] font-extrabold text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/20">
+                  <span className="flex items-center gap-2"><Tag size={15} /> My Coupon: {code}</span><Copy size={15} />
                 </button>
               </div>
 
-              <div className="bg-white mt-3 grid grid-cols-2 divide-x divide-[#e9e2f4] rounded-xl border border-[#e9e2f4]">
-                <div className="p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#66547e]">Approved Balance</p>
-                  <p className="text-[19px] font-extrabold text-[#211133]"><AnimatedCounter value={Number(me.earnings.payable || 0)} format={v => tk(v)} /></p>
+              <div className="mt-3 grid grid-cols-2 gap-3">
+                <div className="rounded-3xl border border-emerald-100 bg-emerald-50 p-4">
+                  <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wide text-emerald-700"><Wallet size={13}/>Approved</p>
+                  <p className="mt-1 text-[21px] font-extrabold tracking-tight text-[#211133]"><AnimatedCounter value={Number(me.earnings.payable || 0)} format={v => tk(v)} /></p>
+                  <p className="text-[11px] font-semibold text-[#66547e]">Withdraw করা যাবে</p>
                 </div>
-                <div className="p-3.5">
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#66547e]">Pending Commission</p>
-                  <p className="text-[19px] font-extrabold text-[#211133]"><AnimatedCounter value={Number(me.earnings.pending || 0)} format={v => tk(v)} /></p>
+                <div className="rounded-3xl border border-[#ffe0cc] bg-[#fff4ec] p-4">
+                  <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wide text-[#d94f00]"><Clock3 size={13}/>Pending</p>
+                  <p className="mt-1 text-[21px] font-extrabold tracking-tight text-[#211133]"><AnimatedCounter value={Number(me.earnings.pending || 0)} format={v => tk(v)} /></p>
+                  <p className="text-[11px] font-semibold text-[#66547e]">Delivery হলে যোগ হবে</p>
                 </div>
               </div>
 
-              <div className="bg-white mt-3 divide-y divide-[#e9e2f4] rounded-xl border border-[#e9e2f4]">
+              <div className="mt-3 grid grid-cols-2 gap-2.5">
                 {[
                   { icon: Wallet, label: 'bKash Number', sub: maskedBkash, go: () => setTab('mine') },
                   { icon: Tag, label: 'Payout Threshold', sub: 'Min. BDT 500', go: () => setTab('mine') },
@@ -1090,56 +1140,54 @@ export default function Reseller() {
                   { icon: Megaphone, label: 'Promoted Channels', sub: 'Tracking link / coupon share করো', go: () => setTab('products') },
                   { icon: ShoppingCart, label: 'Total Validated Sales', sub: `${validatedSales} Orders`, go: () => setTab('mine') },
                 ].map(({ icon: Icon, label, sub, go }) => (
-                  <button key={label} onClick={go} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
-                    <Icon size={19} className="shrink-0 text-[#4b3a63]" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[13.5px] font-extrabold text-[#211133]">{label}</span>
-                      <span className="block truncate text-[12px] text-[#66547e]">{sub}</span>
-                    </span>
-                    <ChevronRight size={17} className="shrink-0 text-[#8b7aa8]" />
+                  <button key={label} onClick={go} className="saas-card rounded-3xl border border-[#e9e2f4] bg-white p-4 text-left shadow-[0_12px_30px_-26px_rgba(33,17,51,.5)]">
+                    <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#f3eaff] text-[#6d28d9]"><Icon size={19} /></span>
+                    <span className="mt-3 block text-[13.5px] font-extrabold leading-tight text-[#211133]">{label}</span>
+                    <span className="mt-1 block truncate text-[11.5px] font-semibold text-[#66547e]">{sub}</span>
                   </button>
                 ))}
               </div>
 
               {acct && (
-                <div className="bg-white mt-3 rounded-xl border border-[#e9e2f4] p-4">
-                  <p className="text-[15px] font-extrabold text-[#211133]">Account Settings</p>
+                <div className="mt-5 rounded-3xl border border-[#e9e2f4] bg-white p-5 shadow-[0_16px_38px_-30px_rgba(33,17,51,.5)]">
+                  <p className="flex items-center gap-2.5 text-[16px] font-extrabold text-[#211133]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#f3eaff] text-[#6d28d9]"><Settings size={17}/></span>Account Settings</p>
+                  <p className="mt-1.5 text-[12px] text-[#66547e]">নাম, bKash আর channel link ঠিক রাখো — payout এখানেই যাবে।</p>
                   <div className="mt-3 space-y-2.5">
                     <input value={acct.display_name} onChange={e => setAcct({ ...acct, display_name: e.target.value })}
-                      placeholder="Display name" className="w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" />
+                      placeholder="Display name" className="w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" />
                     <input value={acct.bkash_number} onChange={e => setAcct({ ...acct, bkash_number: e.target.value })}
-                      placeholder="bKash number" className="w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" />
+                      placeholder="bKash number" className="w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" />
                     <select value={acct.promotional_type} onChange={e => setAcct({ ...acct, promotional_type: e.target.value })}
-                      className="w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]">
+                      className="w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white">
                       <option value="social">Social media</option><option value="website">Website / blog</option>
                       <option value="video">Video</option><option value="messaging">Messaging</option><option value="other">Other</option>
                     </select>
                     <input value={acct.website_url} onChange={e => setAcct({ ...acct, website_url: e.target.value })}
-                      placeholder="Website / page link" className="w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" />
+                      placeholder="Website / page link" className="w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" />
                     <textarea value={acct.channels} onChange={e => setAcct({ ...acct, channels: e.target.value })}
                       placeholder="Promoted channels — প্রতি লাইনে একটা link (Facebook/TikTok/YouTube)"
-                      className="w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" rows={3} />
+                      className="w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" rows={3} />
                     <label className="block text-[11.5px] font-semibold text-[#66547e]">Payout threshold (min BDT 500)
                       <input value={acct.payout_threshold} inputMode="numeric"
                         onChange={e => setAcct({ ...acct, payout_threshold: e.target.value })}
-                        className="mt-0.5 w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" /></label>
-                    <button onClick={saveAccount} className="w-full rounded-lg bg-[#f96302] py-3 text-[13.5px] font-extrabold text-white">Save account</button>
+                        className="mt-1 w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" /></label>
+                    <button onClick={saveAccount} className="saas-btn w-full rounded-2xl bg-[#f96302] py-3.5 text-[14px] font-extrabold text-white shadow-[0_14px_28px_-16px_rgba(249,99,2,.9)]">Save account</button>
                   </div>
                 </div>
               )}
-              <div className="bg-white mt-3 rounded-xl border border-[#e9e2f4] p-4">
-                <p className="text-[15px] font-extrabold text-[#211133]">Brand Account — নিজের shop/brand add করো</p>
+              <div className="mt-4 rounded-3xl border-2 border-dashed border-[#ffc9a8] bg-[#fffaf6] p-5">
+                <p className="flex items-center gap-2.5 text-[16px] font-extrabold text-[#211133]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#ffe8d9] text-[#f96302]"><Store size={17}/></span>Brand Account — নিজের shop/brand add করো</p>
                 <p className="mt-1 text-[12px] text-[#66547e]">Application approve হলে External shop হিসেবে Programs-এ আসবে, reseller-রা join করতে পারবে।</p>
                 <div className="mt-3 space-y-2.5">
                   <input value={brandForm.brand_name} onChange={e => setBrandForm({ ...brandForm, brand_name: e.target.value })}
-                    placeholder="Brand / shop name" className="w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" />
+                    placeholder="Brand / shop name" className="w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" />
                   <input value={brandForm.website_url} onChange={e => setBrandForm({ ...brandForm, website_url: e.target.value })}
-                    placeholder="Website / Facebook page link" className="w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" />
+                    placeholder="Website / Facebook page link" className="w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" />
                   <input value={brandForm.category} onChange={e => setBrandForm({ ...brandForm, category: e.target.value })}
-                    placeholder="Category (Fashion / Gadgets…)" className="w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" />
+                    placeholder="Category (Fashion / Gadgets…)" className="w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" />
                   <input value={brandForm.commission_offer} onChange={e => setBrandForm({ ...brandForm, commission_offer: e.target.value })}
-                    placeholder="Commission offer (যেমন: লাভের 60%)" className="w-full rounded-lg border border-[#d9cdef] px-3 py-2.5 text-[13.5px]" />
-                  <button onClick={submitBrand} className="w-full rounded-lg py-3 text-[13.5px] font-extrabold text-white" style={{ background: ORANGE }}>
+                    placeholder="Commission offer (যেমন: লাভের 60%)" className="w-full rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] px-4 py-3 text-[14px] outline-none transition focus:border-[#6d28d9] focus:bg-white" />
+                  <button onClick={submitBrand} className="saas-btn w-full rounded-2xl py-3.5 text-[14px] font-extrabold text-white shadow-[0_14px_28px_-16px_rgba(249,99,2,.9)]" style={{ background: ORANGE }}>
                     Brand application পাঠাও</button>
                   {(me.brand_applications || []).map((b: any) => (
                     <p key={b.id} className="flex justify-between text-[12px] text-[#66547e]">
@@ -1148,7 +1196,7 @@ export default function Reseller() {
               </div>
 
               <button onClick={() => setTab('mine')}
-                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[15px] font-extrabold text-white"
+                className="saas-btn mt-5 flex w-full items-center justify-center gap-2 rounded-3xl py-4 text-[15px] font-extrabold text-white shadow-[0_18px_34px_-18px_rgba(249,99,2,.95)]"
                 style={{ background: ORANGE }}>
                 <Wallet size={17} /> Withdraw via bKash
               </button>

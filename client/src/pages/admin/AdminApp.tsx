@@ -74,7 +74,7 @@ export default function AdminApp() {
       {nav.map(({ to, end, icon: Icon, label }) => (
         <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)}
           className={({ isActive }) => `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[12.5px] font-semibold transition ${
-            isActive ? 'bg-brand-500/15 text-white ring-1 ring-inset ring-brand-400/30' : 'text-orange-100/70 hover:bg-white/5 hover:text-white'
+            isActive ? 'bg-brand-500/15 text-white ring-1 ring-inset ring-brand-400/30' : 'text-rose-100/70 hover:bg-white/5 hover:text-white'
           }`}>
           <Icon size={15} className="shrink-0" /> <span className="truncate">{label}</span>
         </NavLink>
@@ -91,7 +91,7 @@ export default function AdminApp() {
           <Logo size="sm" light />
           <span className="hidden rounded-md bg-brand-500/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-brand-300 sm:block">{isSupport ? 'Support' : 'Admin'}</span>
           <div className="ml-auto flex items-center gap-2 text-[12px]">
-            <span className="hidden items-center gap-1.5 text-orange-100/70 sm:flex"><ShieldCheck size={13} className="text-orange-400" /> {user?.email}</span>
+            <span className="hidden items-center gap-1.5 text-rose-100/70 sm:flex"><ShieldCheck size={13} className="text-amber-400" /> {user?.email}</span>
             <AdminBell />
             <Link to="/" className="shrink-0 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1.5 font-bold hover:bg-white/20"><span className="hidden sm:inline">{lang === 'bn' ? 'সাইটে দেখুন' : 'View site'} </span>→</Link>
           </div>
@@ -101,7 +101,7 @@ export default function AdminApp() {
       <div className="mx-auto flex w-full max-w-[1440px] justify-center">
         <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto bg-forest-950 p-3 lg:block">
           {sidebar}
-          <div className="mt-4 rounded-xl bg-white/5 p-3 text-[10px] leading-relaxed text-orange-100/50 ring-1 ring-white/10">
+          <div className="mt-4 rounded-xl bg-white/5 p-3 text-[10px] leading-relaxed text-rose-100/50 ring-1 ring-white/10">
             <Bell size={12} className="mb-1" />
             {lang === 'bn' ? 'সব সংবেদনশীল অ্যাকশন অডিট লগে রেকর্ড হয়।' : 'All sensitive actions are recorded in audit logs.'}
           </div>

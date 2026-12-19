@@ -53,7 +53,7 @@ export default function OrderDetail() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <Link to="/dashboard/orders" className="inline-flex items-center gap-1 text-[12px] font-bold text-slate-500 hover:text-brand-700"><ArrowLeft size={14} /> {t('dash.orders')}</Link>
-        <Link to={`/dashboard/support?order=${o.code}`} className="inline-flex items-center gap-1.5 rounded-full bg-[#0b1e3a] px-3.5 py-2 text-[11.5px] font-extrabold text-white"><Headset size={14} /> {lang === 'bn' ? 'সাপোর্টে জানান' : 'Contact Support'}</Link>
+        <Link to={`/dashboard/support?order=${o.code}`} className="inline-flex items-center gap-1.5 rounded-full bg-[#1d1d1f] px-3.5 py-2 text-[11.5px] font-extrabold text-white"><Headset size={14} /> {lang === 'bn' ? 'সাপোর্টে জানান' : 'Contact Support'}</Link>
       </div>
 
       <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
@@ -114,16 +114,16 @@ export default function OrderDetail() {
           {o.cashback_state && <CashbackTracker state={o.cashback_state} />}
 
           {o.cashback && (
-            <section className="rounded-2xl border border-orange-100 bg-orange-50/50 p-4">
+            <section className="rounded-2xl border border-rose-100 bg-rose-50/50 p-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-orange-600">{t('o.cashbackFor')}</p>
-                  <p className="text-lg font-extrabold text-orange-800">{fmt(o.cashback.amount)}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-rose-900">{t('o.cashbackFor')}</p>
+                  <p className="text-lg font-extrabold text-rose-900">{fmt(o.cashback.amount)}</p>
                 </div>
                 <StatusChip status={o.cashback.status} />
               </div>
               {o.cashback.status === 'pending' && (
-                <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-orange-700">
+                <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-rose-900">
                   <Clock size={13} /> {t('o.cashbackPending')} ({t('o.returnPeriod')}: {t('o.days', { n: returnDays })})
                 </p>
               )}
@@ -150,10 +150,10 @@ export default function OrderDetail() {
                 </span>
                 <span className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold ${
                   o.payment_status === 'verified' || o.status === 'confirmed'
-                    ? 'bg-orange-100 text-orange-800'
+                    ? 'bg-rose-100 text-rose-900'
                     : o.status === 'shipped' || o.status === 'delivered'
-                    ? 'bg-orange-100 text-orange-800'
-                    : 'bg-orange-100 text-orange-800'
+                    ? 'bg-rose-100 text-rose-900'
+                    : 'bg-rose-100 text-rose-900'
                 }`}>
                   {o.status === 'shipped' || o.status === 'delivered'
                     ? (lang === 'bn' ? 'প্যাকড / ডিসপ্যাচড' : 'Packed/Dispatched')
@@ -187,9 +187,9 @@ export default function OrderDetail() {
           </section>
 
           {cancellable && (
-            <section className="rounded-2xl border border-orange-200 bg-gradient-to-b from-white to-orange-50/70 p-4 shadow-card">
+            <section className="rounded-2xl border border-rose-200 bg-gradient-to-b from-white to-rose-50/70 p-4 shadow-card">
               <h2 className="mb-1 flex items-center gap-1.5 text-[13px] font-extrabold text-slate-900">
-                <XCircle size={15} className="text-[#c2410c]" /> {lang === 'bn' ? 'অর্ডার বাতিল' : 'Cancel Order'}
+                <XCircle size={15} className="text-[#7f1424]" /> {lang === 'bn' ? 'অর্ডার বাতিল' : 'Cancel Order'}
               </h2>
               <p className="text-[11.5px] text-slate-500">
                 {lang === 'bn' ? 'পণ্য পাঠানোর আগ পর্যন্ত বাতিল করা যাবে।' : 'You can cancel until the order is shipped.'}
@@ -197,16 +197,16 @@ export default function OrderDetail() {
               </p>
               <input value={reason} onChange={e => setReason(e.target.value)} maxLength={300}
                 placeholder={lang === 'bn' ? 'বাতিলের কারণ (ঐচ্ছিক)' : 'Reason for cancelling (optional)'}
-                className="mt-2.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#f96302]" />
+                className="mt-2.5 w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#7f1424]" />
               <button type="button" onClick={cancelOrder} disabled={cancelling}
-                className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#ffab73] to-[#f96302] py-2 text-[12.5px] font-extrabold text-[#0b1e3a] shadow-md shadow-orange-600/25 transition hover:brightness-110 active:scale-95 disabled:opacity-60">
+                className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#e3a7ae] to-[#7f1424] py-2 text-[12.5px] font-extrabold text-[#1d1d1f] shadow-md shadow-rose-900/25 transition hover:brightness-110 active:scale-95 disabled:opacity-60">
                 <XCircle size={14} /> {cancelling ? (lang === 'bn' ? 'বাতিল হচ্ছে…' : 'Cancelling…') : (lang === 'bn' ? 'অর্ডার বাতিল করুন' : 'Cancel Order')}
               </button>
             </section>
           )}
 
           {o.admin_note && (
-            <section className="rounded-2xl border border-orange-100 bg-orange-50/60 p-4 text-[12px] text-orange-800">
+            <section className="rounded-2xl border border-rose-100 bg-rose-50/60 p-4 text-[12px] text-rose-900">
               <b>{t('c.note')}:</b> {o.admin_note}
             </section>
           )}

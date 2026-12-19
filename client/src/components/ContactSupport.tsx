@@ -31,7 +31,7 @@ export default function ContactSupport({ className = '' }: { className?: string 
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Link to="/dashboard/support" className="inline-flex min-h-10 items-center rounded-xl bg-[#0b1e3a] px-3.5 py-2 text-[12.5px] font-bold text-white">
+        <Link to="/dashboard/support" className="inline-flex min-h-10 items-center rounded-xl bg-[#1d1d1f] px-3.5 py-2 text-[12.5px] font-bold text-white">
           {lang === 'bn' ? 'সাপোর্ট টিকিট খুলুন' : 'Open Support Ticket'}
         </Link>
         <a href={`mailto:${email}`} className="inline-flex min-h-10 items-center rounded-xl bg-slate-100 px-3.5 py-2 text-[12.5px] font-bold text-forest-900 ring-1 ring-slate-200">✉ {email}</a>

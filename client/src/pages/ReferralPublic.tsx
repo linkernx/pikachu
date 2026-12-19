@@ -42,8 +42,8 @@ export default function ReferralPublic() {
         ))}
       </div>
 
-      <div className="mx-auto mt-6 max-w-md rounded-2xl border border-orange-100 bg-orange-50/60 p-4 text-center">
-        <p className="text-[11.5px] leading-relaxed text-orange-800">
+      <div className="mx-auto mt-6 max-w-md rounded-2xl border border-rose-100 bg-rose-50/60 p-4 text-center">
+        <p className="text-[11.5px] leading-relaxed text-rose-900">
           ⚖️ {t('r.eligibility')}
         </p>
       </div>

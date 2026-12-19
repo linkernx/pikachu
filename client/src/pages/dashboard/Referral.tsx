@@ -22,7 +22,7 @@ export default function Referral() {
     <div className="space-y-4">
       <h1 className="flex items-center gap-2 text-xl font-extrabold text-forest-900"><Gift size={20} className="text-brand-600" /> {t('dash.referral')}</h1>
 
-      <div className="rounded-2xl border border-orange-100 bg-orange-50/60 p-5 text-forest-900">
+      <div className="rounded-2xl border border-rose-100 bg-rose-50/60 p-5 text-forest-900">
         <p className="text-[11px] font-bold uppercase tracking-wide text-slate-500">{t('r.yourCode')}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <p className="font-mono text-2xl font-extrabold tracking-[.25em]">{user?.referral_code}</p>
@@ -46,13 +46,13 @@ export default function Referral() {
           </div>
           <div className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card">
             <p className="text-[11px] font-bold uppercase tracking-wide text-slate-400">{lang === 'bn' ? 'রেফারেল আয় (৳৩০/প্রতি)' : 'Referral Earnings (৳30/ref)'}</p>
-            <p className="mt-1 text-2xl font-extrabold text-orange-700">{fmt((data.referral_bonuses || []).reduce((sum: number, b: any) => sum + Number(b.amount || 0), 0))}</p>
+            <p className="mt-1 text-2xl font-extrabold text-rose-900">{fmt((data.referral_bonuses || []).reduce((sum: number, b: any) => sum + Number(b.amount || 0), 0))}</p>
           </div>
         </div>
       )}
 
       {data && (
-        <div className={`rounded-2xl p-3.5 text-[12px] font-semibold ${data.eligible_referrer ? 'bg-orange-50 text-orange-800' : 'bg-orange-50 text-orange-800'}`}>
+        <div className={`rounded-2xl p-3.5 text-[12px] font-semibold ${data.eligible_referrer ? 'bg-rose-50 text-rose-900' : 'bg-rose-50 text-rose-900'}`}>
           {data.eligible_referrer ? '✓ ' + t('r.eligible') : '⚠ ' + t('r.notEligible')}
           <p className="mt-1 text-[11px] font-normal opacity-80">{t('r.eligibility')}</p>
         </div>
@@ -84,7 +84,7 @@ export default function Referral() {
                       <p className="text-[10.5px] text-slate-400">{fmtDate(r.created_at, lang)}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[13px] font-extrabold text-orange-700">+{fmt(r.amount)}</span>
+                      <span className="text-[13px] font-extrabold text-rose-900">+{fmt(r.amount)}</span>
                       <StatusChip status={r.status} />
                     </div>
                   </li>

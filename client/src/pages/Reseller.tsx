@@ -23,9 +23,9 @@ const STATUS: Record<string, [string, string]> = {
   shipped: ['Shipped', 'bg-blue-600'], delivered: ['Delivered', 'bg-emerald-600'],
   returned: ['Returned', 'bg-red-600'], cancelled: ['Cancelled', 'bg-slate-500'],
 };
-const TILE = ['bg-blue-50', 'bg-orange-50', 'bg-emerald-50', 'bg-pink-50', 'bg-rose-50',
+const TILE = ['bg-blue-50', 'bg-rose-50', 'bg-emerald-50', 'bg-pink-50', 'bg-rose-50',
   'bg-sky-50', 'bg-teal-50', 'bg-amber-50', 'bg-indigo-50', 'bg-cyan-50'];
-const ORANGE = '#f4511e';
+const ORANGE = '#7f1424'; /* maroon (SaaS Apple reference) */
 /* Reference labels are English (Gadgets / Kitchen / Fashion…);
    DB niche_bn stays for admin, directory shows reference wording. */
 const NICHE_EN: Record<string, string> = {
@@ -40,7 +40,7 @@ const SHOP_ICON: Record<string, any> = {
   'chotemoni': Baby, 'carrycraft': ShoppingBag, 'fitmove-bd': Dumbbell,
   'sheetbazar-bd': Snowflake,
 };
-const ICON_TONE = ['text-blue-700', 'text-orange-600', 'text-emerald-700', 'text-pink-600',
+const ICON_TONE = ['text-blue-700', 'text-rose-900', 'text-emerald-700', 'text-pink-600',
   'text-slate-900', 'text-sky-700', 'text-teal-700', 'text-amber-700', 'text-indigo-700', 'text-cyan-700'];
 const nicheEn = (s: any) => NICHE_EN[s.slug] || s.niche_bn;
 function ShopTile({ s, i, size = 22 }: { s: any; i: number; size?: number }) {
@@ -63,7 +63,10 @@ export default function Reseller() {
   const [admin, setAdmin] = useState<any>(null);
   /* Programs = shop/brand directory; Products = ready-to-post products.
      Two separate jobs (Huzaif 2026-12-19), never the same list. */
-  const [tab, setTab] = useState<'programs' | 'products' | 'mine' | 'admin' | 'account'>('programs');
+  const [searchParams] = useSearchParams();
+  const [tab, setTab] = useState<'programs' | 'products' | 'mine' | 'admin' | 'account'>(
+    (['programs', 'products', 'mine', 'admin', 'account'].includes(searchParams.get('tab') || '')
+      ? searchParams.get('tab') : 'programs') as any);
   const [offer, setOffer] = useState<any>(null);
   const [q, setQ] = useState('');
   const [type, setType] = useState<'all' | 'internal' | 'external'>('all');
@@ -196,7 +199,7 @@ export default function Reseller() {
       {[['system_confirmed', 'System confirm'], ['supplier_ordered', 'Supplier order'],
         ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['returned', 'Return'], ['cancelled', 'বাতিল']].map(([s, label]) => (
         <button key={s} onClick={() => adminStatus(o.id, s)}
-          className="rounded bg-slate-100 px-2 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-[#101c2e] hover:text-white">{label}</button>
+          className="rounded bg-slate-100 px-2 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-[#1d1d1f] hover:text-white">{label}</button>
       ))}
     </span>
   );
@@ -248,7 +251,7 @@ export default function Reseller() {
                   {e.active ? 'Active' : 'Inactive'}
                 </button>
                 <button onClick={() => saveShop(s)}
-                  className="rounded-lg bg-[#101c2e] px-3.5 py-2 text-[12px] font-extrabold text-white">Save</button>
+                  className="rounded-lg bg-[#1d1d1f] px-3.5 py-2 text-[12px] font-extrabold text-white">Save</button>
               </div>
             </div>
           );
@@ -258,13 +261,13 @@ export default function Reseller() {
   );
 
   const joinBox = !code && (
-    <div className="border-b border-slate-200 bg-white px-4 py-3">
+    <div className="mx-4 mt-3 rounded-2xl border border-[#f3d9d7] bg-[#fdf3f2] px-4 py-3 sm:mx-6">
       {user ? (
         <div className="flex flex-wrap items-center gap-2">
           <span className="text-[13px] font-bold text-slate-800">Reseller হতে bKash number দাও:</span>
           <input value={bkash} onChange={e => setBkash(e.target.value)} placeholder="bKash number"
-            className="rounded-lg border border-slate-300 px-3 py-2 text-[13px]" />
-          <button onClick={join} className="rounded-lg px-4 py-2 text-[13px] font-bold text-white" style={{ background: ORANGE }}>
+            className="rounded-[10px] border border-[#e3c9cc] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#7f1424]" />
+          <button onClick={join} className="saas-btn rounded-[10px] px-4 py-2 text-[13px] font-extrabold text-white" style={{ background: ORANGE }}>
             Join Program
           </button>
         </div>
@@ -284,16 +287,16 @@ export default function Reseller() {
     const comm = offer.commission_tk;
     const disc = comm != null ? Math.min(50, comm) : 0;
     return (
-      <div className="rl-tab-in mx-auto min-h-screen w-full max-w-[560px] bg-white pb-24 sm:my-6 sm:min-h-0 sm:rounded-2xl sm:border sm:border-slate-200">
+      <div className="saas-sheet mx-auto min-h-screen w-full max-w-[560px] bg-white pb-24 sm:my-6 sm:min-h-0 sm:rounded-3xl sm:border sm:border-[#ece7e7] sm:shadow-[0_24px_50px_-30px_rgba(127,20,36,.45)]">
         <div className="flex items-center justify-between px-4 py-3">
           <button onClick={() => setOffer(null)} aria-label="Back"><ArrowLeft size={20} /></button>
           <h1 className="text-[17px] font-extrabold text-slate-900">Offer Details</h1>
           <button onClick={() => copy(link || window.location.href)} aria-label="Share"><Share2 size={19} /></button>
         </div>
         <div className="px-4">
-          <div className="overflow-hidden rounded-xl border border-slate-200">
+          <div className="overflow-hidden rounded-2xl border border-[#f0e6e6] bg-[#faf7f5]">
             <img src={offer.images?.[0] || ''} alt={offer.name_bn || offer.name_en}
-              className="rl-in aspect-[4/3] w-full bg-white object-contain" />
+              className="rl-in aspect-[16/10] w-full object-contain" />
           </div>
           <h2 className="mt-4 text-[20px] font-extrabold leading-tight text-slate-900">{offer.name_bn || offer.name_en}</h2>
           <p className="mt-0.5 text-[13px] text-slate-500">
@@ -312,19 +315,17 @@ export default function Reseller() {
               ))}
             </div>
           )}
-          <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4">
+          <div className="mt-3 grid grid-cols-2 gap-3 rounded-2xl bg-[#f7f5f5] p-4">
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Sell Price</p>
-              <p className="text-[19px] font-extrabold text-slate-900">{tk(offer.price)}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#86868b]">Sell Price</p>
+              <p className="mt-0.5 text-[19px] font-extrabold tracking-tight text-[#7f1424]">{tk(offer.price)}</p>
             </div>
             <div>
-              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Your Commission</p>
-              <p className="text-[19px] font-extrabold text-slate-900">{offer.commission_tk != null ? tk(offer.commission_tk) : '—'}</p>
-              <span className="mt-0.5 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                {offerShare}% Net Profit
-              </span>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#86868b]">Commission</p>
+              <p className="mt-0.5 text-[19px] font-extrabold tracking-tight text-[#7f1424]">{offer.commission_tk != null ? tk(offer.commission_tk) : '—'}</p>
+              <span className="text-[11px] font-bold text-[#7f1424]">{offerShare}% Net Profit</span>
             </div>
-            <p className="col-span-2 text-[12px] text-slate-500">Cost price is hidden from public</p>
+            <p className="col-span-2 text-[12px] text-[#6e6e73]">Purchase cost hidden from public</p>
             {comm != null && disc > 0 && (
               <p className="col-span-2 rounded-lg bg-amber-50 px-3 py-2 text-[12.5px] font-semibold text-amber-900">
                 ক্রেতাকে ৳{disc} coupon ছাড় দিলে তোমার commission হবে {tk(comm - disc)}
@@ -334,8 +335,8 @@ export default function Reseller() {
           </div>
           {code ? (
             <div className="mt-4 space-y-2.5">
-              <button onClick={() => copy(link)} className="w-full rounded-xl py-3.5 text-white" style={{ background: ORANGE }}>
-                <span className="flex items-center justify-center gap-2 text-[15px] font-extrabold"><Copy size={16} /> Copy Tracking Link</span>
+              <button onClick={() => copy(link)} className="saas-btn w-full rounded-[10px] py-3.5 text-white" style={{ background: ORANGE }}>
+                <span className="flex items-center justify-center gap-2 text-[15px] font-extrabold"><Link2 size={16} /> Copy Tracking Link</span>
                 <span className="block truncate px-4 text-[11px] opacity-90">{link.replace(/^https?:\/\//, '')}</span>
               </button>
               {disc > 0 && (
@@ -365,7 +366,18 @@ export default function Reseller() {
               <p className="text-center text-[11.5px] text-slate-400">Download Media: ছবি উপরে — এই product-এর video নেই।</p>
             </div>
           ) : <div className="mt-4">{joinBox}</div>}
-          <p className="mt-4 border-t border-slate-100 pt-3 text-center text-[12px] text-slate-500">
+          <h3 className="mt-6 text-[16px] font-extrabold tracking-tight text-slate-900">How It Works</h3>
+          <ol className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4">
+            {[['Join Free', 'Quick registration'], ['Choose Shop', 'Select from 10 shops'],
+              ['Share Link', 'Post tracking link & coupon'], ['Earn on Delivery', 'Get paid on confirmed delivery']].map(([t, d], i) => (
+              <li key={t} className="relative pl-5">
+                <span aria-hidden className="absolute left-0 top-1 h-2.5 w-2.5 rounded-full bg-[#7f1424] ring-4 ring-[#f9e3e1]" />
+                <p className="text-[13px] font-extrabold tracking-tight text-slate-900">{i + 1}. {t}</p>
+                <p className="text-[11.5px] leading-snug text-[#6e6e73]">{d}</p>
+              </li>
+            ))}
+          </ol>
+          <p className="mt-5 border-t border-[#f3ecec] pt-3 text-center text-[12px] text-slate-500">
             Estimated Delivery: 2–3 Days • Delivery charge ঢাকায় BDT 60, বাইরে BDT 120 • ক্যাশ অন ডেলিভারি
             <span className="block">Return হলে commission বাদ যাবে।</span>
           </p>
@@ -378,14 +390,14 @@ export default function Reseller() {
   return (
     <div className="min-h-screen w-full bg-white pb-24 sm:pb-10">
       {/* navy top bar (desktop reference) / white title (mobile reference) */}
-      <div className="rl-navy sticky top-0 z-40 hidden items-center justify-between px-6 py-3.5 text-white shadow-md sm:flex">
+      <div className="saas-glass sticky top-0 z-40 hidden items-center justify-between border-b border-[#ece7e7] px-6 py-3.5 text-[#1d1d1f] sm:flex">
         <p className="flex items-center gap-2 text-[15px] font-extrabold">
           <img src="/ribhlife-logo-awin.png" alt="" className="h-6 w-6 rounded" />
-          RibhLife <span className="font-semibold text-slate-400">|</span> <span className="font-bold">{title}</span>
+          RibhLife <span className="font-semibold text-[#d8cfcf]">|</span> <span className="font-bold">{title}</span>
         </p>
-        <p className="text-[12.5px] font-semibold text-slate-300">
+        <p className="text-[12.5px] font-semibold text-[#6e6e73]">
           {tab === 'mine' && me?.earnings
-            ? <>Approved: <b className="text-white">{tk(me.earnings.payable)}</b> · Pending: <b className="text-amber-400">{tk(me.earnings.pending)}</b></>
+            ? <>Approved: <b className="text-[#7f1424]">{tk(me.earnings.payable)}</b> · Pending: <b className="text-[#9b1c2e]">{tk(me.earnings.pending)}</b></>
             : user ? user.full_name : ''}
         </p>
       </div>
@@ -400,7 +412,7 @@ export default function Reseller() {
           <>
             <h1 className="flex items-center gap-2 text-[22px] font-extrabold tracking-tight text-slate-900">
               RibhLife
-              <span className="rounded border border-orange-300 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ color: ORANGE }}>Admin</span>
+              <span className="rounded border border-rose-300 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ color: ORANGE }}>Admin</span>
             </h1>
             <span className="flex items-center gap-3 text-slate-700">
               <User size={20} />
@@ -411,10 +423,13 @@ export default function Reseller() {
           </>
         ) : (
           <>
-            <h1 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-              {tab === 'mine' ? 'Payouts & Orders' : tab === 'products' ? 'Products' : 'RibhLife'}
-            </h1>
-            <span className="flex gap-4 text-slate-700"><Search size={20} /><span className="relative"><Bell size={20} /><span className="rl-dot absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full" style={{ background: ORANGE }} /></span></span>
+            <span className="flex items-center gap-3">
+              {tab === 'programs' && <Link to="/" aria-label="Home"><LayoutGrid size={20} className="text-slate-800" /></Link>}
+              <h1 className="text-[19px] font-extrabold tracking-tight text-slate-900">
+                {tab === 'mine' ? 'Payouts & Orders' : tab === 'products' ? 'Products' : 'Featured Programs'}
+              </h1>
+            </span>
+            <span className="relative text-slate-700"><Bell size={20} /><span className="rl-dot absolute -right-0.5 -top-0.5 h-2 w-2 rounded-full" style={{ background: ORANGE }} /></span>
           </>
         )}
       </div>
@@ -426,18 +441,27 @@ export default function Reseller() {
           <div className="relative">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search stores & brands..."
-              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-[13.5px] outline-none focus:border-orange-500" />
+              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-[13.5px] outline-none focus:border-rose-500" />
           </div>
-          {/* mobile segmented */}
-          <div className="mt-3 grid grid-cols-3 rounded-lg bg-slate-100 p-1 text-center sm:hidden">
-            {([['all', 'All Stores', ''], ['internal', 'Internal', 'ShopBase/Mamun'], ['external', 'External', '']] as const).map(([k, label, sub]) => (
-              <button key={k} onClick={() => setType(k)}
-                className={`rounded-md py-1.5 text-[13px] font-bold ${type === k ? 'bg-[#101c2e] text-white' : 'text-slate-700'}`}>
-                {label}{sub && <span className="block text-[9px] font-semibold opacity-70">{sub}</span>}
+          {/* reference filter pills */}
+          <div className="no-scrollbar -mx-4 mt-3.5 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+            {([['all', 'All Programs'], ['internal', 'Internal Shops'], ['external', 'External Brands']] as const).map(([k, label]) => (
+              <button key={k} onClick={() => { setType(k); setCats([]); }}
+                className={`saas-pill shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold ${
+                  type === k && !cats.length ? 'bg-[#7f1424] text-white shadow-[0_10px_20px_-12px_rgba(127,20,36,.8)]'
+                                             : 'border border-[#ece7e7] bg-white text-[#424245] hover:border-[#e3c9cc] hover:text-[#7f1424]'}`}>
+                {label}
+              </button>
+            ))}
+            {niches.map(n => (
+              <button key={n} onClick={() => { setType('all'); setCats(cats.includes(n) ? [] : [n]); }}
+                className={`saas-pill shrink-0 rounded-full px-4 py-2 text-[12.5px] font-bold ${
+                  cats.includes(n) ? 'bg-[#7f1424] text-white shadow-[0_10px_20px_-12px_rgba(127,20,36,.8)]'
+                                   : 'border border-[#ece7e7] bg-white text-[#424245] hover:border-[#e3c9cc] hover:text-[#7f1424]'}`}>
+                {n}
               </button>
             ))}
           </div>
-
 
           <div className="mt-4 sm:grid sm:grid-cols-[190px_1fr] sm:gap-6">
             {/* desktop filter sidebar */}
@@ -448,7 +472,7 @@ export default function Reseller() {
                   <label key={n} className="flex cursor-pointer items-center gap-2 text-[12.5px] text-slate-600">
                     <input type="checkbox" checked={cats.includes(n)}
                       onChange={e => setCats(e.target.checked ? [...cats, n] : cats.filter(c => c !== n))}
-                      className="h-3.5 w-3.5 accent-orange-600" /> {n}
+                      className="h-3.5 w-3.5 accent-rose-900" /> {n}
                   </label>
                 ))}
               </div>
@@ -457,13 +481,13 @@ export default function Reseller() {
                 {([['internal', 'Internal (ShopBase/Mamun)'], ['external', 'External Brands (3rd Party)']] as const).map(([k, label]) => (
                   <label key={k} className="flex cursor-pointer items-center gap-2 text-[12.5px] text-slate-600">
                     <input type="checkbox" checked={type === k || type === 'all'}
-                      onChange={() => setType(type === k ? 'all' : k)} className="h-3.5 w-3.5 accent-orange-600" /> {label}
+                      onChange={() => setType(type === k ? 'all' : k)} className="h-3.5 w-3.5 accent-rose-900" /> {label}
                   </label>
                 ))}
               </div>
               <p className="mt-5 text-[13px] font-extrabold text-slate-900">Commission Rate</p>
               <label className="mt-2 flex items-center gap-2 text-[12.5px] text-slate-600">
-                <input type="checkbox" checked readOnly className="h-3.5 w-3.5 accent-orange-600" /> 60% Net Profit
+                <input type="checkbox" checked readOnly className="h-3.5 w-3.5 accent-rose-900" /> 60% Net Profit
               </label>
             </aside>
 
@@ -473,34 +497,47 @@ export default function Reseller() {
                   External brand এখনো যোগ হয়নি — পরে আসল brand add হবে।
                 </p>
               )}
-              {/* mobile list rows */}
-              <div className="divide-y divide-slate-100 sm:hidden">
-                {visible.map((s, i) => (
-                  <div key={s.id} className="rl-in rl-row flex items-center gap-3 py-3" style={{ '--d': `${i * 70}ms` } as React.CSSProperties}>
-                    <ShopTile s={s} i={i} />
-                    <div className="min-w-0 flex-1">
-                      <p className="truncate text-[14.5px] font-extrabold text-slate-900">{s.name}</p>
-                      <p className="truncate text-[12px] text-slate-500">{nicheEn(s)} • Internal</p>
-                      <p className="text-[12px] text-slate-500">Commission: {s.profit_share_pct}% Net Profit</p>
-                    </div>
-                    {joinedSlugs.has(s.slug) ? (
-                      <button onClick={() => viewProducts(s.slug)}
-                        className="shrink-0 rounded-lg px-3 py-1.5 text-[12.5px] font-extrabold text-white" style={{ background: ORANGE }}>
-                        View Products
-                      </button>
-                    ) : (
-                      <button onClick={() => joinShop(s)}
-                        className="rl-join shrink-0 rounded-lg border border-orange-300 px-3.5 py-1.5 text-[13px] font-bold" style={{ color: ORANGE }}>
-                        Join
-                      </button>
-                    )}
-                  </div>
-                ))}
+              {/* mobile program cards (reference screen 2) */}
+              <div className="space-y-3 sm:hidden">
+                {visible.map((s, i) => {
+                  const Icon = SHOP_ICON[s.slug] || Store;
+                  return (
+                    <article key={s.id} className="saas-card rl-in rounded-2xl border border-[#ece7e7] bg-white p-4 shadow-[0_10px_28px_-24px_rgba(127,20,36,.4)]"
+                      style={{ '--d': `${i * 65}ms` } as React.CSSProperties}>
+                      <div className="flex items-start gap-3">
+                        <ShopTile s={s} i={i} />
+                        <div className="min-w-0 flex-1">
+                          <h2 className="truncate text-[15px] font-extrabold tracking-tight text-slate-900">{s.name}</h2>
+                          <p className="truncate text-[12px] font-medium text-[#6e6e73]">{nicheEn(s)}</p>
+                        </div>
+                        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#fdf3f2] text-[#7f1424]">
+                          <Icon size={26} strokeWidth={1.6} />
+                        </span>
+                      </div>
+                      <p className="mt-2.5">
+                        <span className="rounded-md bg-[#f9e3e1] px-2 py-1 text-[11px] font-extrabold text-[#7f1424]">
+                          Up to {s.profit_share_pct}% of Net Profit
+                        </span>
+                        <span className="ml-2 text-[11px] font-semibold text-[#86868b]">{s.product_count} Items • Internal</span>
+                      </p>
+                      <div className="mt-3 grid grid-cols-2 gap-2.5">
+                        <button onClick={() => viewProducts(s.slug)}
+                          className="saas-btn rounded-[9px] border border-[#e3c9cc] bg-white py-2.5 text-[13px] font-extrabold text-[#1d1d1f] hover:border-[#7f1424] hover:text-[#7f1424]">
+                          View Program
+                        </button>
+                        <button onClick={() => joinedSlugs.has(s.slug) ? viewProducts(s.slug) : joinShop(s)}
+                          className="saas-btn rounded-[9px] py-2.5 text-[13px] font-extrabold text-white hover:bg-[#64101d]" style={{ background: ORANGE }}>
+                          Get Links
+                        </button>
+                      </div>
+                    </article>
+                  );
+                })}
               </div>
               {/* desktop 2-col cards */}
               <div className="hidden gap-3.5 sm:grid lg:grid-cols-2">
                 {visible.map((s, i) => (
-                  <article key={s.id} className="rl-in rl-card rounded-xl border border-slate-200 bg-white p-4" style={{ '--d': `${i * 70}ms` } as React.CSSProperties}>
+                  <article key={s.id} className="saas-card rl-in rounded-2xl border border-[#ece7e7] bg-white p-4 shadow-[0_10px_28px_-24px_rgba(127,20,36,.4)]" style={{ '--d': `${i * 70}ms` } as React.CSSProperties}>
                     <div className="flex items-start gap-3">
                       <ShopTile s={s} i={i} />
                       <div className="min-w-0">
@@ -508,21 +545,22 @@ export default function Reseller() {
                         <p className="truncate text-[11.5px] text-slate-500">{nicheEn(s)} | {s.product_count} Items</p>
                       </div>
                     </div>
-                    <p className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 text-[12px] text-slate-600">
-                      <span className="rounded bg-sky-50 px-1.5 py-0.5 font-bold text-sky-700">Internal</span>
-                      Commission: <b className="text-slate-900">{s.profit_share_pct}% Net Profit</b>
+                    <p className="mt-3 border-t border-[#f3ecec] pt-2.5">
+                      <span className="rounded-md bg-[#f9e3e1] px-2 py-1 text-[11px] font-extrabold text-[#7f1424]">
+                        Up to {s.profit_share_pct}% of Net Profit
+                      </span>
+                      <span className="ml-2 text-[11px] font-semibold text-[#86868b]">Internal</span>
                     </p>
-                    {joinedSlugs.has(s.slug) ? (
+                    <div className="mt-3 grid grid-cols-2 gap-2.5">
                       <button onClick={() => viewProducts(s.slug)}
-                        className="mt-3 block w-full rounded-lg py-2.5 text-center text-[13px] font-extrabold text-white" style={{ background: ORANGE }}>
-                        Approved — View Products / Get Links
+                        className="saas-btn rounded-[9px] border border-[#e3c9cc] bg-white py-2.5 text-[13px] font-extrabold text-[#1d1d1f] hover:border-[#7f1424] hover:text-[#7f1424]">
+                        View Program
                       </button>
-                    ) : (
-                      <button onClick={() => joinShop(s)}
-                        className="mt-3 block w-full rounded-lg py-2.5 text-center text-[13px] font-extrabold text-white" style={{ background: ORANGE }}>
-                        Join Program / Get Links
+                      <button onClick={() => joinedSlugs.has(s.slug) ? viewProducts(s.slug) : joinShop(s)}
+                        className="saas-btn rounded-[9px] py-2.5 text-[13px] font-extrabold text-white hover:bg-[#64101d]" style={{ background: ORANGE }}>
+                        Get Links
                       </button>
-                    )}
+                    </div>
                   </article>
                 ))}
               </div>
@@ -543,7 +581,7 @@ export default function Reseller() {
           <div className="relative mt-3">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={prodQ} onChange={e => setProdQ(e.target.value)} placeholder="Product খোঁজো (নাম / SKU)..."
-              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-[13.5px] outline-none focus:border-orange-500" />
+              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-[13.5px] outline-none focus:border-rose-500" />
           </div>
           <div className="mt-3 flex flex-wrap items-center gap-2">
             <select value={prodShop} onChange={e => setProdShop(e.target.value)} aria-label="Shop বাছাই"
@@ -569,7 +607,7 @@ export default function Reseller() {
 
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {products.map((p, i) => (
-              <article key={p.id} className="rl-in rl-card overflow-hidden rounded-xl border border-slate-200 bg-white" style={{ '--d': `${Math.min(i, 11) * 55}ms` } as React.CSSProperties}>
+              <article key={p.id} className="saas-card rl-in overflow-hidden rounded-2xl border border-[#ece7e7] bg-white shadow-[0_10px_28px_-24px_rgba(127,20,36,.4)]" style={{ '--d': `${Math.min(i, 11) * 55}ms` } as React.CSSProperties}>
                 <button onClick={() => setOffer(p)} className="block w-full text-left">
                   <img src={p.images?.[0] || ''} alt={p.name_bn || p.name_en} loading="lazy"
                     className="aspect-square w-full bg-white object-contain" />
@@ -583,7 +621,7 @@ export default function Reseller() {
                         : <span className="text-[11px] font-bold text-red-600">Stock শেষ</span>}
                     </span>
                     {p.commission_tk != null
-                      ? <span className="block text-[11.5px] font-extrabold text-emerald-600">Commission: {tk(p.commission_tk)}</span>
+                      ? <span className="block text-[11.5px] font-extrabold text-[#7f1424]">Commission: {tk(p.commission_tk)}</span>
                       : <span className="block text-[11.5px] font-semibold text-slate-400">Commission হিসাব নেই</span>}
                   </span>
                 </button>
@@ -682,7 +720,7 @@ export default function Reseller() {
                         </div>
                         {!['delivered', 'returned', 'cancelled'].includes(o.status) && (
                           <div className="mt-2 flex flex-wrap gap-1.5">
-                            <a href={`tel:${o.customer_phone}`} className="flex items-center gap-1 rounded-lg bg-[#101c2e] px-2.5 py-1.5 text-[11.5px] font-bold text-white">
+                            <a href={`tel:${o.customer_phone}`} className="flex items-center gap-1 rounded-lg bg-[#1d1d1f] px-2.5 py-1.5 text-[11.5px] font-bold text-white">
                               <Phone size={12} /> কল করো
                             </a>
                             <button onClick={() => callResult(o.id, 'confirmed')} className="rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold text-white" style={{ background: ORANGE }}>ক্রেতা confirm করেছে</button>
@@ -708,7 +746,7 @@ export default function Reseller() {
                     placeholder={String(Math.round(me.earnings.payable))}
                     className="mt-0.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" />
                   <button onClick={requestPayout}
-                    className="mt-3.5 w-full rounded-lg bg-[#101c2e] py-3 text-[13.5px] font-extrabold text-white">
+                    className="mt-3.5 w-full rounded-lg bg-[#1d1d1f] py-3 text-[13.5px] font-extrabold text-white">
                     Request bKash Payout
                   </button>
                   <p className="mt-2 text-[11.5px] text-slate-500">Available: {tk(me.earnings.payable)} · Payment পেয়েছো: {tk(me.earnings.paid)}</p>
@@ -821,7 +859,7 @@ export default function Reseller() {
                 </dl>
                 <div className="mt-3 flex h-2 overflow-hidden rounded-full">
                   <span className="rl-bar" style={{ width: `${share}%`, background: ORANGE }} />
-                  <span className="flex-1 bg-[#101c2e]" />
+                  <span className="flex-1 bg-[#1d1d1f]" />
                 </div>
                 <p className="mt-1.5 flex justify-between text-[12px]">
                   <span style={{ color: ORANGE }}>Reseller Share ({share}%):<b className="block text-[13.5px]">{tk(o.commission)}</b></span>
@@ -852,7 +890,7 @@ export default function Reseller() {
                     <p className="mt-0.5 truncate text-[12px] text-slate-500">{o.product_name} · {o.customer_name} · {o.customer_phone}</p>
                     {o.call_status === 'confirmed' ? (
                       <button onClick={() => adminStatus(o.id, next)}
-                        className="mt-2 w-full rounded-lg bg-[#101c2e] py-3 text-[13.5px] font-extrabold text-white">{label}</button>
+                        className="mt-2 w-full rounded-lg bg-[#1d1d1f] py-3 text-[13.5px] font-extrabold text-white">{label}</button>
                     ) : (
                       <p className="mt-2 rounded-lg bg-amber-50 py-2.5 text-center text-[12px] font-bold text-amber-800">
                         Reseller কল confirm বাকি
@@ -999,11 +1037,11 @@ export default function Reseller() {
       <div className="mx-auto mt-6 hidden w-full max-w-[1240px] gap-2 px-6 sm:flex">
         {([['programs', 'Programs'], ['products', 'Products'], ['mine', 'Reseller Portal'], ['account', 'Publisher Account']] as const).map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)}
-            className={`rounded-lg px-4 py-2 text-[13px] font-extrabold ${tab === k ? 'bg-[#101c2e] text-white' : 'border border-slate-300 text-slate-700'}`}>{label}</button>
+            className={`saas-pill rounded-full px-4 py-2 text-[13px] font-extrabold ${tab === k ? 'bg-[#7f1424] text-white' : 'border border-[#ece7e7] bg-white text-[#424245] hover:text-[#7f1424]'}`}>{label}</button>
         ))}
         {user?.role === 'admin' && (
           <button onClick={() => setTab('admin')}
-            className={`rounded-lg px-4 py-2 text-[13px] font-extrabold ${tab === 'admin' ? 'bg-[#101c2e] text-white' : 'border border-slate-300 text-slate-700'}`}>Admin Control</button>
+            className={`saas-pill rounded-full px-4 py-2 text-[13px] font-extrabold ${tab === 'admin' ? 'bg-[#7f1424] text-white' : 'border border-[#ece7e7] bg-white text-[#424245] hover:text-[#7f1424]'}`}>Admin Control</button>
         )}
       </div>
       <RefTabs tab={tab} setTab={setTab} isAdmin={user?.role === 'admin'} />
@@ -1011,40 +1049,31 @@ export default function Reseller() {
   );
 }
 
-/* mobile 5-tab bar — reference: Programs/Products/Orders/Wallet/Account;
-   admin: Dashboard/Shops/Orders/Wallet/Account; account: Home/Links/Wallet/Profile */
+/* mobile 5-tab bar — reference: Home / Programs / Products / Orders / Profile */
 function RefTabs({ tab, setTab, isAdmin }: { tab: string; setTab: (t: any) => void; isAdmin?: boolean }) {
-  const items = tab === 'account' ? [
-    { k: 'programs', label: 'Home', icon: Home },
-    { k: 'products', label: 'Links', icon: Link2 },
-    { k: 'mine', label: 'Orders', icon: ClipboardList },
-    { k: 'mine', label: 'Wallet', icon: Wallet },
-    { k: 'account', label: 'Profile', icon: User },
-  ] : isAdmin ? [
-    { k: 'admin', label: 'Dashboard', icon: LayoutGrid },
-    { k: 'programs', label: 'Programs', icon: Store },
-    { k: 'products', label: 'Products', icon: ShoppingBag },
-    { k: 'mine', label: 'Orders', icon: ClipboardList },
-    { k: 'account', label: 'Account', icon: User },
-  ] : [
-    { k: 'programs', label: 'Programs', icon: LayoutGrid },
-    { k: 'products', label: 'Products', icon: ShoppingBag },
-    { k: 'mine', label: 'Orders', icon: ClipboardList },
-    { k: 'mine', label: 'Wallet', icon: Wallet },
-    { k: 'account', label: 'Account', icon: User },
+  const items = [
+    ...(isAdmin
+      ? [{ k: 'admin', label: 'Dashboard', icon: LayoutGrid, to: '' }]
+      : [{ k: 'home', label: 'Home', icon: Home, to: '/' }]),
+    { k: 'programs', label: 'Programs', icon: LayoutGrid, to: '' },
+    { k: 'products', label: 'Products', icon: ShoppingBag, to: '' },
+    { k: 'mine', label: 'Orders', icon: ClipboardList, to: '' },
+    { k: 'account', label: 'Profile', icon: User, to: '' },
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
+    <nav className="saas-glass fixed inset-x-0 bottom-0 z-50 border-t border-[#ece7e7] pb-[env(safe-area-inset-bottom)] sm:hidden"
+      aria-label="Reseller menu">
       <div className="grid grid-cols-5">
-        {items.map(({ k, label, icon: Icon }) => {
-          const active = tab === k && !(['Links', 'Orders'].includes(label));
-          return (
-            <button key={label} onClick={() => setTab(k)}
-              className={`relative flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold transition-colors ${active ? 'text-slate-900' : 'text-slate-500'}`}>
-              {active && <span className="rl-pop absolute top-0 h-[3px] w-9 rounded-full" style={{ background: ORANGE }} />}
-              <span key={String(active)} className={active ? 'rl-pop' : ''}><Icon size={20} strokeWidth={active ? 2.4 : 1.8} /></span>{label}
-            </button>
-          );
+        {items.map(({ k, label, icon: Icon, to }) => {
+          const active = tab === k;
+          const cls = `relative flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold transition-colors ${active ? 'text-[#7f1424]' : 'text-[#6e6e73]'}`;
+          const inner = (<>
+            {active && <span className="rl-pop absolute top-0 h-[3px] w-9 rounded-full bg-[#7f1424]" />}
+            <span key={String(active)} className={active ? 'rl-pop' : ''}><Icon size={20} strokeWidth={active ? 2.4 : 1.8} /></span>{label}
+          </>);
+          return to
+            ? <Link key={label} to={to} className={cls}>{inner}</Link>
+            : <button key={label} onClick={() => { setTab(k); window.scrollTo({ top: 0 }); }} className={cls}>{inner}</button>;
         })}
       </div>
     </nav>
@@ -1065,7 +1094,7 @@ function Chart({ orders, clicks }: { orders: any[]; clicks: number }) {
   return (
     <svg viewBox="0 0 100 38" className="mt-2 h-36 w-full" preserveAspectRatio="none" aria-hidden>
       {[8, 16, 24, 32].map(y => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="#eef2f7" strokeWidth="0.4" />)}
-      <polyline className="rl-draw" points={`0,${clickY} 100,${clickY}`} fill="none" stroke="#f4511e" strokeWidth="0.7" />
+      <polyline className="rl-draw" points={`0,${clickY} 100,${clickY}`} fill="none" stroke="#7f1424" strokeWidth="0.7" />
       <polyline className="rl-draw" points={pts} fill="none" stroke="#059669" strokeWidth="0.7" />
       {per.map((v, i) => v > 0 && <circle key={i} cx={(i / (days - 1)) * 100} cy={34 - (v / max) * 28} r="0.9" fill="#059669" />)}
     </svg>
@@ -1099,12 +1128,12 @@ export function ResellerOrder() {
     </div>
   );
   if (!product) return <div className="py-16 text-center text-[13px] text-slate-500">Product load হচ্ছে…</div>;
-  const input = 'w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-orange-500';
+  const input = 'w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-rose-500';
   return (
     <div className="mx-auto w-full max-w-[880px] bg-white px-4 py-5 sm:my-6 sm:rounded-2xl sm:border sm:border-slate-200 sm:px-6">
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
-          <div className="overflow-hidden rounded-xl border border-slate-200">
+          <div className="overflow-hidden rounded-2xl border border-[#f0e6e6] bg-[#faf7f5]">
             <img src={product.images?.[0] || ''} alt={product.name_bn || product.name_en} className="aspect-square w-full bg-white object-contain" />
           </div>
           <h1 className="mt-3 text-[19px] font-extrabold text-slate-900">{product.name_bn || product.name_en}</h1>

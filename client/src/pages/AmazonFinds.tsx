@@ -73,7 +73,7 @@ const USA_STYLE = `
 @media(hover:hover){.usa-cat:hover{transform:translateY(-4px);box-shadow:0 16px 40px -18px rgba(0,0,0,.16)}.usa-cat:hover img{transform:scale(1.06)}}
 .usa-cat:active{transform:scale(.97)}
 .usa-float{animation:usaFloat 4.5s ease-in-out infinite}
-.usa-topbar{background:linear-gradient(90deg,#07142a,#f96302,#c2410c,#f96302,#07142a);background-size:220% 100%;animation:usaShine 9s ease-in-out infinite}
+.usa-topbar{background:linear-gradient(90deg,#111113,#7f1424,#7f1424,#7f1424,#111113);background-size:220% 100%;animation:usaShine 9s ease-in-out infinite}
 .usa-view{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,filter .35s ease}
 .usa-view:hover{filter:brightness(1.12);box-shadow:0 10px 22px -8px rgba(6,60,40,.5)}
 .usa-view .usa-arrow{transition:transform .35s cubic-bezier(.22,1,.36,1)}
@@ -82,7 +82,7 @@ const USA_STYLE = `
 .usa-highlight{animation:usaPulse 1.1s ease-in-out 4;border-color:rgba(184,154,69,.95)!important;scroll-margin-top:110px}
 @media(prefers-reduced-motion:reduce){.usa-in,.usa-float,.usa-topbar,.usa-highlight{animation:none}.usa-highlight{box-shadow:0 0 0 3px rgba(184,154,69,.95)}.usa-card,.usa-cat,.usa-card img,.usa-cat img,.usa-view,.usa-view .usa-arrow{transition:none}.usa-card:hover,.usa-cat:hover,.usa-card:active,.usa-cat:active{transform:none}.usa-card:hover img,.usa-cat:hover img{transform:none}}
 `;
-const CARD_TINTS = ['bg-[#e9f4ec]','bg-[#fbf3df]','bg-[#fdeee6]','bg-[#f9e9ef]','bg-[#e8f0f7]','bg-[#f1ecfb]'];
+const CARD_TINTS = ['bg-[#e9f4ec]','bg-[#fbf3df]','bg-[#fdf3f2]','bg-[#f9e9ef]','bg-[#e8f0f7]','bg-[#f1ecfb]'];
 /* Gemini advice (Huzaif 2026-12-17): gift/offer grouping, badges,
    clear CTA, disclosure at top, jump links. Existing products only —
    no invented price, discount or budget amount. */
@@ -137,10 +137,10 @@ const findUsaProduct=(list:UsaProduct[],target:string)=>{
    section (Huzaif 2026-12-17). Then Amazon/AliExpress/Etsy/general. */
 function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBanners }: { etsyLive: boolean; heroImg1: string; heroImg2: string; heroAlt1: string; heroAlt2: string; dbBanners?: UsaBanner[] }) {
   const fallbackSlides = [
-    { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-amazon.webp', alt: 'Kitchen finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#07142a,#f96302_55%,#c2410c)]', accent: 'text-accent-200' },
-    { line1: 'Find it here.', line2: 'Buy it on AliExpress.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-aliexpress.webp', alt: 'Budget kitchen finds', href: '#aliexpress', bg: 'bg-[linear-gradient(115deg,#7c2d12,#c2410c_55%,#e8a33d)]', accent: 'text-orange-200' },
+    { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-amazon.webp', alt: 'Kitchen finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#111113,#7f1424_55%,#7f1424)]', accent: 'text-accent-200' },
+    { line1: 'Find it here.', line2: 'Buy it on AliExpress.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-aliexpress.webp', alt: 'Budget kitchen finds', href: '#aliexpress', bg: 'bg-[linear-gradient(115deg,#7c2d12,#7f1424_55%,#e8a33d)]', accent: 'text-rose-200' },
     { line1: 'Handmade finds.', line2: etsyLive ? 'Buy it on Etsy.' : 'Coming soon on Etsy.', img: '/amazon-finds-img/beauty-gift.webp', banner: '/amazon-finds-img/banner-gifts.webp', alt: 'Handmade and gift finds', href: '#etsy', bg: 'bg-[linear-gradient(115deg,#4a1530,#9d2c54_55%,#d98a68)]', accent: 'text-rose-200' },
-    { line1: 'New finds every week.', line2: 'Shop smarter, USA.', img: '/amazon-finds-img/home.webp', banner: '/amazon-finds-img/banner-new.webp', alt: 'Home finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#083344,#0e7490_55%,#ff7a29)]', accent: 'text-orange-200' },
+    { line1: 'New finds every week.', line2: 'Shop smarter, USA.', img: '/amazon-finds-img/home.webp', banner: '/amazon-finds-img/banner-new.webp', alt: 'Home finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#083344,#0e7490_55%,#9b1c2e)]', accent: 'text-rose-200' },
   ];
   /* Owner banners from Admin -> USA Affiliate replace the built-in
      slides (hero stays first); none added yet = current banners. */
@@ -345,14 +345,14 @@ export default function AmazonFinds() {
         {/* USA affiliate programs — only programs with real links are
             shoppable; Etsy is pending approval, shown honestly. */}
         {show('aliexpress') && <section id="aliexpress" className="mt-12 scroll-mt-24">
-          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-orange-600">Budget finds</p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">AliExpress <span className="bg-gradient-to-r from-orange-600 to-orange-500 bg-clip-text text-transparent">Finds</span></h2>
+          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-rose-900">Budget finds</p>
+          <h2 className="mt-1 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">AliExpress <span className="bg-gradient-to-r from-rose-900 to-rose-500 bg-clip-text text-transparent">Finds</span></h2>
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — Ribhly may earn a commission from qualifying purchases. #ad</p>
           <div className={aliexpress.length===1 ? "mx-auto mt-4 grid max-w-[240px] grid-cols-1 sm:max-w-[280px]" : "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"}>
             {aliexpress.map((x,i)=>(
             <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col overflow-hidden rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
               <div className="relative overflow-hidden">
-                <span className="block overflow-hidden rounded-[20px] bg-[#fdeee6]"><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" /></span>
+                <span className="block overflow-hidden rounded-[20px] bg-[#fdf3f2]"><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" /></span>
                 <span className="absolute left-1 top-1 rounded-full bg-black/55 px-1.5 py-0.5 backdrop-blur-md text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">AliExpress</span>{hl(x)&&<span className="absolute right-1 top-1 rounded-full bg-accent-600 px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:right-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">You selected this</span>}
               </div>
               <div>
@@ -372,7 +372,7 @@ export default function AmazonFinds() {
         {show('etsy') && (etsy.length ? (
         <section id="etsy" className="mt-12 scroll-mt-24">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-rose-600">Handmade &amp; gifts</p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">Etsy <span className="bg-gradient-to-r from-rose-600 to-orange-500 bg-clip-text text-transparent">Finds</span></h2>
+          <h2 className="mt-1 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">Etsy <span className="bg-gradient-to-r from-rose-600 to-rose-500 bg-clip-text text-transparent">Finds</span></h2>
           <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — Ribhly may earn a commission from qualifying purchases. #ad</p>
           <div className={etsy.length===1 ? "mx-auto mt-4 grid max-w-[240px] grid-cols-1 sm:max-w-[280px]" : "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"}>
             {etsy.map((x,i)=>(
@@ -407,7 +407,7 @@ export default function AmazonFinds() {
         </p>
       </div>
 
-      <footer className="mt-16 rounded-t-[32px] bg-[linear-gradient(135deg,#07142a,#0a4a34_60%,#6d5516)] px-4 py-10 text-white">
+      <footer className="mt-16 rounded-t-[32px] bg-[linear-gradient(135deg,#111113,#0a4a34_60%,#6d5516)] px-4 py-10 text-white">
         <div className="container-app">
           <p className="flex items-center gap-2">
             <span className="text-[28px] font-extrabold leading-none tracking-[-0.03em] text-white">Ribh<span className="text-accent-400">ly</span></span>

@@ -161,7 +161,7 @@ export default function Products() {
   const trBtn = (fromKey: string, toKey: string, fromLang: 'en' | 'bn', toLang: 'en' | 'bn') => (
     <button type="button" disabled={trBusy[toKey] || !String(form[fromKey] || '').trim()}
       onClick={() => translateInto(fromKey, toKey, fromLang, toLang, true)}
-      className="mt-1.5 flex items-center gap-1 rounded-lg bg-orange-50 px-2 py-1 text-[11px] font-bold text-orange-700 hover:bg-orange-100 disabled:opacity-50">
+      className="mt-1.5 flex items-center gap-1 rounded-lg bg-rose-50 px-2 py-1 text-[11px] font-bold text-rose-900 hover:bg-rose-100 disabled:opacity-50">
       <Languages size={12} /> {trBusy[toKey] ? t('a.translating') : `${t('a.translate')} → ${toLang === 'bn' ? 'বাংলা' : 'English'}`}
     </button>
   );
@@ -251,13 +251,13 @@ export default function Products() {
                   </td>
                   <td><TypeBadge type={p.product_type} /></td>
                   <td><Money n={p.price} /></td>
-                  <td className="text-[11.5px] text-orange-700">{p.supplier_cost != null ? <Money n={p.supplier_cost} /> : '—'}</td>
+                  <td className="text-[11.5px] text-rose-900">{p.supplier_cost != null ? <Money n={p.supplier_cost} /> : '—'}</td>
                   <td className="text-[12px]">{p.product_type === 'direct' ? p.stock : 'N/A'}</td>
                   <td className="text-[12px]">{p.product_type === 'direct' ? <Money n={p.cashback} /> : '—'}</td>
-                  <td><span className={`chip ${p.status === 'active' ? 'bg-orange-50 text-orange-700' : p.status === 'hidden' ? 'bg-slate-100 text-slate-500' : 'bg-orange-50 text-orange-700'}`}>{p.status}</span></td>
+                  <td><span className={`chip ${p.status === 'active' ? 'bg-rose-50 text-rose-900' : p.status === 'hidden' ? 'bg-slate-100 text-slate-500' : 'bg-rose-50 text-rose-900'}`}>{p.status}</span></td>
                   <td>
                     <div className="flex gap-1">
-                      <button onClick={() => openEdit(p)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-orange-600 hover:bg-orange-50 hover:text-orange-800"><Pencil size={12} /> {t('c.edit')}</button>
+                      <button onClick={() => openEdit(p)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-rose-900 hover:bg-rose-50 hover:text-rose-900"><Pencil size={12} /> {t('c.edit')}</button>
                       <button onClick={() => del(p)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-red-500 hover:bg-red-50 hover:text-red-700"><Trash2 size={12} /> {t('c.delete')}</button>
                     </div>
                   </td>
@@ -270,7 +270,7 @@ export default function Products() {
       )}
 
       <Modal open={modal} onClose={() => setModal(false)} title={editing ? t('a.editProduct') : t('a.addProduct')} wide>
-        <p className="mb-3 rounded-lg bg-orange-50 px-3 py-2 text-[11.5px] font-semibold text-orange-800">{t('a.oneLangHint')}</p>
+        <p className="mb-3 rounded-lg bg-rose-50 px-3 py-2 text-[11.5px] font-semibold text-rose-900">{t('a.oneLangHint')}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t('shop.productType')}>
             <select className="input" disabled={!!editing} value={form.product_type} onChange={e => setForm((f: any) => ({ ...f, product_type: e.target.value }))}>
@@ -341,7 +341,7 @@ export default function Products() {
                 </select>
               </Field>
               <PrivateField label={t('a.privateCost')}>
-                <input className="input border-orange-200" type="number" value={form.supplier_cost} onChange={e => setForm((f: any) => ({ ...f, supplier_cost: e.target.value }))} />
+                <input className="input border-rose-200" type="number" value={form.supplier_cost} onChange={e => setForm((f: any) => ({ ...f, supplier_cost: e.target.value }))} />
               </PrivateField>
               <Field label="Variants" hint={lang === 'bn' ? 'প্রতি লাইনে: Size: M, L, XL' : 'One per line: Size: M, L, XL'}>
                 <textarea className="input font-mono text-[11px]" rows={2} value={form.variantsText} onChange={e => setForm((f: any) => ({ ...f, variantsText: e.target.value }))} />
@@ -364,7 +364,7 @@ export default function Products() {
                 <input className="input font-mono text-[11px]" value={form.subid_param} onChange={e => setForm((f: any) => ({ ...f, subid_param: e.target.value }))} placeholder="leave empty" />
               </Field>
               <PrivateField label={t('a.privateCommission')}>
-                <input className="input border-orange-200" type="number" value={form.est_commission} onChange={e => setForm((f: any) => ({ ...f, est_commission: e.target.value }))} />
+                <input className="input border-rose-200" type="number" value={form.est_commission} onChange={e => setForm((f: any) => ({ ...f, est_commission: e.target.value }))} />
               </PrivateField>
               <Field label={t('a.cashbackEligibility')}>
                 <select className="input" value={form.cashback_eligible} onChange={e => setForm((f: any) => ({ ...f, cashback_eligible: e.target.value }))}>
@@ -393,7 +393,7 @@ export default function Products() {
           </label>
         </div>
         {err && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
-        {trErr && <p className="mt-3 rounded-lg bg-orange-50 px-3 py-2 text-[12px] font-semibold text-orange-700">{trErr}</p>}
+        {trErr && <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-[12px] font-semibold text-rose-900">{trErr}</p>}
         <div className="mt-4 flex justify-end gap-2">
           <button onClick={() => setModal(false)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-[12px] font-bold text-slate-500">{t('c.cancel')}</button>
           <button onClick={save} disabled={busy} className="rounded-xl bg-forest-900 px-5 py-2.5 text-[12px] font-bold text-white disabled:opacity-60">{busy ? t('c.saving') : t('c.save')}</button>

@@ -12,8 +12,9 @@ import { CategoryIcon, Logo } from './ui';
 
 interface Sug { type: string; label: string; label_bn: string; slug: string; image?: string; price?: number; product_type?: string }
 
-/* Header — Awin-like network UI (2026-12-19): deep navy bar, orange
-   CTA, directory nav. Search/account/cart/wishlist behaviour kept. */
+/* Header — SaaS Apple style (reference 16809_0_payc screen 1):
+   locale strip, white glass bar, Login outline + Join Free maroon.
+   Search/account/cart/wishlist behaviour kept. */
 export default function Header() {
   const { t, pick, lang, setLang } = useLang();
   const bn = lang === 'bn';
@@ -76,12 +77,12 @@ export default function Header() {
         <input value={q} onChange={e => { setQ(e.target.value); setSearchOpen(true); }}
           onFocus={() => setSearchOpen(true)}
           placeholder={t('nav.searchPlaceholder')} aria-label={t('nav.searchPlaceholder')}
-          className="h-11 w-full rounded-lg border border-white/20 bg-white pl-10 pr-[96px] text-sm font-medium text-slate-900 placeholder:text-slate-400 focus:border-[#f96302] focus:outline-none focus:ring-2 focus:ring-[#f96302]/40" />
+          className="h-11 w-full rounded-full border border-transparent bg-[#f5f5f7] pl-10 pr-[96px] text-sm font-medium text-slate-900 placeholder:text-slate-400 transition focus:border-[#e3c9cc] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#7f1424]/10" />
         {q && (
           <button type="button" onClick={() => { setQ(''); setSugs([]); }} aria-label={t('c.close')}
             className="absolute right-[88px] top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100"><X size={14} /></button>
         )}
-        <button type="submit" className="absolute right-1 top-1/2 flex h-9 -translate-y-1/2 items-center gap-1 rounded-md bg-[#f96302] px-3.5 text-[12px] font-extrabold text-white transition hover:bg-[#d94f00]">
+        <button type="submit" className="saas-btn absolute right-1 top-1/2 flex h-9 -translate-y-1/2 items-center gap-1 rounded-full bg-[#7f1424] px-3.5 text-[12px] font-extrabold text-white transition hover:bg-[#64101d]">
           <Search size={14} strokeWidth={2.6} />{t('c.search')}
         </button>
       </form>
@@ -92,17 +93,17 @@ export default function Header() {
               <li key={i}>
                 <Link to={s.type === 'product' ? `/product/${s.slug}` : `/category/${s.slug}`}
                   onClick={() => setSearchOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2 hover:bg-orange-50">
+                  className="flex items-center gap-3 px-3 py-2 hover:bg-[#fdf3f2]">
                   {s.image
                     ? <img src={s.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" loading="lazy" />
                     : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-400"><LayoutGrid size={15} /></span>}
                   <span className="line-2 flex-1 text-[13px] font-medium text-slate-700">{pick(s, 'label')}</span>
-                  {s.price != null && <span className="shrink-0 text-[12px] font-extrabold text-[#c2410c]">৳{Number(s.price).toLocaleString('en-IN')}</span>}
+                  {s.price != null && <span className="shrink-0 text-[12px] font-extrabold text-[#7f1424]">৳{Number(s.price).toLocaleString('en-IN')}</span>}
                 </Link>
               </li>
             ))}
             <li>
-              <button onClick={() => submitSearch()} className="w-full px-4 py-2.5 text-left text-[13px] font-bold text-[#c2410c] hover:bg-orange-50">
+              <button onClick={() => submitSearch()} className="w-full px-4 py-2.5 text-left text-[13px] font-bold text-[#7f1424] hover:bg-[#fdf3f2]">
                 {t('c.search')} “{q}” →
               </button>
             </li>
@@ -123,32 +124,30 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#0b1e3a] text-white shadow-[0_10px_30px_-18px_rgba(7,20,42,.8)]">
-        <div className="hidden border-b border-white/10 md:block">
-          <div className="container-app flex h-8 items-center justify-between text-[11px] font-semibold text-slate-300">
-            <span>{bn ? 'RibhLife — Profit in Every Step' : 'RibhLife — Profit in Every Step'}</span>
-            <span className="flex items-center gap-4">
-              <Link to={user ? '/dashboard/orders' : '/login'} className="hover:text-[#ffab73]">{bn ? 'অর্ডার ট্র্যাক করুন' : 'Track Order'}</Link>
-              <Link to="/help" className="hover:text-[#ffab73]">{bn ? 'সাহায্য' : 'Contact Us'}</Link>
-              <a href="mailto:ribhlife@gmail.com" className="hover:text-[#ffab73]">ribhlife@gmail.com</a>
+      <header className="saas-glass sticky top-0 z-40 border-b border-[#ece7e7] text-[#1d1d1f]">
+        <div className="border-b border-[#f3ecec] bg-[#fdfafa]">
+          <div className="container-app flex h-8 items-center justify-end gap-3 text-[11px] font-semibold text-[#6e6e73] sm:justify-between">
+            <span className="hidden sm:block">RibhLife — Profit in Every Step</span>
+            <span className="flex items-center gap-2.5">
+              <span aria-hidden>🇧🇩</span><span>Bangladesh</span>
+              <span aria-hidden className="text-[#d8cfcf]">|</span><span>BDT ৳</span>
+              <span aria-hidden className="text-[#d8cfcf]">|</span>
+              <button onClick={() => setLang(bn ? 'en' : 'bn')} aria-label={t('nav.language')}
+                className="font-bold text-[#424245] transition hover:text-[#7f1424]">বাংলা / EN</button>
             </span>
           </div>
         </div>
         <div className="container-app flex h-16 items-center gap-2 sm:gap-4">
           <button onClick={() => setMobileMenu(true)} aria-label={bn ? 'মেনু' : 'Menu'}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white transition hover:bg-white/10 lg:hidden">
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#1d1d1f] transition hover:bg-[#fdf3f2] lg:hidden">
             <Menu size={22} strokeWidth={2.4} />
           </button>
-          <Logo light />
+          <Logo />
           <div className="hidden flex-1 md:block">{searchBar}</div>
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
-            <button onClick={() => setLang(bn ? 'en' : 'bn')} aria-label={t('nav.language')}
-              className="hidden shrink-0 rounded-lg border border-white/25 px-2 py-1.5 text-[11px] font-bold text-white hover:bg-white/10 min-[560px]:block">
-              {bn ? 'EN' : 'বাংলা'}
-            </button>
             <div className="relative shrink-0" ref={accountRef}>
               <button onClick={() => setAccountOpen(o => !o)} aria-label={t('nav.account')} aria-expanded={accountOpen}
-                className="flex items-center gap-1.5 rounded-lg px-2 py-2 text-white transition hover:bg-white/10">
+                className="flex items-center gap-1.5 rounded-full px-2 py-2 text-[#1d1d1f] transition hover:bg-[#fdf3f2]">
                 <User size={20} />
                 <span className="hidden text-[12px] font-bold sm:block">{user ? user.full_name.split(' ')[0] : t('nav.login')}</span>
                 <ChevronDown size={13} className={`hidden transition sm:block ${accountOpen ? 'rotate-180' : ''}`} />
@@ -161,11 +160,11 @@ export default function Header() {
                         <p className="text-[13px] font-bold text-slate-800">{user.full_name}</p>
                         <p className="truncate text-[11px] text-slate-400">{user.email}</p>
                       </div>
-                      <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-orange-50">{t('nav.dashboard')}</Link>
-                      <Link to="/dashboard/wallet" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-orange-50">{t('dash.wallet')}</Link>
-                      <Link to="/reseller" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-orange-50">{bn ? 'Reseller Portal' : 'Reseller Portal'}</Link>
+                      <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#fdf3f2]">{t('nav.dashboard')}</Link>
+                      <Link to="/dashboard/wallet" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#fdf3f2]">{t('dash.wallet')}</Link>
+                      <Link to="/reseller" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#fdf3f2]">{bn ? 'Reseller Portal' : 'Reseller Portal'}</Link>
                       {['admin', 'support'].includes(user.role) && (
-                        <Link to="/admin" onClick={() => setAccountOpen(false)} className="block bg-orange-50 px-4 py-2 text-[13px] font-bold text-[#c2410c] hover:bg-orange-100">{t('nav.admin')} →</Link>
+                        <Link to="/admin" onClick={() => setAccountOpen(false)} className="block bg-rose-50 px-4 py-2 text-[13px] font-bold text-[#7f1424] hover:bg-rose-100">{t('nav.admin')} →</Link>
                       )}
                       <button onClick={() => { logout(); setAccountOpen(false); }}
                         className="flex w-full items-center gap-2 border-t border-slate-100 px-4 py-2 text-left text-[13px] font-medium text-red-600 hover:bg-red-50">
@@ -174,37 +173,43 @@ export default function Header() {
                     </>
                   ) : (
                     <>
-                      <Link to="/login" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-bold text-[#0b1e3a] hover:bg-orange-50">{t('nav.login')}</Link>
-                      <Link to="/register" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-orange-50">{t('nav.register')}</Link>
+                      <Link to="/login" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-bold text-[#1d1d1f] hover:bg-[#fdf3f2]">{t('nav.login')}</Link>
+                      <Link to="/register" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#fdf3f2]">{t('nav.register')}</Link>
                     </>
                   )}
                 </div>
               )}
             </div>
             <Link to="/wishlist" aria-label={t('nav.wishlist')}
-              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white transition hover:bg-white/10">
+              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#1d1d1f] transition hover:bg-[#fdf3f2]">
               <Heart size={20} />
-              {wish.ids.length > 0 && <span className="dz-badge absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#f96302] px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
+              {wish.ids.length > 0 && <span className="dz-badge absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#7f1424] px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
             <button type="button" onClick={() => setCartOpen(true)} data-cart-target aria-label={t('nav.cart')}
-              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-lg text-white transition hover:bg-white/10">
+              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#1d1d1f] transition hover:bg-[#fdf3f2]">
               <ShoppingCart size={24} strokeWidth={1.9} />
-              {cart.count > 0 && <span key={cart.count} className="dz-badge absolute -right-0.5 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#f96302] px-1 text-[10px] font-bold leading-none text-white">{cart.count}</span>}
+              {cart.count > 0 && <span key={cart.count} className="dz-badge absolute -right-0.5 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#7f1424] px-1 text-[10px] font-bold leading-none text-white">{cart.count}</span>}
             </button>
+            {!user && (
+              <Link to="/login"
+                className="saas-btn ml-1 hidden shrink-0 rounded-[9px] border border-[#e3c9cc] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#1d1d1f] hover:border-[#7f1424] hover:text-[#7f1424] min-[560px]:block">
+                Login
+              </Link>
+            )}
             <Link to={user ? '/reseller' : '/register'}
-              className="ml-1 hidden shrink-0 rounded-lg bg-[#f96302] px-4 py-2.5 text-[13px] font-extrabold text-white transition hover:bg-[#d94f00] lg:block">
-              {user ? (bn ? 'Reseller Portal' : 'Reseller Portal') : (bn ? 'যোগ দিন' : 'Join Now')}
+              className="saas-btn ml-1 shrink-0 rounded-[9px] bg-[#7f1424] px-3.5 py-2.5 text-[13px] font-extrabold text-white hover:bg-[#64101d] sm:px-4">
+              {user ? 'Reseller Portal' : 'Join Free'}
             </Link>
           </div>
         </div>
         <div className="container-app pb-3 md:hidden">{searchBar}</div>
-        <nav className="hidden border-t border-white/10 bg-[#13294f] lg:block" aria-label="Primary">
+        <nav className="hidden border-t border-[#f3ecec] bg-white/70 lg:block" aria-label="Primary">
           <div className="container-app flex items-center gap-1 overflow-x-auto no-scrollbar">
             {navLinks.map(l => (
               <NavLink key={l.to} to={l.to} end={l.to === '/'}
                 className={({ isActive }) =>
                   `whitespace-nowrap border-b-[3px] px-3.5 py-2.5 text-[13px] font-bold transition ${
-                    isActive ? 'border-[#f96302] text-white' : 'border-transparent text-slate-300 hover:text-white'}`}>
+                    isActive ? 'border-[#7f1424] text-[#7f1424]' : 'border-transparent text-[#424245] hover:text-[#7f1424]'}`}>
                 {l.label}
               </NavLink>
             ))}
@@ -216,15 +221,15 @@ export default function Header() {
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label={bn ? 'মেনু' : 'Menu'}>
           <div className="absolute inset-0 bg-slate-900/60" onClick={() => setMobileMenu(false)} />
           <div className="dz-drawer absolute inset-y-0 left-0 flex w-[84%] max-w-sm flex-col bg-white shadow-2xl">
-            <div className="relative shrink-0 bg-[#0b1e3a] px-5 pb-5 pt-6 text-white">
+            <div className="relative shrink-0 bg-[#fdf3f2] px-5 pb-5 pt-6 text-[#1d1d1f]">
               <button onClick={() => setMobileMenu(false)} aria-label={t('c.close')}
-                className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white/15 transition hover:bg-white/25"><X size={18} /></button>
-              <Logo light />
-              <p className="mt-3 text-[13px] font-semibold text-slate-300">
+                className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white transition hover:bg-[#f9e3e1]"><X size={18} /></button>
+              <Logo />
+              <p className="mt-3 text-[13px] font-semibold text-[#6e6e73]">
                 {user ? user.full_name : (bn ? 'Profit in Every Step' : 'Profit in Every Step')}
               </p>
               <Link to={user ? '/dashboard' : '/login'} onClick={() => setMobileMenu(false)}
-                className="mt-1 inline-block text-[13px] font-bold text-[#ffab73]">
+                className="mt-1 inline-block text-[13px] font-bold text-[#7f1424]">
                 {user ? t('nav.dashboard') : t('nav.login')}
               </Link>
             </div>
@@ -232,16 +237,16 @@ export default function Header() {
               <nav className="px-2 pt-2" aria-label={bn ? 'মেনু' : 'Menu'}>
                 {navLinks.map(l => (
                   <Link key={l.to} to={l.to} onClick={() => setMobileMenu(false)}
-                    className="flex items-center rounded-lg px-3 py-3 text-[15px] font-semibold text-slate-800 transition hover:bg-orange-50">
+                    className="flex items-center rounded-lg px-3 py-3 text-[15px] font-semibold text-slate-800 transition hover:bg-[#fdf3f2]">
                     {l.label}
                   </Link>
                 ))}
                 <Link to="/referral" onClick={() => setMobileMenu(false)}
-                  className="flex items-center rounded-lg px-3 py-3 text-[15px] font-semibold text-slate-800 transition hover:bg-orange-50">
+                  className="flex items-center rounded-lg px-3 py-3 text-[15px] font-semibold text-slate-800 transition hover:bg-[#fdf3f2]">
                   {bn ? 'রেফার করে আয়' : 'Refer & Earn'}
                 </Link>
                 <Link to="/help" onClick={() => setMobileMenu(false)}
-                  className="flex items-center rounded-lg px-3 py-3 text-[15px] font-semibold text-slate-800 transition hover:bg-orange-50">
+                  className="flex items-center rounded-lg px-3 py-3 text-[15px] font-semibold text-slate-800 transition hover:bg-[#fdf3f2]">
                   {bn ? 'সাহায্য' : 'Help'}
                 </Link>
               </nav>
@@ -252,8 +257,8 @@ export default function Header() {
                   <nav className="px-2" aria-label={t('nav.categories')}>
                     {(site?.categories || []).map(c => (
                       <Link key={c.slug} to={`/category/${c.slug}`} onClick={() => setMobileMenu(false)}
-                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-semibold text-slate-700 transition hover:bg-orange-50">
-                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-orange-50 text-[#f96302]"><CategoryIcon slug={c.slug} size={17} /></span>
+                        className="flex items-center gap-3 rounded-lg px-3 py-2.5 text-[14px] font-semibold text-slate-700 transition hover:bg-[#fdf3f2]">
+                        <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#fdf3f2] text-[#7f1424]"><CategoryIcon slug={c.slug} size={17} /></span>
                         <span className="min-w-0 flex-1 truncate">{pick(c, 'name')}</span>
                       </Link>
                     ))}
@@ -263,7 +268,7 @@ export default function Header() {
               <div className="mx-5 my-3 border-t border-slate-100" />
               <div className="px-2">
                 <button onClick={() => setLang(bn ? 'en' : 'bn')}
-                  className="flex w-full items-center rounded-lg px-3 py-3 text-left text-[15px] font-semibold text-slate-800 transition hover:bg-orange-50">
+                  className="flex w-full items-center rounded-lg px-3 py-3 text-left text-[15px] font-semibold text-slate-800 transition hover:bg-[#fdf3f2]">
                   {bn ? 'English' : 'বাংলা'}
                 </button>
                 {user && (
@@ -282,9 +287,9 @@ export default function Header() {
         <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={t('nav.cart')}>
           <div className="absolute inset-0 bg-slate-900/60" onClick={() => setCartOpen(false)} />
           <aside className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between bg-[#0b1e3a] px-4 py-3.5 text-white">
+            <div className="flex items-center justify-between border-b border-[#f3ecec] bg-[#fdf3f2] px-4 py-3.5 text-[#1d1d1f]">
               <b className="text-[15px] font-extrabold">{t('nav.cart')} ({cart.count})</b>
-              <button onClick={() => setCartOpen(false)} aria-label={t('c.close')} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white/10"><X size={18} /></button>
+              <button onClick={() => setCartOpen(false)} aria-label={t('c.close')} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white"><X size={18} /></button>
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto p-4">
               {!cart.items.length ? (
@@ -304,7 +309,7 @@ export default function Header() {
                     </Link>
                     <div className="min-w-0 flex-1">
                       <Link to={`/product/${it.slug}`} onClick={() => setCartOpen(false)} className="line-2 text-[13px] font-semibold text-slate-800">{pick(it, 'name')}</Link>
-                      <p className="mt-1 text-[13px] font-extrabold text-[#c2410c]">৳{Number(it.price).toLocaleString(bn ? 'bn-BD' : 'en-US')}</p>
+                      <p className="mt-1 text-[13px] font-extrabold text-[#7f1424]">৳{Number(it.price).toLocaleString(bn ? 'bn-BD' : 'en-US')}</p>
                       <div className="mt-2 flex items-center justify-between">
                         <span className="flex items-center rounded-full border border-slate-200">
                           <button onClick={() => cart.setQty(it.productId, key, it.qty - 1)} className="px-2 py-1" aria-label="Decrease"><Minus size={13} /></button>

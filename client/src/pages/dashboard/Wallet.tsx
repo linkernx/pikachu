@@ -49,9 +49,9 @@ export default function Wallet() {
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {[
-          { l: t('dash.available'), v: Number(s.available) || 0, cls: 'bg-gradient-to-br from-[#f96302] to-[#0b1e3a] text-white' },
-          { l: t('dash.pendingCashback'), v: Number(s.pending) || 0, cls: 'bg-orange-50 text-orange-800' },
-          { l: t('dash.confirmedCashback'), v: Number(s.confirmed) || 0, cls: 'bg-orange-50 text-orange-800' },
+          { l: t('dash.available'), v: Number(s.available) || 0, cls: 'bg-gradient-to-br from-[#7f1424] to-[#1d1d1f] text-white' },
+          { l: t('dash.pendingCashback'), v: Number(s.pending) || 0, cls: 'bg-rose-50 text-rose-900' },
+          { l: t('dash.confirmedCashback'), v: Number(s.confirmed) || 0, cls: 'bg-rose-50 text-rose-900' },
           { l: t('dash.paidCashback'), v: Number(s.paid) || 0, cls: 'bg-slate-100 text-slate-700' }
         ].map(c => (
           <div key={c.l} className={`rounded-2xl p-4 ${c.cls}`}>
@@ -61,8 +61,8 @@ export default function Wallet() {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-orange-100 bg-orange-50/60 p-3.5">
-        <p className="flex items-start gap-1.5 text-[11.5px] leading-relaxed text-orange-800"><Info size={14} className="mt-0.5 shrink-0" /> {t('dash.ledgerNote')}</p>
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-100 bg-rose-50/60 p-3.5">
+        <p className="flex items-start gap-1.5 text-[11.5px] leading-relaxed text-rose-900"><Info size={14} className="mt-0.5 shrink-0" /> {t('dash.ledgerNote')}</p>
         <Link to="/dashboard/withdrawals" className="flex shrink-0 items-center gap-1.5 rounded-xl bg-forest-900 px-4 py-2 text-[12px] font-bold text-white hover:bg-forest-800">
           <ArrowRightLeft size={13} /> {t('w.withdraw')}
         </Link>
@@ -111,7 +111,7 @@ export default function Wallet() {
                         <p className="text-[12px] font-semibold text-slate-700">{sourceLabel(tx)}</p>
                         {tx.note && <p className="text-[10px] text-slate-400">{tx.note}</p>}
                       </td>
-                      <td className={`text-[13px] font-extrabold ${tx.source_type === 'withdrawal' ? 'text-red-600' : 'text-orange-700'}`}>
+                      <td className={`text-[13px] font-extrabold ${tx.source_type === 'withdrawal' ? 'text-red-600' : 'text-rose-900'}`}>
                         {tx.source_type === 'withdrawal' ? '−' : '+'}{fmt(Math.abs(tx.amount))}
                       </td>
                       <td><StatusChip status={tx.status} /></td>

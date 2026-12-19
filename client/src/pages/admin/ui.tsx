@@ -18,10 +18,10 @@ export function AdminHead({ title, sub, actions }: { title: string; sub?: string
 export function KPI({ label, value, sub, tone = 'default', to }: { label: string; value: any; sub?: string; tone?: 'default' | 'green' | 'amber' | 'red' | 'blue'; to?: string }) {
   const tones = {
     default: 'bg-white text-slate-800 border-slate-100',
-    green: 'bg-orange-50 text-orange-900 border-orange-100',
-    amber: 'bg-orange-50 text-orange-900 border-orange-100',
+    green: 'bg-rose-50 text-rose-900 border-rose-100',
+    amber: 'bg-rose-50 text-rose-900 border-rose-100',
     red: 'bg-red-50 text-red-900 border-red-100',
-    blue: 'bg-orange-50 text-orange-900 border-orange-100'
+    blue: 'bg-rose-50 text-rose-900 border-rose-100'
   };
   const inner = (<>
       <p className="text-[17px] font-extrabold leading-tight">{value}</p>
@@ -35,8 +35,8 @@ export function KPI({ label, value, sub, tone = 'default', to }: { label: string
 
 export function PrivateField({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <div className="rounded-xl border border-orange-200 bg-orange-50/50 p-2.5">
-      <p className="mb-1 text-[10px] font-extrabold uppercase tracking-wide text-orange-700">🔒 {label}</p>
+    <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-2.5">
+      <p className="mb-1 text-[10px] font-extrabold uppercase tracking-wide text-rose-900">🔒 {label}</p>
       {children}
     </div>
   );

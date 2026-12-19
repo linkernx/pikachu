@@ -278,3 +278,53 @@ body{background:#f4f6f8}
 @media(hover:hover){.awin-audience:hover{transform:translateY(-6px);border-color:#ffb27d;box-shadow:0 26px 44px -28px rgba(249,99,2,.65)}}
 .awin-audience:active{transform:scale(.985)}
 @media(prefers-reduced-motion:reduce){.awin-audience:hover{transform:none}}
+
+/* ---- Corporate affiliate-network home v16 ----
+   Purple gradient + orange diagonal, spacious editorial type,
+   brand strip, stats, partnerships, sectors, stories, corporate
+   footer and accordion menu sheet. RibhLife branding/copy only. */
+.rl-home{background:#fff;color:#211133}
+.rl-hero{position:relative;overflow:hidden;background:
+ radial-gradient(760px 520px at 92% -18%,rgba(249,99,2,.42),transparent 58%),
+ radial-gradient(700px 560px at -12% 112%,rgba(217,70,239,.34),transparent 60%),
+ linear-gradient(122deg,#1c0738 0%,#3b0f6e 38%,#6d28d9 72%,#8b2fc9 100%)}
+.rl-hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.045) 1px,transparent 1px);background-size:54px 54px;mask-image:linear-gradient(90deg,#000,transparent 78%);pointer-events:none}
+.rl-hero-diagonal{position:absolute;right:-18%;top:-38%;width:58%;height:175%;transform:rotate(24deg);background:linear-gradient(180deg,rgba(249,99,2,.98),rgba(217,79,0,.88));clip-path:polygon(42% 0,100% 0,58% 100%,0 100%);opacity:.92;pointer-events:none;animation:rlDiagonal 9s ease-in-out infinite alternate}
+@keyframes rlDiagonal{from{transform:rotate(24deg) translate3d(0,0,0)}to{transform:rotate(24deg) translate3d(-28px,18px,0)}}
+.rl-hero-ring{position:absolute;border:1.5px solid rgba(255,255,255,.18);border-radius:9999px;pointer-events:none;animation:saasDrift 12s ease-in-out infinite alternate}
+.rl-hero-ring-a{width:420px;height:420px;right:-150px;top:-210px}
+.rl-hero-ring-b{width:250px;height:250px;left:-110px;bottom:-150px;animation-delay:-5s}
+.rl-btn-orange{display:inline-flex;align-items:center;gap:9px;border-radius:999px;background:#f96302;padding:15px 26px;font-size:15px;font-weight:900;color:#fff;box-shadow:0 20px 38px -18px rgba(249,99,2,.95);transition:transform .25s cubic-bezier(.16,1,.3,1),background .25s,box-shadow .25s}
+.rl-btn-orange:hover{background:#ff7417;transform:translateY(-2px);box-shadow:0 26px 44px -20px rgba(249,99,2,1)}
+.rl-btn-orange:active{transform:scale(.97)}
+.rl-btn-glass{display:inline-flex;align-items:center;gap:9px;border-radius:999px;border:1px solid rgba(255,255,255,.38);background:rgba(255,255,255,.1);padding:15px 26px;font-size:15px;font-weight:900;color:#fff;backdrop-filter:blur(14px);transition:transform .25s cubic-bezier(.16,1,.3,1),background .25s}
+.rl-btn-glass:hover{background:rgba(255,255,255,.2);transform:translateY(-2px)}
+.rl-dashboard{position:relative;border:1px solid rgba(255,255,255,.65);border-radius:32px;background:rgba(255,255,255,.96);padding:26px;box-shadow:0 42px 90px -38px rgba(12,2,32,.85);animation:premiumCardFloat 7s ease-in-out infinite}
+.rl-float-chip{position:absolute;z-index:20;display:flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:rgba(255,255,255,.94);padding:10px 15px;font-size:12px;font-weight:900;color:#35115e;box-shadow:0 20px 42px -22px rgba(12,2,32,.75);backdrop-filter:blur(16px);animation:premiumChip 5s ease-in-out infinite}
+.rl-eyebrow{font-size:12px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#d94f00}
+.rl-h2{margin-top:14px;font-size:38px;font-weight:900;line-height:1.06;letter-spacing:-.04em;color:#211133}
+@media(min-width:640px){.rl-h2{font-size:54px}}
+.rl-lead{margin-top:18px;font-size:17px;line-height:1.65;color:#66547e}
+.rl-text-link{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:900;color:#d94f00}
+.rl-text-link:hover{text-decoration:underline;text-underline-offset:4px}
+.rl-partner-card{display:flex;height:100%;flex-direction:column;border:1px solid #e9e2f4;border-radius:28px;background:#fff;padding:30px;box-shadow:0 18px 44px -34px rgba(53,17,94,.55);transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s,border-color .4s}
+.rl-sector-card{display:block;height:100%;border:1px solid #e9e2f4;border-radius:24px;background:#fff;padding:24px;transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s,border-color .4s}
+.rl-directory-card{display:block;height:100%;border-radius:28px;background:#fff;padding:28px;box-shadow:0 28px 60px -38px rgba(0,0,0,.75);transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s}
+@media(hover:hover){
+ .rl-partner-card:hover,.rl-sector-card:hover,.rl-directory-card:hover{transform:translateY(-7px);border-color:#d8c8f5;box-shadow:0 34px 64px -36px rgba(53,17,94,.65)}
+}
+.rl-partner-card:active,.rl-sector-card:active,.rl-directory-card:active{transform:scale(.985)}
+.rl-story-card{position:relative;height:100%;overflow:hidden;border:1px solid #e9e2f4;border-radius:30px;background:#fff;padding:30px;color:#211133;box-shadow:0 22px 50px -38px rgba(53,17,94,.6)}
+.rl-story-featured{border:0;background:linear-gradient(145deg,#3b0f6e,#6d28d9 62%,#9333ea);color:#fff}
+.rl-story-number{position:absolute;right:18px;top:8px;font-size:92px;font-weight:900;letter-spacing:-.08em;opacity:.07;pointer-events:none}
+.rl-final-cta{position:relative;overflow:hidden;background:linear-gradient(122deg,#1c0738,#4c1d95 58%,#7c3aed)}
+.rl-menu-sheet{animation:rlSheetIn .5s cubic-bezier(.16,1,.3,1) both}
+@keyframes rlSheetIn{from{opacity:0;transform:translateY(42px) scale(.985)}to{opacity:1;transform:none}}
+.rl-accordion-panel{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.16,1,.3,1)}
+.rl-accordion-panel.open{grid-template-rows:1fr}
+.rl-accordion-panel>div{overflow:hidden}
+.rl-corporate-footer{background:#17082e;color:#d9cdea}
+@media(prefers-reduced-motion:reduce){
+ .rl-hero-diagonal,.rl-hero-ring,.rl-dashboard,.rl-float-chip,.rl-menu-sheet{animation:none}
+ .rl-btn-orange:hover,.rl-btn-glass:hover,.rl-partner-card:hover,.rl-sector-card:hover,.rl-directory-card:hover{transform:none}
+}

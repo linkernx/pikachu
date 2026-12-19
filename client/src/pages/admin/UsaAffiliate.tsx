@@ -162,7 +162,7 @@ export default function UsaAffiliate() {
   const banners = data?.banners || [];
   return (
     <div>
-      <AdminHead title="USA Affiliate" sub="শুধু তোমার (Owner) জন্য — /usa page-এর product, link, ছবি এখান থেকে বদলাও। দাম লেখা যাবে না।" />
+      <AdminHead title="Ribhly — USA Affiliate" sub="শুধু তোমার (Owner) জন্য — /usa page-এর product, link, ছবি এখান থেকে বদলাও। দাম লেখা যাবে না।" />
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         <KPI label="USA page view — আজ" value={s.views_today ?? '…'} sub={`মোট ${s.views_total ?? '…'}`} tone="green" />
@@ -286,7 +286,7 @@ export default function UsaAffiliate() {
           <div><label className={label}>উপরের announcement লেখা</label>
             <input className={input} value={settings.announcement}
               onChange={e => setSettings({ ...settings, announcement: e.target.value })}
-              placeholder="RibhLife Picks · USA" /></div>
+              placeholder="Ribhly Picks · USA" /></div>
           <div><label className={label}>Gift section-এর title</label>
             <input className={input} value={settings.gifts_title}
               onChange={e => setSettings({ ...settings, gifts_title: e.target.value })}

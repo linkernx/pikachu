@@ -3,7 +3,7 @@ import { ArrowRight, ChevronLeft, ChevronRight, BadgeCheck, Check, ChefHat, Exte
 
 /* Reference: Pinterest design-4 tall green storefront — light hero with
    copy + visual, category icon row, Top Picks grid, promo tiles, trust
-   strip, dark-green closing band. Adapted to RibhLife green/gold.
+   strip, dark-green closing band. Adapted to Ribhly green/gold.
    No invented/copied Amazon price, rating, review or product photo. */
 
 /* Products come from Admin -> USA Affiliate (owner-managed, click-tracked
@@ -159,7 +159,7 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBa
   useEffect(() => { if (idx > slides.length) setIdx(0); }, [slides.length, idx]);
   let touchX = 0;
   return (
-    <section className="usa-in relative mt-5 overflow-hidden rounded-[32px] bg-forest-950 text-white shadow-[0_24px_60px_-28px_rgba(0,0,0,.35)]" aria-roledescription="carousel" aria-label="RibhLife USA banners"
+    <section className="usa-in relative mt-5 overflow-hidden rounded-[32px] bg-forest-950 text-white shadow-[0_24px_60px_-28px_rgba(0,0,0,.35)]" aria-roledescription="carousel" aria-label="Ribhly banners"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onTouchStart={e => { touchX = e.touches[0].clientX; setPaused(true); }}
       onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) setIdx(i => (i + (dx < 0 ? 1 : slides.length)) % (slides.length + 1)); setPaused(false); }}>
@@ -173,7 +173,7 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBa
         {/* First banner: designed professional brand banner (Huzaif) */}
         <a href="#top-picks" className="relative block h-full w-full shrink-0 overflow-hidden" aria-label="Discover Better Finds. Shop Smarter, Every Day.">
           <h1 className="sr-only">Discover Better Finds. Shop Smarter, Every Day.</h1>
-          <img src="/amazon-finds-img/banner-hero.webp" alt="RibhLife USA — Discover Better Finds" className="h-full w-full object-contain" loading="eager" />
+          <img src="/amazon-finds-img/banner-hero.webp" alt="Ribhly — Discover Better Finds" className="h-full w-full object-contain" loading="eager" />
         </a>
         {slides.map((sl, i) => (
           <a key={i + sl.line1 + sl.line2} href={sl.href} {...(/^https:\/\//.test(sl.href) ? { target: '_blank', rel: 'nofollow sponsored noopener noreferrer' } : {})} className={`relative flex h-full w-full shrink-0 items-center gap-3 overflow-hidden p-4 pb-6 sm:gap-4 sm:p-8 sm:pb-12 ${sl.bg}`} aria-label={`${sl.line1} ${sl.line2}`}>
@@ -229,7 +229,7 @@ export default function AmazonFinds() {
   useEffect(()=>{
     if(!targetSlug) return;
     setPlatform('all');
-    if(targetProduct) document.title=`${targetProduct.name} | RibhLife USA`;
+    document.title=targetProduct?`${targetProduct.name} | Ribhly`:'Ribhly — Amazon, AliExpress & Etsy finds';
     const scroll=()=>{
       const el=document.querySelector(`[data-usa-main="${targetSlug}"]`)||document.querySelector(`[data-usa-product="${targetSlug}"]`);
       el?.scrollIntoView({behavior:'smooth',block:'center'});
@@ -244,12 +244,12 @@ export default function AmazonFinds() {
       {/* USA storefront chrome — standalone, no BD shop nav/products.
           BD visitors switch back explicitly; choice is remembered. */}
       <div className="bg-forest-950 px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[.18em] text-accent-100">
-        {usaSettings.announcement || 'RibhLife Picks · USA'}
+        {(usaSettings.announcement || 'Ribhly Picks · USA').replace(/RibhLife/g,'Ribhly')}
       </div>
       <header className="sticky top-0 z-40 border-b border-black/[.06] bg-white/70 shadow-[0_8px_32px_rgba(0,0,0,.05)] backdrop-blur-xl backdrop-saturate-150">
         <div className="container-app flex h-[56px] items-center gap-1.5 sm:h-[62px] sm:gap-3">
-          <a href="/usa" aria-label="RibhLife USA home" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
-            <img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className="h-7 w-auto max-w-[104px] object-contain min-[430px]:max-w-[130px] sm:h-11 sm:max-w-none" />
+          <a href="/usa" aria-label="Ribhly home" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
+            <span className="text-[24px] font-extrabold leading-none tracking-[-0.03em] text-forest-950 sm:text-[30px]">Ribh<span className="text-accent-600">ly</span></span>
           </a>
           <nav aria-label="USA finds" className="ml-auto flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-black/[.05] p-1 text-[11px] font-semibold min-[430px]:text-[12px] sm:text-[13px]">
             <button onClick={()=>setPlatform(platform==='amazon'?'all':'amazon')} className={`${platform==='amazon'?'bg-white text-forest-950 shadow-[0_2px_10px_rgba(0,0,0,.10)]':'text-slate-500'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>Amazon</button>
@@ -260,7 +260,7 @@ export default function AmazonFinds() {
       </header>
 
       <div className="container-app">
-        <p className="usa-in usa-glass mt-4 rounded-[20px] px-4 py-3 text-center text-[11.5px] font-semibold leading-relaxed text-slate-600">Reader-supported: As an Amazon Associate I earn from qualifying purchases. RibhLife may also earn commissions from AliExpress links, at no extra cost to you. #ad</p>
+        <p className="usa-in usa-glass mt-4 rounded-[20px] px-4 py-3 text-center text-[11.5px] font-semibold leading-relaxed text-slate-600">Reader-supported: As an Amazon Associate I earn from qualifying purchases. Ribhly may also earn commissions from AliExpress links, at no extra cost to you. #ad</p>
         <nav aria-label="Jump to sections" className="usa-in mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {[['#gifts','Gift Ideas'],['#top-picks','Top Picks'],['#aliexpress','Budget Finds'],['#etsy','Handmade']].map(([href,label])=>(
             <a key={href} href={href} className="usa-glass shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold text-forest-900 transition hover:text-accent-600">{label}</a>
@@ -304,7 +304,7 @@ export default function AmazonFinds() {
         <section id="gifts" className="mt-12 scroll-mt-24">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-accent-600">Offers &amp; Gifts</p>
           {usaSettings.gifts_title
-            ? <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">{usaSettings.gifts_title}</h2>
+            ? <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">{usaSettings.gifts_title.replace(/RibhLife/g,'Ribhly')}</h2>
             : <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">Curated Gifts <span className="bg-gradient-to-r from-forest-800 to-accent-600 bg-clip-text text-transparent">People Actually Use</span></h2>}
           <p className="mt-1 text-[12.5px] font-semibold text-slate-500">Grouped for easy choosing — check the current price on the store page before you buy.</p>
           {['For Her','Cozy & Home','Budget Finds'].map(group=>{
@@ -347,7 +347,7 @@ export default function AmazonFinds() {
         {show('aliexpress') && <section id="aliexpress" className="mt-12 scroll-mt-24">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-orange-600">Budget finds</p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">AliExpress <span className="bg-gradient-to-r from-orange-600 to-amber-500 bg-clip-text text-transparent">Finds</span></h2>
-          <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
+          <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — Ribhly may earn a commission from qualifying purchases. #ad</p>
           <div className={aliexpress.length===1 ? "mx-auto mt-4 grid max-w-[240px] grid-cols-1 sm:max-w-[280px]" : "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"}>
             {aliexpress.map((x,i)=>(
             <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col overflow-hidden rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
@@ -373,7 +373,7 @@ export default function AmazonFinds() {
         <section id="etsy" className="mt-12 scroll-mt-24">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-rose-600">Handmade &amp; gifts</p>
           <h2 className="mt-1 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">Etsy <span className="bg-gradient-to-r from-rose-600 to-amber-500 bg-clip-text text-transparent">Finds</span></h2>
-          <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — RibhLife may earn a commission from qualifying purchases. #ad</p>
+          <p className="mt-1 text-[12px] font-semibold text-slate-500">Affiliate links — Ribhly may earn a commission from qualifying purchases. #ad</p>
           <div className={etsy.length===1 ? "mx-auto mt-4 grid max-w-[240px] grid-cols-1 sm:max-w-[280px]" : "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"}>
             {etsy.map((x,i)=>(
             <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col overflow-hidden rounded-[28px] border border-black/[.05] bg-white p-2.5 shadow-[0_10px_36px_rgba(0,0,0,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
@@ -403,17 +403,17 @@ export default function AmazonFinds() {
         ))}
 
         <p className="mt-5 text-[11.5px] leading-relaxed text-slate-500">
-          Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. RibhLife may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned
+          Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. Ribhly may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned
         </p>
       </div>
 
       <footer className="mt-16 rounded-t-[32px] bg-[linear-gradient(135deg,#04281c,#0a4a34_60%,#6d5516)] px-4 py-10 text-white">
         <div className="container-app">
           <p className="flex items-center gap-2">
-            <span className="inline-flex rounded-lg bg-white px-2 py-1"><img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className="h-8 w-auto object-contain" /></span>
+            <span className="text-[28px] font-extrabold leading-none tracking-[-0.03em] text-white">Ribh<span className="text-accent-400">ly</span></span>
           </p>
           <p className="mt-1 max-w-lg text-[12.5px] leading-relaxed text-white/70">
-            Curated affiliate finds for shoppers in the USA. As an Amazon Associate I earn from qualifying purchases. RibhLife may also earn commissions from AliExpress links on this page, at no extra cost to you.
+            Curated affiliate finds for shoppers in the USA. As an Amazon Associate I earn from qualifying purchases. Ribhly may also earn commissions from AliExpress links on this page, at no extra cost to you.
           </p>
           <nav aria-label="USA footer" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] font-bold">
             <a href="#top-picks" className="hover:text-accent-400">Amazon Finds</a>
@@ -422,7 +422,7 @@ export default function AmazonFinds() {
             <a href="/" onClick={goBd} className="text-[11px] text-white/50 hover:text-accent-400">Bangladesh Shop</a>
             <a href="mailto:ribhlife@gmail.com" className="hover:text-accent-400">ribhlife@gmail.com</a>
           </nav>
-          <p className="mt-4 text-[11px] text-white/50">© RibhLife · USA affiliate storefront · #ad</p>
+          <p className="mt-4 text-[11px] text-white/50">© Ribhly · USA affiliate storefront · #ad</p>
         </div>
       </footer>
     </div>

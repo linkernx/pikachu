@@ -3197,8 +3197,8 @@ if (fs.existsSync(CLIENT_DIST)) {
       '/store': 'RibhLife Store — cash on delivery | RibhLife',
       '/stores': 'Partner Stores | RibhLife',
       '/partner-deals': 'Partner Deals with cashback | RibhLife',
-      '/amazon-finds': 'Amazon Finds — home & kitchen picks | RibhLife',
-      '/usa': 'RibhLife USA — Amazon, AliExpress & Etsy finds | RibhLife',
+      '/amazon-finds': 'Amazon Finds — home & kitchen picks | Ribhly',
+      '/usa': 'Ribhly — Amazon, AliExpress & Etsy finds',
       '/vouchers': 'Vouchers & offers | RibhLife',
       '/products': 'All products | RibhLife',
       '/books': 'Books — order books online in Bangladesh | RibhLife',
@@ -3223,12 +3223,13 @@ if (fs.existsSync(CLIENT_DIST)) {
       try { u = findUsaBySlug(seg[2]); } catch { /* fall through to generic USA shell */ }
       if (u) return renderShell(req, res, {
         ...base, type: 'product',
-        title: `${u.name} | RibhLife USA`,
-        description: `${u.name} — curated USA find on RibhLife. Affiliate link: RibhLife may earn a commission from qualifying purchases, at no extra cost to you. #ad`,
+        title: `${u.name} | Ribhly`,
+        description: `${u.name} — curated USA find on Ribhly. Affiliate link: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad`,
         image: u.image_url || base.image
       });
       return renderShell(req, res, { ...base, title: exact['/usa'], noindex: true });
     }
+    if (path_ === '/usa' || path_ === '/amazon-finds') return renderShell(req, res, { ...base, title: exact[path_], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });
     if (seg[0] === 'stores' && seg.length === 2) {
       const storeName = (PARTNER_STORE_URLS[seg[1]] || [])[0];

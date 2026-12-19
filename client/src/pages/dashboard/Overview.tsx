@@ -11,6 +11,7 @@ import { api, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { getRecent, useAuth, useToast, useWishlist } from '../../lib/store';
 import { LogoMark, StatusChip } from '../../components/ui';
+import { CUSTOMER_CASHBACK_ENABLED } from '../../lib/features';
 
 /* Purple gradient hero shared by admin view. */
 function Hero({ badge, title, sub, children }: any) {
@@ -124,7 +125,7 @@ export default function Overview() {
   const totalCashback = (user?.wallet?.available ?? 0) + (user?.wallet?.pending ?? 0);
   const friends = referral?.referred_signups?.length;
   const stats = [
-    { icon: Wallet, color: 'orange', value: fmt(totalCashback, 2), label: bn ? 'মোট ক্যাশব্যাক' : 'Total Cashback', to: '/dashboard/wallet' },
+    CUSTOMER_CASHBACK_ENABLED ? { icon: Wallet, color: 'orange', value: fmt(totalCashback, 2), label: bn ? 'মোট ক্যাশব্যাক' : 'Total Cashback', to: '/dashboard/wallet' } : { icon: TicketPercent, color: 'orange', value: voucherCount == null ? '—' : `${voucherCount}`, label: bn ? 'কুপন' : 'Coupons', to: '/dashboard/coupons' },
     { icon: Users, value: friends == null ? '—' : `${friends} ${bn ? 'জন' : 'Friends'}`, label: bn ? 'মোট রেফারেল' : 'Total Referrals', to: '/dashboard/referral' },
     { icon: ShoppingBag, color: 'sky', value: orders == null ? '—' : `${orders.length} ${bn ? 'টি' : 'Orders'}`, label: bn ? 'সরাসরি অর্ডার' : 'Direct Orders', to: '/dashboard/orders' }
   ];
@@ -205,14 +206,14 @@ export default function Overview() {
 
       {/* ---- Wishlist / Vouchers counts (real) ---- */}
       <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-        <Link to="/wishlist" className="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 ring-1 ring-[#e9e2f4]/80 transition hover:ring-[#e9e2f4]">
+        <Link to="/dashboard/wishlist" className="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 ring-1 ring-[#e9e2f4]/80 transition hover:ring-[#e9e2f4]">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-gradient-to-br from-[#7c3aed] to-[#5b21b6] text-white shadow-md"><Heart size={17} /></span>
           <span className="text-[12.5px] font-bold text-[#211133]">
             {wish.ids.length} {bn ? 'উইশলিস্ট' : 'Wishlist'}
           </span>
           <ChevronRight size={16} className="ml-auto shrink-0 text-[#b8a6cf]" />
         </Link>
-        <Link to="/vouchers" className="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 ring-1 ring-[#e9e2f4]/80 transition hover:ring-[#e9e2f4]">
+        <Link to="/dashboard/coupons" className="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 ring-1 ring-[#e9e2f4]/80 transition hover:ring-[#e9e2f4]">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-gradient-to-br from-[#ffb27d] to-[#f96302] text-white shadow-md"><TicketPercent size={17} /></span>
           <span className="text-[12.5px] font-bold text-[#211133]">
             {voucherCount == null ? '—' : voucherCount} {bn ? 'ভাউচার' : 'Vouchers'}
@@ -281,7 +282,7 @@ export default function Overview() {
                 <Link key={p.id} to={`/product/${p.slug}`} className="w-[118px] shrink-0 overflow-hidden rounded-[14px] bg-white ring-1 ring-[#e9e2f4]/80 transition hover:ring-[#e9e2f4]">
                   <span className="relative block aspect-square bg-[#f7f4fc]">
                     {p.images?.[0] && <img src={p.images[0]} alt={pick(p, 'name')} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
-                    {pct > 0 && (
+                    {CUSTOMER_CASHBACK_ENABLED && pct > 0 && (
                       <span className="absolute left-1.5 top-1.5 rounded-md bg-[#f96302] px-1.5 py-0.5 text-[9.5px] font-extrabold text-white">{pct}% {bn ? 'ক্যাশব্যাক' : 'Cashback'}</span>
                     )}
                   </span>
@@ -305,7 +306,7 @@ export default function Overview() {
           { icon: CircleHelp, color: 'sky', label: bn ? 'হেল্প সেন্টার' : 'Help Center', to: '/help' },
           { icon: Star, color: 'gold', label: bn ? 'আমার রিভিউ' : 'My Reviews', to: '/dashboard/orders?filter=delivered' },
           { icon: CreditCard, color: 'violet', label: bn ? 'পেমেন্ট অপশন' : 'Payment Options', to: '/dashboard/wallet' },
-          { icon: TicketPercent, color: 'orange', label: bn ? 'ভাউচার' : 'Vouchers', to: '/vouchers' }
+          { icon: TicketPercent, color: 'orange', label: bn ? 'কুপন' : 'Coupons', to: '/dashboard/coupons' }
         ].map(s => (
           <Link key={s.label} to={s.to} className="flex flex-col items-center gap-1.5 rounded-[14px] bg-white px-1 py-3.5 text-center ring-1 ring-[#e9e2f4]/80 transition hover:ring-[#e9e2f4]">
             <span className={`grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br ${CHIP[s.color as keyof typeof CHIP] || CHIP.green} text-white shadow-md`}><s.icon size={19} /></span>
@@ -315,14 +316,14 @@ export default function Overview() {
       </div>
 
       {/* ---- My Earnings & Referrals ---- */}
-      <h2 className="mb-2 mt-6 text-[15px] font-extrabold text-[#211133]">{bn ? 'আমার আয় ও রেফারেল' : 'My Earnings & Referrals'}</h2>
+      <h2 className="mb-2 mt-6 text-[15px] font-extrabold text-[#211133]">{CUSTOMER_CASHBACK_ENABLED ? (bn ? 'আমার আয় ও রেফারেল' : 'My Earnings & Referrals') : (bn ? 'রেফারেল' : 'Referrals')}</h2>
       <div className="divide-y divide-[#e9e2f4] overflow-hidden rounded-[14px] bg-white ring-1 ring-[#e9e2f4]/80">
-        <Row
+        {CUSTOMER_CASHBACK_ENABLED && <Row
           to="/dashboard/wallet"
           icon={Wallet} color="green"
           title={bn ? 'ক্যাশব্যাক ওয়ালেট' : 'Cashback Wallet'}
           sub={`${bn ? 'ব্যালান্স' : 'Balance'} ${fmt(user?.wallet?.available ?? 0, 2)} · ${bn ? 'পেন্ডিং' : 'Pending'} ${fmt(user?.wallet?.pending ?? 0, 2)}`}
-        />
+        />}
         <Row
           icon={Link2} color="sky"
           title={bn ? 'রেফারেল কোড ও লিংক' : 'Referral Code & Link'}
@@ -333,7 +334,7 @@ export default function Overview() {
             </button>
           }
         />
-        <Row
+        {CUSTOMER_CASHBACK_ENABLED && <Row
           to="/dashboard/wallet"
           icon={Wallet} color="gold"
           title={bn ? 'উইথড্রয়াল মেথড' : 'Withdrawal Methods'}
@@ -343,7 +344,7 @@ export default function Overview() {
           right={user?.pay_type
             ? <span className="shrink-0 rounded-md bg-[#e2136e] px-2 py-1 text-[10px] font-extrabold text-white">{user.pay_type}</span>
             : <ChevronRight size={17} className="shrink-0 text-[#b8a6cf]" />}
-        />
+        />}
         <Row
           to="/dashboard/referral"
           icon={TrendingUp} color="violet"
@@ -355,10 +356,12 @@ export default function Overview() {
       <h2 className="mb-2 mt-6 text-[15px] font-extrabold text-[#211133]">{bn ? 'অ্যাকাউন্ট ও অর্ডার' : 'Account & Orders'}</h2>
       <div className="divide-y divide-[#e9e2f4] overflow-hidden rounded-[14px] bg-white ring-1 ring-[#e9e2f4]/80">
         <Row to="/dashboard/profile" icon={UserRound} color="teal" title={bn ? 'ব্যক্তিগত তথ্য' : 'Personal Information'} />
+        <Row to="/dashboard/wishlist" icon={Heart} color="rose" title={bn ? 'উইশলিস্ট' : 'Wishlist'} sub={`${wish.ids.length} ${bn ? 'পণ্য' : 'items'}`} />
+        <Row to="/dashboard/coupons" icon={TicketPercent} color="orange" title={bn ? 'আমার কুপন' : 'My Coupons'} />
         <Row to="/dashboard/addresses" icon={MapPin} color="orange" title={bn ? 'আমার ঠিকানা' : 'My Addresses'} sub={bn ? 'সেভ করা শিপিং ঠিকানা' : 'Saved shipping addresses'} />
-        <Row to="/dashboard/orders" icon={FileClock} color="sky" title={bn ? 'অর্ডারের ইতিহাস ও ক্যাশব্যাক স্ট্যাটাস' : 'Order History & Cashback Status'} />
+        <Row to="/dashboard/orders" icon={FileClock} color="sky" title={bn ? 'অর্ডার ট্র্যাকিং ও ইতিহাস' : 'Order Tracking & History'} />
         <Row to="/dashboard/book-requests" icon={BookOpen} color="violet" title={t('br.myRequests')} />
-        <Row to="/dashboard/security" icon={Settings} color="rose" title={bn ? 'সেটিংস ও সিকিউরিটি' : 'Settings & Security'} />
+        <Row to="/dashboard/settings" icon={Settings} color="rose" title={bn ? 'সেটিংস ও সিকিউরিটি' : 'Settings & Security'} />
         <Row to="/dashboard/support" icon={CircleHelp} color="gold" title={bn ? 'কাস্টমার সাপোর্ট' : 'Customer Support'} sub={bn ? 'অর্ডার সমস্যা জানান ও উত্তর দেখুন' : 'Report an order issue and see replies'} />
         <Row to="/help" icon={CircleHelp} color="gold" title={bn ? 'হেল্প ও FAQ' : 'Help & FAQ'} />
       </div>

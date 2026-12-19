@@ -1,10 +1,11 @@
 import React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  Bell, BookOpen, ChevronLeft, Gift, HandCoins, Headset, Home, LayoutDashboard, MapPin, Package, ShieldCheck, Sparkles, UserRound, Wallet
+  Bell, BookOpen, ChevronLeft, Gift, HandCoins, Headset, Heart, Home, LayoutDashboard, MapPin, Package, Settings, ShieldCheck, Sparkles, TicketPercent, UserRound, Wallet
 } from 'lucide-react';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
+import { CUSTOMER_CASHBACK_ENABLED } from '../../lib/features';
 
 export default function DashboardLayout() {
   const { t, lang, fmt } = useLang();
@@ -31,8 +32,10 @@ export default function DashboardLayout() {
   ] : [
     { to: '/dashboard', end: true, icon: Home, color: 'green', label: t('dash.overview') },
     { to: '/dashboard/orders', icon: Package, color: 'sky', label: t('dash.orders') },
+    { to: '/dashboard/wishlist', icon: Heart, color: 'rose', label: lang === 'bn' ? 'উইশলিস্ট' : 'Wishlist' },
+    { to: '/dashboard/coupons', icon: TicketPercent, color: 'orange', label: lang === 'bn' ? 'কুপন' : 'Coupons' },
     { to: '/dashboard/book-requests', icon: BookOpen, color: 'violet', label: t('br.myRequests') },
-    { to: '/dashboard/wallet', icon: Wallet, color: 'gold', label: t('dash.wallet') },
+    ...(CUSTOMER_CASHBACK_ENABLED ? [{ to: '/dashboard/wallet', icon: Wallet, color: 'gold', label: t('dash.wallet') }] : []),
     { to: '/dashboard/referral', icon: Gift, color: 'rose', label: t('dash.referral') },
     { to: '/dashboard/support', icon: Headset, color: 'teal', label: lang === 'bn' ? 'কাস্টমার সাপোর্ট' : 'Customer Support' }
   ];
@@ -45,6 +48,7 @@ export default function DashboardLayout() {
     { to: '/dashboard/addresses', icon: MapPin, color: 'orange', label: lang === 'bn' ? 'আমার ঠিকানা' : 'My Addresses' },
     { to: '/dashboard/notifications', icon: Bell, color: 'orange', label: t('dash.notifications') },
     { to: '/dashboard/profile', icon: UserRound, color: 'teal', label: t('dash.profile') },
+    { to: '/dashboard/settings', icon: Settings, color: 'violet', label: lang === 'bn' ? 'সেটিংস' : 'Settings' },
     { to: '/dashboard/security', icon: ShieldCheck, color: 'rose', label: t('dash.security') }
   ];
 
@@ -80,10 +84,9 @@ export default function DashboardLayout() {
   );
 
   return (
-    <div className={`container-app dash-ui mx-auto w-full py-5 text-[#211133] sm:py-8 ${customerPanel ? 'max-w-[560px]' : 'max-w-[1100px]'}`}>
-      <div className={`mx-auto grid w-full min-w-0 justify-center gap-5 ${customerPanel ? '' : 'lg:grid-cols-[260px_minmax(0,1fr)]'}`}>
-        {!customerPanel && (
-        <aside className="min-w-0">
+    <div className={`container-app dash-ui mx-auto w-full py-5 text-[#211133] sm:py-8 max-w-[1100px]`}>
+      <div className={`mx-auto grid w-full min-w-0 justify-center gap-5 lg:grid-cols-[260px_minmax(0,1fr)]`}>
+        <aside className="hidden min-w-0 lg:block">
           <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_18px_44px_-24px_rgba(33,17,51,.4)] ring-1 ring-[#e9e2f4]">
             {/* Profile header — purple gradient with orange glow */}
             <div className="relative overflow-hidden bg-gradient-to-br from-[#211133] via-[#5b21b6] to-[#6d28d9] px-4 pb-5 pt-6 text-white">
@@ -102,7 +105,7 @@ export default function DashboardLayout() {
                   </span>
                 </div>
               </div>
-              {!isAdmin && (
+              {!isAdmin && CUSTOMER_CASHBACK_ENABLED && (
                 <div className="relative mt-4 grid grid-cols-2 gap-2">
                   <div className="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
                     <p className="text-[9px] font-bold uppercase tracking-wider text-[#ffb27d]">{lang === 'bn' ? 'উপলব্ধ' : 'Available'}</p>
@@ -129,7 +132,7 @@ export default function DashboardLayout() {
               {accountLinks.map(navItem)}
             </nav>
           </div>
-          {!isAdmin && (
+          {!isAdmin && CUSTOMER_CASHBACK_ENABLED && (
             <div className="mt-3 hidden rounded-[20px] bg-white p-4 text-[11.5px] leading-relaxed text-[#66547e] ring-1 ring-[#e9e2f4] lg:block">
               <span className="mb-2 grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#6d28d9] to-[#5b21b6] text-white">
                 <HandCoins size={16} />
@@ -140,8 +143,7 @@ export default function DashboardLayout() {
             </div>
           )}
         </aside>
-        )}
-        <div className="min-w-0">
+        <div className="mx-auto w-full min-w-0 max-w-[760px] lg:max-w-none">
           {customerPanel && !panelHome && (
             <Link to="/dashboard" className="mb-3 inline-flex items-center gap-1 text-[13px] font-bold text-[#4b3a63] transition hover:text-[#211133]">
               <ChevronLeft size={18} /> {lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile'}

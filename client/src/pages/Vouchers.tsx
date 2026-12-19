@@ -7,7 +7,7 @@ import { fmtDate } from '../lib/api';
 
 interface V { id: number; code: string; title_en: string; title_bn: string; desc_en: string; desc_bn: string; discount_pct: number; discount_amount?: number; min_spend: number; expires_at: string }
 
-export default function Vouchers() {
+export default function Vouchers({ embedded = false }: { embedded?: boolean }) {
   const { t, pick, lang } = useLang();
   const [list, setList] = useState<V[] | null>(null);
   const [copied, setCopied] = useState<string | null>(null);
@@ -24,7 +24,7 @@ export default function Vouchers() {
   };
 
   return (
-    <div className="container-app py-8">
+    <div className={embedded ? "" : "container-app py-8"}>
       <h1 className="text-xl font-extrabold tracking-tight text-[#211133] sm:text-2xl">{t('nav.vouchers')}</h1>
       <p className="mt-1 text-[13px] text-[#66547e]">{lang === 'bn' ? 'চেকআউটে ভাউচার কোড প্রয়োগ করুন। ডিরেক্ট স্টোর অর্ডারে প্রযোজ্য।' : 'Apply a voucher code at checkout. Valid on RibhLife Shops orders.'}</p>
       <div className="mt-5">

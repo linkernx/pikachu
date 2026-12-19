@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { Package, XCircle } from 'lucide-react';
+import { Check, Package, Search, Truck, XCircle } from 'lucide-react';
 import { api, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { EmptyState, Spinner, StatusChip } from '../../components/ui';
@@ -13,6 +13,7 @@ export default function Orders() {
   const [orders, setOrders] = useState<any[] | null>(null);
   const [params] = useSearchParams();
   const [filter, setFilter] = useState(params.get('filter') || 'all');
+  const [query, setQuery] = useState('');
 
   const confirm = useConfirm();
   const { push } = useToast();
@@ -22,7 +23,7 @@ export default function Orders() {
     e.preventDefault(); e.stopPropagation();
     const ok = await confirm({
       title: lang === 'bn' ? 'অর্ডার বাতিল করবেন?' : 'Cancel this order?',
-      message: lang === 'bn' ? `${o.code} বাতিল হলে ক্যাশব্যাক পাওয়া যাবে না।` : `Cashback for ${o.code} will not be payable after cancellation.`,
+      message: lang === 'bn' ? `${o.code} বাতিল করা হবে।` : `${o.code} will be cancelled.`,
       confirmLabel: lang === 'bn' ? 'হ্যাঁ, বাতিল করুন' : 'Yes, cancel order',
       cancelLabel: lang === 'bn' ? 'না' : 'No',
     });
@@ -43,7 +44,9 @@ export default function Orders() {
     to_receive: ['shipped'],
     returns: ['returned', 'cancelled']
   };
-  const list = (orders || []).filter(o => filter === 'all' ? true : GROUPS[filter] ? GROUPS[filter].includes(o.status) : o.status === filter);
+  const list = (orders || []).filter(o => (filter === 'all' ? true : GROUPS[filter] ? GROUPS[filter].includes(o.status) : o.status === filter) && (!query.trim() || String(o.code).toLowerCase().includes(query.trim().toLowerCase())));
+  const steps = lang === 'bn' ? ['অর্ডার','কনফার্ম','পাঠানো হচ্ছে','ডেলিভার্ড'] : ['Ordered','Confirmed','Shipped','Delivered'];
+  const stepOf = (st:string) => st==='delivered'?3:st==='shipped'?2:['confirmed','processing'].includes(st)?1:0;
 
   return (
     <div className="space-y-4">
@@ -52,12 +55,13 @@ export default function Orders() {
           <h1 className="text-xl font-extrabold text-[#211133]">{t('dash.orders')}</h1>
           <p className="text-[12px] text-[#66547e]">{t('shop.sub.store')}</p>
         </div>
-        <div className="flex flex-wrap gap-1.5">
-          {[['all', t('c.all')], ['active', lang === 'bn' ? 'চলমান' : 'Active'], ['delivered', t('c.delivered')], ['cancelled', t('c.cancelled')]].map(([v, l]) => (
+        <label className="flex min-w-[210px] items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-[#e9e2f4]"><Search size={15} className="text-[#8b7aa8]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={lang==='bn'?'অর্ডার নম্বর খুঁজুন':'Search order number'} className="w-full bg-transparent text-[12.5px] outline-none"/></label>
+      </div>
+      <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
+          {[['all', t('c.all')], ['to_pay', lang==='bn'?'পেমেন্ট বাকি':'To Pay'], ['to_ship', lang==='bn'?'পাঠানো হবে':'To Ship'], ['to_receive', lang==='bn'?'পাবেন':'To Receive'], ['delivered', t('c.delivered')], ['returns', lang==='bn'?'রিটার্ন ও বাতিল':'Returns & Cancellations']].map(([v, l]) => (
             <button key={v} onClick={() => setFilter(v)}
-              className={`rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold ${filter === v ? 'bg-[#f96302] text-white' : 'bg-white text-[#66547e] ring-1 ring-[#e9e2f4] hover:bg-[#f7f4fc]'}`}>{l}</button>
+              className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-bold ${filter === v ? 'bg-[#f96302] text-white' : 'bg-white text-[#66547e] ring-1 ring-[#e9e2f4] hover:bg-[#f7f4fc]'}`}>{l}</button>
           ))}
-        </div>
       </div>
 
       {orders === null ? <Spinner /> : list.length === 0 ? (
@@ -77,6 +81,13 @@ export default function Orders() {
                   <StatusChip status={o.status} />
                 </div>
               </div>
+              {!['returned','cancelled'].includes(o.status) && <div className="mt-4 flex items-start" aria-label={lang==='bn'?'অর্ডার ট্র্যাকিং':'Order tracking'}>
+                {steps.map((label,i)=><div key={label} className="relative flex flex-1 flex-col items-center text-center">
+                  {i>0 && <span className={`absolute right-1/2 top-3 h-0.5 w-full ${i<=stepOf(o.status)?'bg-[#f96302]':'bg-[#e9e2f4]'}`}/>}
+                  <span className={`relative z-10 grid h-6 w-6 place-items-center rounded-full text-[10px] font-extrabold ring-4 ring-white ${i<=stepOf(o.status)?'bg-[#f96302] text-white':'bg-[#e9e2f4] text-[#8b7aa8]'}`}>{i<stepOf(o.status)?<Check size={12}/>:i===2?<Truck size={12}/>:i+1}</span>
+                  <span className={`mt-1 text-[9.5px] font-bold ${i<=stepOf(o.status)?'text-[#5b21b6]':'text-[#8b7aa8]'}`}>{label}</span>
+                </div>)}
+              </div>}
               {['pending_payment', 'payment_verification', 'confirmed', 'processing'].includes(o.status) && (
                 <span className="mt-2 flex justify-end border-t border-[#e9e2f4] pt-2">
                   <button type="button" onClick={e => cancelOrder(e, o)}

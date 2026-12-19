@@ -44,6 +44,7 @@ import Notifications from './pages/dashboard/Notifications';
 import Profile from './pages/dashboard/Profile';
 import Security from './pages/dashboard/Security';
 import Addresses from './pages/dashboard/Addresses';
+import AccountSettings from './pages/dashboard/Settings';
 import CustomerSupport from './pages/dashboard/Support';
 
 /* admin (lazy so customers never download it). If the phone holds a stale
@@ -232,6 +233,9 @@ export default function App() {
             <Route path="profile" element={<Profile />} />
             <Route path="security" element={<Security />} />
             <Route path="addresses" element={<Addresses />} />
+            <Route path="wishlist" element={<Wishlist embedded />} />
+            <Route path="coupons" element={<Vouchers embedded />} />
+            <Route path="settings" element={<AccountSettings />} />
             <Route path="support" element={<CustomerSupport />} />
           </Route>
 

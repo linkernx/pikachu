@@ -7,7 +7,7 @@ import { useWishlist } from '../lib/store';
 import ProductCard, { Product } from '../components/ProductCard';
 import { EmptyState, Spinner } from '../components/ui';
 
-export default function Wishlist() {
+export default function Wishlist({ embedded = false }: { embedded?: boolean }) {
   const { t } = useLang();
   const wish = useWishlist();
   const [products, setProducts] = useState<Product[] | null>(null);
@@ -22,7 +22,7 @@ export default function Wishlist() {
   }, [wish.ids.join(',')]); // eslint-disable-line
 
   return (
-    <div className="container-app py-8">
+    <div className={embedded ? "" : "container-app py-8"}>
       <h1 className="mb-5 text-xl font-extrabold tracking-tight text-[#211133] sm:text-2xl">{t('nav.wishlist')}</h1>
       {products === null ? <Spinner /> : products.length === 0 ? (
         <EmptyState icon={<Heart size={22} />} title={t('nav.wishlist')} sub={t('shop.noResults')}

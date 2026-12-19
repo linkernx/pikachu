@@ -44,8 +44,25 @@ const SHOP_LOGO_GRADIENT: Record<string, string> = {
   'fitmove-bd': 'from-[#16a34a] to-[#65a30d]',
   'sheetbazar-bd': 'from-[#0284c7] to-[#2563eb]',
 };
+/* Pinterest first-letter logo marks (Huzaif 2026-12-19), cropped to the
+   mark only in client/public/shop-logos/. Shops without a downloaded
+   mark yet (GlowNext BD, ChoteMoni) keep the gradient letter below. */
+const SHOP_LOGO_IMAGE: Record<string, string> = {
+  'techpulse-bd': '/shop-logos/techpulse-bd.jpg',
+  'rannaghor-hub': '/shop-logos/rannaghor-hub.jpg',
+  'ghursaj': '/shop-logos/ghursaj.jpg',
+  'deshattire': '/shop-logos/deshattire.jpg',
+  'urbanthread-bd': '/shop-logos/urbanthread-bd.jpg',
+  'carrycraft': '/shop-logos/carrycraft.jpg',
+  'fitmove-bd': '/shop-logos/fitmove-bd.jpg',
+  'sheetbazar-bd': '/shop-logos/sheetbazar-bd.jpg',
+};
 export function ShopLogo({ name, slug, size = 'md' }: { name: string; slug?: string; size?: 'xs' | 'sm' | 'md' | 'lg' }) {
   const box = size === 'xs' ? 'h-6 w-6 rounded-lg text-[12px]' : size === 'lg' ? 'h-14 w-14 rounded-2xl text-[26px]' : size === 'sm' ? 'h-10 w-10 rounded-xl text-[18px]' : 'h-11 w-11 rounded-xl text-[20px]';
+  const img = slug ? SHOP_LOGO_IMAGE[slug] : undefined;
+  if (img) {
+    return <img src={img} alt="" aria-hidden className={`shrink-0 bg-white object-cover shadow-md ring-1 ring-black/5 ${box}`} />;
+  }
   const grad = (slug && SHOP_LOGO_GRADIENT[slug]) || 'from-[#7c3aed] to-[#f96302]';
   const letter = (name || 'R').trim().charAt(0).toUpperCase() || 'R';
   return (

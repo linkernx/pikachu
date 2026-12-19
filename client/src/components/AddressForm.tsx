@@ -32,8 +32,8 @@ export function areaFromRegion(region: string): 'dhaka' | 'outside' {
 
 function Radio({ on, label, onClick }: { on: boolean; label: string; onClick: () => void }) {
   return (
-    <button type="button" onClick={onClick} className="flex items-center gap-2 text-[14px] font-medium text-slate-800">
-      <span className={`grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-2 ${on ? 'border-forest-800 bg-forest-800 text-white' : 'border-slate-300 bg-white text-transparent'}`}>
+    <button type="button" onClick={onClick} className="flex items-center gap-2 text-[14px] font-medium text-lilac-800">
+      <span className={`grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-2 ${on ? 'border-forest-800 bg-forest-800 text-white' : 'border-lilac-300 bg-white text-transparent'}`}>
         <Check size={13} strokeWidth={3.5} />
       </span>
       {label}
@@ -82,11 +82,11 @@ export default function AddressForm({ initial, editingId, onSaved, onCancel }: {
   };
 
   const label = (en: string, bnText: string, req = false) => (
-    <span className="mb-1.5 block text-[14px] font-semibold text-slate-900">
+    <span className="mb-1.5 block text-[14px] font-semibold text-lilac-900">
       {bn ? bnText : en}{req && <span className="text-red-500"> *</span>}
     </span>
   );
-  const inputCls = 'w-full rounded-[4px] border border-slate-300 bg-white px-3 py-2.5 text-[14px] text-slate-900 placeholder:text-slate-400 focus:border-forest-800 focus:outline-none';
+  const inputCls = 'w-full rounded-[14px] border border-[#e9e2f4] bg-white px-4 py-3 text-[14px] text-[#211133] placeholder:text-[#9d8ab5] transition focus:border-[#6d28d9] focus:outline-none focus:ring-4 focus:ring-[#6d28d9]/15';
 
   return (
     <div>
@@ -118,21 +118,21 @@ export default function AddressForm({ initial, editingId, onSaved, onCancel }: {
         </label>
 
         <div className="flex items-center justify-between gap-3 pt-1">
-          <span className="text-[14px] font-medium text-slate-800">{bn ? 'ঠিকানার ধরন' : 'Address Category'}</span>
+          <span className="text-[14px] font-medium text-lilac-800">{bn ? 'ঠিকানার ধরন' : 'Address Category'}</span>
           <span className="flex items-center gap-6">
             <Radio on={f.category === 'home'} label={bn ? 'বাসা' : 'Home'} onClick={() => set('category', 'home')} />
             <Radio on={f.category === 'office'} label={bn ? 'অফিস' : 'Office'} onClick={() => set('category', 'office')} />
           </span>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[14px] font-medium text-slate-800">{bn ? 'ডিফল্ট শিপিং ঠিকানা' : 'Default Shipping Address'}</span>
+          <span className="text-[14px] font-medium text-lilac-800">{bn ? 'ডিফল্ট শিপিং ঠিকানা' : 'Default Shipping Address'}</span>
           <span className="flex items-center gap-6">
             <Radio on={f.is_default_shipping} label={bn ? 'হ্যাঁ' : 'on'} onClick={() => set('is_default_shipping', true)} />
             <Radio on={!f.is_default_shipping} label={bn ? 'না' : 'Off'} onClick={() => set('is_default_shipping', false)} />
           </span>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <span className="text-[14px] font-medium text-slate-800">{bn ? 'ডিফল্ট বিলিং ঠিকানা' : 'Default Billing Address'}</span>
+          <span className="text-[14px] font-medium text-lilac-800">{bn ? 'ডিফল্ট বিলিং ঠিকানা' : 'Default Billing Address'}</span>
           <span className="flex items-center gap-6">
             <Radio on={f.is_default_billing} label={bn ? 'হ্যাঁ' : 'on'} onClick={() => set('is_default_billing', true)} />
             <Radio on={!f.is_default_billing} label={bn ? 'না' : 'Off'} onClick={() => set('is_default_billing', false)} />
@@ -140,14 +140,14 @@ export default function AddressForm({ initial, editingId, onSaved, onCancel }: {
         </div>
       </div>
 
-      {err && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[12.5px] font-semibold text-red-600">{err}</p>}
+      {err && <p className="mt-3 rounded-[14px] bg-red-50 px-4 py-2.5 text-[12.5px] font-semibold text-red-600">{err}</p>}
 
       <button onClick={save} disabled={busy}
-        className="mt-6 w-full rounded-[6px] bg-forest-900 py-3.5 text-[16px] font-bold text-white transition hover:bg-forest-800 disabled:opacity-60">
+        className="mt-6 w-full rounded-[14px] bg-[#5b21b6] py-3.5 shadow-[0_16px_32px_-18px_rgba(91,33,182,.8)] text-[16px] font-bold text-white transition hover:bg-[#6d28d9] disabled:opacity-60">
         {busy ? (bn ? 'সেভ হচ্ছে…' : 'Saving…') : (bn ? 'সেভ করুন' : 'Save')}
       </button>
       {onCancel && (
-        <button onClick={onCancel} className="mt-2 w-full rounded-[6px] bg-white py-3 text-[14px] font-bold text-slate-600 ring-1 ring-slate-200">
+        <button onClick={onCancel} className="mt-2 w-full rounded-[14px] bg-white py-3 text-[14px] font-bold text-[#66547e] ring-1 ring-[#e9e2f4] transition hover:bg-[#f7f4fc]">
           {bn ? 'বাতিল' : 'Cancel'}
         </button>
       )}

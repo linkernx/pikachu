@@ -23,28 +23,28 @@ export default function ReviewsSection({ reviews = [] }: { reviews?: CustomerRev
             {lang === 'bn' ? 'ক্রেতাদের রিভিউ' : 'Customer Reviews'}
           </h2>
         </div>
-        <span className="text-[12px] font-semibold text-slate-500">
+        <span className="text-[12px] font-semibold text-lilac-500">
           {lang === 'bn' ? 'শুধুমাত্র যাচাইকৃত অর্ডারের রিভিউ' : 'Verified order reviews only'}
         </span>
       </div>
 
       {reviews.length === 0 ? (
-        <div className="rounded-2xl border border-slate-100 bg-white p-8 text-center shadow-card">
+        <div className="rounded-2xl border border-[#e9e2f4] bg-white p-8 text-center shadow-card">
           <div className="mx-auto flex max-w-md flex-col items-center">
-            <div className="flex items-center gap-1 text-slate-300">
+            <div className="flex items-center gap-1 text-lilac-300">
               {[1, 2, 3, 4, 5].map(n => <Star key={n} size={20} />)}
             </div>
-            <p className="mt-3 text-[14px] font-bold text-slate-800">
+            <p className="mt-3 text-[14px] font-bold text-lilac-800">
               {lang === 'bn' ? 'এখনও কোনো রিভিউ জমা হয়নি' : 'No customer reviews yet'}
             </p>
-            <p className="mt-1 text-[12.5px] text-slate-500">
+            <p className="mt-1 text-[12.5px] text-lilac-500">
               {lang === 'bn'
                 ? 'আমরা কখনোই ভুয়া রিভিউ বা কাল্পনিক নাম প্রকাশ করি না। আপনার প্রথম অর্ডার ডেলিভারির পর এখান থেকেই আসল রিভিউ দেখা যাবে।'
                 : 'We never publish fake reviews or invented names. Verified reviews from real delivered orders will appear here.'}
             </p>
             <Link
               to="/reseller"
-              className="mt-4 inline-block rounded-xl bg-forest-900 px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-forest-800"
+              className="mt-4 inline-block rounded-[14px] bg-[#5b21b6] px-5 py-3 text-[12.5px] font-bold text-white transition hover:bg-[#6d28d9]"
             >
               {lang === 'bn' ? 'Shop Directory দেখুন' : 'Browse Shop Directory'}
             </Link>
@@ -53,14 +53,14 @@ export default function ReviewsSection({ reviews = [] }: { reviews?: CustomerRev
       ) : (
         <div className="grid gap-4 md:grid-cols-3">
           {reviews.map(r => (
-            <div key={r.id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
+            <div key={r.id} className="rounded-2xl border border-[#e9e2f4] bg-white p-6 shadow-card">
               <div className="flex items-center gap-1 text-amber-400">
                 {Array.from({ length: Math.max(1, Math.min(5, r.rating)) }).map((_, i) => (
                   <Star key={i} size={14} fill="currentColor" />
                 ))}
               </div>
-              <p className="mt-2.5 text-[13px] text-slate-700">{r.comment}</p>
-              <p className="mt-3 text-[11.5px] font-bold text-slate-500">— {r.author}</p>
+              <p className="mt-2.5 text-[13px] text-lilac-700">{r.comment}</p>
+              <p className="mt-3 text-[11.5px] font-bold text-lilac-500">— {r.author}</p>
             </div>
           ))}
         </div>

@@ -36,11 +36,11 @@ export default function Wallet() {
 
   return (
     <div className="space-y-4">
-      <h1 className="flex items-center gap-2 text-xl font-extrabold text-forest-900"><WalletIcon size={20} className="text-brand-600" /> {t('dash.wallet')}</h1>
+      <h1 className="flex items-center gap-2 text-xl font-extrabold text-[#211133]"><WalletIcon size={20} className="text-[#6d28d9]" /> {t('dash.wallet')}</h1>
 
       <div className="flex flex-wrap gap-1.5">
         {tabs.map(([v, l]) => (
-          <button key={v} onClick={() => setTab(v)} className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${tab === v ? 'bg-forest-900 text-white' : 'bg-white text-slate-500 ring-1 ring-slate-200'}`}>{l}</button>
+          <button key={v} onClick={() => setTab(v)} className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${tab === v ? 'bg-[#f96302] text-white' : 'bg-white text-[#66547e] ring-1 ring-[#e9e2f4]'}`}>{l}</button>
         ))}
       </div>
 
@@ -49,10 +49,10 @@ export default function Wallet() {
 
       <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
         {[
-          { l: t('dash.available'), v: Number(s.available) || 0, cls: 'bg-gradient-to-br from-[#f96302] to-[#0b1e3a] text-white' },
-          { l: t('dash.pendingCashback'), v: Number(s.pending) || 0, cls: 'bg-orange-50 text-orange-700' },
-          { l: t('dash.confirmedCashback'), v: Number(s.confirmed) || 0, cls: 'bg-orange-50 text-orange-700' },
-          { l: t('dash.paidCashback'), v: Number(s.paid) || 0, cls: 'bg-slate-100 text-slate-700' }
+          { l: t('dash.available'), v: Number(s.available) || 0, cls: 'bg-gradient-to-br from-[#5b21b6] to-[#6d28d9] text-white shadow-[0_16px_36px_-20px_rgba(91,33,182,.8)]' },
+          { l: t('dash.pendingCashback'), v: Number(s.pending) || 0, cls: 'bg-[#f7f4fc] text-[#6d28d9]' },
+          { l: t('dash.confirmedCashback'), v: Number(s.confirmed) || 0, cls: 'bg-[#f7f4fc] text-[#6d28d9]' },
+          { l: t('dash.paidCashback'), v: Number(s.paid) || 0, cls: 'bg-[#f3eaff] text-[#4b3a63]' }
         ].map(c => (
           <div key={c.l} className={`rounded-2xl p-4 ${c.cls}`}>
             <p className="text-lg font-extrabold"><AnimatedCounter value={c.v} format={n => fmt(n)} /></p>
@@ -61,17 +61,17 @@ export default function Wallet() {
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-rose-100 bg-orange-50/60 p-3.5">
-        <p className="flex items-start gap-1.5 text-[11.5px] leading-relaxed text-orange-700"><Info size={14} className="mt-0.5 shrink-0" /> {t('dash.ledgerNote')}</p>
-        <Link to="/dashboard/withdrawals" className="flex shrink-0 items-center gap-1.5 rounded-xl bg-forest-900 px-4 py-2 text-[12px] font-bold text-white hover:bg-forest-800">
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc]/60 p-3.5">
+        <p className="flex items-start gap-1.5 text-[11.5px] leading-relaxed text-[#6d28d9]"><Info size={14} className="mt-0.5 shrink-0" /> {t('dash.ledgerNote')}</p>
+        <Link to="/dashboard/withdrawals" className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#f96302] px-4 py-2 text-[12px] font-bold text-white hover:bg-[#d94f00]">
           <ArrowRightLeft size={13} /> {t('w.withdraw')}
         </Link>
       </div>
 
-      <section className="rounded-2xl border border-slate-100 bg-white shadow-card">
-        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-50 px-4 py-3">
-          <h2 className="flex items-center gap-1.5 text-[14px] font-extrabold text-slate-900">
-            <HandCoins size={15} className="text-brand-600" /> {lang === 'bn' ? 'ওয়ালেট স্টেটমেন্ট' : 'Wallet Statement'}
+      <section className="rounded-2xl border border-[#e9e2f4] bg-white shadow-card">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#e9e2f4] px-4 py-3">
+          <h2 className="flex items-center gap-1.5 text-[14px] font-extrabold text-[#211133]">
+            <HandCoins size={15} className="text-[#6d28d9]" /> {lang === 'bn' ? 'ওয়ালেট স্টেটমেন্ট' : 'Wallet Statement'}
           </h2>
           <div className="flex flex-wrap gap-1">
             {([
@@ -82,7 +82,7 @@ export default function Wallet() {
               ['referral', lang === 'bn' ? 'রেফারেল বোনাস' : 'Referral bonus']
             ] as const).map(([k, l]) => (
               <button key={k} type="button" onClick={() => setStmtFilter(k)}
-                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${stmtFilter === k ? 'bg-forest-900 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`}>
+                className={`rounded-lg px-2.5 py-1 text-[11px] font-bold ${stmtFilter === k ? 'bg-[#f96302] text-white' : 'bg-[#f3eaff] text-[#66547e] hover:bg-[#e9e2f4]'}`}>
                 {l}
               </button>
             ))}
@@ -98,7 +98,7 @@ export default function Wallet() {
             return true;
           });
           return txs.length === 0 ? (
-            <p className="py-10 text-center text-[12.5px] text-slate-400">{t('dash.noWalletTx')}</p>
+            <p className="py-10 text-center text-[12.5px] text-[#8b7aa8]">{t('dash.noWalletTx')}</p>
           ) : (
             <div className="table-wrap border-0 shadow-none">
               <table className="table">
@@ -106,12 +106,12 @@ export default function Wallet() {
                 <tbody>
                   {txs.map((tx: any) => (
                     <tr key={tx.id}>
-                      <td className="whitespace-nowrap text-[11px] text-slate-400">{fmtDate(tx.created_at, lang)}</td>
+                      <td className="whitespace-nowrap text-[11px] text-[#8b7aa8]">{fmtDate(tx.created_at, lang)}</td>
                       <td>
-                        <p className="text-[12px] font-semibold text-slate-700">{sourceLabel(tx)}</p>
-                        {tx.note && <p className="text-[10px] text-slate-400">{tx.note}</p>}
+                        <p className="text-[12px] font-semibold text-[#4b3a63]">{sourceLabel(tx)}</p>
+                        {tx.note && <p className="text-[10px] text-[#8b7aa8]">{tx.note}</p>}
                       </td>
-                      <td className={`text-[13px] font-extrabold ${tx.source_type === 'withdrawal' ? 'text-red-600' : 'text-orange-700'}`}>
+                      <td className={`text-[13px] font-extrabold ${tx.source_type === 'withdrawal' ? 'text-red-600' : 'text-[#6d28d9]'}`}>
                         {tx.source_type === 'withdrawal' ? '−' : '+'}{fmt(Math.abs(tx.amount))}
                       </td>
                       <td><StatusChip status={tx.status} /></td>
@@ -123,7 +123,7 @@ export default function Wallet() {
           );
         })()}
       </section>
-      <p className="text-[11px] text-slate-400">{lang === 'bn' ? 'সর্বনিম্ন উইথড্র' : 'Minimum withdrawal'}: {fmt(site?.settings.min_withdrawal ?? 500)}</p>
+      <p className="text-[11px] text-[#8b7aa8]">{lang === 'bn' ? 'সর্বনিম্ন উইথড্র' : 'Minimum withdrawal'}: {fmt(site?.settings.min_withdrawal ?? 500)}</p>
       </>
       )}
     </div>

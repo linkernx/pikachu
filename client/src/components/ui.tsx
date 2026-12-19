@@ -15,10 +15,10 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
   return (
     <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="RibhLife home">
       <img src="/ribhlife-logo-awin.png" alt="" aria-hidden="true"
-        className={`${box} shrink-0 rounded-lg bg-white object-cover ring-1 ring-black/5`} />
-      <span className={`leading-none ${text} font-extrabold tracking-tight ${light ? 'text-white' : 'text-[#0b1e3a]'}`}>
+        className={`${box} shrink-0 rounded-lg bg-white object-cover ring-1 ring-[#e9e2f4]`} />
+      <span className={`leading-none ${text} font-extrabold tracking-tight ${light ? 'text-white' : 'text-[#211133]'}`}>
         RibhLife
-        <span className={`mt-0.5 hidden text-[9.5px] font-semibold tracking-normal normal-case min-[560px]:block ${light ? 'text-slate-400' : 'text-slate-400'}`}>
+        <span className={`mt-0.5 hidden text-[9.5px] font-semibold tracking-normal normal-case min-[560px]:block ${light ? 'text-[#d9cdea]' : 'text-[#66547e]'}`}>
           Profit in Every Step
         </span>
       </span>
@@ -48,8 +48,8 @@ export function Price({ value, old, size = 'md' }: { value: number; old?: number
   const cls = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-sm' : 'text-base';
   return (
     <span className="flex flex-wrap items-baseline gap-1.5">
-      <span className={`${cls} font-extrabold text-slate-900`}>{fmt(value)}</span>
-      {old && old > value ? <span className="font-baloo text-sm font-semibold text-slate-500 line-through decoration-1">{fmt(old)}</span> : null}
+      <span className={`${cls} font-extrabold text-[#211133]`}>{fmt(value)}</span>
+      {old && old > value ? <span className="font-baloo text-sm font-semibold text-[#66547e] line-through decoration-1">{fmt(old)}</span> : null}
     </span>
   );
 }
@@ -79,15 +79,15 @@ export function CashbackChip({ amount, price, pctOnly }: { amount: number; price
   const pctNum = pct === null ? '' : pct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
   const label = pct === null ? t('c.cashback') : `${pctNum}% ${t('c.cashback')}`;
   if (pctOnly) return <span className="text-[10.5px] font-bold text-[#f96302]">{label}</span>;
-  return <span className="chip bg-[#fff4ec] text-[#f96302] ring-1 ring-inset ring-rose-200">{label}</span>;
+  return <span className="chip bg-[#fff4ec] text-[#d94f00] ring-1 ring-inset ring-[#ffd9c2]">{label}</span>;
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-orange-50 text-orange-700 ring-rose-900/15',
-  pending_payment: 'bg-orange-50 text-orange-700 ring-rose-900/15',
+  pending: 'bg-orange-50 text-orange-700 ring-[#f96302]/25',
+  pending_payment: 'bg-orange-50 text-orange-700 ring-[#f96302]/25',
   payment_verification: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
-  submitted: 'bg-slate-100 text-slate-600 ring-slate-500/15',
-  pending_verification: 'bg-orange-50 text-orange-700 ring-rose-900/15',
+  submitted: 'bg-[#f7f4fc] text-[#66547e] ring-[#e9e2f4]',
+  pending_verification: 'bg-orange-50 text-orange-700 ring-[#f96302]/25',
   under_review: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   commission_confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
@@ -99,16 +99,16 @@ const STATUS_STYLES: Record<string, string> = {
   approved: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   paid: 'bg-emerald-100 text-emerald-800 ring-emerald-600/20',
   rejected: 'bg-red-50 text-red-600 ring-red-600/15',
-  cancelled: 'bg-slate-100 text-slate-500 ring-slate-400/15',
-  returned: 'bg-orange-50 text-orange-700 ring-rose-900/15',
+  cancelled: 'bg-[#f7f4fc] text-[#66547e] ring-[#e9e2f4]',
+  returned: 'bg-orange-50 text-orange-700 ring-[#f96302]/25',
   reversed: 'bg-red-50 text-red-600 ring-red-600/15',
   commission_reversed: 'bg-red-50 text-red-600 ring-red-600/15',
-  unable_to_verify: 'bg-orange-50 text-orange-700 ring-rose-900/15'
+  unable_to_verify: 'bg-orange-50 text-orange-700 ring-[#f96302]/25'
 };
 
 export function StatusChip({ status, label }: { status: string; label?: string }) {
   const { t } = useLang();
-  const cls = STATUS_STYLES[status] || 'bg-slate-100 text-slate-600 ring-slate-400/15';
+  const cls = STATUS_STYLES[status] || 'bg-[#f7f4fc] text-[#66547e] ring-[#e9e2f4]';
   const text = label || (t(`o.status.${status}`) !== `o.status.${status}` ? t(`o.status.${status}`) : t(`dr.status.${status}`) !== `dr.status.${status}` ? status.replaceAll('_', ' ') : status.replaceAll('_', ' '));
   return <span className={`chip whitespace-nowrap ring-1 ring-inset ${cls}`}>{text}</span>;
 }
@@ -119,10 +119,10 @@ export function SectionHead({ title, sub, link, linkLabel }: { title: string; su
     <div className="mb-4 flex items-end justify-between gap-3">
       <div>
         <h2 className="section-title">{title}</h2>
-        {sub && <p className="mt-0.5 text-[13px] text-slate-500">{sub}</p>}
+        {sub && <p className="mt-0.5 text-[13px] text-[#66547e]">{sub}</p>}
       </div>
       {link && (
-        <Link to={link} className="shrink-0 rounded-lg px-2 py-1 text-[13px] font-bold text-brand-700 hover:bg-brand-50">
+        <Link to={link} className="shrink-0 rounded-[14px] px-3 py-1.5 text-[13px] font-bold text-[#5b21b6] hover:bg-[#f7f4fc]">
           {linkLabel || t('c.viewAll')} →
         </Link>
       )}
@@ -142,7 +142,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
     <AnimatePresence>
     {open && (
     <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center" role="dialog" aria-modal="true">
-      <motion.div className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" onClick={onClose}
+      <motion.div className="absolute inset-0 bg-[#17082e]/55 backdrop-blur-[2px]" onClick={onClose}
         initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
         transition={{ duration: 0.25, ease: APPLE_EASE }} />
       <motion.div className={`relative max-h-[92vh] w-full overflow-y-auto rounded-t-2xl bg-white p-5 shadow-2xl sm:rounded-2xl ${wide ? 'sm:max-w-3xl' : 'sm:max-w-lg'}`}
@@ -153,7 +153,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
         {title && (
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-lg font-extrabold text-forest-900">{title}</h3>
-            <button onClick={onClose} className="rounded-lg p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-600" aria-label="Close">
+            <button onClick={onClose} className="rounded-[14px] p-1.5 text-[#66547e] hover:bg-[#f7f4fc] hover:text-[#211133]" aria-label="Close">
               <X size={18} />
             </button>
           </div>
@@ -168,10 +168,10 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
 
 export function EmptyState({ icon, title, sub, action }: { icon?: React.ReactNode; title: string; sub?: string; action?: React.ReactNode }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-slate-200 bg-slate-50/50 px-6 py-14 text-center">
-      <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-white text-slate-400 shadow-card">{icon || <SearchX size={22} />}</div>
-      <p className="font-bold text-slate-700">{title}</p>
-      {sub && <p className="mt-1 max-w-sm text-sm text-slate-500">{sub}</p>}
+    <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#e9e2f4] bg-[#f7f4fc]/70 px-6 py-14 text-center">
+      <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-white text-[#5b21b6] shadow-card">{icon || <SearchX size={22} />}</div>
+      <p className="font-bold text-[#211133]">{title}</p>
+      {sub && <p className="mt-1 max-w-sm text-sm text-[#66547e]">{sub}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
   );
@@ -180,8 +180,8 @@ export function EmptyState({ icon, title, sub, action }: { icon?: React.ReactNod
 export function Spinner({ label }: { label?: string }) {
   const { t } = useLang();
   return (
-    <div className="flex items-center justify-center gap-3 py-16 text-sm font-medium text-slate-500">
-      <span className="h-5 w-5 animate-spin rounded-full border-2 border-brand-200 border-t-brand-600" />
+    <div className="flex items-center justify-center gap-3 py-16 text-sm font-medium text-[#66547e]">
+      <span className="h-5 w-5 animate-spin rounded-full border-2 border-[#e9e2f4] border-t-[#5b21b6]" />
       {label || t('c.loading')}
     </div>
   );
@@ -200,7 +200,7 @@ export function DemoBanner() {
    */
   if (!isDemo) return null;
   return (
-    <div className="border-b border-rose-200/60 bg-orange-50 px-3 py-1.5 text-center text-[11px] font-semibold text-orange-700">
+    <div className="border-b border-[#ffd9c2] bg-orange-50 px-3 py-1.5 text-center text-[11px] font-semibold text-orange-700">
       Demo mode is on — some data is sample data.
     </div>
   );
@@ -212,7 +212,7 @@ export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>
   return (
     <div className="relative">
       <input {...rest} className={`${className} pr-11`} type={show ? 'text' : 'password'} />
-      <button type="button" tabIndex={-1} onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg text-slate-500 hover:bg-slate-100 hover:text-slate-800">
+      <button type="button" tabIndex={-1} onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-[14px] text-[#66547e] hover:bg-[#f7f4fc] hover:text-[#211133]">
         {show ? <EyeOff size={18} /> : <Eye size={18} />}
       </button>
     </div>
@@ -224,7 +224,7 @@ export function Field({ label, error, children, hint }: { label: string; error?:
     <div>
       <label className="label">{label}</label>
       {children}
-      {hint && !error && <p className="mt-1 text-[11px] text-slate-400">{hint}</p>}
+      {hint && !error && <p className="mt-1 text-[11px] text-[#66547e]">{hint}</p>}
       {error && <p className="mt-1 text-[11px] font-semibold text-red-600">{error}</p>}
     </div>
   );
@@ -232,7 +232,7 @@ export function Field({ label, error, children, hint }: { label: string; error?:
 
 export function TrustNote({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-2 rounded-xl bg-forest-50 px-3 py-2.5 text-[12px] leading-relaxed text-forest-900">
+    <div className="flex items-start gap-2 rounded-2xl bg-[#f7f4fc] px-4 py-3 text-[12px] leading-relaxed text-[#211133] ring-1 ring-inset ring-[#e9e2f4]">
       <ShieldCheck size={16} className="mt-0.5 shrink-0" /> <div>{children}</div>
     </div>
   );
@@ -242,8 +242,8 @@ export function ImageWithFallback({ src, alt, className }: { src: string; alt: s
   const [err, setErr] = useState(false);
   if (err || !src) {
     return (
-      <div className={`grid place-items-center bg-gradient-to-br from-brand-50 to-rose-50 ${className}`}>
-        <svg viewBox="0 0 24 24" className="h-8 w-8 text-brand-500" fill="none" stroke="currentColor" strokeWidth="1.6">
+      <div className={`grid place-items-center bg-gradient-to-br from-[#f7f4fc] to-[#f1ebfa] ${className}`}>
+        <svg viewBox="0 0 24 24" className="h-8 w-8 text-[#6d28d9]" fill="none" stroke="currentColor" strokeWidth="1.6">
           <rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" />
         </svg>
       </div>

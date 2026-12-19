@@ -4,7 +4,7 @@ import { useAuth } from '../lib/store';
 
 /* Mobile bottom navigation — SaaS Apple reference (16809_0_payc):
    Home | Programs | Products | Orders | Profile, white glass bar,
-   maroon active tab with pop animation. */
+   primary-purple active tab with pop animation. */
 export default function BottomNav() {
   const { user } = useAuth();
   const { pathname, search } = useLocation();
@@ -26,8 +26,8 @@ export default function BottomNav() {
         {tabs.map(({ to, label, icon: Icon, active }) => (
           <Link key={label} to={to}
             className={`relative z-10 flex min-w-0 flex-col items-center gap-0.5 px-1 pb-2 pt-2 text-[10.5px] font-bold leading-tight transition-colors ${
-              active ? 'text-white' : 'text-[#5b6b7f]'}`}>
-            {active && <span aria-hidden className="rl-pop absolute inset-x-1 inset-y-1 -z-0 rounded-[18px] bg-gradient-to-br from-[#ff7a1a] to-[#d94f00] shadow-lg" />}
+              active ? 'text-white' : 'text-[#66547e]'}`}>
+            {active && <span aria-hidden className="rl-pop absolute inset-x-1 inset-y-1 -z-0 rounded-[14px] bg-gradient-to-br from-[#5b21b6] to-[#6d28d9] shadow-[0_12px_24px_-12px_rgba(91,33,182,.8)]" />}
             <span key={String(active)} className={`relative ${active ? 'rl-pop' : ''}`}>
               <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
             </span>

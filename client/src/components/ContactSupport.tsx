@@ -19,25 +19,25 @@ export default function ContactSupport({ className = '' }: { className?: string 
     : (c.hours_en || 'Sat–Thu, 10:00 AM – 8:00 PM');
 
   return (
-    <section className={`rounded-2xl border border-slate-200 bg-white p-5 shadow-card ${className}`}>
+    <section className={`rounded-2xl border border-[#e9e2f4] bg-white p-6 shadow-card ${className}`}>
       <h2 className="mb-1 flex items-center gap-1.5 text-[15px] font-extrabold text-forest-900">
         <Headphones size={15} className="text-brand-600" />
         {lang === 'bn' ? 'সাপোর্টে যোগাযোগ' : 'Contact support'}
       </h2>
-      <p className="mb-3 text-[12px] text-slate-500">
+      <p className="mb-3 text-[12px] text-lilac-500">
         {lang === 'bn'
           ? 'নীতি, অর্ডার বা ক্যাশব্যাক নিয়ে প্রশ্ন থাকলে ড্যাশবোর্ড সাপোর্টে টিকিট খুলুন বা ইমেইল করুন।'
           : 'Questions about a policy, an order or your cashback? Open a dashboard support ticket or email us.'}
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Link to="/dashboard/support" className="inline-flex min-h-10 items-center rounded-xl bg-[#0b1e3a] px-3.5 py-2 text-[12.5px] font-bold text-white">
+        <Link to="/dashboard/support" className="inline-flex min-h-10 items-center rounded-[14px] bg-[#5b21b6] px-4 py-2.5 transition hover:bg-[#6d28d9] text-[12.5px] font-bold text-white">
           {lang === 'bn' ? 'সাপোর্ট টিকিট খুলুন' : 'Open Support Ticket'}
         </Link>
-        <a href={`mailto:${email}`} className="inline-flex min-h-10 items-center rounded-xl bg-slate-100 px-3.5 py-2 text-[12.5px] font-bold text-forest-900 ring-1 ring-slate-200">✉ {email}</a>
+        <a href={`mailto:${email}`} className="inline-flex min-h-10 items-center rounded-[14px] bg-[#f7f4fc] px-4 py-2.5 text-[12.5px] font-bold text-[#211133] ring-1 ring-[#e9e2f4] transition hover:bg-[#f1ebfa]">✉ {email}</a>
       </div>
 
-      <p className="mt-3 text-[11.5px] font-semibold text-slate-500">
+      <p className="mt-3 text-[11.5px] font-semibold text-lilac-500">
         {lang === 'bn' ? 'সাপোর্ট সময়: ' : 'Support hours: '}{hours}
       </p>
     </section>

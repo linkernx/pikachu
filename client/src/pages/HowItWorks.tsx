@@ -22,29 +22,29 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
   ];
 
   return (
-    <div className="container-app py-8">
+    <div className="container-app py-10">
       <div className="mx-auto max-w-3xl">
-        <h1 className="text-2xl font-extrabold text-forest-900 sm:text-3xl">{cashbackPage ? t('nav.cashback') : t('home.howWorks')}</h1>
-        <p className="mt-1 text-[13.5px] text-slate-500">{t('home.cashbackExplain.d')}</p>
+        <h1 className="text-2xl font-extrabold tracking-tight text-[#211133] sm:text-3xl">{cashbackPage ? t('nav.cashback') : t('home.howWorks')}</h1>
+        <p className="mt-1 text-[13.5px] text-[#66547e]">{t('home.cashbackExplain.d')}</p>
 
         <div className="mt-6 grid gap-3">
-          <div className="rounded-2xl border border-forest-100 bg-forest-50/50 p-5">
+          <div className="rounded-2xl border border-[#e9e2f4] bg-[#f1ecfb]/50 p-5">
             <div className="mb-2 flex items-center gap-2">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest-900 text-white"><Store size={17} /></span>
-              <h2 className="text-[15px] font-extrabold text-forest-900">{t('home.labelStore')}</h2>
+              <span className="grid h-9 w-9 place-items-center rounded-xl bg-[#5b21b6] text-white"><Store size={17} /></span>
+              <h2 className="text-[15px] font-extrabold text-[#211133]">{t('home.labelStore')}</h2>
             </div>
-            <ul className="space-y-2 text-[12.5px] leading-relaxed text-slate-600">
-              {directRules.map(r => <li key={r} className="flex gap-1.5"><CheckCircle2 size={14} className="mt-0.5 shrink-0 text-orange-700" />{r}</li>)}
+            <ul className="space-y-2 text-[12.5px] leading-relaxed text-[#66547e]">
+              {directRules.map(r => <li key={r} className="flex gap-1.5"><CheckCircle2 size={14} className="mt-0.5 shrink-0 text-[#d94f00]" />{r}</li>)}
             </ul>
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
-          <h2 className="mb-3 flex items-center gap-2 text-base font-extrabold text-slate-900"><Wallet size={18} className="text-brand-600" /> {t('dash.wallet')}</h2>
+        <div className="mt-6 rounded-2xl border border-[#e9e2f4] bg-white p-5 shadow-card">
+          <h2 className="mb-3 flex items-center gap-2 text-base font-extrabold text-[#211133]"><Wallet size={18} className="text-[#f96302]" /> {t('dash.wallet')}</h2>
           <div className="grid gap-2 text-[12.5px] sm:grid-cols-3">
             {[
-              { icon: Clock, label: lang === 'bn' ? 'পেন্ডিং' : 'Pending', d: lang === 'bn' ? 'যোগ্যতার অপেক্ষায় — উইথড্র করা যায় না' : 'Awaiting eligibility — not withdrawable', cls: 'bg-orange-50 text-orange-700' },
-              { icon: CheckCircle2, label: lang === 'bn' ? 'নিশ্চিত' : 'Confirmed', d: lang === 'bn' ? 'যাচাই সম্পন্ন — উইথড্রযোগ্য' : 'Verified — available to withdraw', cls: 'bg-orange-50 text-orange-700' },
+              { icon: Clock, label: lang === 'bn' ? 'পেন্ডিং' : 'Pending', d: lang === 'bn' ? 'যোগ্যতার অপেক্ষায় — উইথড্র করা যায় না' : 'Awaiting eligibility — not withdrawable', cls: 'bg-[#fff4ec] text-[#d94f00]' },
+              { icon: CheckCircle2, label: lang === 'bn' ? 'নিশ্চিত' : 'Confirmed', d: lang === 'bn' ? 'যাচাই সম্পন্ন — উইথড্রযোগ্য' : 'Verified — available to withdraw', cls: 'bg-[#fff4ec] text-[#d94f00]' },
               { icon: XCircle, label: lang === 'bn' ? 'বাতিল/রিভার্সড' : 'Rejected / Reversed', d: lang === 'bn' ? 'প্রযোজ্য নয় — ওয়ালেটে যোগ হয় না' : 'Not payable — never added to balance', cls: 'bg-red-50 text-red-600' }
             ].map(({ icon: Icon, label, d, cls }) => (
               <div key={label} className={`rounded-xl p-3 ${cls}`}>
@@ -53,7 +53,7 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
               </div>
             ))}
           </div>
-          <p className="mt-3 flex items-start gap-2 rounded-xl bg-orange-50 p-3 text-[12px] text-orange-700">
+          <p className="mt-3 flex items-start gap-2 rounded-xl bg-[#fff4ec] p-3 text-[12px] text-[#d94f00]">
             <AlertTriangle size={15} className="mt-0.5 shrink-0" />
             {lang === 'bn'
               ? `উইথড্র সীমা: সর্বনিম্ন ${fmt(site?.settings.min_withdrawal ?? 500)} · শুধু বিকাশ ও রকেট।`
@@ -62,7 +62,7 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
         </div>
 
         <div className="mt-6 text-center">
-          <Link to="/reseller" className="rounded-xl bg-forest-900 px-6 py-3 text-sm font-bold text-white">{t('nav.store')}</Link>
+          <Link to="/reseller" className="rounded-xl bg-[#5b21b6] px-6 py-3 text-sm font-bold text-white">{t('nav.store')}</Link>
         </div>
       </div>
     </div>

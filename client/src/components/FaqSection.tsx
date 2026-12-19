@@ -71,7 +71,7 @@ export default function FaqSection({ compact = false }: { compact?: boolean }) {
           {lang === 'bn' ? 'সচরাচর জিজ্ঞাসিত প্রশ্ন (FAQ)' : 'Frequently Asked Questions'}
         </h2>
       </div>
-      <div className="divide-y divide-slate-100 rounded-2xl border border-slate-100 bg-white shadow-card">
+      <div className="divide-y divide-[#f1ebfa] rounded-2xl border border-[#e9e2f4] bg-white shadow-card">
         {FAQS.map((item, idx) => {
           const isOpen = open === idx;
           return (
@@ -81,16 +81,16 @@ export default function FaqSection({ compact = false }: { compact?: boolean }) {
                 onClick={() => setOpen(isOpen ? null : idx)}
                 className="flex w-full items-center justify-between gap-3 text-left"
               >
-                <span className="text-[13.5px] font-bold text-slate-900">
+                <span className="text-[13.5px] font-bold text-lilac-900">
                   {idx + 1}. {lang === 'bn' ? item.q_bn : item.q_en}
                 </span>
                 <ChevronDown
                   size={16}
-                  className={`shrink-0 text-slate-400 transition-transform ${isOpen ? 'rotate-180 text-brand-600' : ''}`}
+                  className={`shrink-0 text-lilac-400 transition-transform ${isOpen ? 'rotate-180 text-[#5b21b6]' : ''}`}
                 />
               </button>
               {isOpen && (
-                <p className="mt-2 text-[13px] leading-relaxed text-slate-600">
+                <p className="mt-2 text-[13px] leading-relaxed text-lilac-600">
                   {lang === 'bn' ? item.a_bn : item.a_en}
                 </p>
               )}

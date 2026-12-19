@@ -12,7 +12,7 @@ import { CategoryIcon, Logo } from './ui';
 interface Sug { type: string; label: string; label_bn: string; slug: string; image?: string; price?: number; product_type?: string }
 
 /* Header — SaaS Apple style (reference 16809_0_payc screen 1):
-   locale strip, white glass bar, Login outline + Join Free maroon.
+   locale strip, white glass bar, Login outline + orange Get started.
    Search/account/wishlist behaviour kept; no cart (reseller network). */
 export default function Header() {
   const { t, pick, lang, setLang } = useLang();
@@ -71,37 +71,37 @@ export default function Header() {
   const searchBar = (
     <div ref={searchRef} className="relative w-full">
       <form onSubmit={submitSearch} role="search" className="relative">
-        <Search size={17} strokeWidth={2.4} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-slate-400" />
+        <Search size={17} strokeWidth={2.4} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-lilac-400" />
         <input value={q} onChange={e => { setQ(e.target.value); setSearchOpen(true); }}
           onFocus={() => setSearchOpen(true)}
           placeholder={t('nav.searchPlaceholder')} aria-label={t('nav.searchPlaceholder')}
-          className="h-11 w-full rounded-full border border-transparent bg-[#f5f5f7] pl-10 pr-[96px] text-sm font-medium text-slate-900 placeholder:text-slate-400 transition focus:border-[#ffc9a8] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#f96302]/10" />
+          className="h-11 w-full rounded-full border border-transparent bg-[#f7f4fc] pl-10 pr-[96px] text-sm font-medium text-lilac-900 placeholder:text-lilac-400 transition focus:border-[#6d28d9] focus:bg-white focus:outline-none focus:ring-4 focus:ring-[#6d28d9]/15" />
         {q && (
           <button type="button" onClick={() => { setQ(''); setSugs([]); }} aria-label={t('c.close')}
-            className="absolute right-[88px] top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-slate-400 hover:bg-slate-100"><X size={14} /></button>
+            className="absolute right-[88px] top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-lilac-400 hover:bg-lilac-100"><X size={14} /></button>
         )}
         <button type="submit" className="saas-btn absolute right-1 top-1/2 flex h-9 -translate-y-1/2 items-center gap-1 rounded-full bg-[#f96302] px-3.5 text-[12px] font-extrabold text-white transition hover:bg-[#d94f00]">
           <Search size={14} strokeWidth={2.6} />{t('c.search')}
         </button>
       </form>
       {searchOpen && q.trim() && sugs.length > 0 && (
-        <div className="dz-drop absolute inset-x-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-xl border border-slate-200 bg-white shadow-lift">
+        <div className="dz-drop absolute inset-x-0 top-[calc(100%+6px)] z-50 overflow-hidden rounded-2xl border border-[#e9e2f4] bg-white shadow-lift">
           <ul className="max-h-96 overflow-y-auto py-1">
             {sugs.map((s, i) => (
               <li key={i}>
                 <Link to={s.type === 'product' ? `/product/${s.slug}` : `/category/${s.slug}`}
                   onClick={() => setSearchOpen(false)}
-                  className="flex items-center gap-3 px-3 py-2 hover:bg-[#fff4ec]">
+                  className="flex items-center gap-3 px-3 py-2 hover:bg-[#f7f4fc]">
                   {s.image
                     ? <img src={s.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" loading="lazy" />
-                    : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-400"><LayoutGrid size={15} /></span>}
-                  <span className="line-2 flex-1 text-[13px] font-medium text-slate-700">{pick(s, 'label')}</span>
+                    : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#f7f4fc] text-[#66547e]"><LayoutGrid size={15} /></span>}
+                  <span className="line-2 flex-1 text-[13px] font-medium text-[#211133]">{pick(s, 'label')}</span>
                   {s.price != null && <span className="shrink-0 text-[12px] font-extrabold text-[#f96302]">৳{Number(s.price).toLocaleString('en-IN')}</span>}
                 </Link>
               </li>
             ))}
             <li>
-              <button onClick={() => submitSearch()} className="w-full px-4 py-2.5 text-left text-[13px] font-bold text-[#f96302] hover:bg-[#fff4ec]">
+              <button onClick={() => submitSearch()} className="w-full px-4 py-2.5 text-left text-[13px] font-bold text-[#f96302] hover:bg-[#f7f4fc]">
                 {t('c.search')} “{q}” →
               </button>
             </li>
@@ -121,19 +121,19 @@ export default function Header() {
 
   return (
     <>
-      <header className="saas-glass sticky top-0 z-40 border-b border-[#e3e8ef] text-[#0b1e3a]">
-        <div className="border-b border-[#e8edf3] bg-[#fdfafa]">
-          <div className="container-app flex h-8 items-center justify-end gap-3 text-[11px] font-semibold text-[#5b6b7f] sm:justify-between">
+      <header className="saas-glass sticky top-0 z-40 border-b border-[#e9e2f4] text-[#211133] shadow-[0_10px_30px_-24px_rgba(91,33,182,.45)]">
+        <div className="border-b border-[#e9e2f4] bg-[#f7f4fc]">
+          <div className="container-app flex h-8 items-center justify-end gap-3 text-[11px] font-semibold text-[#66547e] sm:justify-between">
             <span className="hidden sm:block">RibhLife — Profit in Every Step</span>
             <span className="flex items-center gap-2.5">
               <button onClick={() => setLang(bn ? 'en' : 'bn')} aria-label={t('nav.language')}
-                className="font-bold text-[#33475f] transition hover:text-[#f96302]">বাংলা / EN</button>
+                className="font-bold text-[#66547e] transition hover:text-[#5b21b6]">বাংলা / EN</button>
             </span>
           </div>
         </div>
         <div className="container-app flex h-16 items-center gap-2 sm:gap-4">
           <button onClick={() => setMobileMenu(true)} aria-label={bn ? 'মেনু' : 'Menu'}
-            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0b1e3a] transition hover:bg-[#fff4ec] lg:hidden">
+            className="grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#211133] transition hover:bg-[#f7f4fc] lg:hidden">
             <Menu size={22} strokeWidth={2.4} />
           </button>
           <Logo />
@@ -141,68 +141,68 @@ export default function Header() {
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
             <div className="relative hidden shrink-0 min-[560px]:block" ref={accountRef}>
               <button onClick={() => setAccountOpen(o => !o)} aria-label={t('nav.account')} aria-expanded={accountOpen}
-                className="flex items-center gap-1.5 rounded-full px-2 py-2 text-[#0b1e3a] transition hover:bg-[#fff4ec]">
+                className="flex items-center gap-1.5 rounded-full px-2 py-2 text-[#211133] transition hover:bg-[#f7f4fc]">
                 <User size={20} />
                 <span className="hidden text-[12px] font-bold sm:block">{user ? user.full_name.split(' ')[0] : t('nav.login')}</span>
                 <ChevronDown size={13} className={`hidden transition sm:block ${accountOpen ? 'rotate-180' : ''}`} />
               </button>
               {accountOpen && (
-                <div className="dz-drop absolute right-0 top-[calc(100%+8px)] z-[60] w-56 overflow-hidden rounded-xl border border-slate-200 bg-white py-1.5 text-slate-700 shadow-lift">
+                <div className="dz-drop absolute right-0 top-[calc(100%+8px)] z-[60] w-56 overflow-hidden rounded-2xl border border-[#e9e2f4] bg-white py-1.5 text-[#211133] shadow-lift">
                   {user ? (
                     <>
-                      <div className="border-b border-slate-100 px-4 py-2.5">
-                        <p className="text-[13px] font-bold text-slate-800">{user.full_name}</p>
-                        <p className="truncate text-[11px] text-slate-400">{user.email}</p>
+                      <div className="border-b border-[#f1ebfa] px-4 py-2.5">
+                        <p className="text-[13px] font-bold text-[#211133]">{user.full_name}</p>
+                        <p className="truncate text-[11px] text-[#66547e]">{user.email}</p>
                       </div>
-                      <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#fff4ec]">{t('nav.dashboard')}</Link>
-                      <Link to="/dashboard/wallet" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#fff4ec]">{t('dash.wallet')}</Link>
-                      <Link to="/reseller" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#fff4ec]">{bn ? 'Reseller Portal' : 'Reseller Portal'}</Link>
+                      <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#f7f4fc]">{t('nav.dashboard')}</Link>
+                      <Link to="/dashboard/wallet" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#f7f4fc]">{t('dash.wallet')}</Link>
+                      <Link to="/reseller" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#f7f4fc]">{bn ? 'Reseller Portal' : 'Reseller Portal'}</Link>
                       {['admin', 'support'].includes(user.role) && (
                         <Link to="/admin" onClick={() => setAccountOpen(false)} className="block bg-orange-50 px-4 py-2 text-[13px] font-bold text-[#f96302] hover:bg-orange-100">{t('nav.admin')} →</Link>
                       )}
                       <button onClick={() => { logout(); setAccountOpen(false); }}
-                        className="flex w-full items-center gap-2 border-t border-slate-100 px-4 py-2 text-left text-[13px] font-medium text-red-600 hover:bg-red-50">
+                        className="flex w-full items-center gap-2 border-t border-[#f1ebfa] px-4 py-2 text-left text-[13px] font-medium text-red-600 hover:bg-red-50">
                         <LogOut size={14} /> {t('nav.logout')}
                       </button>
                     </>
                   ) : (
                     <>
-                      <Link to="/login" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-bold text-[#0b1e3a] hover:bg-[#fff4ec]">{t('nav.login')}</Link>
-                      <Link to="/register" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#fff4ec]">{t('nav.register')}</Link>
+                      <Link to="/login" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-bold text-[#211133] hover:bg-[#f7f4fc]">{t('nav.login')}</Link>
+                      <Link to="/register" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#f7f4fc]">{t('nav.register')}</Link>
                     </>
                   )}
                 </div>
               )}
             </div>
             <Link to="/wishlist" aria-label={t('nav.wishlist')}
-              className="relative hidden h-10 w-10 shrink-0 place-items-center rounded-full text-[#0b1e3a] transition hover:bg-[#fff4ec] min-[560px]:grid">
+              className="relative hidden h-10 w-10 shrink-0 place-items-center rounded-full text-[#211133] transition hover:bg-[#f7f4fc] min-[560px]:grid">
               <Heart size={20} />
               {wish.ids.length > 0 && <span className="dz-badge absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#f96302] px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
             <Link to={user ? '/dashboard/notifications' : '/login'} aria-label={bn ? 'নোটিফিকেশন' : 'Notifications'}
-              className="relative hidden h-10 w-10 shrink-0 place-items-center rounded-full text-[#0b1e3a] transition hover:bg-[#fff4ec] min-[560px]:grid">
+              className="relative hidden h-10 w-10 shrink-0 place-items-center rounded-full text-[#211133] transition hover:bg-[#f7f4fc] min-[560px]:grid">
               <Bell size={20} />
             </Link>
             {!user && (
               <Link to="/login"
-                className="saas-btn ml-1 shrink-0 rounded-[9px] border border-[#ffc9a8] bg-white px-2.5 py-2 text-[12px] font-extrabold text-[#0b1e3a] hover:border-[#f96302] hover:text-[#f96302] sm:px-4 sm:py-2.5 sm:text-[13px]">
+                className="saas-btn ml-1 shrink-0 rounded-full border border-[#e9e2f4] bg-white px-3 py-2 text-[12px] font-extrabold text-[#211133] hover:border-[#6d28d9] hover:text-[#5b21b6] sm:px-5 sm:py-2.5 sm:text-[13px]">
                 Login
               </Link>
             )}
             <Link to={user ? '/reseller' : '/register'}
-              className="saas-btn ml-1 shrink-0 rounded-[9px] bg-[#f96302] px-2.5 py-2 text-[12px] font-extrabold text-white hover:bg-[#d94f00] sm:px-4 sm:py-2.5 sm:text-[13px]">
+              className="saas-btn ml-1 shrink-0 rounded-full bg-[#f96302] px-3 py-2 text-[12px] font-extrabold text-white shadow-[0_14px_28px_-16px_rgba(249,99,2,.9)] hover:bg-[#d94f00] sm:px-5 sm:py-2.5 sm:text-[13px]">
               {user ? 'Reseller Portal' : 'Get started'}
             </Link>
           </div>
         </div>
         <div className="container-app pb-3 md:hidden">{searchBar}</div>
-        <nav className="hidden border-t border-[#e8edf3] bg-white/70 lg:block" aria-label="Primary">
+        <nav className="hidden border-t border-[#e9e2f4] bg-white/70 lg:block" aria-label="Primary">
           <div className="container-app flex items-center gap-1 overflow-x-auto no-scrollbar">
             {navLinks.map(l => (
               <NavLink key={l.to} to={l.to} end={l.to === '/'}
                 className={({ isActive }) =>
-                  `whitespace-nowrap border-b-[3px] px-3.5 py-2.5 text-[13px] font-bold transition ${
-                    isActive ? 'border-[#f96302] text-[#f96302]' : 'border-transparent text-[#33475f] hover:text-[#f96302]'}`}>
+                  `whitespace-nowrap border-b-[3px] px-4 py-3 text-[13px] font-bold transition ${
+                    isActive ? 'border-[#5b21b6] text-[#5b21b6]' : 'border-transparent text-[#66547e] hover:text-[#5b21b6]'}`}>
                 {l.label}
               </NavLink>
             ))}

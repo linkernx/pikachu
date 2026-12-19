@@ -250,8 +250,8 @@ export const dict: Record<string, Entry> = {
   'shop.sort.featured': { en: 'Featured', bn: 'ফিচার্ড' },
   'shop.title.store': { en: 'RibhLife Shops', bn: 'RibhLife shop' },
   'shop.title.all': { en: 'All Products', bn: 'সব পণ্য' },
-  'shop.sub.store': { en: 'Direct RibhLife products — pay inside RibhLife, cashback after delivery.', bn: 'সরাসরি রিবহলাইফ পণ্য — রিবহলাইফেই পেমেন্ট, ডেলিভারির পরে ক্যাশব্যাক।' },
-  'shop.sub.all': { en: 'All shop products in one place — Cash on Delivery, cashback in percent.', bn: 'সব shop-এর product এক জায়গায় — ক্যাশ অন ডেলিভারি, % ক্যাশব্যাক।' },
+  'shop.sub.store': { en: 'Direct RibhLife products — Cash on Delivery, reseller commission on delivered orders.', bn: 'সরাসরি রিবহলাইফ পণ্য — ক্যাশ অন ডেলিভারি, ডেলিভারি হলে reseller commission।' },
+  'shop.sub.all': { en: 'All shop products in one place — Cash on Delivery nationwide.', bn: 'সব shop-এর product এক জায়গায় — সারা দেশে ক্যাশ অন ডেলিভারি।' },
   'shop.searchResults': { en: 'Search results for “{q}”', bn: '“{q}” এর সার্চ ফলাফল' },
   'shop.suggestions': { en: 'Suggestions', bn: 'সাজেশন' },
   'shop.categoriesMatch': { en: 'Categories', bn: 'ক্যাটাগরি' },
@@ -295,7 +295,7 @@ export const dict: Record<string, Entry> = {
 
   /* ---------- auth ---------- */
   'auth.loginTitle': { en: 'Welcome back', bn: 'ফিরে আসায় স্বাগতম' },
-  'auth.loginSub': { en: 'Log in to track orders and cashback.', bn: 'অর্ডার ও ক্যাশব্যাক ট্র্যাক করতে লগ ইন করুন।' },
+  'auth.loginSub': { en: 'Log in to track your orders and earnings.', bn: 'অর্ডার ও আয় ট্র্যাক করতে লগ ইন করুন।' },
   'auth.registerTitle': { en: 'Create your account', bn: 'আপনার অ্যাকাউন্ট তৈরি করুন' },
   'auth.registerSub': { en: 'One account for RibhLife Shops, reseller commission and cashback.', bn: 'RibhLife shop, reseller commission ও ক্যাশব্যাকের জন্য একটি অ্যাকাউন্ট।' },
   'auth.fullName': { en: 'Full Name', bn: 'পূর্ণ নাম' },
@@ -411,7 +411,7 @@ export const dict: Record<string, Entry> = {
 
   /* ---------- footer ---------- */
   'ft.about': { en: 'About RibhLife', bn: 'রিবহলাইফ সম্পর্কে' },
-  'ft.aboutText': { en: 'RibhLife is a shopping and reseller network for Bangladesh: buy from the separate shops in the Shop Directory, earn transparent tracked cashback, or sell as a reseller and earn commission on delivered orders.', bn: 'রিবহলাইফ বাংলাদেশের একটি shopping ও reseller network: Shop Directory-র আলাদা shop থেকে কিনুন, স্বচ্ছ ও ট্র্যাকড ক্যাশব্যাক আয় করুন, অথবা reseller হিসেবে বিক্রি করে delivered order-এ commission পান।' },
+  'ft.aboutText': { en: 'RibhLife is a shopping and reseller network for Bangladesh: buy from the separate shops in the Shop Directory, or sell as a reseller and earn commission on delivered orders.', bn: 'রিবহলাইফ বাংলাদেশের একটি shopping ও reseller network: Shop Directory-র আলাদা shop থেকে কিনুন, অথবা reseller হিসেবে বিক্রি করে delivered order-এ commission পান।' },
   'ft.customerService': { en: 'Customer Service', bn: 'কাস্টমার সার্ভিস' },
   'ft.popularCategories': { en: 'Popular Categories', bn: 'জনপ্রিয় ক্যাটাগরি' },
   'ft.contact': { en: 'Contact Information', bn: 'যোগাযোগ তথ্য' },

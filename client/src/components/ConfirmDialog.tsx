@@ -60,32 +60,32 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
       <AnimatePresence>
       {opts && (
         <div className="fixed inset-0 z-[100] flex items-center justify-center p-4" role="alertdialog" aria-modal="true">
-          <motion.div className="absolute inset-0 bg-slate-900/50 backdrop-blur-[2px]" onClick={() => close(false)}
+          <motion.div className="absolute inset-0 bg-[#17082e]/55 backdrop-blur-[2px]" onClick={() => close(false)}
             initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
             transition={{ duration: 0.25, ease: APPLE_EASE }} />
-          <motion.div className="relative w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl"
+          <motion.div className="relative w-full max-w-sm rounded-2xl border border-[#e9e2f4] bg-white p-6 shadow-[0_28px_60px_-28px_rgba(53,17,94,.55)]"
             initial={{ opacity: 0, scale: 0.9, y: 48 }}
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.94, y: 32 }}
             transition={{ duration: 0.32, ease: APPLE_EASE }}>
             <div className="flex items-start gap-3">
-              <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full ${danger ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-700'}`}>
+              <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full ${danger ? 'bg-red-50 text-red-600' : 'bg-[#f7f4fc] text-[#5b21b6]'}`}>
                 <AlertTriangle size={17} />
               </span>
               <div className="min-w-0">
-                <h3 className="text-[14px] font-extrabold text-slate-900">
+                <h3 className="text-[14px] font-extrabold text-lilac-900">
                   {opts.title || (lang === 'bn' ? 'নিশ্চিত করুন' : 'Please confirm')}
                 </h3>
-                <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">{opts.message}</p>
+                <p className="mt-1 text-[12.5px] leading-relaxed text-lilac-600">{opts.message}</p>
               </div>
             </div>
             <div className="mt-5 flex gap-2">
               <button onClick={() => close(false)}
-                className="flex-1 rounded-xl border border-slate-200 bg-white py-2.5 text-[12.5px] font-bold text-slate-600 hover:bg-slate-50">
+                className="flex-1 rounded-[14px] border border-[#e9e2f4] bg-white py-3 text-[12.5px] font-bold text-[#66547e] transition hover:bg-[#f7f4fc]">
                 {opts.cancelLabel || (lang === 'bn' ? 'বাতিল' : 'Cancel')}
               </button>
               <button onClick={() => close(true)} autoFocus
-                className={`flex-1 rounded-xl py-2.5 text-[12.5px] font-bold text-white ${danger ? 'bg-red-600 hover:bg-red-700' : 'bg-forest-900 hover:bg-forest-800'}`}>
+                className={`flex-1 rounded-[14px] py-3 text-[12.5px] font-bold text-white transition ${danger ? 'bg-red-600 hover:bg-red-700' : 'bg-[#5b21b6] hover:bg-[#6d28d9]'}`}>
                 {opts.confirmLabel || (lang === 'bn' ? 'নিশ্চিত' : 'Confirm')}
               </button>
             </div>

@@ -61,13 +61,13 @@ export default function Books() {
   }, []);
 
   return (
-    <div className="container-app py-8">
+    <div className="container-app py-10">
       <div className="mb-6">
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-forest-900 sm:text-3xl">
-          <BookOpen size={22} className="text-brand-600" />
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#211133] sm:text-3xl">
+          <BookOpen size={22} className="text-[#f96302]" />
           {t('col.books')}
         </h1>
-        <p className="mt-1 text-[13px] text-slate-500">{t('col.booksSub')}</p>
+        <p className="mt-1 text-[13px] text-[#66547e]">{t('col.booksSub')}</p>
       </div>
 
       {!products ? (
@@ -84,20 +84,20 @@ export default function Books() {
       )}
 
       {/* ---- Request a book that is not listed ---- */}
-      <section className="mt-10 rounded-2xl border border-rose-100 bg-orange-50/60 p-4 shadow-card sm:p-6">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold text-forest-900">
-          <BookOpen size={18} className="text-brand-600" /> {t('br.title')}
+      <section className="mt-10 rounded-2xl border border-[#e9e2f4] bg-[#fff4ec]/60 p-4 shadow-card sm:p-6">
+        <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#211133]">
+          <BookOpen size={18} className="text-[#f96302]" /> {t('br.title')}
         </h2>
-        <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-slate-600">{t('br.sub')}</p>
-        <ol className="mt-3 space-y-1 text-[12.5px] leading-relaxed text-slate-600">
+        <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-[#66547e]">{t('br.sub')}</p>
+        <ol className="mt-3 space-y-1 text-[12.5px] leading-relaxed text-[#66547e]">
           <li>{t('br.how1')}</li>
           <li>{t('br.how2')}</li>
           <li>{t('br.how3')}</li>
         </ol>
 
         {!user ? (
-          <p className="mt-4 rounded-xl bg-white px-4 py-3 text-[13px] font-semibold text-slate-600">
-            <Link to={`/login?next=${encodeURIComponent('/books')}`} className="font-bold text-brand-700 hover:underline">{t('br.loginRequired')}</Link>
+          <p className="mt-4 rounded-xl bg-white px-4 py-3 text-[13px] font-semibold text-[#66547e]">
+            <Link to={`/login?next=${encodeURIComponent('/books')}`} className="font-bold text-[#5b21b6] hover:underline">{t('br.loginRequired')}</Link>
           </p>
         ) : (
           <form onSubmit={submitRequest} className="mt-4 grid gap-3 sm:grid-cols-2">
@@ -124,7 +124,7 @@ export default function Books() {
                 <div className="grid grid-cols-2 gap-2">
                   {([['dhaka', lang === 'bn' ? 'ঢাকার ভিতরে (ফ্রি)' : 'Inside Dhaka (Free)'], ['outside', lang === 'bn' ? 'ঢাকার বাইরে (ফ্রি)' : 'Outside Dhaka (Free)']] as const).map(([v, l]) => (
                     <button key={v} type="button" onClick={() => set('ship_area', v)}
-                      className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${form.ship_area === v ? 'border-forest-900 bg-forest-50 text-forest-900' : 'border-slate-200 bg-white text-slate-600'}`}>{l}</button>
+                      className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${form.ship_area === v ? 'border-[#5b21b6] bg-[#f1ecfb] text-[#211133]' : 'border-[#e9e2f4] bg-white text-[#66547e]'}`}>{l}</button>
                   ))}
                 </div>
               </Field>
@@ -133,13 +133,13 @@ export default function Books() {
               <input className="input" value={form.notes} onChange={e => set('notes', e.target.value)} />
             </Field>
             <div className="sm:col-span-2">
-              <button disabled={busy} className="rounded-xl bg-forest-900 px-6 py-2.5 text-[13px] font-bold text-white transition hover:bg-forest-800 disabled:opacity-60">
+              <button disabled={busy} className="rounded-xl bg-[#5b21b6] px-6 py-2.5 text-[13px] font-bold text-white transition hover:bg-[#6d28d9] disabled:opacity-60">
                 {busy ? t('c.loading') : t('br.submit')}
               </button>
-              <Link to="/dashboard/book-requests" className="ml-3 text-[12.5px] font-bold text-brand-700 hover:underline">{t('br.myRequests')} →</Link>
+              <Link to="/dashboard/book-requests" className="ml-3 text-[12.5px] font-bold text-[#5b21b6] hover:underline">{t('br.myRequests')} →</Link>
             </div>
             {msg && (
-              <p className={`rounded-xl px-3 py-2.5 text-[12px] font-semibold sm:col-span-2 ${msg.type === 'ok' ? 'bg-orange-50 text-orange-700' : 'bg-red-50 text-red-600'}`}>{msg.text}</p>
+              <p className={`rounded-xl px-3 py-2.5 text-[12px] font-semibold sm:col-span-2 ${msg.type === 'ok' ? 'bg-[#fff4ec] text-[#d94f00]' : 'bg-red-50 text-red-600'}`}>{msg.text}</p>
             )}
           </form>
         )}

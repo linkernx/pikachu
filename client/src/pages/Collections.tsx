@@ -55,13 +55,13 @@ export default function Collections() {
   }, [products, active]);
 
   return (
-    <div className="container-app py-8">
+    <div className="container-app py-10">
       <div className="mb-6">
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold text-forest-900 sm:text-3xl">
-          <Tag size={22} className="text-brand-600" />
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#211133] sm:text-3xl">
+          <Tag size={22} className="text-[#f96302]" />
           {lang === 'bn' ? 'কালেকশন' : 'Collections'}
         </h1>
-        <p className="mt-1 text-[13px] text-slate-500">
+        <p className="mt-1 text-[13px] text-[#66547e]">
           {lang === 'bn'
             ? 'দাম, ডেলিভারি চার্জ ও ক্যাশব্যাক আলাদাভাবে দেখুন।'
             : 'Curated picks with price, delivery charge, and cashback shown separately.'}
@@ -75,8 +75,8 @@ export default function Collections() {
             to={`/collections/${c.slug}`}
             className={`rounded-xl px-3.5 py-2 text-[12px] font-bold transition ${
               active.slug === c.slug
-                ? 'bg-forest-900 text-white'
-                : 'bg-white text-slate-700 ring-1 ring-slate-200 hover:bg-slate-50'
+                ? 'bg-[#5b21b6] text-white'
+                : 'bg-white text-[#4b3a63] ring-1 ring-[#e9e2f4] hover:bg-[#f7f4fc]'
             }`}
           >
             {lang === 'bn' ? c.title_bn : c.title_en}
@@ -87,7 +87,7 @@ export default function Collections() {
       {!products ? (
         <div className="py-12"><Spinner /></div>
       ) : items.length === 0 ? (
-        <div className="mt-8 rounded-2xl border border-slate-100 bg-white p-10 text-center text-sm text-slate-400">
+        <div className="mt-8 rounded-2xl border border-[#e9e2f4] bg-white p-10 text-center text-sm text-[#8b7aa8]">
           {lang === 'bn' ? 'এই কালেকশনে এখনও কোনো পণ্য নেই।' : 'No products in this collection yet.'}
         </div>
       ) : (

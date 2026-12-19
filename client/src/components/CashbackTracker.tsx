@@ -34,7 +34,7 @@ export default function CashbackTracker({
   /* Cancelled orders never reach the wallet — show a single honest row. */
   if (state.stage === 'cancelled') {
     return (
-      <div className="flex items-start gap-2 rounded-xl bg-slate-50 px-3 py-2 text-[11.5px] text-slate-500">
+      <div className="flex items-start gap-2 rounded-[14px] bg-[#f7f4fc] px-4 py-3 text-[11.5px] text-lilac-500">
         <XCircle size={13} className="mt-0.5 shrink-0" />
         <span>{lang === 'bn' ? state.note_bn : state.note_en}</span>
       </div>
@@ -56,7 +56,7 @@ export default function CashbackTracker({
         ? 'bg-orange-50 text-orange-700'
         : state.stage === 'return_window'
           ? 'bg-orange-50 text-orange-700'
-          : 'bg-slate-100 text-slate-600';
+          : 'bg-lilac-100 text-lilac-600';
     return (
       <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${tone}`}>
         <Icon size={10} />
@@ -67,9 +67,9 @@ export default function CashbackTracker({
   }
 
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-4">
+    <div className="rounded-2xl border border-[#e9e2f4] bg-white p-5 shadow-card">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
-        <h3 className="text-[12.5px] font-extrabold text-slate-800">
+        <h3 className="text-[12.5px] font-extrabold text-lilac-800">
           {lang === 'bn' ? 'ক্যাশব্যাক স্ট্যাটাস' : 'Cashback status'}
         </h3>
         {state.amount > 0 && (
@@ -87,21 +87,21 @@ export default function CashbackTracker({
           return (
             <li key={st.key} className="flex flex-1 flex-col items-center text-center">
               <div className="flex w-full items-center">
-                <span className={`h-[2px] flex-1 ${i === 0 ? 'opacity-0' : done || current ? 'bg-forest-700' : 'bg-slate-200'}`} />
+                <span className={`h-[2px] flex-1 ${i === 0 ? 'opacity-0' : done || current ? 'bg-forest-700' : 'bg-lilac-200'}`} />
                 <span
                   className={`grid h-8 w-8 shrink-0 place-items-center rounded-full ring-2 ${
                     done
                       ? 'bg-forest-700 text-white ring-forest-700'
                       : current
                         ? 'bg-white text-forest-800 ring-forest-700'
-                        : 'bg-white text-slate-300 ring-slate-200'
+                        : 'bg-white text-lilac-300 ring-lilac-200'
                   }`}
                 >
                   {done ? <Check size={14} /> : <Icon size={14} />}
                 </span>
-                <span className={`h-[2px] flex-1 ${i === STEPS.length - 1 ? 'opacity-0' : done ? 'bg-forest-700' : 'bg-slate-200'}`} />
+                <span className={`h-[2px] flex-1 ${i === STEPS.length - 1 ? 'opacity-0' : done ? 'bg-forest-700' : 'bg-lilac-200'}`} />
               </div>
-              <span className={`mt-1.5 px-0.5 text-[10px] font-bold leading-tight ${current ? 'text-forest-900' : done ? 'text-forest-700' : 'text-slate-400'}`}>
+              <span className={`mt-1.5 px-0.5 text-[10px] font-bold leading-tight ${current ? 'text-forest-900' : done ? 'text-forest-700' : 'text-lilac-400'}`}>
                 {i === 0
                   ? (lang === 'bn' ? 'ডেলিভারি' : 'Delivered')
                   : i === 1
@@ -113,7 +113,7 @@ export default function CashbackTracker({
         })}
       </ol>
 
-      <p className="mt-3 rounded-lg bg-slate-50 px-3 py-2 text-[11.5px] leading-relaxed text-slate-600">
+      <p className="mt-3 rounded-[14px] bg-[#f7f4fc] px-4 py-3 text-[11.5px] leading-relaxed text-lilac-600">
         {lang === 'bn' ? state.note_bn : state.note_en}
       </p>
     </div>

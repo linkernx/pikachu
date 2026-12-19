@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { animate, motion, useInView, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform, type Variants } from 'framer-motion';
 
 /* Framer Motion — Apple/SaaS feel (2026-12-13, Huzaif): one soft ease
-   everywhere, light transform/opacity only, green + gold, cashback %
+   everywhere, light transform/opacity only, purple + orange, cashback %
    only in public copy. Reduced-motion is honoured by MotionConfig
    (App) plus explicit checks in the counter below. */
 export const APPLE_EASE = [0.16, 1, 0.3, 1] as const;
@@ -178,9 +178,9 @@ export function AutoReveal() {
   return null;
 }
 
-/* Gold scroll-progress bar, every page (Apple reading-progress feel). */
+/* Purple-to-orange scroll-progress bar, every page. */
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
-  return <motion.div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-[#0b1e3a] via-[#f96302] to-[#f96302]" style={{ scaleX }} />;
+  return <motion.div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-[#5b21b6] via-[#6d28d9] to-[#f96302]" style={{ scaleX }} />;
 }

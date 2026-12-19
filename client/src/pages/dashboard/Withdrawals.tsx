@@ -35,11 +35,11 @@ export default function Withdrawals() {
   return (
     <div className="space-y-4">
       <div>
-        <h1 className="flex items-center gap-2 text-xl font-extrabold text-forest-900"><ArrowRightLeft size={20} className="text-brand-600" /> {t('dash.withdrawals')}</h1>
-        <p className="text-[12px] text-slate-500">{t('w.minWithdrawal', { n: fmt(min).replace('৳', '') })} · {lang === 'bn' ? 'উপলব্ধ' : 'Available'}: <b>{fmt(available)}</b></p>
+        <h1 className="flex items-center gap-2 text-xl font-extrabold text-[#211133]"><ArrowRightLeft size={20} className="text-[#6d28d9]" /> {t('dash.withdrawals')}</h1>
+        <p className="text-[12px] text-[#66547e]">{t('w.minWithdrawal', { n: fmt(min).replace('৳', '') })} · {lang === 'bn' ? 'উপলব্ধ' : 'Available'}: <b>{fmt(available)}</b></p>
       </div>
 
-      <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card sm:p-5">
+      <section className="rounded-2xl border border-[#e9e2f4] bg-white p-4 shadow-card sm:p-5">
         <form onSubmit={submit} className="grid gap-3 sm:grid-cols-3">
           <Field label={t('w.amount')}>
             <input className="input" type="number" min={min} max={available} required value={form.amount} onChange={e => setForm(f => ({ ...f, amount: e.target.value }))} placeholder={String(min)} />
@@ -54,23 +54,23 @@ export default function Withdrawals() {
             <input className="input" inputMode="tel" required value={form.pay_number} onChange={e => setForm(f => ({ ...f, pay_number: e.target.value }))} />
           </Field>
           <div className="sm:col-span-3">
-            <button disabled={busy || available < min} className="rounded-xl bg-forest-900 px-6 py-2.5 text-[13px] font-bold text-white disabled:opacity-50">
+            <button disabled={busy || available < min} className="rounded-xl bg-[#f96302] px-6 py-2.5 text-[13px] font-bold text-white disabled:opacity-50">
               {busy ? t('c.loading') : t('w.request')}
             </button>
           </div>
         </form>
-        {msg && <p className={`mt-3 rounded-xl px-3 py-2.5 text-[12px] font-semibold ${msg.type === 'ok' ? 'bg-orange-50 text-orange-700' : 'bg-red-50 text-red-600'}`}>{msg.text}</p>}
+        {msg && <p className={`mt-3 rounded-xl px-3 py-2.5 text-[12px] font-semibold ${msg.type === 'ok' ? 'bg-[#f7f4fc] text-[#6d28d9]' : 'bg-red-50 text-red-600'}`}>{msg.text}</p>}
         {available < min && (
-          <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-orange-50 p-3 text-[11.5px] text-orange-700">
+          <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-[#f7f4fc] p-3 text-[11.5px] text-[#6d28d9]">
             <Info size={14} className="mt-0.5 shrink-0" /> {lang === 'bn' ? `সর্বনিম্ন ${fmt(min)} নিশ্চিত ক্যাশব্যাক হলে উইথড্র করা যাবে।` : `You need at least ${fmt(min)} in confirmed cashback to request a withdrawal.`}
           </p>
         )}
       </section>
 
-      <section className="rounded-2xl border border-slate-100 bg-white shadow-card">
-        <h2 className="border-b border-slate-50 px-4 py-3 text-[14px] font-extrabold text-slate-900">{t('dash.withdrawals')}</h2>
+      <section className="rounded-2xl border border-[#e9e2f4] bg-white shadow-card">
+        <h2 className="border-b border-[#e9e2f4] px-4 py-3 text-[14px] font-extrabold text-[#211133]">{t('dash.withdrawals')}</h2>
         {list === null ? <Spinner /> : list.length === 0 ? (
-          <p className="py-10 text-center text-[12.5px] text-slate-400">{t('w.noWithdrawals')}</p>
+          <p className="py-10 text-center text-[12.5px] text-[#8b7aa8]">{t('w.noWithdrawals')}</p>
         ) : (
           <div className="table-wrap border-0">
             <table className="table">
@@ -78,11 +78,11 @@ export default function Withdrawals() {
               <tbody>
                 {list.map(w => (
                   <tr key={w.id}>
-                    <td className="whitespace-nowrap text-[11px] text-slate-400">{fmtDate(w.created_at, lang)}</td>
-                    <td className="text-[13px] font-extrabold text-slate-800">{fmt(w.amount)}</td>
-                    <td className="text-[12px] capitalize text-slate-600">{w.method} · {w.pay_number}</td>
+                    <td className="whitespace-nowrap text-[11px] text-[#8b7aa8]">{fmtDate(w.created_at, lang)}</td>
+                    <td className="text-[13px] font-extrabold text-[#211133]">{fmt(w.amount)}</td>
+                    <td className="text-[12px] capitalize text-[#66547e]">{w.method} · {w.pay_number}</td>
                     <td><StatusChip status={w.status} /></td>
-                    <td className="text-[11px] text-slate-400">{w.admin_note || '—'}</td>
+                    <td className="text-[11px] text-[#8b7aa8]">{w.admin_note || '—'}</td>
                   </tr>
                 ))}
               </tbody>

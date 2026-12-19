@@ -161,7 +161,7 @@ export default function Products() {
   const trBtn = (fromKey: string, toKey: string, fromLang: 'en' | 'bn', toLang: 'en' | 'bn') => (
     <button type="button" disabled={trBusy[toKey] || !String(form[fromKey] || '').trim()}
       onClick={() => translateInto(fromKey, toKey, fromLang, toLang, true)}
-      className="mt-1.5 flex items-center gap-1 rounded-lg bg-orange-50 px-2 py-1 text-[11px] font-bold text-orange-700 hover:bg-orange-100 disabled:opacity-50">
+      className="mt-1.5 flex items-center gap-1 rounded-lg bg-[#f7f4fc] px-2 py-1 text-[11px] font-bold text-[#6d28d9] hover:bg-[#ffe8d9] disabled:opacity-50">
       <Languages size={12} /> {trBusy[toKey] ? t('a.translating') : `${t('a.translate')} → ${toLang === 'bn' ? 'বাংলা' : 'English'}`}
     </button>
   );
@@ -208,14 +208,14 @@ export default function Products() {
   return (
     <div>
       <AdminHead title={t('a.products')} sub={t('a.privateNote')}
-        actions={tab === 'products' ? <button onClick={openNew} className="flex items-center gap-1.5 rounded-xl bg-forest-900 px-4 py-2.5 text-[12px] font-bold text-white hover:bg-forest-800"><Plus size={14} /> {t('a.addProduct')}</button> : undefined} />
+        actions={tab === 'products' ? <button onClick={openNew} className="flex items-center gap-1.5 rounded-xl bg-[#f96302] px-4 py-2.5 text-[12px] font-bold text-white hover:bg-[#d94f00]"><Plus size={14} /> {t('a.addProduct')}</button> : undefined} />
 
       <div className="mb-4 flex flex-wrap gap-1.5">
         {([
           ['products', lang === 'bn' ? 'প্রোডাক্ট' : 'Products'],
           ['taxonomy', lang === 'bn' ? 'ক্যাটাগরি ও সাপ্লায়ার' : 'Categories & Suppliers']
         ] as const).map(([v, l]) => (
-          <button key={v} onClick={() => setTab(v)} className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${tab === v ? 'bg-forest-900 text-white' : 'bg-white text-slate-500 ring-1 ring-slate-200'}`}>{l}</button>
+          <button key={v} onClick={() => setTab(v)} className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${tab === v ? 'bg-[#f96302] text-white' : 'bg-white text-[#66547e] ring-1 ring-[#e9e2f4]'}`}>{l}</button>
         ))}
       </div>
 
@@ -225,7 +225,7 @@ export default function Products() {
         <input className="input max-w-xs py-2 text-[12px]" placeholder={t('a.searchProducts')} value={q} onChange={e => setQ(e.target.value)} />
         {[['', t('c.all')], ['direct', t('home.labelStore')], ['affiliate', t('home.labelPartner')]].map(([v, l]) => (
           <button key={v} onClick={() => setTypeFilter(v)}
-            className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${typeFilter === v ? 'bg-forest-900 text-white' : 'bg-white text-slate-500 ring-1 ring-slate-200'}`}>{l}</button>
+            className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${typeFilter === v ? 'bg-[#f96302] text-white' : 'bg-white text-[#66547e] ring-1 ring-[#e9e2f4]'}`}>{l}</button>
         ))}
       </div>
 
@@ -244,33 +244,33 @@ export default function Products() {
                     <div className="flex items-center gap-2">
                       <img src={p.images?.[0]} alt="" className="h-9 w-9 rounded-lg object-cover" onError={e => ((e.target as HTMLImageElement).style.opacity = '0')} />
                       <div className="min-w-0">
-                        <p className="line-2 max-w-[220px] text-[12px] font-bold text-slate-800">{lang === 'bn' ? p.name_bn : p.name_en}</p>
-                        <p className="text-[10px] text-slate-400">{p.cat_name} · #{p.id}</p>
+                        <p className="line-2 max-w-[220px] text-[12px] font-bold text-[#211133]">{lang === 'bn' ? p.name_bn : p.name_en}</p>
+                        <p className="text-[10px] text-[#8b7aa8]">{p.cat_name} · #{p.id}</p>
                       </div>
                     </div>
                   </td>
                   <td><TypeBadge type={p.product_type} /></td>
                   <td><Money n={p.price} /></td>
-                  <td className="text-[11.5px] text-orange-700">{p.supplier_cost != null ? <Money n={p.supplier_cost} /> : '—'}</td>
+                  <td className="text-[11.5px] text-[#6d28d9]">{p.supplier_cost != null ? <Money n={p.supplier_cost} /> : '—'}</td>
                   <td className="text-[12px]">{p.product_type === 'direct' ? p.stock : 'N/A'}</td>
                   <td className="text-[12px]">{p.product_type === 'direct' ? <Money n={p.cashback} /> : '—'}</td>
-                  <td><span className={`chip ${p.status === 'active' ? 'bg-orange-50 text-orange-700' : p.status === 'hidden' ? 'bg-slate-100 text-slate-500' : 'bg-orange-50 text-orange-700'}`}>{p.status}</span></td>
+                  <td><span className={`chip ${p.status === 'active' ? 'bg-[#f7f4fc] text-[#6d28d9]' : p.status === 'hidden' ? 'bg-[#f3eaff] text-[#66547e]' : 'bg-[#f7f4fc] text-[#6d28d9]'}`}>{p.status}</span></td>
                   <td>
                     <div className="flex gap-1">
-                      <button onClick={() => openEdit(p)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-orange-700 hover:bg-orange-50 hover:text-orange-700"><Pencil size={12} /> {t('c.edit')}</button>
+                      <button onClick={() => openEdit(p)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#6d28d9] hover:bg-[#f7f4fc] hover:text-[#6d28d9]"><Pencil size={12} /> {t('c.edit')}</button>
                       <button onClick={() => del(p)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-red-500 hover:bg-red-50 hover:text-red-700"><Trash2 size={12} /> {t('c.delete')}</button>
                     </div>
                   </td>
                 </tr>
               ))}
-              {filtered.length === 0 && <tr><td colSpan={8} className="py-10 text-center text-[12px] text-slate-400">{t('shop.noResults')}</td></tr>}
+              {filtered.length === 0 && <tr><td colSpan={8} className="py-10 text-center text-[12px] text-[#8b7aa8]">{t('shop.noResults')}</td></tr>}
             </tbody>
           </table>
         </div>
       )}
 
       <Modal open={modal} onClose={() => setModal(false)} title={editing ? t('a.editProduct') : t('a.addProduct')} wide>
-        <p className="mb-3 rounded-lg bg-orange-50 px-3 py-2 text-[11.5px] font-semibold text-orange-700">{t('a.oneLangHint')}</p>
+        <p className="mb-3 rounded-lg bg-[#f7f4fc] px-3 py-2 text-[11.5px] font-semibold text-[#6d28d9]">{t('a.oneLangHint')}</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <Field label={t('shop.productType')}>
             <select className="input" disabled={!!editing} value={form.product_type} onChange={e => setForm((f: any) => ({ ...f, product_type: e.target.value }))}>
@@ -303,18 +303,18 @@ export default function Products() {
           <Field label={lang === 'bn' ? 'প্রোডাক্ট ছবি' : 'Product images'}>
             <div className="space-y-2">
               <div className="flex flex-wrap items-center gap-2">
-                <label className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-[11.5px] font-bold text-white ${uploading ? 'bg-slate-400' : 'bg-forest-900 hover:bg-forest-800'}`}>
+                <label className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-[11.5px] font-bold text-white ${uploading ? 'bg-[#b8a6cf]' : 'bg-[#f96302] hover:bg-[#d94f00]'}`}>
                   <Upload size={13} /> {uploading ? (lang === 'bn' ? 'আপলোড হচ্ছে…' : 'Uploading…') : (lang === 'bn' ? 'ছবি আপলোড করুন' : 'Upload image')}
                   <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" disabled={uploading}
                     onChange={e => { pickImage(e.target.files?.[0]); e.target.value = ''; }} />
                 </label>
-                <span className="text-[10.5px] text-slate-400">{lang === 'bn' ? 'PNG/JPG/WebP · সর্বোচ্চ ৫MB' : 'PNG / JPG / WebP · max 5 MB'}</span>
+                <span className="text-[10.5px] text-[#8b7aa8]">{lang === 'bn' ? 'PNG/JPG/WebP · সর্বোচ্চ ৫MB' : 'PNG / JPG / WebP · max 5 MB'}</span>
               </div>
               {form.images && (
                 <div className="flex flex-wrap gap-2">
                   {form.images.split('\n').filter(Boolean).slice(0, 4).map((src: string, i: number) => (
                     <span key={i} className="relative">
-                      <img src={src} alt="" className="h-16 w-16 rounded-lg border border-slate-200 object-cover" />
+                      <img src={src} alt="" className="h-16 w-16 rounded-lg border border-[#e9e2f4] object-cover" />
                       <button type="button" onClick={() => setForm((f: any) => ({ ...f, images: f.images.split('\n').filter((_: string, j: number) => j !== i).join('\n') }))}
                         className="absolute -right-1.5 -top-1.5 grid h-5 w-5 place-items-center rounded-full bg-red-600 text-white" aria-label="Remove">
                         <X size={11} />
@@ -341,7 +341,7 @@ export default function Products() {
                 </select>
               </Field>
               <PrivateField label={t('a.privateCost')}>
-                <input className="input border-rose-200" type="number" value={form.supplier_cost} onChange={e => setForm((f: any) => ({ ...f, supplier_cost: e.target.value }))} />
+                <input className="input border-[#e9e2f4]" type="number" value={form.supplier_cost} onChange={e => setForm((f: any) => ({ ...f, supplier_cost: e.target.value }))} />
               </PrivateField>
               <Field label="Variants" hint={lang === 'bn' ? 'প্রতি লাইনে: Size: M, L, XL' : 'One per line: Size: M, L, XL'}>
                 <textarea className="input font-mono text-[11px]" rows={2} value={form.variantsText} onChange={e => setForm((f: any) => ({ ...f, variantsText: e.target.value }))} />
@@ -364,7 +364,7 @@ export default function Products() {
                 <input className="input font-mono text-[11px]" value={form.subid_param} onChange={e => setForm((f: any) => ({ ...f, subid_param: e.target.value }))} placeholder="leave empty" />
               </Field>
               <PrivateField label={t('a.privateCommission')}>
-                <input className="input border-rose-200" type="number" value={form.est_commission} onChange={e => setForm((f: any) => ({ ...f, est_commission: e.target.value }))} />
+                <input className="input border-[#e9e2f4]" type="number" value={form.est_commission} onChange={e => setForm((f: any) => ({ ...f, est_commission: e.target.value }))} />
               </PrivateField>
               <Field label={t('a.cashbackEligibility')}>
                 <select className="input" value={form.cashback_eligible} onChange={e => setForm((f: any) => ({ ...f, cashback_eligible: e.target.value }))}>
@@ -387,16 +387,16 @@ export default function Products() {
               <option value="archived">{t('a.statusArchived')}</option>
             </select>
           </Field>
-          <label className="flex items-center gap-2 self-end pb-2.5 text-[12px] font-semibold text-slate-600">
-            <input type="checkbox" checked={form.featured} onChange={e => setForm((f: any) => ({ ...f, featured: e.target.checked }))} className="h-4 w-4 rounded border-slate-300 text-brand-600" />
+          <label className="flex items-center gap-2 self-end pb-2.5 text-[12px] font-semibold text-[#66547e]">
+            <input type="checkbox" checked={form.featured} onChange={e => setForm((f: any) => ({ ...f, featured: e.target.checked }))} className="h-4 w-4 rounded border-[#d9cdef] text-[#6d28d9]" />
             {t('a.featured')}
           </label>
         </div>
         {err && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
-        {trErr && <p className="mt-3 rounded-lg bg-orange-50 px-3 py-2 text-[12px] font-semibold text-orange-700">{trErr}</p>}
+        {trErr && <p className="mt-3 rounded-lg bg-[#f7f4fc] px-3 py-2 text-[12px] font-semibold text-[#6d28d9]">{trErr}</p>}
         <div className="mt-4 flex justify-end gap-2">
-          <button onClick={() => setModal(false)} className="rounded-xl border border-slate-200 px-4 py-2.5 text-[12px] font-bold text-slate-500">{t('c.cancel')}</button>
-          <button onClick={save} disabled={busy} className="rounded-xl bg-forest-900 px-5 py-2.5 text-[12px] font-bold text-white disabled:opacity-60">{busy ? t('c.saving') : t('c.save')}</button>
+          <button onClick={() => setModal(false)} className="rounded-xl border border-[#e9e2f4] px-4 py-2.5 text-[12px] font-bold text-[#66547e]">{t('c.cancel')}</button>
+          <button onClick={save} disabled={busy} className="rounded-xl bg-[#f96302] px-5 py-2.5 text-[12px] font-bold text-white disabled:opacity-60">{busy ? t('c.saving') : t('c.save')}</button>
         </div>
       </Modal>
       </>

@@ -51,11 +51,11 @@ export default function HowCashbackWorks({
 
   if (variant === 'compact') {
     return (
-      <section className={`rounded-2xl border border-slate-200 bg-white p-4 ${className}`}>
-        <h2 className="mb-2 text-[13px] font-extrabold text-slate-900">
+      <section className={`rounded-2xl border border-[#e9e2f4] bg-white p-5 shadow-card ${className}`}>
+        <h2 className="mb-2 text-[13px] font-extrabold text-lilac-900">
           {lang === 'bn' ? 'ক্যাশব্যাক কীভাবে কাজ করে' : 'How cashback works'}
         </h2>
-        <ol className="space-y-1.5 text-[11.5px] leading-snug text-slate-600">
+        <ol className="space-y-1.5 text-[11.5px] leading-snug text-lilac-600">
           <li>1. {lang === 'bn' ? 'অর্ডার করুন ও ডেলিভারি নিন' : 'Order and get it delivered'}</li>
           <li>2. {lang === 'bn' ? `${days} দিনের রিটার্ন সময়` : `${days}-day return window`}</li>
           <li>3. {lang === 'bn' ? 'ওয়ালেটে নিশ্চিত হয়' : 'Confirmed into your wallet'}</li>
@@ -70,7 +70,7 @@ export default function HowCashbackWorks({
 
   return (
     <section className={`container-app mt-10 ${className}`}>
-      <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-card sm:p-7">
+      <div className="rounded-2xl border border-[#e9e2f4] bg-white p-6 shadow-card sm:p-8">
         <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-[19px] font-extrabold text-forest-900 sm:text-[21px]">
             {lang === 'bn' ? 'ক্যাশব্যাক কীভাবে কাজ করে' : 'How cashback works'}
@@ -79,7 +79,7 @@ export default function HowCashbackWorks({
             {lang === 'bn' ? 'সম্পূর্ণ নিয়ম' : 'Full rules'} →
           </Link>
         </div>
-        <p className="mb-5 text-[12.5px] text-slate-500">
+        <p className="mb-5 text-[12.5px] text-lilac-500">
           {lang === 'bn'
             ? 'কোনো লুকানো শর্ত নেই। প্রতিটি ধাপ নিচে দেওয়া।'
             : 'No hidden conditions. Every step is below.'}
@@ -90,19 +90,19 @@ export default function HowCashbackWorks({
           {steps.map((st, i) => {
             const Icon = st.icon;
             return (
-              <li key={st.title_en} className="rounded-xl border border-slate-100 bg-slate-50/60 p-4">
+              <li key={st.title_en} className="rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc]/70 p-5">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="grid h-8 w-8 place-items-center rounded-lg bg-forest-900 text-white">
+                  <span className="grid h-9 w-9 place-items-center rounded-[14px] bg-[#5b21b6] text-white">
                     <Icon size={15} />
                   </span>
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-brand-100 text-[11px] font-extrabold text-brand-800">
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-[#f1ebfa] text-[11px] font-extrabold text-[#5b21b6]">
                     {i + 1}
                   </span>
                 </div>
-                <p className="text-[12.5px] font-extrabold leading-snug text-slate-800">
+                <p className="text-[12.5px] font-extrabold leading-snug text-lilac-800">
                   {lang === 'bn' ? st.title_bn : st.title_en}
                 </p>
-                <p className="mt-1 text-[11.5px] leading-relaxed text-slate-500">
+                <p className="mt-1 text-[11.5px] leading-relaxed text-lilac-500">
                   {lang === 'bn' ? st.body_bn : st.body_en}
                 </p>
               </li>

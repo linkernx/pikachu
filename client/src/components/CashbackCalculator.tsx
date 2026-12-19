@@ -45,18 +45,18 @@ export default function CashbackCalculator({
 
   if (affiliate) {
     return (
-      <div className="rounded-[10px] border border-rose-200/80 bg-orange-50/70 p-3.5">
-        <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-slate-900">
+      <div className="rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] p-4">
+        <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-lilac-900">
           <Wallet size={14} className="text-orange-700" />
           {bn ? 'ক্যাশব্যাক এস্টিমেটর' : 'Cashback Estimator'}
         </p>
-        <p className="mt-2 text-[12px] leading-relaxed text-slate-600">
+        <p className="mt-2 text-[12px] leading-relaxed text-lilac-600">
           {bn
             ? `পার্টনার ডিল — ${merchant} নিশ্চিত করা কমিশনের সর্বোচ্চ ${affiliatePct}% ক্যাশব্যাক আপনার ওয়ালেটে যোগ হবে। কেনার পর অর্ডার আইডি জমা দিন, যাচাই হলে ক্যাশব্যাক যোগ হবে।`
             : `Partner deal — up to ${affiliatePct}% of the commission ${merchant} confirms comes back to your wallet. Buy on ${merchant}, then submit your Order ID — cashback is added once verified.`}
         </p>
         {itemPrice > 0 && (
-          <p className="mt-2 flex items-center justify-between border-t border-rose-200/70 pt-2 text-[12.5px] font-extrabold text-slate-900">
+          <p className="mt-2 flex items-center justify-between border-t border-lilac-200/70 pt-2 text-[12.5px] font-extrabold text-lilac-900">
             <span>{bn ? `${merchant}-এ আপনি দেবেন` : `You pay on ${merchant}`}</span>
             <span>{fmt(itemPrice)}</span>
           </p>
@@ -66,31 +66,31 @@ export default function CashbackCalculator({
   }
 
   return (
-    <div className="rounded-[10px] border border-rose-200/80 bg-orange-50/70 p-3.5">
-      <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-slate-900">
+    <div className="rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] p-4">
+      <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-lilac-900">
         <Wallet size={14} className="text-orange-700" />
         {bn ? 'ক্যাশব্যাক ও নেট খরচ এস্টিমেটর' : 'Cashback & Net Cost Estimator'}
       </p>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11.5px]">
-        <span className="font-semibold text-slate-600">{bn ? 'ডেলিভারি এলাকা:' : 'Delivery Area:'}</span>
+        <span className="font-semibold text-lilac-600">{bn ? 'ডেলিভারি এলাকা:' : 'Delivery Area:'}</span>
         {([['dhaka', bn ? 'ঢাকা' : 'Dhaka', deliveryCharge], ['outside', bn ? 'ঢাকার বাইরে' : 'Outside Dhaka', deliveryOutside]] as const).map(([v, name, amount]) => (
           <button key={v} type="button" onClick={() => setArea(v)}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${area === v ? 'bg-rose-900 text-white' : 'bg-white text-slate-600 ring-1 ring-slate-200 hover:ring-rose-300'}`}>
+            className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${area === v ? 'bg-[#5b21b6] text-white' : 'bg-white text-lilac-600 ring-1 ring-lilac-200 hover:ring-lilac-300'}`}>
             {name} {amount === 0 ? (bn ? 'ফ্রি' : 'Free') : fmt(amount)}
           </button>
         ))}
       </div>
-      <p className="mt-2.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11.5px] text-slate-600">
-        <span>{bn ? 'দাম' : 'Price'}: <b className="text-slate-800">{fmt(itemPrice)}</b></span>
-        <span className="text-slate-300">|</span>
+      <p className="mt-2.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11.5px] text-lilac-600">
+        <span>{bn ? 'দাম' : 'Price'}: <b className="text-lilac-800">{fmt(itemPrice)}</b></span>
+        <span className="text-lilac-300">|</span>
         <span>{bn ? 'ডেলিভারি' : 'Delivery'}: <b className="text-orange-700">{charge === 0 ? (bn ? 'ফ্রি' : 'Free') : '+' + fmt(charge)}</b></span>
-        {pct > 0 && (<><span className="text-slate-300">|</span><span>{bn ? 'আনুমানিক ক্যাশব্যাক' : 'Estimated Cashback'}: <b className="text-orange-700">{pct}%</b></span></>)}
+        {pct > 0 && (<><span className="text-lilac-300">|</span><span>{bn ? 'আনুমানিক ক্যাশব্যাক' : 'Estimated Cashback'}: <b className="text-orange-700">{pct}%</b></span></>)}
       </p>
-      <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-rose-200/70 pt-2.5">
-        <span className="text-[13px] font-extrabold text-slate-900">{bn ? 'মোট দিতে হবে' : 'Total to pay'}: {fmt(itemPrice + charge)}</span>
+      <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-lilac-200/70 pt-2.5">
+        <span className="text-[13px] font-extrabold text-lilac-900">{bn ? 'মোট দিতে হবে' : 'Total to pay'}: {fmt(itemPrice + charge)}</span>
         {pct > 0 && <span className="text-[11.5px] font-extrabold text-orange-700">{bn ? `ওয়ালেটে ${pct}% ক্যাশব্যাক` : `${pct}% cashback in Wallet`}</span>}
       </p>
-      <p className="mt-1.5 text-[10.5px] leading-relaxed text-slate-500">
+      <p className="mt-1.5 text-[10.5px] leading-relaxed text-lilac-500">
         {bn
           ? 'ফ্রি ডেলিভারি — আগে কিছুই পাঠাতে হবে না, পণ্য হাতে পেয়ে টাকা দিন।'
           : 'Free delivery — pay nothing in advance, pay when you receive the product.'}

@@ -78,15 +78,15 @@ export default function Addresses() {
                 <div className="min-w-0 flex-1">
                   <p className="text-[14px] font-extrabold text-slate-900">{a.recipient_name}, {a.phone}</p>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">
-                    <span className="mr-1.5 rounded bg-emerald-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-emerald-700">
+                    <span className="mr-1.5 rounded bg-orange-50 px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-orange-700">
                       {a.category === 'office' ? (bn ? 'অফিস' : 'Office') : (bn ? 'বাসা' : 'Home')}
                     </span>
                     {addressLine(a)}
                   </p>
                   {(!!a.is_default_shipping || !!a.is_default_billing) && (
                     <p className="mt-2 flex flex-wrap gap-1.5">
-                      {!!a.is_default_shipping && <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[10.5px] font-extrabold text-emerald-700">{bn ? 'ডিফল্ট শিপিং' : 'Default Shipping'}</span>}
-                      {!!a.is_default_billing && <span className="rounded-full bg-amber-50 px-2 py-0.5 text-[10.5px] font-extrabold text-amber-700">{bn ? 'ডিফল্ট বিলিং' : 'Default Billing'}</span>}
+                      {!!a.is_default_shipping && <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10.5px] font-extrabold text-orange-700">{bn ? 'ডিফল্ট শিপিং' : 'Default Shipping'}</span>}
+                      {!!a.is_default_billing && <span className="rounded-full bg-orange-50 px-2 py-0.5 text-[10.5px] font-extrabold text-orange-700">{bn ? 'ডিফল্ট বিলিং' : 'Default Billing'}</span>}
                     </p>
                   )}
                 </div>

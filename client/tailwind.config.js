@@ -4,17 +4,19 @@ export default {
   theme: {
     extend: {
       colors: {
-        /* Logo palette (2026-12-13): dark green + gold, whole-site theme.
-           brand/forest names kept so every page recolors at once. */
+        /* Awin-like network palette (2026-12-19): deep navy + orange.
+           brand/forest/accent names kept so every existing page
+           (shop, dashboard, admin, USA) recolors into the new UI
+           without touching its data or logic. */
         brand: {
-          50: '#eef6f0', 100: '#e6f0e4', 200: '#d8e6cf', 300: '#c9a24b', 400: '#b8912f',
-          500: '#b8912f', 600: '#a9822e', 700: '#0a5a3c', 800: '#07402c', 900: '#04281c'
+          50: '#fff4ed', 100: '#ffe6d5', 200: '#ffd0ae', 300: '#ffab73', 400: '#ff7a29',
+          500: '#f96302', 600: '#e04e00', 700: '#c2410c', 800: '#13294f', 900: '#0b1e3a'
         },
         forest: {
-          50: '#eef6f0', 100: '#e6f0e4', 600: '#a9822e', 700: '#0a5a3c', 800: '#07402c', 900: '#04281c', 950: '#0a2e22'
+          50: '#eef2f8', 100: '#dbe4f2', 600: '#f96302', 700: '#1d3a6b', 800: '#13294f', 900: '#0b1e3a', 950: '#07142a'
         },
         accent: {
-          50: '#fbf6e3', 100: '#f3ecd4', 200: '#eee3c2', 400: '#c9a24b', 500: '#b8912f', 600: '#a9822e', 700: '#0a5a3c'
+          50: '#fff4ed', 100: '#ffe6d5', 200: '#ffd0ae', 400: '#ff7a29', 500: '#f96302', 600: '#e04e00', 700: '#c2410c'
         }
       },
       fontFamily: {
@@ -23,8 +25,8 @@ export default {
       },
       borderRadius: { xl2: '1.25rem' },
       boxShadow: {
-        card: '0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.1)',
-        lift: '0 10px 30px -12px rgba(7,64,44,.35)'
+        card: '0 1px 2px rgba(11,30,58,.06), 0 1px 3px rgba(11,30,58,.08)',
+        lift: '0 16px 36px -16px rgba(11,30,58,.4)'
       }
     }
   },

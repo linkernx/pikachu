@@ -100,7 +100,7 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
           {(site?.categories || []).map(c => (
             <button key={c.slug} onClick={() => set('category', c.slug)}
               className={`flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-[13px] ${filters.category === c.slug ? 'bg-brand-50 font-bold text-brand-800' : 'text-slate-600 hover:bg-slate-50'}`}>
-              <CategoryIcon slug={c.slug} size={16} className="text-[#0a5a3c]" /> {pick(c, 'name')}
+              <CategoryIcon slug={c.slug} size={16} className="text-[#f96302]" /> {pick(c, 'name')}
             </button>
           ))}
         </div>
@@ -159,16 +159,16 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
   return (
     <div className="container-app py-4 sm:py-5">
       <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold text-slate-500">
-        <Link to="/" className="hover:text-[#0a5a3c]">{pick({name_en:'Home',name_bn:'হোম'}, 'name')}</Link><span>/</span>
+        <Link to="/" className="hover:text-[#f96302]">{pick({name_en:'Home',name_bn:'হোম'}, 'name')}</Link><span>/</span>
         <span className="truncate text-slate-800">{title}</span>
       </nav>
       <div className="no-scrollbar -mx-3 mb-4 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
-        <button onClick={() => set('category','')} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${!filters.category ? 'bg-[#07402c] text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}>{t('c.all')}</button>
+        <button onClick={() => set('category','')} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${!filters.category ? 'bg-[#0b1e3a] text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}>{t('c.all')}</button>
         {(site?.categories || []).map(c => (
-          <button key={c.slug} onClick={() => set('category', c.slug)} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${filters.category === c.slug ? 'bg-[#07402c] text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}>{pick(c,'name')}</button>
+          <button key={c.slug} onClick={() => set('category', c.slug)} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${filters.category === c.slug ? 'bg-[#0b1e3a] text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}>{pick(c,'name')}</button>
         ))}
       </div>
-      <div data-no-reveal className={`mb-5 rounded-2xl p-4 sm:p-5 ${mode === 'affiliate' ? 'border border-accent-200 bg-gradient-to-r from-accent-50 to-amber-50/60' : 'border border-emerald-100 bg-gradient-to-r from-emerald-50 to-emerald-50/60'}`}>
+      <div data-no-reveal className={`mb-5 rounded-2xl p-4 sm:p-5 ${mode === 'affiliate' ? 'border border-accent-200 bg-gradient-to-r from-accent-50 to-orange-50/60' : 'border border-orange-100 bg-gradient-to-r from-orange-50 to-orange-50/60'}`}>
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="mb-1 flex items-center gap-2">

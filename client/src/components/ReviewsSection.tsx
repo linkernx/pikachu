@@ -54,7 +54,7 @@ export default function ReviewsSection({ reviews = [] }: { reviews?: CustomerRev
         <div className="grid gap-4 md:grid-cols-3">
           {reviews.map(r => (
             <div key={r.id} className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
-              <div className="flex items-center gap-1 text-amber-400">
+              <div className="flex items-center gap-1 text-orange-400">
                 {Array.from({ length: Math.max(1, Math.min(5, r.rating)) }).map((_, i) => (
                   <Star key={i} size={14} fill="currentColor" />
                 ))}

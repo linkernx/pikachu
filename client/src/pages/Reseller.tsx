@@ -61,9 +61,9 @@ export default function Reseller() {
   return (
     <div className="container-app py-6">
       <div className="rounded-3xl bg-forest-900 p-6 text-white sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-widest text-amber-300">RibhLife Reseller Network</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-orange-300">RibhLife Reseller Network</p>
         <h1 className="mt-2 text-2xl font-extrabold sm:text-4xl">নিজে কিনতে হবে না — link share করো, delivered হলে commission</h1>
-        <p className="mt-2 max-w-2xl text-sm text-emerald-100">
+        <p className="mt-2 max-w-2xl text-sm text-orange-100">
           ১০টা আলাদা shop থেকে product বেছে নিজের link/coupon দিয়ে post করো। Order এলে ক্রেতাকে কল করে confirm করবে তুমি,
           তারপর RibhLife system-এ confirm করে delivery পর্যন্ত সব manage করবে। Commission শুধু delivered order-এ, bKash-এ payment।
         </p>
@@ -73,9 +73,9 @@ export default function Reseller() {
             ? <div className="mt-4 flex flex-wrap gap-2">
                 <input value={bkash} onChange={e => setBkash(e.target.value)} placeholder="bKash number"
                   className="rounded-xl px-3 py-2 text-sm text-slate-900" />
-                <button onClick={join} className="rounded-xl bg-amber-400 px-4 py-2 text-sm font-extrabold text-forest-900">Reseller হিসেবে join করো</button>
+                <button onClick={join} className="rounded-xl bg-orange-400 px-4 py-2 text-sm font-extrabold text-forest-900">Reseller হিসেবে join করো</button>
               </div>
-            : <Link to="/login?next=/reseller" className="mt-4 inline-block rounded-xl bg-amber-400 px-4 py-2 text-sm font-extrabold text-forest-900">Login করে join করো</Link>}
+            : <Link to="/login?next=/reseller" className="mt-4 inline-block rounded-xl bg-orange-400 px-4 py-2 text-sm font-extrabold text-forest-900">Login করে join করো</Link>}
       </div>
 
       <div className="mt-5 flex flex-wrap gap-2">
@@ -95,7 +95,7 @@ export default function Reseller() {
             <Link key={s.id} to={`/reseller/${s.slug}`} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md">
               <div className="flex items-start justify-between">
                 <span className="text-3xl">{s.icon}</span>
-                <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">লাভের {s.profit_share_pct}% commission</span>
+                <span className="rounded-full bg-orange-50 px-2 py-1 text-xs font-bold text-orange-700">লাভের {s.profit_share_pct}% commission</span>
               </div>
               <h2 className="mt-2 text-lg font-extrabold text-slate-900">{s.name}</h2>
               <p className="text-sm text-slate-500">{s.niche_bn} · {s.product_count}টা product</p>
@@ -118,7 +118,7 @@ export default function Reseller() {
                 <div className="p-3">
                   <p className="line-clamp-2 text-sm font-bold text-slate-900">{p.name_bn || p.name_en}</p>
                   <p className="mt-1 text-sm font-extrabold text-forest-800">{tk(p.price)}</p>
-                  {p.commission_tk != null && <p className="text-xs font-bold text-emerald-600">তোমার commission: {tk(p.commission_tk)}</p>}
+                  {p.commission_tk != null && <p className="text-xs font-bold text-orange-600">তোমার commission: {tk(p.commission_tk)}</p>}
                   {code ? (
                     <div className="mt-2 flex flex-col gap-1.5">
                       <button onClick={() => copy(`${window.location.origin}/r/${code}/${p.slug}`)}
@@ -156,15 +156,15 @@ export default function Reseller() {
                   <div key={o.id} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <p className="font-extrabold text-slate-900">{o.code} · {o.product_name}</p>
-                      <span className="rounded-full bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700">{STATUS_BN[o.status] || o.status}</span>
+                      <span className="rounded-full bg-orange-50 px-2 py-1 text-xs font-bold text-orange-700">{STATUS_BN[o.status] || o.status}</span>
                     </div>
                     <p className="mt-1 text-sm text-slate-600">{o.customer_name} · {o.customer_phone} · {o.customer_address}</p>
                     <p className="text-sm text-slate-600">মোট {tk(o.total)} · তোমার commission {tk(o.commission)} ({o.commission_status})</p>
                     {!['delivered', 'returned', 'cancelled'].includes(o.status) && (
                       <div className="mt-3 flex flex-wrap gap-2">
                         <a href={`tel:${o.customer_phone}`} className="rounded-lg bg-forest-900 px-3 py-1.5 text-xs font-bold text-white">📞 কল করো</a>
-                        <button onClick={() => callResult(o.id, 'confirmed')} className="rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-bold text-white">ক্রেতা confirm করেছে</button>
-                        <button onClick={() => callResult(o.id, 'no_answer')} className="rounded-lg bg-amber-100 px-3 py-1.5 text-xs font-bold text-amber-800">ধরেনি</button>
+                        <button onClick={() => callResult(o.id, 'confirmed')} className="rounded-lg bg-orange-600 px-3 py-1.5 text-xs font-bold text-white">ক্রেতা confirm করেছে</button>
+                        <button onClick={() => callResult(o.id, 'no_answer')} className="rounded-lg bg-orange-100 px-3 py-1.5 text-xs font-bold text-orange-800">ধরেনি</button>
                         <button onClick={() => callResult(o.id, 'refused')} className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700">নেবে না</button>
                       </div>
                     )}

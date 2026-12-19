@@ -48,7 +48,7 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
               <h2 className="text-[15px] font-extrabold text-forest-900">{t('home.labelStore')}</h2>
             </div>
             <ul className="space-y-2 text-[12.5px] leading-relaxed text-slate-600">
-              {directRules.map(r => <li key={r} className="flex gap-1.5"><CheckCircle2 size={14} className="mt-0.5 shrink-0 text-emerald-600" />{r}</li>)}
+              {directRules.map(r => <li key={r} className="flex gap-1.5"><CheckCircle2 size={14} className="mt-0.5 shrink-0 text-orange-600" />{r}</li>)}
             </ul>
           </div>
           <div className="rounded-2xl border border-accent-100 bg-accent-50/60 p-5">
@@ -66,8 +66,8 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
           <h2 className="mb-3 flex items-center gap-2 text-base font-extrabold text-slate-900"><Wallet size={18} className="text-brand-600" /> {t('dash.wallet')}</h2>
           <div className="grid gap-2 text-[12.5px] sm:grid-cols-3">
             {[
-              { icon: Clock, label: lang === 'bn' ? 'পেন্ডিং' : 'Pending', d: lang === 'bn' ? 'যোগ্যতার অপেক্ষায় — উইথড্র করা যায় না' : 'Awaiting eligibility — not withdrawable', cls: 'bg-amber-50 text-amber-700' },
-              { icon: CheckCircle2, label: lang === 'bn' ? 'নিশ্চিত' : 'Confirmed', d: lang === 'bn' ? 'যাচাই সম্পন্ন — উইথড্রযোগ্য' : 'Verified — available to withdraw', cls: 'bg-emerald-50 text-emerald-700' },
+              { icon: Clock, label: lang === 'bn' ? 'পেন্ডিং' : 'Pending', d: lang === 'bn' ? 'যোগ্যতার অপেক্ষায় — উইথড্র করা যায় না' : 'Awaiting eligibility — not withdrawable', cls: 'bg-orange-50 text-orange-700' },
+              { icon: CheckCircle2, label: lang === 'bn' ? 'নিশ্চিত' : 'Confirmed', d: lang === 'bn' ? 'যাচাই সম্পন্ন — উইথড্রযোগ্য' : 'Verified — available to withdraw', cls: 'bg-orange-50 text-orange-700' },
               { icon: XCircle, label: lang === 'bn' ? 'বাতিল/রিভার্সড' : 'Rejected / Reversed', d: lang === 'bn' ? 'প্রযোজ্য নয় — ওয়ালেটে যোগ হয় না' : 'Not payable — never added to balance', cls: 'bg-red-50 text-red-600' }
             ].map(({ icon: Icon, label, d, cls }) => (
               <div key={label} className={`rounded-xl p-3 ${cls}`}>
@@ -76,7 +76,7 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
               </div>
             ))}
           </div>
-          <p className="mt-3 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-[12px] text-amber-800">
+          <p className="mt-3 flex items-start gap-2 rounded-xl bg-orange-50 p-3 text-[12px] text-orange-800">
             <AlertTriangle size={15} className="mt-0.5 shrink-0" />
             {lang === 'bn'
               ? `উইথড্র সীমা: সর্বনিম্ন ${fmt(site?.settings.min_withdrawal ?? 500)} · শুধু বিকাশ ও রকেট।`

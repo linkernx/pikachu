@@ -27,7 +27,7 @@ export default function About() {
           </p>
         </div>
         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
-          <HandCoins size={20} className="text-emerald-600" />
+          <HandCoins size={20} className="text-orange-600" />
           <h2 className="mt-2 text-[15px] font-extrabold text-forest-900">
             {lang === 'bn' ? 'পার্টনার ডিল' : 'Partner Deals'}
           </h2>
@@ -38,7 +38,7 @@ export default function About() {
           </p>
         </div>
         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
-          <ShieldCheck size={20} className="text-emerald-600" />
+          <ShieldCheck size={20} className="text-orange-600" />
           <h2 className="mt-2 text-[15px] font-extrabold text-forest-900">
             {lang === 'bn' ? 'স্বচ্ছ ক্যাশব্যাক' : 'Transparent cashback'}
           </h2>

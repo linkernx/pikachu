@@ -23,7 +23,7 @@ export default function Clicks() {
             <tbody>
               {list.map(c => (
                 <tr key={c.id}>
-                  <td className="font-mono text-[11px] font-bold text-emerald-700">{c.click_code}</td>
+                  <td className="font-mono text-[11px] font-bold text-orange-700">{c.click_code}</td>
                   <td>
                     <p className="text-[12px] text-slate-700">{c.full_name}</p>
                     <p className="text-[10px] text-slate-400">{c.email}</p>

@@ -85,10 +85,10 @@ export default function CartPage() {
             <div className="flex justify-between"><dt className="text-slate-500">{t('c.subtotal')}</dt><dd className="font-semibold">{fmt(cart.subtotal)}</dd></div>
             <div className="flex justify-between">
               <dt className="text-slate-500">{t('c.delivery')} ({lang === 'bn' ? 'ঢাকা' : 'Dhaka'})</dt>
-              <dd className="font-semibold text-emerald-700">{dDhaka === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(dDhaka)}</dd>
+              <dd className="font-semibold text-orange-700">{dDhaka === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(dDhaka)}</dd>
             </div>
             {cashbackTotal > 0 && (
-              <div className="flex justify-between rounded-lg bg-emerald-50 px-2 py-1.5"><dt className="font-semibold text-emerald-700">💰 {t('c.cashback')}</dt><dd className="font-bold text-emerald-700">{cart.subtotal ? Math.round(cashbackTotal/cart.subtotal*100) : 0}%</dd></div>
+              <div className="flex justify-between rounded-lg bg-orange-50 px-2 py-1.5"><dt className="font-semibold text-orange-700">💰 {t('c.cashback')}</dt><dd className="font-bold text-orange-700">{cart.subtotal ? Math.round(cashbackTotal/cart.subtotal*100) : 0}%</dd></div>
             )}
             <div className="mt-1 flex justify-between border-t border-slate-200 pt-2.5 text-[15px]">
               <dt className="font-extrabold text-slate-900">{t('c.total')}</dt>

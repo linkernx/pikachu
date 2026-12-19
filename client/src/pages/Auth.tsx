@@ -109,7 +109,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
           <h1 className="text-center text-xl font-extrabold text-forest-900">{t('auth.verifyTitle')}</h1>
           <p className="mt-1 text-center text-[13px] text-slate-500">{t('auth.verifySub')}</p>
           {verify.demo && verify.code && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl bg-amber-50 p-3 text-[12px] font-medium text-amber-800">
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-orange-50 p-3 text-[12px] font-medium text-orange-800">
               <AlertTriangle size={15} className="mt-0.5 shrink-0" /> {t('auth.demoCode', { code: verify.code })}
             </div>
           )}
@@ -132,7 +132,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   return (
     <div className="flex min-h-[80vh] items-center justify-center px-4 py-8">
       <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-slate-100 bg-white shadow-lift md:grid-cols-2">
-        <div className="hidden flex-col justify-between bg-emerald-50 p-8 text-forest-900 md:flex">
+        <div className="hidden flex-col justify-between bg-orange-50 p-8 text-forest-900 md:flex">
           <Logo />
           <div>
             <h2 className="text-2xl font-extrabold leading-tight">
@@ -168,10 +168,10 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
               <div className="mt-5 space-y-2 rounded-xl border border-slate-100 bg-slate-50/60 p-3">
                 <h2 className="text-[15px] font-extrabold text-forest-900">{t('auth.forgot')}</h2>
                 {forgotDone ? (
-                  <p className="text-[12px] font-semibold leading-relaxed text-emerald-700">{t('auth.resetDone')}</p>
+                  <p className="text-[12px] font-semibold leading-relaxed text-orange-700">{t('auth.resetDone')}</p>
                 ) : forgotSent ? (
                   <>
-                    <p className="text-[12px] font-semibold leading-relaxed text-emerald-700">{t('auth.forgotSent')}</p>
+                    <p className="text-[12px] font-semibold leading-relaxed text-orange-700">{t('auth.forgotSent')}</p>
                     <Field label={t('auth.resetCode')}><input className="input text-center font-mono text-lg tracking-[.4em]" inputMode="numeric" maxLength={6} value={forgotCode} onChange={e => setForgotCode(e.target.value.replace(/\D/g, ''))} /></Field>
                     <Field label={t('c.password')}><PasswordInput className="input" minLength={8} required autoComplete="new-password" value={forgotNext} onChange={e => setForgotNext(e.target.value)} /></Field>
                     <Field label={t('c.confirmPassword')}><PasswordInput className="input" minLength={8} required autoComplete="new-password" value={forgotConfirm} onChange={e => setForgotConfirm(e.target.value)} /></Field>

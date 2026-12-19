@@ -80,7 +80,7 @@ export default function Orders() {
               {['pending_payment', 'payment_verification', 'confirmed', 'processing'].includes(o.status) && (
                 <span className="mt-2 flex justify-end border-t border-slate-50 pt-2">
                   <button type="button" onClick={e => cancelOrder(e, o)}
-                    className="flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#e0b95c] to-[#c9a24b] px-2.5 py-1 text-[11px] font-extrabold text-[#07402c] shadow transition hover:brightness-110 active:scale-95">
+                    className="flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#ffab73] to-[#f96302] px-2.5 py-1 text-[11px] font-extrabold text-[#0b1e3a] shadow transition hover:brightness-110 active:scale-95">
                     <XCircle size={12} /> {lang === 'bn' ? 'অর্ডার বাতিল' : 'Cancel Order'}
                   </button>
                 </span>

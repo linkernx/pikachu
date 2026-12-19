@@ -65,7 +65,7 @@ export default function Cashback() {
                     <p className="text-[12px] text-slate-700">{x.full_name}</p>
                     <p className="text-[10px] text-slate-400">{x.email}</p>
                   </td>
-                  <td><span className={`chip ${x.source_type === 'direct' ? 'bg-forest-50 text-forest-800' : x.source_type === 'affiliate' ? 'bg-accent-50 text-accent-700' : 'bg-emerald-50 text-emerald-700'}`}>{x.source_type} #{x.source_id}</span></td>
+                  <td><span className={`chip ${x.source_type === 'direct' ? 'bg-forest-50 text-forest-800' : x.source_type === 'affiliate' ? 'bg-accent-50 text-accent-700' : 'bg-orange-50 text-orange-700'}`}>{x.source_type} #{x.source_id}</span></td>
                   <td><Money n={x.amount} /></td>
                   <td><StatusChip status={x.status} /></td>
                   <td className="whitespace-nowrap text-[11px] text-slate-400">{fmtDate(x.created_at, lang)}</td>

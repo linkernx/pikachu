@@ -8,28 +8,26 @@ import { useSite } from '../lib/site';
 // demo_mode gating
 
 export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'; light?: boolean }) {
-  const h = size === 'lg' ? 'h-12' : size === 'sm' ? 'h-7 max-w-[132px] sm:h-8 sm:max-w-none' : 'h-8 max-w-[150px] min-[430px]:h-10 min-[430px]:max-w-none';
-  const text = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-xl';
-  if (light) {
-    // Dark backgrounds (admin/footer): the NEW full RibhLife logo on a
-    // white pill so green+gold stay true (Huzaif 2026-12-13: admin e
-    // purono logo, notun logo boshao).
-    return (
-      <Link to="/" className="flex shrink-0 items-center rounded-lg bg-white px-2 py-1" aria-label="RibhLife home">
-        <img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className={`${h} w-auto`} />
-      </Link>
-    );
-  }
-  // Light backgrounds: the full lockup (RL mark + "RibhLife" wordmark + tagline).
+  /* Awin-like UI (2026-12-19): Huzaif's chosen orange/red folded-ribbon
+     R mark (same logo as social profiles) + wordmark. */
+  const box = size === 'lg' ? 'h-12 w-12' : size === 'sm' ? 'h-8 w-8' : 'h-10 w-10';
+  const text = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-lg' : 'text-[21px]';
   return (
-    <Link to="/" className="flex shrink-0 items-center gap-2" aria-label="RibhLife home">
-      <img src="/ribhlife-logo-v4.png" alt="RibhLife — Profit in Every Step" className={`${h} w-auto`} />
+    <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="RibhLife home">
+      <img src="/ribhlife-logo-awin.png" alt="" aria-hidden="true"
+        className={`${box} shrink-0 rounded-lg bg-white object-cover ring-1 ring-black/5`} />
+      <span className={`leading-none ${text} font-extrabold tracking-tight ${light ? 'text-white' : 'text-[#0b1e3a]'}`}>
+        Ribh<span className="text-[#f96302]">Life</span>
+        <span className={`mt-0.5 block text-[9px] font-bold uppercase tracking-[0.14em] ${light ? 'text-slate-400' : 'text-slate-400'}`}>
+          Profit in Every Step
+        </span>
+      </span>
     </Link>
   );
 }
 
 export function LogoMark({ className = 'h-3.5 w-auto' }: { className?: string }) {
-  return <img src="/ribhlife-mark-v4.png" alt="" aria-hidden="true" className={`${className} shrink-0 object-contain`} />;
+  return <img src="/ribhlife-logo-awin.png" alt="" aria-hidden="true" className={`${className} shrink-0 rounded-[3px] object-cover`} />;
 }
 
 export function CategoryIcon({ slug, size = 18, className = '' }: { slug?: string; size?: number; className?: string }) {
@@ -80,16 +78,16 @@ export function CashbackChip({ amount, price, pctOnly }: { amount: number; price
   const pct = price && price > 0 ? Math.round((amount / price) * 100) : null;
   const pctNum = pct === null ? '' : pct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
   const label = pct === null ? t('c.cashback') : `${pctNum}% ${t('c.cashback')}`;
-  if (pctOnly) return <span className="text-[10.5px] font-bold text-[#0a5a3c]">{label}</span>;
-  return <span className="chip bg-[#eef6f0] text-[#0a5a3c] ring-1 ring-inset ring-amber-200">{label}</span>;
+  if (pctOnly) return <span className="text-[10.5px] font-bold text-[#f96302]">{label}</span>;
+  return <span className="chip bg-[#fff4ed] text-[#f96302] ring-1 ring-inset ring-orange-200">{label}</span>;
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-amber-50 text-amber-700 ring-amber-600/15',
-  pending_payment: 'bg-amber-50 text-amber-700 ring-amber-600/15',
+  pending: 'bg-orange-50 text-orange-700 ring-orange-600/15',
+  pending_payment: 'bg-orange-50 text-orange-700 ring-orange-600/15',
   payment_verification: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   submitted: 'bg-slate-100 text-slate-600 ring-slate-500/15',
-  pending_verification: 'bg-amber-50 text-amber-700 ring-amber-600/15',
+  pending_verification: 'bg-orange-50 text-orange-700 ring-orange-600/15',
   under_review: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   commission_confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
@@ -102,10 +100,10 @@ const STATUS_STYLES: Record<string, string> = {
   paid: 'bg-emerald-100 text-emerald-800 ring-emerald-600/20',
   rejected: 'bg-red-50 text-red-600 ring-red-600/15',
   cancelled: 'bg-slate-100 text-slate-500 ring-slate-400/15',
-  returned: 'bg-amber-50 text-amber-700 ring-amber-600/15',
+  returned: 'bg-orange-50 text-orange-700 ring-orange-600/15',
   reversed: 'bg-red-50 text-red-600 ring-red-600/15',
   commission_reversed: 'bg-red-50 text-red-600 ring-red-600/15',
-  unable_to_verify: 'bg-amber-50 text-amber-700 ring-amber-600/15'
+  unable_to_verify: 'bg-orange-50 text-orange-700 ring-orange-600/15'
 };
 
 export function StatusChip({ status, label }: { status: string; label?: string }) {
@@ -202,7 +200,7 @@ export function DemoBanner() {
    */
   if (!isDemo) return null;
   return (
-    <div className="border-b border-amber-200/60 bg-amber-50 px-3 py-1.5 text-center text-[11px] font-semibold text-amber-800">
+    <div className="border-b border-orange-200/60 bg-orange-50 px-3 py-1.5 text-center text-[11px] font-semibold text-orange-800">
       Demo mode is on — some data is sample data.
     </div>
   );
@@ -244,7 +242,7 @@ export function ImageWithFallback({ src, alt, className }: { src: string; alt: s
   const [err, setErr] = useState(false);
   if (err || !src) {
     return (
-      <div className={`grid place-items-center bg-gradient-to-br from-brand-50 to-emerald-50 ${className}`}>
+      <div className={`grid place-items-center bg-gradient-to-br from-brand-50 to-orange-50 ${className}`}>
         <svg viewBox="0 0 24 24" className="h-8 w-8 text-brand-500" fill="none" stroke="currentColor" strokeWidth="1.6">
           <rect x="3" y="3" width="18" height="18" rx="3" /><circle cx="9" cy="9" r="2" /><path d="m21 15-5-5L5 21" />
         </svg>

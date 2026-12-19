@@ -37,7 +37,7 @@ export default function Overview() {
         </Link>
         {isOwnerUser(user) && (
           <Link to="/admin/usa"
-            className="flex items-center justify-center gap-1.5 rounded-xl bg-amber-400 px-3 py-2.5 text-[12.5px] font-extrabold text-forest-950 shadow-sm transition hover:bg-amber-300 sm:justify-start sm:px-4">
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-orange-400 px-3 py-2.5 text-[12.5px] font-extrabold text-forest-950 shadow-sm transition hover:bg-orange-300 sm:justify-start sm:px-4">
             <MousePointerClick size={15} /> USA Affiliate
           </Link>
         )}

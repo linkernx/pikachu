@@ -49,7 +49,7 @@ export default function Profile() {
               <p className="text-[11px] text-slate-400">{t('dash.joinDate')}: {fmtDate(user?.created_at || '', lang)}</p>
               <button className="flex items-center gap-1.5 rounded-xl bg-forest-900 px-4 py-2 text-[12px] font-bold text-white"><Save size={13} /> {t('c.save')}</button>
             </div>
-            {msg1 && <p className="text-[11.5px] font-semibold text-emerald-600">{msg1}</p>}
+            {msg1 && <p className="text-[11.5px] font-semibold text-orange-600">{msg1}</p>}
           </form>
         </section>
 
@@ -68,7 +68,7 @@ export default function Profile() {
               ))}
             </div>
             <button className="rounded-xl bg-forest-900 px-4 py-2 text-[12px] font-bold text-white">{t('c.save')}</button>
-            {msg2 && <p className="text-[11.5px] font-semibold text-emerald-600">{msg2}</p>}
+            {msg2 && <p className="text-[11.5px] font-semibold text-orange-600">{msg2}</p>}
             {err2 && <p className="text-[11.5px] font-semibold text-red-600">{err2}</p>}
           </form>
         </section>

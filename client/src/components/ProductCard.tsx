@@ -23,8 +23,8 @@ export interface Product {
    Cards alternate green / gold accents: coloured price, cashback pill
    and filled green Add to Cart button (same green everywhere) on every card. */
 export const CARD_COLORS = [
-  { price: 'text-[#0a5a3c]', pill: 'bg-emerald-100 text-[#0a5a3c] ring-emerald-200', btn: 'from-slate-900 to-black shadow-slate-900/25', card: 'border-slate-100 bg-white hover:border-emerald-200', name: 'hover:text-[#0a5a3c]' },
-  { price: 'text-[#a9822e]', pill: 'bg-amber-100 text-[#8a6a1f] ring-amber-200', btn: 'from-slate-900 to-black shadow-slate-900/25', card: 'border-slate-100 bg-white hover:border-amber-200', name: 'hover:text-[#a9822e]' },
+  { price: 'text-[#f96302]', pill: 'bg-orange-100 text-[#f96302] ring-orange-200', btn: 'from-slate-900 to-black shadow-slate-900/25', card: 'border-slate-100 bg-white hover:border-orange-200', name: 'hover:text-[#f96302]' },
+  { price: 'text-[#c2410c]', pill: 'bg-orange-100 text-[#8a6a1f] ring-orange-200', btn: 'from-slate-900 to-black shadow-slate-900/25', card: 'border-slate-100 bg-white hover:border-orange-200', name: 'hover:text-[#c2410c]' },
 ] as const;
 
 export default function ProductCard({ p, compact }: { p: Product; compact?: boolean }) {
@@ -65,14 +65,14 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
       viewport={{ once: true, margin: '-4% 0px -4% 0px' }}
       
       transition={{ duration: 0.55, ease: APPLE_EASE }}
-      className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(7,64,44,.55)] ${c.card}`}>
-      <div className="dz-shine group/img relative aspect-[4/5] overflow-hidden bg-[#f7f5f0]">
+      className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-xl border transition-shadow hover:shadow-[0_14px_30px_-18px_rgba(11,30,58,.55)] ${c.card}`}>
+      <div className="dz-shine group/img relative aspect-[4/5] overflow-hidden bg-[#f4f6f9]">
         <Link to={`/product/${p.slug}`} className="block h-full w-full" aria-label={pick(p, 'name')}>
           <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-contain p-1 transition-transform duration-700 ease-out group-hover:scale-[1.03]"} />
         </Link>
         {/* FabriLife card: pink discount badge top-left */}
         <div className="absolute left-2 top-2 flex flex-col gap-1">
-          {off > 0 && <span className="rounded-md bg-[#ff2e63] px-2 py-0.5 text-[12px] font-extrabold leading-tight text-white shadow-md">-{off}%</span>}
+          {off > 0 && <span className="rounded-md bg-[#f96302] px-2 py-0.5 text-[12px] font-extrabold leading-tight text-white shadow-md">-{off}%</span>}
           {out && <span className="rounded-md bg-slate-800 px-2 py-0.5 text-[11px] font-extrabold text-white">{t('c.outStock')}</span>}
         </div>
         {/* FabriLife card: dark zoom button top-right */}
@@ -84,7 +84,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           <ZoomIn size={16} />
         </button>
         {isDirect && !out && (
-          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9.5px] font-extrabold text-[#0a5a3c] shadow-sm">
+          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9.5px] font-extrabold text-[#f96302] shadow-sm">
             <Truck size={11} />{lang === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery'}
           </span>
         )}
@@ -93,7 +93,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           onClick={toggleWish}
           aria-label={t('nav.wishlist')}
           className={`absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-white shadow-md ring-1 ring-slate-100 transition active:scale-90 ${
-            wish.has(p.id) ? 'text-[#ff2e63]' : 'text-slate-800'
+            wish.has(p.id) ? 'text-[#f96302]' : 'text-slate-800'
           }`}
         >
           <span key={String(wish.has(p.id))} className="dz-heart grid place-items-center"><Heart size={18} fill={wish.has(p.id) ? 'currentColor' : 'none'} /></span>
@@ -126,7 +126,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
               <Tag size={11} fill="currentColor" />{lang === 'bn' ? 'ছাড়' : 'Off'} {off.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}%
             </span>
           )}
-          {isDirect && cashPct > 0 && <span className="text-[11px] font-extrabold text-[#a9822e]">{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}% {t('c.cashback')}</span>}
+          {isDirect && cashPct > 0 && <span className="text-[11px] font-extrabold text-[#c2410c]">{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}% {t('c.cashback')}</span>}
           {!isDirect && <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#8a6a1f]"><Store size={11} strokeWidth={2.5} />{p.merchant}</span>}
         </div>
         <div className="flex flex-wrap items-baseline gap-x-1.5">
@@ -134,15 +134,15 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
             <>
               <span className="text-[16px] font-extrabold leading-none text-slate-900">{fmt(p.price)}</span>
               {save > 0 && <span className="text-[11.5px] font-semibold text-slate-400 line-through">{fmt(p.old_price)}</span>}
-              {off > 0 && <span className="text-[11.5px] font-extrabold text-[#ff2e63]">-{off}%</span>}
+              {off > 0 && <span className="text-[11.5px] font-extrabold text-[#f96302]">-{off}%</span>}
             </>
           ) : <span className={`text-[12px] font-extrabold ${c.price}`}>{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
           {(p.sold ?? 0) > 0 && (
             <span className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold text-slate-500">
-              <Star size={11} className="fill-amber-400 text-amber-400" />{p.rating?.toFixed(1)} ({p.sold})
+              <Star size={11} className="fill-orange-400 text-orange-400" />{p.rating?.toFixed(1)} ({p.sold})
             </span>
           )}
-          {isDirect && !out && (p.stock ?? 0) <= 5 && <span className="text-[10.5px] font-bold text-[#a9822e]">{t('c.onlyLeft', { n: p.stock ?? 0 })}</span>}
+          {isDirect && !out && (p.stock ?? 0) <= 5 && <span className="text-[10.5px] font-bold text-[#c2410c]">{t('c.onlyLeft', { n: p.stock ?? 0 })}</span>}
         </div>
         {isDirect ? (
           <button

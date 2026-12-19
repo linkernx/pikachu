@@ -7,11 +7,11 @@ import { PARTNER_STORES } from '../lib/storesData';
 
 /* Daraz-style colour per partner box (same palette as homepage). */
 const STORE_TINTS = [
-  'from-emerald-50 to-emerald-50 ring-emerald-200', 'from-amber-50 to-amber-50 ring-amber-200',
-  'from-emerald-50 to-emerald-50 ring-emerald-200', 'from-emerald-50 to-emerald-50 ring-emerald-200',
-  'from-emerald-50 to-emerald-50 ring-emerald-200', 'from-emerald-50 to-emerald-50 ring-emerald-200',
-  'from-amber-50 to-yellow-50 ring-amber-200', 'from-emerald-50 to-emerald-50 ring-emerald-200',
-  'from-amber-50 to-amber-50 ring-amber-200', 'from-emerald-50 to-emerald-50 ring-emerald-200',
+  'from-orange-50 to-orange-50 ring-orange-200', 'from-orange-50 to-orange-50 ring-orange-200',
+  'from-orange-50 to-orange-50 ring-orange-200', 'from-orange-50 to-orange-50 ring-orange-200',
+  'from-orange-50 to-orange-50 ring-orange-200', 'from-orange-50 to-orange-50 ring-orange-200',
+  'from-orange-50 to-yellow-50 ring-orange-200', 'from-orange-50 to-orange-50 ring-orange-200',
+  'from-orange-50 to-orange-50 ring-orange-200', 'from-orange-50 to-orange-50 ring-orange-200',
 ] as const;
 
 export default function Stores() {
@@ -83,11 +83,11 @@ export default function Stores() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-emerald-50 px-5 py-3 text-center ring-1 ring-emerald-200">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-emerald-700">
+            <div className="rounded-2xl bg-orange-50 px-5 py-3 text-center ring-1 ring-orange-200">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-orange-700">
                 {lang === 'bn' ? 'ক্যাশব্যাক রেট' : 'Cashback Rate'}
               </p>
-              <p className="text-2xl font-extrabold text-emerald-800">
+              <p className="text-2xl font-extrabold text-orange-800">
                 {lang === 'bn' ? `সর্বোচ্চ ${store.rate.toLocaleString('bn-BD')}%` : `Up to ${store.rate}%`}
               </p>
             </div>
@@ -104,7 +104,7 @@ export default function Stores() {
                 if (!user) nav(`/login?next=${encodeURIComponent(dest)}&reason=affiliate_login`);
                 else window.location.href = dest;
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#0a7a4d] to-[#07402c] px-6 py-3 text-sm font-extrabold text-white shadow-md shadow-emerald-700/30 transition hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#f96302] to-[#0b1e3a] px-6 py-3 text-sm font-extrabold text-white shadow-md shadow-orange-700/30 transition hover:brightness-110"
             >
               {lang === 'bn' ? 'শপে যান ও ক্যাশব্যাক পান' : 'GO TO SHOP'} <ExternalLink size={16} />
             </button>
@@ -126,7 +126,7 @@ export default function Stores() {
             ))}
           </ol>
           <div className="mt-5 flex items-center gap-2 rounded-xl bg-slate-50 p-3 text-[12px] text-slate-600">
-            <CheckCircle2 size={15} className="shrink-0 text-emerald-600" />
+            <CheckCircle2 size={15} className="shrink-0 text-orange-600" />
             {lang === 'bn'
               ? 'ক্যাশব্যাক শুধুমাত্র সফল ডেলিভারির পর যাচাই করে ওয়ালেটে যোগ করা হয়।'
               : 'Cashback is verified and credited only after successful order delivery.'}
@@ -210,7 +210,7 @@ export default function Stores() {
                       onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                     />
                   </div>
-                  <span className="rounded-full bg-white/80 px-3 py-1 text-[12px] font-extrabold text-emerald-700 shadow-sm ring-1 ring-emerald-200">
+                  <span className="rounded-full bg-white/80 px-3 py-1 text-[12px] font-extrabold text-orange-700 shadow-sm ring-1 ring-orange-200">
                     {lang === 'bn' ? `${s.rate.toLocaleString('bn-BD')}% ক্যাশব্যাক` : `${s.rate}% Cashback`}
                   </span>
                 </div>

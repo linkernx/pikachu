@@ -78,7 +78,7 @@ export default function Settings() {
             const missing = [!bk && 'bKash', !ng && 'Rocket'].filter(Boolean) as string[];
             if (missing.length === 0) {
               return (
-                <p className="mt-2 text-[10.5px] leading-relaxed text-emerald-700">
+                <p className="mt-2 text-[10.5px] leading-relaxed text-orange-700">
                   ✓ {lang === 'bn'
                     ? 'উভয় নম্বর সেট করা আছে। চেকআউটে গ্রাহক এই নম্বরেই পেমেন্ট পাঠাবেন এবং ট্রানজেকশন আইডি দেবেন — প্রতিটি পেমেন্ট অ্যাডমিন ম্যানুয়ালি যাচাই করবেন।'
                     : 'Both numbers are set. At checkout customers send payment to these numbers and enter a transaction ID — every payment is verified manually by an admin.'}
@@ -86,7 +86,7 @@ export default function Settings() {
               );
             }
             return (
-              <p className="mt-2 text-[10.5px] leading-relaxed text-amber-700">
+              <p className="mt-2 text-[10.5px] leading-relaxed text-orange-700">
                 ⚠ {lang === 'bn'
                   ? `${missing.join(' ও ')} নম্বর এখনো খালি। খালি থাকলে চেকআউটে গ্রাহককে "নম্বর প্রকাশ করা হয়নি" জানিয়ে ক্যাশ অন ডেলিভারিতে পাঠানো হয়।`
                   : `${missing.join(' and ')} not set yet. While blank, checkout tells customers the number is not published and steers them to Cash on Delivery.`}
@@ -98,8 +98,8 @@ export default function Settings() {
         <section className="rounded-2xl border border-slate-100 bg-white p-4 shadow-card">
           <h2 className="mb-3 text-[13px] font-extrabold text-slate-900">{lang === 'bn' ? 'কনটেন্ট ও ডিসক্লোজার' : 'Content & disclosure'}</h2>
           <div className="space-y-2">
-            <div className="rounded-xl border border-emerald-100 bg-emerald-50/40 p-3">
-              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-emerald-700">
+            <div className="rounded-xl border border-orange-100 bg-orange-50/40 p-3">
+              <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-orange-700">
                 {lang === 'bn' ? 'সাপোর্ট যোগাযোগ (ঐচ্ছিক)' : 'Support contact (optional)'}
               </p>
               <div className="grid gap-2 sm:grid-cols-3">
@@ -126,7 +126,7 @@ export default function Settings() {
                     value={s.contact?.hours_bn || ''} onChange={e => setS({ ...s, contact: { ...s.contact, hours_bn: e.target.value } })} />
                 </Field>
               </div>
-              <p className="mt-2 text-[10.5px] leading-relaxed text-emerald-700">
+              <p className="mt-2 text-[10.5px] leading-relaxed text-orange-700">
                 {lang === 'bn'
                   ? 'এই নম্বরগুলো সাইটের সাপোর্ট ব্লক, ফুটার, নীতিমালার পেজ ও চেকআউটে দেখানো হয়। WhatsApp লিংকে ৮৮০ কোড স্বয়ংক্রিয়ভাবে যোগ হয়। খালি রাখলে "ড্যাশবোর্ডের মাধ্যমে সাপোর্ট" লেখা থাকবে — কোনো জাল নম্বর নয়।'
                   : 'These numbers appear in the site support block, footer, policy pages and checkout. WhatsApp links get the 880 country code automatically. Leave a field blank and the site shows "support via dashboard" rather than a fake number.'}
@@ -155,7 +155,7 @@ export default function Settings() {
         </section>
       </div>
 
-      <div className={`mt-4 rounded-2xl border p-4 text-[11.5px] leading-relaxed ${s.demo_mode ? 'border-amber-200 bg-amber-50/60 text-amber-800' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
+      <div className={`mt-4 rounded-2xl border p-4 text-[11.5px] leading-relaxed ${s.demo_mode ? 'border-orange-200 bg-orange-50/60 text-orange-800' : 'border-slate-200 bg-slate-50 text-slate-600'}`}>
         <b>{lang === 'bn' ? 'ডেমো মোড' : 'Demo mode'} — {s.demo_mode
           ? (lang === 'bn' ? 'চালু' : 'ON')
           : (lang === 'bn' ? 'বন্ধ (প্রোডাকশন)' : 'OFF (production)')}</b>
@@ -169,11 +169,11 @@ export default function Settings() {
               : 'No demo banner is shown to visitors. Cashback settles at the end of the return period.')}
         </p>
         <label className="mt-2 flex items-center gap-2 font-bold">
-          <input type="checkbox" checked={!!s.demo_mode} onChange={e => setS({ ...s, demo_mode: e.target.checked })} className="h-4 w-4 rounded text-amber-600" />
+          <input type="checkbox" checked={!!s.demo_mode} onChange={e => setS({ ...s, demo_mode: e.target.checked })} className="h-4 w-4 rounded text-orange-600" />
           {lang === 'bn' ? 'ডেমো মোড চালু করুন' : 'Enable demo mode'}
         </label>
       </div>
-      {saved && <p className="mt-2 text-[12px] font-semibold text-emerald-600">✓ {t('a.settingsSaved')}</p>}
+      {saved && <p className="mt-2 text-[12px] font-semibold text-orange-600">✓ {t('a.settingsSaved')}</p>}
     </div>
   );
 }

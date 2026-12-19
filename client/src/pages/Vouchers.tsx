@@ -33,18 +33,18 @@ export default function Vouchers() {
         ) : (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {list.map(v => (
-              <div key={v.id} className="relative overflow-hidden rounded-2xl border border-dashed border-emerald-200 bg-gradient-to-br from-emerald-50 to-white p-5">
+              <div key={v.id} className="relative overflow-hidden rounded-2xl border border-dashed border-orange-200 bg-gradient-to-br from-orange-50 to-white p-5">
                 <div className="flex items-start justify-between gap-2">
                   <div>
-                    <p className="text-2xl font-extrabold text-emerald-700">{voucherValue(v)} <span className="text-sm font-bold">{t('c.off')}</span></p>
+                    <p className="text-2xl font-extrabold text-orange-700">{voucherValue(v)} <span className="text-sm font-bold">{t('c.off')}</span></p>
                     <p className="mt-1 text-[13px] font-bold text-slate-800">{pick(v, 'title')}</p>
                     <p className="mt-0.5 text-[11.5px] leading-relaxed text-slate-500">{pick(v, 'desc')}</p>
                   </div>
-                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-emerald-600 text-white"><TicketPercent size={19} /></span>
+                  <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-orange-600 text-white"><TicketPercent size={19} /></span>
                 </div>
-                <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-emerald-200 bg-white/80 p-2">
-                  <code className="text-[13px] font-extrabold tracking-widest text-emerald-700">{v.code}</code>
-                  <button onClick={() => copy(v.code)} className="flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-emerald-700">
+                <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-orange-200 bg-white/80 p-2">
+                  <code className="text-[13px] font-extrabold tracking-widest text-orange-700">{v.code}</code>
+                  <button onClick={() => copy(v.code)} className="flex items-center gap-1 rounded-lg bg-orange-600 px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-orange-700">
                     <Copy size={12} /> {copied === v.code ? t('c.copied') : t('c.copy')}
                   </button>
                 </div>

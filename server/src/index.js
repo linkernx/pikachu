@@ -3208,6 +3208,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       '/cashback': 'How cashback works | RibhLife',
       '/collections': 'Collections | RibhLife',
       '/referral': 'Refer & Earn | RibhLife',
+      '/reseller': 'Shop Directory — Reseller Network | RibhLife',
       '/help': 'Help & Support | RibhLife',
       '/about': 'About RibhLife — Profit in Every Step',
       '/search': 'Search products | RibhLife',
@@ -3234,6 +3235,10 @@ if (fs.existsSync(CLIENT_DIST)) {
     }
     if (path_ === '/usa' || path_ === '/amazon-finds') return renderShell(req, res, { ...base, title: exact[path_], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });
+    if (seg[0] === 'reseller' && seg.length <= 3) {
+      return renderShell(req, res, { ...base, title: 'Shop Directory — Reseller Network | RibhLife',
+        description: 'RibhLife Reseller Network: 10 separate shops, tracking link and coupon for resellers, commission on every delivered order.' });
+    }
     if (seg[0] === 'stores' && seg.length === 2) {
       const storeName = (PARTNER_STORE_URLS[seg[1]] || [])[0];
       if (!storeName) return renderNotFound(req, res);

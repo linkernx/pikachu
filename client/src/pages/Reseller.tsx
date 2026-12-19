@@ -1,8 +1,9 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
-  ArrowLeft, Bell, Check, ClipboardList, Copy, Download, LayoutGrid,
-  Package, Phone, Search, Share2, ShoppingBag, Tag, User, Wallet,
+  ArrowLeft, Bell, Check, ChevronRight, ClipboardList, Copy, Download, Home,
+  LayoutGrid, Link2, Megaphone, Package, Phone, Search, Settings, Share2,
+  ShoppingBag, ShoppingCart, Store, Tag, User, Wallet,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth, useToast } from '../lib/store';
@@ -33,13 +34,14 @@ export default function Reseller() {
   const [products, setProducts] = useState<any[]>([]);
   const [me, setMe] = useState<any>(null);
   const [admin, setAdmin] = useState<any>(null);
-  const [tab, setTab] = useState<'shops' | 'mine' | 'admin'>('shops');
+  const [tab, setTab] = useState<'shops' | 'mine' | 'admin' | 'account'>('shops');
   const [offer, setOffer] = useState<any>(null);
   const [q, setQ] = useState('');
   const [type, setType] = useState<'all' | 'internal' | 'external'>('all');
   const [cats, setCats] = useState<string[]>([]);
   const [bkash, setBkash] = useState('');
   const [payAmt, setPayAmt] = useState('');
+  const [shopEdits, setShopEdits] = useState<Record<number, { name: string; share: string; active: boolean }>>({});
 
   const loadMe = () => { if (user) api.get('/api/reseller/me').then(setMe).catch(() => {}); };
   const loadAdmin = () => { if (user?.role === 'admin') api.get('/api/admin/reseller').then(setAdmin).catch(() => {}); };
@@ -73,6 +75,16 @@ export default function Reseller() {
     try { await api.post('/api/admin/reseller/payouts', { reseller_id: r.user_id, amount: Number(amount) }); loadAdmin(); toast.push('Payment save হয়েছে'); }
     catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
   };
+  /* full admin management (ager moto): shop name / profit share / active */
+  const shopEdit = (s: any) => shopEdits[s.id] || { name: s.name, share: String(s.profit_share_pct), active: !!s.active };
+  const saveShop = async (s: any) => {
+    const e = shopEdit(s);
+    try {
+      await api.put(`/api/admin/reseller/shops/${s.id}`, { name: e.name, profit_share_pct: Number(e.share), active: e.active });
+      loadAdmin(); api.get('/api/reseller/shops').then(r => setShops(r.shops)).catch(() => {});
+      toast.push('Shop save হয়েছে');
+    } catch (err: any) { toast.push(err.message || 'হয়নি', 'error'); }
+  };
   const requestPayout = async () => {
     try {
       await api.post('/api/reseller/payout-request', { amount: Number(payAmt), number: bkash || me?.profile?.bkash_number });
@@ -85,7 +97,85 @@ export default function Reseller() {
     type !== 'external' &&
     (!cats.length || cats.includes(s.niche_bn)) &&
     (!q.trim() || `${s.name} ${s.niche_bn}`.toLowerCase().includes(q.trim().toLowerCase())));
-  const title = tab === 'admin' ? 'Admin Network Control' : tab === 'mine' ? 'Reseller Portal' : 'Store & Brand Directory';
+  const title = tab === 'admin' ? 'Admin Network Control' : tab === 'mine' ? 'Reseller Portal'
+    : tab === 'account' ? 'Publisher Account' : 'Store & Brand Directory';
+  /* admin mobile (reference 16806): real aggregates from admin payload */
+  const aOrders: any[] = admin?.orders || [];
+  const aDelivered = aOrders.filter(o => o.status === 'delivered');
+  const netProfit = aDelivered.reduce((a, o) => a + Number(o.profit || 0), 0);
+  const returnCount = aOrders.filter(o => o.status === 'returned').length;
+  const activeShops = admin?.shops ? admin.shops.filter((s: any) => s.active).length : shops.length;
+  const queue = aOrders.filter(o => !['delivered', 'returned', 'cancelled'].includes(o.status)).slice(0, 5);
+  const validatedSales = (me?.orders || []).filter((o: any) => o.status === 'delivered').length;
+  const bk = String(me?.profile?.bkash_number || '');
+  const maskedBkash = bk ? bk.slice(0, 3) + 'X'.repeat(Math.max(0, bk.length - 3)) : '—';
+
+  /* ---- full admin management blocks: same on mobile + desktop ---- */
+  const statusButtons = (o: any) => (
+    <span className="mt-1.5 flex flex-wrap gap-1">
+      {[['system_confirmed', 'System confirm'], ['supplier_ordered', 'Supplier order'],
+        ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['returned', 'Return'], ['cancelled', 'বাতিল']].map(([s, label]) => (
+        <button key={s} onClick={() => adminStatus(o.id, s)}
+          className="rounded bg-slate-100 px-2 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-[#101c2e] hover:text-white">{label}</button>
+      ))}
+    </span>
+  );
+  const payoutRequestsBlock = !!admin?.payout_requests?.length && (
+    <div className="mt-3 rounded-xl border border-slate-200 p-4 sm:mt-4">
+      <p className="text-[14px] font-extrabold text-slate-900">Payout Requests</p>
+      {admin.payout_requests.map((r: any) => (
+        <p key={r.id} className="mt-1.5 flex justify-between gap-2 text-[12.5px] text-slate-600">
+          <span>{r.full_name} ({r.code}) · {r.number}</span><b className="text-slate-900">{tk(r.amount)} · {r.status}</b>
+        </p>
+      ))}
+    </div>
+  );
+  const resellerPaymentBlock = admin && (
+    <div className="mt-3 rounded-xl border border-slate-200 p-4 sm:mt-4">
+      <p className="text-[14px] font-extrabold text-slate-900">Reseller Payment</p>
+      {admin.resellers.map((r: any) => (
+        <p key={r.user_id} className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+          <span className="font-bold text-slate-800">{r.full_name} ({r.code}) · payable {tk(r.earnings.payable)}</span>
+          <button disabled={r.earnings.payable <= 0} onClick={() => payout(r)}
+            className="rounded-lg px-3 py-1.5 text-[12px] font-extrabold text-white disabled:opacity-40" style={{ background: ORANGE }}>
+            Withdraw via bKash
+          </button>
+        </p>
+      ))}
+      {!admin.resellers.length && <p className="mt-2 text-[12.5px] text-slate-500">এখনো reseller নেই।</p>}
+    </div>
+  );
+  const shopManagementBlock = admin && (
+    <div className="mt-3 rounded-xl border border-slate-200 p-4 sm:mt-4">
+      <p className="text-[14px] font-extrabold text-slate-900">Shop Management</p>
+      <p className="text-[11.5px] text-slate-500">নাম, reseller profit share %, active/inactive — সব এখান থেকে।</p>
+      <div className="mt-2 divide-y divide-slate-100">
+        {admin.shops.map((s: any) => {
+          const e = shopEdit(s);
+          const set = (patch: any) => setShopEdits(prev => ({ ...prev, [s.id]: { ...e, ...patch } }));
+          return (
+            <div key={s.id} className="py-3">
+              <p className="text-[12px] font-bold text-slate-500">{s.icon} {s.niche_bn} · {s.product_count} Items</p>
+              <div className="mt-1.5 flex flex-wrap items-center gap-2">
+                <input value={e.name} onChange={ev => set({ name: ev.target.value })} aria-label="Shop name"
+                  className="min-w-[140px] flex-1 rounded-lg border border-slate-300 px-2.5 py-2 text-[13px] font-bold" />
+                <span className="flex items-center gap-1 text-[12px] font-bold text-slate-600">
+                  <input value={e.share} onChange={ev => set({ share: ev.target.value })} inputMode="numeric" aria-label="Profit share percent"
+                    className="w-16 rounded-lg border border-slate-300 px-2 py-2 text-[13px]" /> %
+                </span>
+                <button onClick={() => set({ active: !e.active })}
+                  className={`rounded-lg px-3 py-2 text-[12px] font-extrabold ${e.active ? 'bg-emerald-100 text-emerald-700' : 'bg-red-50 text-red-700'}`}>
+                  {e.active ? 'Active' : 'Inactive'}
+                </button>
+                <button onClick={() => saveShop(s)}
+                  className="rounded-lg bg-[#101c2e] px-3.5 py-2 text-[12px] font-extrabold text-white">Save</button>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
 
   const joinBox = !code && (
     <div className="border-b border-slate-200 bg-white px-4 py-3">
@@ -179,10 +269,33 @@ export default function Reseller() {
         </p>
       </div>
       <div className="flex items-center justify-between px-4 pb-1 pt-4 sm:hidden">
-        <h1 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-          {tab === 'mine' ? 'Payouts & Orders' : 'RibhLife'}
-        </h1>
-        <span className="flex gap-4 text-slate-700"><Search size={20} /><Bell size={20} /></span>
+        {tab === 'account' ? (
+          <>
+            <button onClick={() => setTab('shops')} aria-label="Back"><ArrowLeft size={20} /></button>
+            <h1 className="text-[17px] font-extrabold text-slate-900">Publisher Account</h1>
+            <Settings size={20} className="text-slate-700" />
+          </>
+        ) : tab === 'admin' ? (
+          <>
+            <h1 className="flex items-center gap-2 text-[22px] font-extrabold tracking-tight text-slate-900">
+              RibhLife
+              <span className="rounded border border-orange-300 px-1.5 py-0.5 text-[10px] font-extrabold uppercase tracking-wide" style={{ color: ORANGE }}>Admin</span>
+            </h1>
+            <span className="flex items-center gap-3 text-slate-700">
+              <User size={20} />
+              <span className="grid h-8 w-8 place-items-center rounded-full bg-slate-200 text-[12px] font-extrabold text-slate-700">
+                {(user?.full_name || 'A').slice(0, 1)}
+              </span>
+            </span>
+          </>
+        ) : (
+          <>
+            <h1 className="text-[22px] font-extrabold tracking-tight text-slate-900">
+              {tab === 'mine' ? 'Payouts & Orders' : 'RibhLife'}
+            </h1>
+            <span className="flex gap-4 text-slate-700"><Search size={20} /><Bell size={20} /></span>
+          </>
+        )}
       </div>
       {joinBox}
 
@@ -400,9 +513,193 @@ export default function Reseller() {
         </div>
       )}
 
-      {/* ---------- admin control ---------- */}
+      {/* ---------- publisher account (reference 16806, right phone) ---------- */}
+      {tab === 'account' && (
+        <div className="mx-auto w-full max-w-[560px] px-4 pt-3 sm:px-5">
+          {!user && <p className="py-6 text-[13.5px]"><Link className="font-bold" style={{ color: ORANGE }} to="/login?next=/reseller">Login করো</Link> — তারপর Publisher Account দেখবে।</p>}
+          {user && !code && <p className="py-6 text-[13.5px] text-slate-600">আগে reseller join করো — উপরে bKash number দাও।</p>}
+          {code && me && (
+            <>
+              <div className="rounded-xl border border-slate-200 p-4">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-slate-200 text-[17px] font-extrabold text-slate-700">
+                      {(user?.full_name || 'R').slice(0, 1)}
+                    </span>
+                    <div>
+                      <p className="text-[16px] font-extrabold leading-tight text-slate-900">{user?.full_name}</p>
+                      <p className="text-[12px] text-slate-500">Publisher ID: #{code}</p>
+                    </div>
+                  </div>
+                  {me.profile?.status === 'active' && (
+                    <span className="flex shrink-0 items-center gap-1 rounded bg-emerald-100 px-2 py-1 text-[11px] font-bold text-emerald-700">
+                      <Check size={12} /> Verified
+                    </span>
+                  )}
+                </div>
+                <button onClick={() => copy(code)}
+                  className="mt-3 flex items-center gap-1.5 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-[12px] font-bold text-slate-700">
+                  <Tag size={13} /> My Coupon: {code}
+                </button>
+              </div>
+
+              <div className="mt-3 grid grid-cols-2 divide-x divide-slate-200 rounded-xl border border-slate-200">
+                <div className="p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Approved Balance</p>
+                  <p className="text-[19px] font-extrabold text-slate-900">{tk(me.earnings.payable)}</p>
+                </div>
+                <div className="p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Pending Commission</p>
+                  <p className="text-[19px] font-extrabold text-slate-900">{tk(me.earnings.pending)}</p>
+                </div>
+              </div>
+
+              <div className="mt-3 divide-y divide-slate-100 rounded-xl border border-slate-200">
+                {[
+                  { icon: Wallet, label: 'bKash Number', sub: maskedBkash, go: () => setTab('mine') },
+                  { icon: Tag, label: 'Payout Threshold', sub: 'Min. BDT 500', go: () => setTab('mine') },
+                  { icon: Store, label: 'Joined Stores', sub: `${shops.length} Active Niche Shops`, go: () => setTab('shops') },
+                  { icon: Megaphone, label: 'Promoted Channels', sub: 'Tracking link / coupon share করো', go: () => setTab('shops') },
+                  { icon: ShoppingCart, label: 'Total Validated Sales', sub: `${validatedSales} Orders`, go: () => setTab('mine') },
+                ].map(({ icon: Icon, label, sub, go }) => (
+                  <button key={label} onClick={go} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
+                    <Icon size={19} className="shrink-0 text-slate-700" />
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[13.5px] font-extrabold text-slate-900">{label}</span>
+                      <span className="block truncate text-[12px] text-slate-500">{sub}</span>
+                    </span>
+                    <ChevronRight size={17} className="shrink-0 text-slate-400" />
+                  </button>
+                ))}
+              </div>
+
+              <button onClick={() => setTab('mine')}
+                className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[15px] font-extrabold text-white"
+                style={{ background: ORANGE }}>
+                <Wallet size={17} /> Withdraw via bKash
+              </button>
+              <p className="mt-2 text-center text-[11.5px] text-slate-500">Min. BDT 500 · Available: {tk(me.earnings.payable)}</p>
+            </>
+          )}
+        </div>
+      )}
+
+      {/* ---------- admin mobile (reference 16806, left phone) ---------- */}
       {tab === 'admin' && admin && (
-        <div className="px-4 pt-3 sm:px-5">
+        <div className="px-4 pt-3 sm:hidden">
+          <div className="grid grid-cols-2 gap-3">
+            {[['Net Profit', tk(netProfit)], ['Delivered Orders', aDelivered.length],
+              ['Returns', returnCount], ['Active Shops', `${activeShops} Internal`]].map(([label, v]) => (
+              <div key={label as string} className="rounded-xl border border-slate-200 p-3.5">
+                <p className="text-[11.5px] font-semibold text-slate-500">{label}</p>
+                <p className="mt-0.5 text-[19px] font-extrabold text-slate-900">{v}</p>
+              </div>
+            ))}
+          </div>
+
+          {aOrders[0] && (() => {
+            const o = aOrders[0];
+            const share = o.profit > 0 ? Math.round(o.commission / o.profit * 100) : 60;
+            return (
+              <div className="mt-3 rounded-xl border border-slate-200 p-4">
+                <p className="text-[15px] font-extrabold text-slate-900">Profit Split Rule</p>
+                <p className="text-[12px] text-slate-500">{o.product_name} • {o.shop_name || '—'}</p>
+                <dl className="mt-3 space-y-2 text-[13px]">
+                  {[['Sell Price:', tk(o.sell_price)],
+                    ['Sourcing Cost (Hidden):', o.buy_cost == null ? '—' : tk(o.buy_cost)]].map(([k, v]) => (
+                    <div key={k} className="flex justify-between text-slate-600"><dt>{k}</dt><dd className="font-bold text-slate-900">{v}</dd></div>
+                  ))}
+                  <div className="flex justify-between border-t border-slate-100 pt-2 font-extrabold text-slate-900">
+                    <dt>Net Distributable:</dt><dd>{tk(o.profit)}</dd>
+                  </div>
+                </dl>
+                <div className="mt-3 flex h-2 overflow-hidden rounded-full">
+                  <span style={{ width: `${share}%`, background: ORANGE }} />
+                  <span className="flex-1 bg-[#101c2e]" />
+                </div>
+                <p className="mt-1.5 flex justify-between text-[12px]">
+                  <span style={{ color: ORANGE }}>Reseller Share ({share}%):<b className="block text-[13.5px]">{tk(o.commission)}</b></span>
+                  <span className="text-right text-slate-700">Platform Share ({100 - share}%):<b className="block text-[13.5px] text-slate-900">{tk(o.network_share)}</b></span>
+                </p>
+              </div>
+            );
+          })()}
+
+          <div className="mt-3 rounded-xl border border-slate-200 p-4">
+            <p className="text-[15px] font-extrabold text-slate-900">Fulfillment Queue (ShopBase)</p>
+            <p className="text-[10px] font-bold uppercase tracking-wide text-slate-400">Supplier Dispatch Queue</p>
+            <div className="mt-3 space-y-4">
+              {queue.map((o: any) => {
+                const next = o.status === 'system_confirmed' ? 'supplier_ordered'
+                  : o.status === 'supplier_ordered' ? 'shipped' : 'system_confirmed';
+                const label = next === 'shipped' ? 'Mark Shipped'
+                  : next === 'supplier_ordered' ? 'Dispatch to ShopBase' : 'Confirm & Dispatch to ShopBase';
+                return (
+                  <div key={o.id}>
+                    <p className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-slate-900">
+                      Order {o.code} • {o.shop_name || '—'}
+                      <span className="rounded bg-slate-100 px-1.5 py-0.5 text-[10.5px] font-bold text-slate-500">ShopBase Internal</span>
+                      <span className={`rounded px-1.5 py-0.5 text-[10.5px] font-bold text-white ${(STATUS[o.status] || STATUS.new)[1]}`}>
+                        {(STATUS[o.status] || STATUS.new)[0]}
+                      </span>
+                    </p>
+                    <p className="mt-0.5 truncate text-[12px] text-slate-500">{o.product_name} · {o.customer_name} · {o.customer_phone}</p>
+                    {o.call_status === 'confirmed' ? (
+                      <button onClick={() => adminStatus(o.id, next)}
+                        className="mt-2 w-full rounded-lg bg-[#101c2e] py-3 text-[13.5px] font-extrabold text-white">{label}</button>
+                    ) : (
+                      <p className="mt-2 rounded-lg bg-amber-50 py-2.5 text-center text-[12px] font-bold text-amber-800">
+                        Reseller কল confirm বাকি
+                      </p>
+                    )}
+                  </div>
+                );
+              })}
+              {!queue.length && <p className="py-2 text-[13px] text-slate-500">Queue খালি — এখনো order নেই।</p>}
+            </div>
+          </div>
+
+          {/* full management, ager moto — phone thekei shob */}
+          <div className="mt-3 rounded-xl border border-slate-200 p-4">
+            <p className="text-[15px] font-extrabold text-slate-900">All Orders Management</p>
+            <div className="mt-2 divide-y divide-slate-100">
+              {aOrders.map((o: any) => (
+                <div key={o.id} className="py-3">
+                  <p className="flex flex-wrap items-center gap-2 text-[13px] font-bold text-slate-900">
+                    {o.code} • {o.shop_name || '—'}
+                    <span className={`rounded px-1.5 py-0.5 text-[10.5px] font-bold text-white ${(STATUS[o.status] || STATUS.new)[1]}`}>
+                      {(STATUS[o.status] || STATUS.new)[0]}
+                    </span>
+                  </p>
+                  <p className="mt-0.5 text-[12px] text-slate-500">{o.product_name} · {o.customer_name} · {o.customer_phone}</p>
+                  <p className="text-[12px] text-slate-500">
+                    Reseller: {o.reseller_name} ({o.reseller_code}) · Call: {o.call_status}
+                  </p>
+                  <p className="text-[12px] text-slate-500">
+                    Sell {tk(o.sell_price)} · কেনা {o.buy_cost == null ? '—' : tk(o.buy_cost)} · Reseller {tk(o.commission)} · আমাদের {tk(o.network_share)}
+                  </p>
+                  {statusButtons(o)}
+                </div>
+              ))}
+              {!aOrders.length && <p className="py-3 text-[13px] text-slate-500">এখনো reseller order নেই।</p>}
+            </div>
+          </div>
+          {payoutRequestsBlock}
+          {resellerPaymentBlock}
+          {shopManagementBlock}
+          <div className="mt-3 rounded-xl border border-slate-200 p-4">
+            <p className="text-[14px] font-extrabold text-slate-900">External Brand Onboarding &amp; Plans</p>
+            <p className="mt-2 inline-block rounded bg-emerald-100 px-2 py-1 text-[12px] font-bold text-emerald-700">
+              পরে আসল brand add হবে
+            </p>
+            <p className="mt-2 text-[12px] text-slate-500">[Internal (ShopBase/Mamun)]&nbsp;&nbsp;[External Brand Plugin]</p>
+          </div>
+        </div>
+      )}
+
+      {/* ---------- admin control (desktop) ---------- */}
+      {tab === 'admin' && admin && (
+        <div className="hidden px-4 pt-3 sm:block sm:px-5">
           <p className="flex flex-wrap items-center justify-between gap-2">
             <span className="text-[15px] font-extrabold text-slate-900">Admin Control Panel</span>
             <span className="text-[12px] text-slate-500">Net Profit (Delivered): <b className="text-slate-900">{tk(admin.stats.network_profit_delivered)}</b></span>
@@ -468,13 +765,7 @@ export default function Reseller() {
                         <span className={`inline-block rounded px-1.5 py-0.5 text-[10.5px] font-bold text-white ${(STATUS[o.status] || STATUS.new)[1]}`}>
                           {(STATUS[o.status] || STATUS.new)[0]}
                         </span>
-                        <span className="mt-1.5 flex flex-wrap gap-1">
-                          {[['system_confirmed', 'System confirm'], ['supplier_ordered', 'Supplier order'],
-                            ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['returned', 'Return'], ['cancelled', 'বাতিল']].map(([s, label]) => (
-                            <button key={s} onClick={() => adminStatus(o.id, s)}
-                              className="rounded bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-[#101c2e] hover:text-white">{label}</button>
-                          ))}
-                        </span>
+                        {statusButtons(o)}
                       </td>
                     </tr>
                   ))}
@@ -484,29 +775,9 @@ export default function Reseller() {
             </div>
           </div>
 
-          {!!admin.payout_requests?.length && (
-            <div className="mt-4 rounded-xl border border-slate-200 p-4">
-              <p className="text-[14px] font-extrabold text-slate-900">Payout Requests</p>
-              {admin.payout_requests.map((r: any) => (
-                <p key={r.id} className="mt-1.5 flex justify-between text-[12.5px] text-slate-600">
-                  <span>{r.full_name} ({r.code}) · {r.number}</span><b className="text-slate-900">{tk(r.amount)} · {r.status}</b>
-                </p>
-              ))}
-            </div>
-          )}
-
-          <div className="mt-4 rounded-xl border border-slate-200 p-4">
-            <p className="text-[14px] font-extrabold text-slate-900">Reseller Payment</p>
-            {admin.resellers.map((r: any) => (
-              <p key={r.user_id} className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
-                <span className="font-bold text-slate-800">{r.full_name} ({r.code}) · payable {tk(r.earnings.payable)}</span>
-                <button disabled={r.earnings.payable <= 0} onClick={() => payout(r)}
-                  className="rounded-lg px-3 py-1.5 text-[12px] font-extrabold text-white disabled:opacity-40" style={{ background: ORANGE }}>
-                  Withdraw via bKash
-                </button>
-              </p>
-            ))}
-          </div>
+          {payoutRequestsBlock}
+          {resellerPaymentBlock}
+          {shopManagementBlock}
 
           <div className="mt-4 rounded-xl border border-slate-200 p-4">
             <p className="text-[14px] font-extrabold text-slate-900">External Brand Onboarding &amp; Plans</p>
@@ -520,7 +791,7 @@ export default function Reseller() {
 
       {/* desktop tab switch (reference panels) */}
       <div className="mt-6 hidden gap-2 px-5 sm:flex">
-        {([['shops', 'Store & Brand Directory'], ['mine', 'Reseller Portal']] as const).map(([k, label]) => (
+        {([['shops', 'Store & Brand Directory'], ['mine', 'Reseller Portal'], ['account', 'Publisher Account']] as const).map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)}
             className={`rounded-lg px-4 py-2 text-[13px] font-extrabold ${tab === k ? 'bg-[#101c2e] text-white' : 'border border-slate-300 text-slate-700'}`}>{label}</button>
         ))}
@@ -534,20 +805,33 @@ export default function Reseller() {
   );
 }
 
-/* mobile 5-tab bar — Programs / Products / Orders / Wallet / Account */
+/* mobile 5-tab bar — reference: Programs/Products/Orders/Wallet/Account;
+   admin: Dashboard/Shops/Orders/Wallet/Account; account: Home/Links/Wallet/Profile */
 function RefTabs({ tab, setTab, isAdmin }: { tab: string; setTab: (t: any) => void; isAdmin?: boolean }) {
-  const items = [
+  const items = tab === 'account' ? [
+    { k: 'shops', label: 'Home', icon: Home },
+    { k: 'shops', label: 'Links', icon: Link2 },
+    { k: 'mine', label: 'Orders', icon: ClipboardList },
+    { k: 'mine', label: 'Wallet', icon: Wallet },
+    { k: 'account', label: 'Profile', icon: User },
+  ] : isAdmin ? [
+    { k: 'admin', label: 'Dashboard', icon: LayoutGrid },
+    { k: 'shops', label: 'Shops', icon: Store },
+    { k: 'mine', label: 'Orders', icon: ClipboardList },
+    { k: 'mine', label: 'Wallet', icon: Wallet },
+    { k: 'account', label: 'Account', icon: User },
+  ] : [
     { k: 'shops', label: 'Programs', icon: LayoutGrid },
     { k: 'shops', label: 'Products', icon: ShoppingBag },
     { k: 'mine', label: 'Orders', icon: ClipboardList },
     { k: 'mine', label: 'Wallet', icon: Wallet },
-    { k: isAdmin ? 'admin' : 'mine', label: 'Account', icon: User },
+    { k: 'account', label: 'Account', icon: User },
   ];
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
       <div className="grid grid-cols-5">
-        {items.map(({ k, label, icon: Icon }, i) => {
-          const active = (i === 0 && tab === 'shops') || (i === 3 && tab === 'mine') || (i === 4 && tab === 'admin');
+        {items.map(({ k, label, icon: Icon }) => {
+          const active = tab === k && !(['Products', 'Links', 'Orders'].includes(label));
           return (
             <button key={label} onClick={() => setTab(k)}
               className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${active ? 'text-slate-900' : 'text-slate-500'}`}>

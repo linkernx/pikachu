@@ -9,6 +9,7 @@ import {
   TrendingUp, List, CheckCircle2, Sparkles, MousePointerClick, Percent, ArrowUpRight, Clock3, SlidersHorizontal, X,
 } from 'lucide-react';
 import { AnimatedCounter } from '../components/motion';
+import { ShopLogo } from '../components/ui';
 import { api } from '../lib/api';
 import { useAuth, useToast } from '../lib/store';
 
@@ -25,8 +26,6 @@ const STATUS: Record<string, [string, string]> = {
   shipped: ['Shipped', 'bg-[#5b21b6]'], delivered: ['Delivered', 'bg-emerald-600'],
   returned: ['Returned', 'bg-red-600'], cancelled: ['Cancelled', 'bg-[#66547e]'],
 };
-const TILE = ['bg-[#f3eaff]', 'bg-[#fff4ec]', 'bg-[#efe7ff]', 'bg-[#f7f4fc]', 'bg-[#fff4ec]',
-  'bg-[#f3eaff]', 'bg-[#efe7ff]', 'bg-[#fff4ec]', 'bg-[#f7f4fc]', 'bg-[#f3eaff]'];
 const ORANGE = '#f96302'; /* orange CTA / active state */
 /* Reference labels are English (Gadgets / Kitchen / Fashion…);
    DB niche_bn stays for admin, directory shows reference wording. */
@@ -36,22 +35,9 @@ const NICHE_EN: Record<string, string> = {
   'chotemoni': 'Kids & Baby', 'carrycraft': 'Bags & Accessories',
   'fitmove-bd': 'Fitness & Sports', 'sheetbazar-bd': 'Winter Fashion',
 };
-const SHOP_ICON: Record<string, any> = {
-  'techpulse-bd': Cpu, 'rannaghor-hub': ChefHat, 'ghursaj': HomeIcon,
-  'glownext-bd': Flower2, 'deshattire': Shirt, 'urbanthread-bd': Shirt,
-  'chotemoni': Baby, 'carrycraft': ShoppingBag, 'fitmove-bd': Dumbbell,
-  'sheetbazar-bd': Snowflake,
-};
-const ICON_TONE = ['text-[#6d28d9]', 'text-[#f96302]', 'text-[#5b21b6]', 'text-[#6d28d9]',
-  'text-[#211133]', 'text-[#6d28d9]', 'text-[#5b21b6]', 'text-[#f96302]', 'text-[#6d28d9]', 'text-[#5b21b6]'];
 const nicheEn = (s: any) => NICHE_EN[s.slug] || s.niche_bn;
-function ShopTile({ s, i, size = 22 }: { s: any; i: number; size?: number }) {
-  const Icon = SHOP_ICON[s.slug] || Store;
-  return (
-    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-[#e9e2f4] ${TILE[i % TILE.length]} ${ICON_TONE[i % ICON_TONE.length]}`}>
-      <Icon size={size} strokeWidth={1.9} />
-    </span>
-  );
+function ShopTile({ s }: { s: any; i?: number; size?: number }) {
+  return <ShopLogo name={s.name} slug={s.slug} />;
 }
 
 export default function Reseller() {
@@ -694,7 +680,6 @@ export default function Reseller() {
               {/* mobile program cards (reference screen 2) */}
               <div className={`space-y-3 sm:hidden ${progView === 'list' ? 'hidden' : ''}`}>
                 {visible.map((s, i) => {
-                  const Icon = SHOP_ICON[s.slug] || Store;
                   return (
                     <article key={s.id} className="saas-card rl-in rounded-2xl border border-[#e9e2f4] bg-white p-4 shadow-[0_10px_28px_-24px_rgba(249,99,2,.4)]"
                       style={{ '--d': `${i * 65}ms` } as React.CSSProperties}>
@@ -704,9 +689,7 @@ export default function Reseller() {
                           <h2 className="truncate text-[15px] font-extrabold tracking-tight text-[#211133]">{s.name}</h2>
                           <p className="truncate text-[12px] font-medium text-[#66547e]">{nicheEn(s)}</p>
                         </div>
-                        <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#fff4ec] text-[#f96302]">
-                          <Icon size={26} strokeWidth={1.6} />
-                        </span>
+                        <ShopLogo name={s.name} slug={s.slug} size="lg" />
                       </div>
                       <p className="mt-2.5">
                         <span className="rounded-md bg-[#ffe8d9] px-2 py-1 text-[11px] font-extrabold text-[#f96302]">

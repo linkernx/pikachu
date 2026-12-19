@@ -245,7 +245,8 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.main>
-      {!isAdmin && !isUsa && !isReseller && <Footer />}
+      {/* Footer homepage only (Huzaif 2026-12-19) — other pages none. */}
+      {pathname === '/' && <Footer />}
       {/* Mobile bottom nav (sm and below only) + spacer so it never covers
           the footer or page content on phones. */}
       {!isAdmin && !isUsa && !isReseller && <BottomNav />}

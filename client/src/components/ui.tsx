@@ -30,6 +30,34 @@ export function LogoMark({ className = 'h-3.5 w-auto' }: { className?: string })
   return <img src="/ribhlife-logo-awin.png" alt="" aria-hidden="true" className={`${className} shrink-0 rounded-[3px] object-cover`} />;
 }
 
+/* Shop logo: first letter of the shop name, logo style — each shop
+   its own gradient (Huzaif 2026-12-19). */
+const SHOP_LOGO_GRADIENT: Record<string, string> = {
+  'techpulse-bd': 'from-[#2563eb] to-[#7c3aed]',
+  'rannaghor-hub': 'from-[#f96302] to-[#dc2626]',
+  'ghursaj': 'from-[#059669] to-[#0d9488]',
+  'glownext-bd': 'from-[#db2777] to-[#9333ea]',
+  'deshattire': 'from-[#7c3aed] to-[#db2777]',
+  'urbanthread-bd': 'from-[#211133] to-[#5b21b6]',
+  'chotemoni': 'from-[#f59e0b] to-[#f96302]',
+  'carrycraft': 'from-[#b45309] to-[#92400e]',
+  'fitmove-bd': 'from-[#16a34a] to-[#65a30d]',
+  'sheetbazar-bd': 'from-[#0284c7] to-[#2563eb]',
+};
+export function ShopLogo({ name, slug, size = 'md' }: { name: string; slug?: string; size?: 'sm' | 'md' | 'lg' }) {
+  const box = size === 'lg' ? 'h-14 w-14 rounded-2xl text-[26px]' : size === 'sm' ? 'h-10 w-10 rounded-xl text-[18px]' : 'h-11 w-11 rounded-xl text-[20px]';
+  const grad = (slug && SHOP_LOGO_GRADIENT[slug]) || 'from-[#7c3aed] to-[#f96302]';
+  const letter = (name || 'R').trim().charAt(0).toUpperCase() || 'R';
+  return (
+    <span aria-hidden className={`relative grid shrink-0 place-items-center overflow-hidden bg-gradient-to-br font-black tracking-tight text-white shadow-md ring-1 ring-black/5 ${box} ${grad}`}>
+      <span className="absolute -right-2 -top-3 h-7 w-7 rotate-45 bg-white/20" />
+      <span className="absolute inset-x-0 top-0 h-1/2 bg-gradient-to-b from-white/25 to-transparent" />
+      <span className="relative drop-shadow-sm">{letter}</span>
+      <span className="absolute bottom-1 right-1.5 h-1.5 w-1.5 rounded-full bg-white/85" />
+    </span>
+  );
+}
+
 export function CategoryIcon({ slug, size = 18, className = '' }: { slug?: string; size?: number; className?: string }) {
   const icons: Record<string, any> = {
     'mens-fashion': Shirt, 'womens-fashion': Sparkles, 'kids-baby': Baby,

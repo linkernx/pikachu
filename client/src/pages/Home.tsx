@@ -9,6 +9,7 @@ import {
 import { useLang } from '../i18n';
 import { api } from '../lib/api';
 import { AnimatedCounter, APPLE_EASE } from '../components/motion';
+import { ShopLogo } from '../components/ui';
 
 interface Shop {
   id: number; slug: string; name: string; niche_bn: string; icon: string;
@@ -25,12 +26,6 @@ const NICHE_EN: Record<string, string> = {
   'glownext-bd': 'Skincare', 'deshattire': "Women's Fashion", 'urbanthread-bd': "Men's Fashion",
   'chotemoni': 'Kids & Baby', 'carrycraft': 'Bags & Accessories',
   'fitmove-bd': 'Fitness & Sports', 'sheetbazar-bd': 'Winter Fashion',
-};
-const SHOP_ICON: Record<string, any> = {
-  'techpulse-bd': Cpu, 'rannaghor-hub': ChefHat, 'ghursaj': HomeIcon,
-  'glownext-bd': Flower2, 'deshattire': Shirt, 'urbanthread-bd': Shirt,
-  'chotemoni': Baby, 'carrycraft': ShoppingBag, 'fitmove-bd': Dumbbell,
-  'sheetbazar-bd': Snowflake,
 };
 const nicheEn = (s: Shop) => NICHE_EN[s.slug] || s.niche_bn;
 
@@ -159,35 +154,56 @@ export default function Home() {
             transition={{ duration: 1, delay: 0.22, ease: APPLE_EASE }}
             className="relative mx-auto w-full max-w-[470px]">
             <div className="rl-dashboard">
-              <div className="flex items-start justify-between gap-4">
+              <div className="relative flex items-start justify-between gap-4">
                 <div>
-                  <p className="text-[11px] font-extrabold uppercase tracking-[.18em] text-[#8b7aa8]">{bn ? 'রিসেলার ড্যাশবোর্ড' : 'Reseller dashboard'}</p>
-                  <p className="mt-1 text-[22px] font-black tracking-tight text-[#211133]">{bn ? 'আপনার আয়ের নেটওয়ার্ক' : 'Your earning network'}</p>
+                  <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.18em] text-[#ffb27d]">
+                    <span className="rl-live-dot" />{bn ? 'রিসেলার ড্যাশবোর্ড' : 'Reseller dashboard'}
+                  </p>
+                  <p className="mt-1.5 text-[24px] font-black tracking-tight text-white">{bn ? 'আপনার আয়ের নেটওয়ার্ক' : 'Your earning network'}</p>
                 </div>
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-[#f96302] text-white shadow-lg shadow-orange-500/30"><Wallet size={21} /></span>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8a3d] to-[#f96302] text-white shadow-lg shadow-orange-500/40 ring-1 ring-white/30"><Wallet size={21} /></span>
               </div>
-              <div className="mt-7 flex h-36 items-end gap-2 rounded-3xl bg-[#f6f1ff] p-5">
-                {[32, 48, 42, 66, 57, 82, 100].map((h, i) => (
-                  <motion.span key={i} initial={{ height: 0 }} animate={{ height: `${h}%` }}
-                    transition={{ duration: 0.9, delay: 0.45 + i * 0.09, ease: APPLE_EASE }}
-                    className="flex-1 rounded-t-xl bg-gradient-to-t from-[#5b21b6] via-[#9333ea] to-[#f96302]" />
+
+              <div className="relative mt-6 grid grid-cols-3 gap-2.5">
+                {[
+                  { v: shops.length ? String(shops.length) : '10', l: bn ? 'শপ' : 'Shops' },
+                  { v: totalProducts ? totalProducts.toLocaleString() : '—', l: bn ? 'পণ্য' : 'Products' },
+                  { v: `${share}%`, l: bn ? 'নিট লাভ' : 'Net profit' },
+                ].map(s => (
+                  <div key={s.l} className="rounded-2xl border border-white/12 bg-white/[.07] px-3 py-3 backdrop-blur">
+                    <b className="block text-[19px] font-black leading-none tracking-tight text-white">{s.v}</b>
+                    <span className="mt-1.5 block text-[10.5px] font-bold uppercase tracking-[.12em] text-white/55">{s.l}</span>
+                  </div>
                 ))}
               </div>
-              <div className="mt-5 space-y-2.5">
+
+              <div className="rl-chart relative mt-4">
+                <div className="flex items-end gap-2">
+                  {[32, 48, 42, 66, 57, 82, 100].map((h, i) => (
+                    <motion.span key={i} initial={{ height: 0 }} animate={{ height: `${h}%` }}
+                      transition={{ duration: 0.9, delay: 0.45 + i * 0.09, ease: APPLE_EASE }}
+                      className={`flex-1 rounded-t-lg ${i === 6
+                        ? 'bg-gradient-to-t from-[#f96302] to-[#ffb27d] shadow-[0_0_22px_rgba(249,99,2,.65)]'
+                        : 'bg-gradient-to-t from-[#5b21b6]/70 via-[#9333ea]/85 to-[#c084fc]'}`} />
+                  ))}
+                </div>
+              </div>
+
+              <div className="relative mt-4 space-y-2">
                 {topShops.length ? topShops.map(sh => {
-                  const Icon = SHOP_ICON[sh.slug] || Store;
                   return (
                     <Link key={sh.id} to={`/reseller/${sh.slug}`}
-                      className="flex items-center gap-3 rounded-2xl border border-[#eee7fa] bg-white p-3.5 transition hover:-translate-y-0.5 hover:shadow-lg">
-                      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#f3eaff] text-[#6d28d9]"><Icon size={19} /></span>
+                      className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.06] p-3 backdrop-blur transition hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[.11]">
+                      <ShopLogo name={sh.name} slug={sh.slug} size="sm" />
                       <span className="min-w-0 flex-1">
-                        <b className="block truncate text-[14px] text-[#211133]">{sh.name}</b>
-                        <span className="text-[12px] font-semibold text-[#8b7aa8]">{sh.product_count.toLocaleString()} {bn ? 'পণ্য' : 'products'} · {nicheEn(sh)}</span>
+                        <b className="block truncate text-[14px] text-white">{sh.name}</b>
+                        <span className="text-[12px] font-semibold text-white/55">{sh.product_count.toLocaleString()} {bn ? 'পণ্য' : 'products'} · {nicheEn(sh)}</span>
                       </span>
-                      <b className="rounded-full bg-[#fff1e6] px-2.5 py-1 text-[11px] text-[#d94f00]">{sh.profit_share_pct}%</b>
+                      <b className="rounded-full bg-[#f96302]/15 px-2.5 py-1 text-[11px] text-[#ffb27d] ring-1 ring-[#f96302]/30">{sh.profit_share_pct}%</b>
+                      <ArrowUpRight size={15} className="shrink-0 text-white/35 transition group-hover:text-white" />
                     </Link>
                   );
-                }) : <div className="skeleton h-[190px] rounded-3xl" />}
+                }) : <div className="skeleton h-[168px] rounded-3xl" />}
               </div>
             </div>
             <span className="rl-float-chip -left-2 -top-5"><BarChart3 size={15} />{share}% {bn ? 'নিট লাভ' : 'net profit'}</span>
@@ -273,11 +289,10 @@ export default function Home() {
           </Reveal>
           <div className="mt-10 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-5">
             {shops.map((sh, i) => {
-              const Icon = SHOP_ICON[sh.slug] || Store;
               return (
                 <Reveal key={sh.id} delay={(i % 5) * 0.06}>
                   <Link to={`/reseller/${sh.slug}`} className="rl-sector-card group">
-                    <Icon size={27} strokeWidth={1.7} className="text-[#6d28d9] transition group-hover:text-[#f96302]" />
+                    <ShopLogo name={sh.name} slug={sh.slug} />
                     <b className="mt-5 block text-[16px] leading-tight tracking-tight text-[#211133]">{nicheEn(sh)}</b>
                     <span className="mt-1 block truncate text-[12.5px] font-semibold text-[#8b7aa8]">{sh.name}</span>
                     <span className="mt-4 block text-[12px] font-extrabold text-[#d94f00]">{sh.product_count.toLocaleString()} {bn ? 'পণ্য' : 'products'}</span>
@@ -321,12 +336,11 @@ export default function Home() {
           ) : (
             <div className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {visibleShops.map((sh, i) => {
-                const Icon = SHOP_ICON[sh.slug] || Store;
                 return (
                   <Reveal key={sh.id} delay={(i % 3) * 0.07}>
                     <Link to={`/reseller/${sh.slug}`} className="rl-directory-card group">
                       <span className="flex items-start justify-between gap-4">
-                        <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#efe7ff] text-[#6d28d9]"><Icon size={25} /></span>
+                        <ShopLogo name={sh.name} slug={sh.slug} size="lg" />
                         <ArrowUpRight size={20} className="text-[#b8a6cf] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#f96302]" />
                       </span>
                       <h3 className="mt-6 text-[22px] font-black tracking-tight text-[#211133]">{sh.name}</h3>

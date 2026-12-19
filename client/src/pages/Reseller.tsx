@@ -5,6 +5,7 @@ import {
   LayoutGrid, Link2, Megaphone, Package, Phone, Search, Settings, Share2,
   ShoppingBag, ShoppingCart, Store, Tag, User, Wallet, FileText,
   Cpu, ChefHat, Home as HomeIcon, Flower2, Shirt, Baby, Dumbbell, Snowflake,
+  TrendingUp, List, CheckCircle2, Sparkles, MousePointerClick, Percent, ArrowUpRight, Clock3,
 } from 'lucide-react';
 import { AnimatedCounter } from '../components/motion';
 import { api } from '../lib/api';
@@ -81,6 +82,10 @@ export default function Reseller() {
   const [prodSort, setProdSort] = useState<'commission' | 'best_selling' | 'newest'>('best_selling');
   const [prodTotal, setProdTotal] = useState(0);
   const [prodLoading, setProdLoading] = useState(false);
+  /* CJ/Rakuten/ShareASale discovery: status filter, sort, card/list view */
+  const [progStatus, setProgStatus] = useState<'all' | 'joined' | 'notjoined'>('all');
+  const [progSort, setProgSort] = useState<'recommended' | 'products' | 'name'>('recommended');
+  const [progView, setProgView] = useState<'card' | 'list'>('card');
 
   const loadMe = () => { if (user) api.get('/api/reseller/me').then(setMe).catch(() => {}); };
   const loadAdmin = () => { if (user?.role === 'admin') api.get('/api/admin/reseller').then(setAdmin).catch(() => {}); };
@@ -177,8 +182,19 @@ export default function Reseller() {
   const niches = useMemo(() => Array.from(new Set(shops.map(s => nicheEn(s)))), [shops]);
   const visible = shops.filter(s =>
     type !== 'external' &&
+    (progStatus === 'all' || (progStatus === 'joined') === joinedSlugs.has(s.slug)) &&
     (!cats.length || cats.includes(nicheEn(s))) &&
-    (!q.trim() || `${s.name} ${nicheEn(s)} ${s.niche_bn}`.toLowerCase().includes(q.trim().toLowerCase())));
+    (!q.trim() || `${s.name} ${nicheEn(s)} ${s.niche_bn}`.toLowerCase().includes(q.trim().toLowerCase())))
+    .sort((a, b) => progSort === 'name' ? a.name.localeCompare(b.name)
+      : progSort === 'products' ? (b.product_count || 0) - (a.product_count || 0)
+      : (joinedSlugs.has(b.slug) ? 1 : 0) - (joinedSlugs.has(a.slug) ? 1 : 0) || (b.product_count || 0) - (a.product_count || 0));
+  const totalItems = shops.reduce((a, s) => a + Number(s.product_count || 0), 0);
+  const callPending = (me?.orders || []).filter((o: any) => ['new', 'call_confirmed'].includes(o.status) && o.call_status !== 'confirmed').length;
+  const myClicks = Number(me?.clicks || 0);
+  const myOrders = (me?.orders || []).length;
+  const myDelivered = (me?.orders || []).filter((o: any) => o.status === 'delivered').length;
+  const conversionPct = myClicks ? (myOrders / myClicks) * 100 : 0;
+  const epc100 = myClicks ? ((Number(me?.earnings?.pending || 0) + Number(me?.earnings?.payable || 0) + Number(me?.earnings?.paid || 0)) / myClicks) * 100 : 0;
   const title = tab === 'admin' ? 'Admin Network Control' : tab === 'mine' ? 'Reseller Portal'
     : tab === 'account' ? 'Publisher Account' : tab === 'products' ? 'Products — Post করার জন্য'
     : 'Programs — Store & Brand Directory';
@@ -438,6 +454,29 @@ export default function Reseller() {
       {/* ---------- directory ---------- */}
       {tab === 'programs' && (
         <div key="programs" className="rl-tab-in mx-auto w-full max-w-[1240px] px-4 pt-3 sm:px-6">
+          {/* Impact/CJ/Tradedoubler pattern: Snapshot + To-Do widgets, real data only */}
+          <div className="mb-4 grid grid-cols-2 gap-2.5 lg:grid-cols-4">
+            {[
+              { icon: Store, label: 'Programs', value: String(shops.length), sub: `${totalItems.toLocaleString('en-IN')} products` },
+              { icon: CheckCircle2, label: 'Joined Shops', value: `${joinedSlugs.size}/${shops.length}`, sub: code ? 'My Advertisers' : 'Join করে শুরু করো' },
+              { icon: Percent, label: 'Commission', value: '60%', sub: 'of Net Profit' },
+              { icon: Clock3, label: 'Payout', value: 'BDT 500+', sub: 'bKash · delivered হলে' },
+            ].map((w, i) => (
+              <div key={w.label} className="saas-card rl-in rounded-2xl border border-[#ece7e7] bg-[#fdf3f2] p-3.5" style={{ '--d': `${i * 60}ms` } as React.CSSProperties}>
+                <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wide text-[#86868b]"><w.icon size={13} className="text-[#7f1424]" />{w.label}</p>
+                <p className="mt-1 text-[20px] font-extrabold tracking-tight text-slate-900">{w.value}</p>
+                <p className="text-[11px] font-semibold text-[#6e6e73]">{w.sub}</p>
+              </div>
+            ))}
+          </div>
+          {code && (callPending > 0 || joinedSlugs.size < shops.length || Number(me?.earnings?.payable || 0) >= 500) && (
+            <div className="mb-4 flex flex-wrap items-center gap-2 rounded-2xl border border-[#f0d9dc] bg-white p-3.5">
+              <span className="flex items-center gap-1.5 text-[12px] font-extrabold text-slate-900"><Sparkles size={14} className="text-[#7f1424]" />To Do</span>
+              {callPending > 0 && <button onClick={() => setTab('mine')} className="saas-pill rounded-full bg-[#7f1424] px-3 py-1.5 text-[11.5px] font-extrabold text-white">{callPending}টা order-এ কল বাকি</button>}
+              {joinedSlugs.size < shops.length && <span className="rounded-full bg-[#fdf3f2] px-3 py-1.5 text-[11.5px] font-bold text-[#7f1424]">আরো {shops.length - joinedSlugs.size}টা shop join বাকি</span>}
+              {Number(me?.earnings?.payable || 0) >= 500 && <button onClick={() => setTab('mine')} className="saas-pill rounded-full bg-emerald-600 px-3 py-1.5 text-[11.5px] font-extrabold text-white">Payout ready: {tk(me.earnings.payable)}</button>}
+            </div>
+          )}
           <div className="relative">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
             <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search stores & brands..."
@@ -463,6 +502,26 @@ export default function Reseller() {
             ))}
           </div>
 
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            {([['all', 'All'], ['joined', 'Joined'], ['notjoined', 'Not Joined']] as const).map(([k, label]) => (
+              <button key={k} onClick={() => setProgStatus(k)} aria-pressed={progStatus === k}
+                className={`saas-pill rounded-full px-3.5 py-1.5 text-[12px] font-extrabold ${progStatus === k ? 'bg-[#1d1d1f] text-white' : 'border border-[#ece7e7] bg-white text-[#424245]'}`}>{label}</button>
+            ))}
+            <span className="ml-auto flex items-center gap-2">
+              <select value={progSort} onChange={e => setProgSort(e.target.value as any)} aria-label="Sort programs"
+                className="rounded-lg border border-slate-300 px-2 py-1.5 text-[12px] font-bold text-slate-800">
+                <option value="recommended">Recommended</option>
+                <option value="products">Most Products</option>
+                <option value="name">Name A–Z</option>
+              </select>
+              <span className="flex overflow-hidden rounded-lg border border-slate-300" role="group" aria-label="View">
+                <button onClick={() => setProgView('card')} aria-pressed={progView === 'card'} title="Card view"
+                  className={`p-2 ${progView === 'card' ? 'bg-[#7f1424] text-white' : 'bg-white text-slate-600'}`}><LayoutGrid size={15} /></button>
+                <button onClick={() => setProgView('list')} aria-pressed={progView === 'list'} title="List view"
+                  className={`p-2 ${progView === 'list' ? 'bg-[#7f1424] text-white' : 'bg-white text-slate-600'}`}><List size={15} /></button>
+              </span>
+            </span>
+          </div>
           <div className="mt-4 sm:grid sm:grid-cols-[190px_1fr] sm:gap-6">
             {/* desktop filter sidebar */}
             <aside className="hidden sm:block">
@@ -497,8 +556,28 @@ export default function Reseller() {
                   External brand এখনো যোগ হয়নি — পরে আসল brand add হবে।
                 </p>
               )}
+              {progView === 'list' && (
+                <div className="divide-y divide-[#f3ecec] overflow-hidden rounded-2xl border border-[#ece7e7] bg-white">
+                  {visible.map((s, i) => (
+                    <div key={s.id} className="rl-in flex items-center gap-3 px-3.5 py-3" style={{ '--d': `${i * 45}ms` } as React.CSSProperties}>
+                      <ShopTile s={s} i={i} size={19} />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-[13.5px] font-extrabold text-slate-900">{s.name}
+                          {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}</p>
+                        <p className="truncate text-[11.5px] text-[#6e6e73]">{nicheEn(s)} · {s.product_count} Items · {s.profit_share_pct}% Net Profit · Delivery 2–3 days</p>
+                      </div>
+                      <button onClick={() => viewProducts(s.slug)} className="saas-btn shrink-0 rounded-lg border border-[#e3c9cc] px-3 py-2 text-[12px] font-extrabold text-[#1d1d1f]">Products</button>
+                      <button onClick={() => joinedSlugs.has(s.slug) ? viewProducts(s.slug) : joinShop(s)}
+                        className="saas-btn shrink-0 rounded-lg px-3 py-2 text-[12px] font-extrabold text-white" style={{ background: ORANGE }}>
+                        {joinedSlugs.has(s.slug) ? 'Get Links' : 'Join'}
+                      </button>
+                    </div>
+                  ))}
+                  {!visible.length && <p className="py-8 text-center text-[13px] text-slate-500">এই filter-এ কোনো shop নেই।</p>}
+                </div>
+              )}
               {/* mobile program cards (reference screen 2) */}
-              <div className="space-y-3 sm:hidden">
+              <div className={`space-y-3 sm:hidden ${progView === 'list' ? 'hidden' : ''}`}>
                 {visible.map((s, i) => {
                   const Icon = SHOP_ICON[s.slug] || Store;
                   return (
@@ -519,6 +598,7 @@ export default function Reseller() {
                           Up to {s.profit_share_pct}% of Net Profit
                         </span>
                         <span className="ml-2 text-[11px] font-semibold text-[#86868b]">{s.product_count} Items • Internal</span>
+                        {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}
                       </p>
                       <div className="mt-3 grid grid-cols-2 gap-2.5">
                         <button onClick={() => viewProducts(s.slug)}
@@ -535,7 +615,7 @@ export default function Reseller() {
                 })}
               </div>
               {/* desktop 2-col cards */}
-              <div className="hidden gap-3.5 sm:grid lg:grid-cols-2">
+              <div className={`hidden gap-3.5 lg:grid-cols-2 ${progView === 'list' ? '' : 'sm:grid'}`}>
                 {visible.map((s, i) => (
                   <article key={s.id} className="saas-card rl-in rounded-2xl border border-[#ece7e7] bg-white p-4 shadow-[0_10px_28px_-24px_rgba(127,20,36,.4)]" style={{ '--d': `${i * 70}ms` } as React.CSSProperties}>
                     <div className="flex items-start gap-3">
@@ -549,7 +629,8 @@ export default function Reseller() {
                       <span className="rounded-md bg-[#f9e3e1] px-2 py-1 text-[11px] font-extrabold text-[#7f1424]">
                         Up to {s.profit_share_pct}% of Net Profit
                       </span>
-                      <span className="ml-2 text-[11px] font-semibold text-[#86868b]">Internal</span>
+                      <span className="ml-2 text-[11px] font-semibold text-[#86868b]">{s.product_count} Items • Internal</span>
+                      {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-2.5">
                       <button onClick={() => viewProducts(s.slug)}
@@ -686,6 +767,30 @@ export default function Reseller() {
                 </div>
               </div>
 
+              {/* CJ/PartnerStack/Tradedoubler pattern: real KPI snapshot + activity */}
+              <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-5">
+                {[
+                  { icon: MousePointerClick, label: 'Clicks', value: String(myClicks) },
+                  { icon: ShoppingCart, label: 'Orders', value: String(myOrders) },
+                  { icon: CheckCircle2, label: 'Delivered', value: String(myDelivered) },
+                  { icon: TrendingUp, label: 'Conversion', value: myClicks ? conversionPct.toFixed(1) + '%' : '—' },
+                  { icon: Percent, label: 'EPC / 100 clicks', value: myClicks ? tk(epc100) : '—' },
+                ].map((w, i) => (
+                  <div key={w.label} className="saas-card rl-in rounded-2xl border border-[#ece7e7] bg-white p-3.5" style={{ '--d': `${i * 55}ms` } as React.CSSProperties}>
+                    <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wide text-[#86868b]"><w.icon size={13} className="text-[#7f1424]" />{w.label}</p>
+                    <p className="mt-1 text-[19px] font-extrabold tracking-tight text-slate-900">{w.value}</p>
+                  </div>
+                ))}
+              </div>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button onClick={() => setTab('products')} className="saas-btn flex items-center gap-1.5 rounded-full px-4 py-2 text-[12.5px] font-extrabold text-white" style={{ background: ORANGE }}>
+                  <Link2 size={14} /> Create a Link
+                </button>
+                <button onClick={() => setTab('programs')} className="saas-btn flex items-center gap-1.5 rounded-full border border-[#e3c9cc] bg-white px-4 py-2 text-[12.5px] font-extrabold text-[#1d1d1f]">
+                  Find your next shop <ArrowUpRight size={14} />
+                </button>
+                {callPending > 0 && <span className="flex items-center rounded-full bg-amber-100 px-3 py-2 text-[12px] font-extrabold text-amber-800">{callPending}টা order-এ কল confirm বাকি</span>}
+              </div>
               <div className="mt-4 hidden rounded-xl border border-slate-200 p-4 sm:block">
                 <div className="flex items-center justify-between">
                   <p className="text-[13.5px] font-extrabold text-slate-900">Clicks vs Delivered Orders</p>
@@ -734,6 +839,19 @@ export default function Reseller() {
                   </div>
                 </div>
 
+                <div className="space-y-4">
+                <div className="rounded-xl border border-slate-200 p-4">
+                  <p className="text-[15px] font-extrabold text-slate-900">Activity</p>
+                  <ol className="mt-2 space-y-2.5">
+                    {me.orders.slice(0, 5).map((o: any) => (
+                      <li key={o.id} className="relative pl-5 text-[12.5px] text-slate-600">
+                        <span aria-hidden className="absolute left-0 top-1 h-2.5 w-2.5 rounded-full bg-[#7f1424] ring-4 ring-[#f9e3e1]" />
+                        <b className="text-slate-900">Order {o.code}</b> — {(STATUS[o.status] || STATUS.new)[0]} · commission {tk(o.commission)}
+                      </li>
+                    ))}
+                    {!me.orders.length && <li className="text-[12.5px] text-slate-500">Link share করলে activity এখানে আসবে।</li>}
+                  </ol>
+                </div>
                 <div className="h-fit rounded-xl border border-slate-200 p-4">
                   <p className="flex items-center justify-between text-[15px] font-extrabold text-slate-900">
                     bKash Payout <span className="text-[11px] font-semibold text-slate-500">Min. BDT 500</span>
@@ -750,6 +868,7 @@ export default function Reseller() {
                     Request bKash Payout
                   </button>
                   <p className="mt-2 text-[11.5px] text-slate-500">Available: {tk(me.earnings.payable)} · Payment পেয়েছো: {tk(me.earnings.paid)}</p>
+                </div>
                 </div>
               </div>
             </>

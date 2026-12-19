@@ -168,7 +168,7 @@ export default function App() {
         transition={{ duration: 0.45, ease: APPLE_EASE }}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/store" element={<Shop mode="direct" />} />
+          <Route path="/store" element={<Navigate to="/reseller" replace />} />
           <Route path="/stores" element={<Stores />} />
           <Route path="/stores/:slug" element={<Stores />} />
           <Route path="/help" element={<Help />} />
@@ -198,7 +198,7 @@ export default function App() {
           <Route path="/privacy" element={<Navigate to="/legal/privacy" replace />} />
           <Route path="/return-policy" element={<Navigate to="/legal/returns" replace />} />
           <Route path="/orders" element={<Navigate to="/dashboard/orders" replace />} />
-          <Route path="/shop" element={<Navigate to="/store" replace />} />
+          <Route path="/shop" element={<Navigate to="/reseller" replace />} />
           <Route path="/partners" element={<Navigate to="/stores" replace />} />
           <Route path="/refer" element={<Navigate to="/referral" replace />} />
           <Route path="/support" element={<Navigate to="/dashboard/support" replace />} />

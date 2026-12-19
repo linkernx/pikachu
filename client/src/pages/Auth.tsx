@@ -140,7 +140,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
             </h2>
             <ul className="mt-5 space-y-3 text-[13px] text-slate-600">
               {[
-                lang === 'bn' ? '✓ রিবহলাইফ স্টোর ও পার্টনার ডিল' : '✓ RibhLife Store & Partner Deals',
+                lang === 'bn' ? '✓ RibhLife shop ও পার্টনার ডিল' : '✓ RibhLife Shops & Partner Deals',
                 lang === 'bn' ? '✓ প্রতিটি ক্যাশব্যাক লেনদেন অডিটযোগ্য' : '✓ Every cashback transaction auditable',
                 lang === 'bn' ? '✓ নিশ্চিত ক্যাশব্যাক বিকাশ/রকেটে উইথড্র' : '✓ Withdraw confirmed cashback to bKash/Rocket',
                 lang === 'bn' ? '✓ পার্টনার ডিলে ক্যাশব্যাক' : '✓ Cashback on partner deals'

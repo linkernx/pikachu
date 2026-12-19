@@ -199,7 +199,7 @@ export default function ProductPage() {
             <div className="relative bg-white">
               <ImageWithFallback src={images[imgIdx]} alt={pick(p, 'name')} className="gallery-in aspect-[4/3] w-full object-contain sm:aspect-square" />
               <span className="absolute left-3 top-3 flex items-center gap-1 rounded-md border border-slate-200 bg-white/95 px-2 py-1 text-[10.5px] font-bold text-slate-700 shadow-sm">
-                {isDirect ? <LogoMark /> : <Store size={12} className="text-orange-700" />} {isDirect ? 'RibhLife Store' : (p.merchant || 'Partner Store')}
+                {isDirect ? <LogoMark /> : <Store size={12} className="text-orange-700" />} {isDirect ? 'RibhLife Shops' : (p.merchant || 'Partner Store')}
               </span>
               <div className="absolute right-3 top-3 flex flex-col gap-2">
                 <button onClick={() => { const added = wish.toggle(p.id); push(added ? (bn ? 'উইশলিস্টে যোগ' : 'Added to wishlist') : (bn ? 'সরানো হয়েছে' : 'Removed'), 'info'); }}
@@ -596,11 +596,11 @@ export default function ProductPage() {
         </section>
       )}
 
-      {/* Sticky action bar — reference: Store | Support | Add | Buy */}
+      {/* Sticky action bar — Shops | Support | Add | Buy */}
       {isDirect ? (
         <div className="fixed inset-x-0 z-40 flex items-stretch gap-2 border-t border-slate-100 bg-white px-2.5 py-2 shadow-[0_-6px_18px_-10px_rgba(11,30,58,.4)] sm:hidden" style={{ bottom: 'calc(62px + env(safe-area-inset-bottom))' }}>
-          <Link to="/store" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-slate-600">
-            <Store size={19} /> {bn ? 'স্টোর' : 'Store'}
+          <Link to="/reseller" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-slate-600">
+            <Store size={19} /> {bn ? 'Shop' : 'Shops'}
           </Link>
           <Link to="/help" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-slate-600">
             <MessageCircle size={19} /> {bn ? 'সাপোর্ট' : 'Support'}

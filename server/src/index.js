@@ -2901,7 +2901,7 @@ app.delete('/api/admin/media/:id', requireAdmin, (req, res) => {
    static middleware so these win over client/public copies.        */
 /* ================================================================== */
 const SEO_STATIC_PAGES = [
-  ['/', '1.0'], ['/store', '0.9'], ['/products', '0.9'], ['/partner-deals', '0.9'], ['/amazon-finds', '0.8'], ['/usa', '0.8'],
+  ['/', '1.0'], ['/reseller', '0.9'], ['/products', '0.9'], ['/partner-deals', '0.9'], ['/amazon-finds', '0.8'], ['/usa', '0.8'],
   ['/stores', '0.8'], ['/collections', '0.8'], ['/books', '0.8'], ['/cashback', '0.7'],
   ['/vouchers', '0.7'], ['/referral', '0.7'], ['/help', '0.6'], ['/about', '0.6'],
   ['/legal/terms', '0.3'], ['/legal/privacy', '0.3'], ['/legal/returns', '0.3']
@@ -3143,7 +3143,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       '/how-it-works': '/cashback', '/account': '/dashboard',
       '/terms': '/legal/terms', '/privacy': '/legal/privacy',
       '/return-policy': '/legal/returns', '/orders': '/dashboard/orders',
-      '/shop': '/store', '/partners': '/stores', '/refer': '/referral',
+      '/shop': '/reseller', '/store': '/reseller', '/partners': '/stores', '/refer': '/referral',
       '/support': '/dashboard/support', '/profile': '/dashboard/profile'
     };
     if (REDIRECTS[path_]) return res.redirect(301, REDIRECTS[path_]);
@@ -3197,7 +3197,6 @@ if (fs.existsSync(CLIENT_DIST)) {
     if (path_ === '/' || path_ === '') return renderShell(req, res, base);
     const seg = path_.split('/').filter(Boolean);
     const exact = {
-      '/store': 'RibhLife Store — cash on delivery | RibhLife',
       '/stores': 'Partner Stores | RibhLife',
       '/partner-deals': 'Partner Deals with cashback | RibhLife',
       '/amazon-finds': 'Amazon Finds — home & kitchen picks | Ribhly',

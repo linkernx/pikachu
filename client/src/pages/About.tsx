@@ -18,12 +18,12 @@ export default function About() {
         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
           <Store size={20} className="text-brand-600" />
           <h2 className="mt-2 text-[15px] font-extrabold text-forest-900">
-            {lang === 'bn' ? 'রিবহলাইফ স্টোর' : 'RibhLife Store'}
+            {lang === 'bn' ? 'RibhLife shop' : 'RibhLife Shops'}
           </h2>
           <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">
             {lang === 'bn'
               ? 'আমাদের নিজের স্টোর থেকে সরাসরি কিনুন — ক্যাশ অন ডেলিভারি, ঢাকায় ৳৮০ ও বাইরে ৳১৩০ ডেলিভারি চার্জ।'
-              : 'Buy directly from our own store — Cash on Delivery with free delivery all over Bangladesh.'}
+              : 'Buy from the separate shops in the Shop Directory — Cash on Delivery with free delivery all over Bangladesh.'}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
@@ -54,7 +54,7 @@ export default function About() {
         <Link to="/cashback" className="rounded-xl bg-forest-900 px-5 py-2.5 text-sm font-bold text-white">
           {t('ft.howItWorks')}
         </Link>
-        <Link to="/store" className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600">
+        <Link to="/reseller" className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600">
           {t('nav.store')}
         </Link>
       </div>

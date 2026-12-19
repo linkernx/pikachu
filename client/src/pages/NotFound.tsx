@@ -11,7 +11,7 @@ export default function NotFound() {
       <p className="mt-1 text-sm text-slate-500">{lang === 'bn' ? 'লিংকটি ভুল অথবা পেজটি সরানো হয়েছে।' : 'The link may be broken or the page may have moved.'}</p>
       <div className="mt-5 flex gap-2">
         <Link to="/" className="rounded-xl bg-forest-900 px-5 py-2.5 text-sm font-bold text-white">{t('nav.home')}</Link>
-        <Link to="/store" className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600">{t('nav.store')}</Link>
+        <Link to="/reseller" className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600">{t('nav.store')}</Link>
       </div>
     </div>
   );

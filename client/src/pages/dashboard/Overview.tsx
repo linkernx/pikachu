@@ -270,7 +270,7 @@ export default function Overview() {
         <>
           <div className="mb-2 mt-6 flex items-center justify-between">
             <h2 className="text-[15px] font-extrabold text-slate-900">{bn ? 'সম্প্রতি দেখা' : 'Recently Viewed'}</h2>
-            <Link to="/store" className="flex items-center gap-0.5 text-[12px] font-bold text-[#f96302]">
+            <Link to="/reseller" className="flex items-center gap-0.5 text-[12px] font-bold text-[#f96302]">
               {bn ? 'আরও দেখুন' : 'View More'} <ChevronRight size={14} />
             </Link>
           </div>

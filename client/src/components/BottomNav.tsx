@@ -1,11 +1,11 @@
 import { NavLink } from 'react-router-dom';
-import { CircleUserRound, Handshake, Home, LayoutGrid, Store } from 'lucide-react';
+import { CircleUserRound, Handshake, Home, LayoutGrid } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useAuth } from '../lib/store';
 
 /* Mobile bottom navigation — Awin-like network UI (2026-12-19):
    flat white bar, navy labels, orange active tab.
-   Home | Directory | Store | Partners | Account. */
+   Home | Directory | Partners | Account. */
 export default function BottomNav() {
   const { lang } = useLang();
   const bn = lang === 'bn';
@@ -13,14 +13,13 @@ export default function BottomNav() {
   const tabs = [
     { to: '/', label: bn ? 'হোম' : 'Home', icon: Home, end: true },
     { to: '/reseller', label: bn ? 'ডিরেক্টরি' : 'Directory', icon: LayoutGrid },
-    { to: '/store', label: bn ? 'স্টোর' : 'Store', icon: Store },
     { to: '/partner-deals', label: bn ? 'পার্টনার' : 'Partners', icon: Handshake },
     { to: user ? '/dashboard' : '/login', label: bn ? 'অ্যাকাউন্ট' : 'Account', icon: CircleUserRound },
   ];
   return (
     <nav className="bottom-nav fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_-18px_rgba(11,30,58,.5)] sm:hidden"
       aria-label={bn ? 'মেনু' : 'Menu'}>
-      <div className="mx-auto grid max-w-[560px] grid-cols-5">
+      <div className="mx-auto grid max-w-[560px] grid-cols-4">
         {tabs.map(({ to, label, icon: Icon, end }) => (
           <NavLink key={to + label} to={to} end={end}
             className={({ isActive }) =>

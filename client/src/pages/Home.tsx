@@ -5,17 +5,13 @@ import {
   PhoneCall, Search, ShieldCheck, Store, Truck, Users, Wallet
 } from 'lucide-react';
 import { useLang } from '../i18n';
-import { useSite } from '../lib/site';
 import { api } from '../lib/api';
-import { useFetch } from '../lib/useFetch';
-import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
-import { CategoryIcon, SectionHead } from '../components/ui';
+import { SectionHead } from '../components/ui';
 
 interface Shop {
   id: number; slug: string; name: string; niche_bn: string; icon: string;
   profit_share_pct: number; product_count: number;
 }
-interface Section { key: string; kind: string; items: any[] }
 
 /* Home — Awin-like network UI (Huzaif 2026-12-19: old UI deleted,
    new Awin-like design). Hero + shop directory with filter sidebar +
@@ -24,8 +20,6 @@ interface Section { key: string; kind: string; items: any[] }
 export default function Home() {
   const { t, pick, lang } = useLang();
   const bn = lang === 'bn';
-  const site = useSite();
-  const { data, loading, error, reload } = useFetch<{ sections: Section[]; maxCashbackPct?: number }>('/api/home');
   const [shops, setShops] = useState<Shop[]>([]);
   const [shopQ, setShopQ] = useState('');
   const [niche, setNiche] = useState('all');
@@ -35,23 +29,10 @@ export default function Home() {
     api.get('/api/reseller/shops').then(r => setShops(r.shops || [])).catch(() => setShops([]));
   }, []);
 
-  const products = useMemo(() => {
-    const seen = new Set<number>();
-    const out: Product[] = [];
-    for (const sec of data?.sections || []) {
-      for (const p of (sec.items || []) as Product[]) {
-        if (p && p.id && !seen.has(p.id)) { seen.add(p.id); out.push(p); }
-      }
-    }
-    return out;
-  }, [data]);
-
   const niches = useMemo(() => ['all', ...Array.from(new Set(shops.map(s => s.niche_bn)))], [shops]);
   const visibleShops = shops.filter(s =>
     (niche === 'all' || s.niche_bn === niche) &&
     (!shopQ.trim() || `${s.name} ${s.niche_bn}`.toLowerCase().includes(shopQ.trim().toLowerCase())));
-  const maxPct = data?.maxCashbackPct;
-  const cats = site?.categories || [];
 
   const steps = bn ? [
     { icon: Store, title: 'Shop বেছে নিন', desc: '১০টা আলাদা shop থেকে পছন্দের product নিন।' },
@@ -101,8 +82,8 @@ export default function Home() {
               <Link to="/reseller" className="btn-cta px-6 py-3 text-[14px]">
                 {bn ? 'Shop Directory দেখুন' : 'Browse Shop Directory'} <ArrowRight size={16} />
               </Link>
-              <Link to="/store" className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 px-6 py-3 text-[14px] font-bold text-white transition hover:bg-white/10">
-                {bn ? 'কেনাকাটা করুন' : 'Shop Products'}
+              <Link to="/partner-deals" className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 px-6 py-3 text-[14px] font-bold text-white transition hover:bg-white/10">
+                {bn ? 'পার্টনার ডিল' : 'Partner Deals'}
               </Link>
             </div>
             <dl className="mt-7 grid max-w-lg grid-cols-3 divide-x divide-white/15 rounded-xl border border-white/10 bg-white/5 py-3 text-center">
@@ -116,7 +97,6 @@ export default function Home() {
             <div className="mt-5 flex flex-wrap gap-x-6 gap-y-2 text-[12.5px] font-semibold text-slate-300">
               <span className="flex items-center gap-1.5"><Truck size={15} className="text-[#ff7a29]" /> {bn ? 'সারাদেশে COD ডেলিভারি' : 'COD delivery nationwide'}</span>
               <span className="flex items-center gap-1.5"><ShieldCheck size={15} className="text-[#ff7a29]" /> {bn ? 'Delivered হলেই commission' : 'Commission only on delivery'}</span>
-              {maxPct ? <span className="flex items-center gap-1.5"><Banknote size={15} className="text-[#ff7a29]" /> {bn ? `${maxPct}% পর্যন্ত ক্যাশব্যাক` : `Up to ${maxPct}% cashback`}</span> : null}
             </div>
           </div>
           <div className="rise-in-late hidden lg:block">
@@ -209,44 +189,6 @@ export default function Home() {
               </div>
             )}
           </div>
-        </div>
-      </section>
-
-      {/* ---------- categories ---------- */}
-      {cats.length > 0 && (
-        <section className="container-app mt-10">
-          <SectionHead title={bn ? 'ক্যাটাগরি' : 'Categories'} link="/products" />
-          <div className="no-scrollbar -mx-3.5 flex gap-2.5 overflow-x-auto px-3.5 pb-1 sm:mx-0 sm:grid sm:grid-cols-4 sm:px-0 lg:grid-cols-6">
-            {cats.slice(0, 12).map(c => (
-              <Link key={c.slug} to={`/category/${c.slug}`}
-                className="card flex w-[132px] shrink-0 items-center gap-2.5 p-3 transition hover:border-[#ffd0ae] sm:w-auto">
-                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-[#f96302]"><CategoryIcon slug={c.slug} size={18} /></span>
-                <span className="line-2 text-[12.5px] font-bold leading-tight text-slate-700">{pick(c, 'name')}</span>
-              </Link>
-            ))}
-          </div>
-        </section>
-      )}
-
-      {/* ---------- products ---------- */}
-      <section className="container-app mt-10">
-        <SectionHead
-          title={bn ? 'জনপ্রিয় product' : 'Popular Products'}
-          sub={bn ? 'কিনলে % ক্যাশব্যাক wallet-এ জমবে' : 'Cashback in percent credited to your wallet'}
-          link="/products?sort=popular" />
-        {loading && !data ? <ProductSkeletonGrid n={8} />
-          : error && !data ? (
-            <div className="card mx-auto max-w-md p-6 text-center">
-              <p className="text-sm font-bold text-slate-700">{bn ? 'Product লোড করা যায়নি।' : 'Products could not load.'}</p>
-              <button onClick={reload} className="btn-cta mt-3">{bn ? 'আবার চেষ্টা করুন' : 'Retry'}</button>
-            </div>
-          ) : products.length ? (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
-              {products.slice(0, 12).map(p => <ProductCard key={p.id} p={p} />)}
-            </div>
-          ) : null}
-        <div className="mt-6 text-center">
-          <Link to="/products" className="btn-navy px-8 py-3">{bn ? 'সব product দেখুন' : 'View All Products'} <ArrowRight size={15} /></Link>
         </div>
       </section>
 

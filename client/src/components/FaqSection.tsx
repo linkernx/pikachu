@@ -6,7 +6,7 @@ const FAQS = [
   {
     q_en: 'How does RibhLife cashback work?',
     q_bn: 'RibhLife ক্যাশব্যাক কীভাবে কাজ করে?',
-    a_en: 'When you buy from RibhLife Store or click through to a partner store (like FabriLife, Rokomari, or Chaldal), we earn a commission and share a portion of it with you as real taka in your wallet.',
+    a_en: 'When you buy from RibhLife Shops or click through to a partner store (like FabriLife, Rokomari, or Chaldal), we earn a commission and share a portion of it with you as real taka in your wallet.',
     a_bn: 'আপনি যখন RibhLife স্টোর থেকে কেনেন বা আমাদের লিংকের মাধ্যমে পার্টনার স্টোর (যেমন ফ্যাব্রিলাইফ, রকমারি, চালডাল) থেকে কেনাকাটা করেন, তখন আমরা সেই কমিশনের একটি অংশ আপনার ওয়ালেটে আসল টাকা হিসেবে দিই।'
   },
   {
@@ -18,7 +18,7 @@ const FAQS = [
   {
     q_en: 'How long does it take for cashback to confirm?',
     q_bn: 'ক্যাশব্যাক কনফার্ম হতে কত সময় লাগে?',
-    a_en: 'For RibhLife Store orders, cashback confirms after delivery and the 7-day return window. For partner stores, confirmation depends on the merchant verifying the delivered order (usually 2–4 weeks).',
+    a_en: 'For RibhLife Shops orders, cashback confirms after delivery and the 7-day return window. For partner stores, confirmation depends on the merchant verifying the delivered order (usually 2–4 weeks).',
     a_bn: 'RibhLife স্টোরের অর্ডারে ডেলিভারি এবং ৭ দিনের রিটার্ন সময় শেষে ক্যাশব্যাক কনফার্ম হয়। পার্টনার স্টোরের ক্ষেত্রে মার্চেন্ট যাচাই করার পর (সাধারণত ২–৪ সপ্তাহ) কনফার্ম হয়।'
   },
   {

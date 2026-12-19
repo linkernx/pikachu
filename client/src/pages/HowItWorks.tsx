@@ -85,7 +85,7 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
         </div>
 
         <div className="mt-6 text-center">
-          <Link to="/store" className="rounded-xl bg-forest-900 px-6 py-3 text-sm font-bold text-white">{t('nav.store')}</Link>
+          <Link to="/reseller" className="rounded-xl bg-forest-900 px-6 py-3 text-sm font-bold text-white">{t('nav.store')}</Link>
           <Link to="/partner-deals" className="ml-2 rounded-xl bg-accent-500 px-6 py-3 text-sm font-bold text-white">{t('nav.partner')}</Link>
         </div>
       </div>

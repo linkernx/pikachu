@@ -146,7 +146,7 @@ export default function Checkout() {
         </p>
         <div className="mt-6 flex gap-2">
           <Link to={`/dashboard/orders/${done.code}`} className="rounded-xl bg-forest-900 px-5 py-2.5 text-sm font-bold text-white">{t('dash.orders')}</Link>
-          <Link to="/store" className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600">{t('cart.continue')}</Link>
+          <Link to="/reseller" className="rounded-xl border border-slate-200 px-5 py-2.5 text-sm font-bold text-slate-600">{t('cart.continue')}</Link>
         </div>
       </div>
     );
@@ -155,7 +155,7 @@ export default function Checkout() {
   if (!cart.items.length) {
     return <div className="container-app py-16 text-center">
       <p className="text-lg font-bold text-slate-600">{t('cart.empty')}</p>
-      <Link to="/store" className="link mt-3 inline-block">{t('cart.continue')}</Link>
+      <Link to="/reseller" className="link mt-3 inline-block">{t('cart.continue')}</Link>
     </div>;
   }
 
@@ -265,7 +265,7 @@ export default function Checkout() {
 
         {/* items */}
         <section className="border-x border-b border-slate-100 bg-white p-4 shadow-card sm:p-5">
-          <p className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-slate-900"><LogoMark className="h-5 w-auto" /> RibhLife Store</p>
+          <p className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-slate-900"><LogoMark className="h-5 w-auto" /> RibhLife Shops</p>
           <div className="divide-y divide-slate-50">
             {cart.items.map(it => {
               const key = Object.values(it.variant || {}).join(',');

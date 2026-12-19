@@ -9,7 +9,7 @@ import ProductCard, { Product, ProductSkeletonGrid } from '../components/Product
 import { CategoryIcon, EmptyState, Spinner, TypeBadge } from '../components/ui';
 import { Reveal } from '../components/motion';
 
-type Mode = 'direct' | 'affiliate' | 'all';
+type Mode = 'affiliate' | 'all';
 
 export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mode; categoryFromRoute?: boolean; searchMode?: boolean }) {
   const { t, pick } = useLang();
@@ -31,7 +31,7 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
     merchant: sp.get('merchant') || '',
     avail: sp.get('avail') || '',
     cashback: sp.get('cashback') || '',
-    type: sp.get('type') || (mode === 'all' ? '' : mode),
+    type: mode === 'all' ? 'affiliate' : mode,
     sort: sp.get('sort') || 'popular'
   });
 
@@ -43,7 +43,7 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
   // filters can never drift between pages.
   const buildQuery = (offset: number): Record<string, any> => ({
     q: q || undefined,
-    type: mode === 'all' ? filters.type || undefined : mode,
+    type: 'affiliate',
     category: filters.category || undefined,
     min: filters.min || undefined,
     max: filters.max || undefined,
@@ -77,14 +77,13 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
   };
 
   const title = searchMode ? t('shop.searchResults', { q }) :
-    mode === 'direct' ? t('shop.title.store') :
     mode === 'affiliate' ? t('shop.title.partner') :
     categoryFromRoute ? pick((site?.categories || []).find(c => c.slug === params.slug) || {}, 'name') || t('shop.title.all') : t('shop.title.all');
-  const sub = searchMode ? '' : mode === 'direct' ? t('shop.sub.store') : mode === 'affiliate' ? t('shop.sub.partner') : t('shop.sub.all');
+  const sub = searchMode ? '' : mode === 'affiliate' ? t('shop.sub.partner') : t('shop.sub.all');
 
   const set = (k: string, v: string) => setFilters(f => ({ ...f, [k]: v }));
   const activeCount = [filters.category, filters.min, filters.max, filters.merchant, filters.avail, filters.cashback, (mode === 'all' ? filters.type : '')].filter(Boolean).length;
-  const reset = () => setFilters({ category: categoryFromRoute ? params.slug || '' : '', min: '', max: '', merchant: '', avail: '', cashback: '', type: mode === 'all' ? '' : mode, sort: 'popular' });
+  const reset = () => setFilters({ category: categoryFromRoute ? params.slug || '' : '', min: '', max: '', merchant: '', avail: '', cashback: '', type: 'affiliate', sort: 'popular' });
 
   const categoryName = useMemo(() => {
     const c = (site?.categories || []).find(c => c.slug === filters.category);
@@ -110,7 +109,7 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
         <div>
           <p className="label">{t('shop.productType')}</p>
           <div className="flex flex-wrap gap-1.5">
-            {[['', t('c.all')], ['direct', t('home.labelStore')], ['affiliate', t('home.labelPartner')]].map(([v, l]) => (
+            {[['affiliate', t('home.labelPartner')]].map(([v, l]) => (
               <button key={v} onClick={() => set('type', v)}
                 className={`rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold ${filters.type === v ? 'border-brand-600 bg-brand-50 text-brand-800' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}>{l}</button>
             ))}
@@ -139,7 +138,7 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
         </label>
       </div>
 
-      {(mode !== 'direct') && (
+      {true && (
         <div>
           <p className="label">{t('shop.merchant')}</p>
           <select value={filters.merchant} onChange={e => set('merchant', e.target.value)} className="input py-1.5 text-[13px]">
@@ -173,7 +172,6 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
           <div>
             <div className="mb-1 flex items-center gap-2">
               {mode === 'affiliate' && <TypeBadge type="affiliate" />}
-              {mode === 'direct' && <TypeBadge type="direct" />}
             </div>
             <h1 className="text-xl font-extrabold text-forest-900 sm:text-2xl">{title}</h1>
             {sub && <p className="mt-1 max-w-2xl text-[12px] text-slate-500 sm:text-[13px]">{sub}</p>}

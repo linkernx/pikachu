@@ -27,7 +27,7 @@ export default function CartPage() {
       <div className="container-app py-10">
         <h1 className="mb-5 text-xl font-extrabold text-forest-900 sm:text-2xl">{t('cart.title')}</h1>
         <EmptyState icon={<ShoppingBag size={22} />} title={t('cart.empty')} sub={t('cart.emptySub')}
-          action={<Link to="/store" className="rounded-xl bg-forest-900 px-5 py-2.5 text-sm font-bold text-white">{t('cart.discover')}</Link>} />
+          action={<Link to="/reseller" className="rounded-xl bg-forest-900 px-5 py-2.5 text-sm font-bold text-white">{t('cart.discover')}</Link>} />
         {daily.length > 0 && (
           <div className="mt-8">
             <SectionHead title={t('home.dailyDeals')} link="/products?sort=popular" />
@@ -76,7 +76,7 @@ export default function CartPage() {
               </div>
             );
           })}
-          <Link to="/store" className="inline-block text-[13px] font-bold text-brand-700 hover:underline">← {t('cart.continue')}</Link>
+          <Link to="/reseller" className="inline-block text-[13px] font-bold text-brand-700 hover:underline">← {t('cart.continue')}</Link>
         </div>
 
         <div className="h-fit rounded-2xl border border-slate-100 bg-white p-4 shadow-card lg:sticky lg:top-36">

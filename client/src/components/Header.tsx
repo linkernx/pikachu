@@ -115,7 +115,6 @@ export default function Header() {
   const navLinks = [
     { to: '/', label: bn ? 'হোম' : 'Home' },
     { to: '/reseller', label: bn ? 'Shop Directory' : 'Shop Directory' },
-    { to: '/store', label: bn ? 'স্টোর' : 'Store' },
     { to: '/products', label: bn ? 'সব পণ্য' : 'All Products' },
     { to: '/partner-deals', label: bn ? 'পার্টনার ডিল' : 'Partner Deals' },
     { to: '/cashback', label: bn ? 'ক্যাশব্যাক' : 'Cashback' },
@@ -294,7 +293,7 @@ export default function Header() {
                   <div>
                     <ShoppingBag size={44} className="mx-auto text-slate-300" />
                     <p className="mt-3 text-sm font-bold text-slate-700">{bn ? 'কার্ট খালি' : 'Your cart is empty'}</p>
-                    <Link to="/store" onClick={() => setCartOpen(false)} className="btn-cta mt-3">{bn ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'}</Link>
+                    <Link to="/reseller" onClick={() => setCartOpen(false)} className="btn-cta mt-3">{bn ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'}</Link>
                   </div>
                 </div>
               ) : cart.items.map(it => {

@@ -1504,7 +1504,12 @@ app.get('/api/orders', requireUser, (req, res) => {
   const wtx = db.prepare("SELECT source_id, amount, status FROM wallet_transactions WHERE user_id = ? AND source_type = 'direct'").all(req.user.id);
   const byOrder = new Map(wtx.map(w => [w.source_id, w]));
   const days = num(getSetting('return_period_days', 7), 7);
-  res.json(rows.map(o => ({ ...o, cashback_state: cashbackStateFor(o, byOrder.get(o.id), days) })));
+  const direct = rows.map(o => ({ ...o, cashback_state: cashbackStateFor(o, byOrder.get(o.id), days) }));
+  let resellerRows = [];
+  try { resellerRows = db.prepare('SELECT * FROM reseller_orders WHERE customer_user_id=? ORDER BY created_at DESC').all(req.user.id)
+    .map(o => ({ id: 'r'+o.id, code: o.code, status: o.status, total: o.total, items_count: o.qty, cashback_total: o.customer_cashback, created_at: o.created_at, reseller_order: true,
+      cashback_state: o.customer_cashback > 0 ? { stage: o.status==='delivered' ? 'pending' : 'awaiting_delivery', amount: o.customer_cashback, note_en: 'Cashback pending 7 days after delivery.', note_bn: 'Delivery-র ৭ দিন পর cashback confirmed হবে।' } : null })); } catch {}
+  res.json([...direct, ...resellerRows].sort((a,b)=>String(b.created_at).localeCompare(String(a.created_at))));
 });
 
 /**

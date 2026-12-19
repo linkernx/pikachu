@@ -104,6 +104,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_orders', 'courier_name', 'TEXT');
   addCol('reseller_orders', 'tracking_code', 'TEXT');
   addCol('reseller_orders', 'validation_due_at', 'TEXT');
+  addCol('reseller_orders', 'customer_user_id', 'INTEGER');
+  addCol('reseller_orders', 'customer_cashback', 'REAL NOT NULL DEFAULT 0');
   addCol('reseller_profiles', 'display_name', 'TEXT');
   addCol('reseller_profiles', 'promotional_type', "TEXT NOT NULL DEFAULT 'social'");
   addCol('reseller_profiles', 'website_url', 'TEXT');
@@ -144,6 +146,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   };
   const eventsOf = orderId => db.prepare(
     'SELECT event_type,actor,note,created_at FROM reseller_order_events WHERE order_id=? ORDER BY id').all(orderId);
+  setInterval(() => { try {
+    const due = db.prepare(`SELECT o.* FROM reseller_orders o JOIN wallet_transactions w ON w.user_id=o.customer_user_id AND w.source_type='adjustment' AND w.source_id=-o.id AND w.status='pending'
+      WHERE o.status='delivered' AND o.delivered_at IS NOT NULL AND datetime(o.delivered_at,'+7 days') <= datetime('now')`).all();
+    for (const o of due) {
+      db.prepare("UPDATE wallet_transactions SET status='confirmed',confirmed_at=datetime('now') WHERE user_id=? AND source_type='adjustment' AND source_id=? AND status='pending'").run(o.customer_user_id, -o.id);
+      try { notify(o.customer_user_id, 'Cashback confirmed', 'ক্যাশব্যাক নিশ্চিত', 'Cashback confirmed in your wallet.', 'ওয়ালেটে ক্যাশব্যাক নিশ্চিত হয়েছে।', '/dashboard/wallet'); } catch {}
+    }
+  } catch {} }, 60000);
   const cleanSub = v => String(v || '').trim().replace(/[^a-zA-Z0-9_-]/g, '').slice(0, 60) || null;
   const parseCookie = (req, name) => {
     const m = String(req.headers.cookie || '').match(new RegExp('(?:^|; )' + name + '=([^;]*)'));
@@ -312,6 +322,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const couponDiscount = num(b.coupon_discount) === 50
       ? money(Math.min(50, baseCommission)) : 0;
     const commission = money(baseCommission - couponDiscount);
+    /* Customer cashback comes from network share only (reseller 60% untouched), capped at product cashback. */
+    const customerCashback = req.user && req.user.id !== prof.user_id ? money(Math.min(num(p.cashback)*qty, Math.max(0, profit-baseCommission))) : 0;
     const delivery = area === 'dhaka' ? 60 : 120;
     /* Attribution: explicit click > 30-day cookie > coupon code only. */
     let clickId = String(b.click_id || '').trim() || null;
@@ -331,16 +343,16 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const info = db.prepare(`INSERT INTO reseller_orders(code,reseller_id,shop_id,product_id,product_name,
       qty,sell_price,buy_cost,profit,commission,network_share,delivery_charge,total,
       customer_name,customer_phone,customer_address,customer_area,coupon_discount,
-      click_id,sub_id,source,validation_due_at)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
+      click_id,sub_id,source,validation_due_at,customer_user_id,customer_cashback)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
       p.name_bn || p.name_en, qty, sell, buy, money(profit - couponDiscount), commission, money(profit - baseCommission),
       delivery, money(sell - couponDiscount + delivery), name, phone, address, area, couponDiscount,
-      clickId, subId, source, validationDue);
+      clickId, subId, source, validationDue, req.user?.id || null, customerCashback);
     logEvent(Number(info.lastInsertRowid), 'buyer', 'order_created',
       `Order created via ${source}${subId ? ' · clickref ' + subId : ''}`);
     try { notify(prof.user_id, 'New reseller order', 'নতুন reseller order', `${code}: call the customer to confirm.`, `${code} — ক্রেতাকে কল করে confirm করো।`, '/reseller'); } catch {}
     res.status(201).json({ ok: true, code, total: money(sell - couponDiscount + delivery),
-      coupon_discount: couponDiscount, id: Number(info.lastInsertRowid) });
+      coupon_discount: couponDiscount, customer_cashback: customerCashback, account_linked: !!req.user, id: Number(info.lastInsertRowid) });
   });
 
   /* ---------- reseller account ---------- */
@@ -606,6 +618,16 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       delivered_at=CASE WHEN ?='delivered' THEN ? ELSE delivered_at END,updated_at=? WHERE id=?`)
       .run(status, commissionStatus, String(req.body?.admin_note || o.admin_note || '').slice(0, 400) || null,
         status, nowISO(), nowISO(), o.id);
+    if (o.customer_user_id && num(o.customer_cashback) > 0) {
+      const sid = -o.id;
+      if (status === 'delivered' && !db.prepare("SELECT 1 FROM wallet_transactions WHERE user_id=? AND source_type='adjustment' AND source_id=?").get(o.customer_user_id, sid)) {
+        db.prepare("INSERT INTO wallet_transactions(user_id,source_type,source_id,amount,status,note) VALUES(?,'adjustment',?,?, 'pending',?)")
+          .run(o.customer_user_id, sid, o.customer_cashback, `Cashback for reseller order ${o.code} (pending 7 days)`);
+        try { notify(o.customer_user_id, 'Cashback pending', 'ক্যাশব্যাক পেন্ডিং', `${o.customer_cashback} cashback pending in your wallet.`, `ওয়ালেটে ${o.customer_cashback} ক্যাশব্যাক পেন্ডিং আছে।`, '/dashboard/wallet'); } catch {}
+      }
+      if (['returned','cancelled'].includes(status))
+        db.prepare("UPDATE wallet_transactions SET status='cancelled' WHERE user_id=? AND source_type='adjustment' AND source_id=? AND status IN ('pending','confirmed')").run(o.customer_user_id, sid);
+    }
     logEvent(o.id, 'admin', 'status_' + status, `Status: ${o.status} → ${status}`);
     audit(req.user.id, 'reseller.order.status', 'reseller_order', o.id, { from: o.status, to: status });
     try { notify(o.reseller_id, 'Reseller order update', 'Reseller order update', `${o.code}: ${status}`, `${o.code}: ${status}`, '/reseller'); } catch {}

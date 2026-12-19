@@ -188,12 +188,12 @@ export default function Header() {
             </Link>
             {!user && (
               <Link to="/login"
-                className="saas-btn ml-1 hidden shrink-0 rounded-[9px] border border-[#e3c9cc] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#1d1d1f] hover:border-[#7f1424] hover:text-[#7f1424] min-[560px]:block">
+                className="saas-btn ml-1 shrink-0 rounded-[9px] border border-[#e3c9cc] bg-white px-2.5 py-2 text-[12px] font-extrabold text-[#1d1d1f] hover:border-[#7f1424] hover:text-[#7f1424] sm:px-4 sm:py-2.5 sm:text-[13px]">
                 Login
               </Link>
             )}
             <Link to={user ? '/reseller' : '/register'}
-              className="saas-btn ml-1 hidden shrink-0 rounded-[9px] bg-[#7f1424] px-3.5 py-2.5 text-[13px] font-extrabold text-white hover:bg-[#64101d] min-[560px]:block sm:px-4">
+              className="saas-btn ml-1 shrink-0 rounded-[9px] bg-[#7f1424] px-2.5 py-2 text-[12px] font-extrabold text-white hover:bg-[#64101d] sm:px-4 sm:py-2.5 sm:text-[13px]">
               {user ? 'Reseller Portal' : 'Join Free'}
             </Link>
           </div>

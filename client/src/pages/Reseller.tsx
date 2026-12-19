@@ -1443,6 +1443,7 @@ export function ResellerOrder() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
   const toast = useToast();
+  const { user } = useAuth();
   const [product, setProduct] = useState<any>(null);
   const [form, setForm] = useState({ customer_name: '', customer_phone: '', customer_address: '', customer_area: 'outside', qty: 1 });
   const [done, setDone] = useState('');
@@ -1488,6 +1489,9 @@ export function ResellerOrder() {
         </div>
         <div>
           <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-slate-900"><Package size={18} /> Order করো</h2>
+          {user
+            ? <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[12.5px] font-bold text-emerald-700">তুমি login করা আছো — cashback তোমার wallet-এ জমবে। <a className="underline" href="/dashboard/wallet">Wallet দেখো</a></p>
+            : <p className="mt-2 rounded-lg bg-[#fdf3f2] px-3 py-2 text-[12.5px] font-bold text-[#7f1424]">Cashback পেতে আগে account খুলে login করো। <a className="underline" href={`/login?next=${encodeURIComponent(location.pathname+location.search)}`}>Login</a> · <a className="underline" href="/register">Account খোলো</a><br/><span className="font-semibold text-slate-500">Login ছাড়াও order করা যাবে, কিন্তু cashback wallet-এ জমবে না।</span></p>}
           <div className="mt-3 space-y-3">
             <input className={input} placeholder="তোমার নাম" value={form.customer_name} onChange={e => setForm({ ...form, customer_name: e.target.value })} />
             <input className={input} placeholder="Mobile number" value={form.customer_phone} onChange={e => setForm({ ...form, customer_phone: e.target.value })} />

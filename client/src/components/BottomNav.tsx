@@ -15,8 +15,8 @@ export default function BottomNav() {
     { to: '/reseller?tab=products', label: 'Products', icon: ShoppingBag, active: pathname.startsWith('/reseller') && tab === 'products' },
     { to: '/reseller?tab=mine', label: 'Orders', icon: ClipboardList, active: pathname.startsWith('/reseller') && tab === 'mine' },
     {
-      to: user ? '/reseller?tab=account' : '/login', label: 'Profile', icon: CircleUserRound,
-      active: (pathname.startsWith('/reseller') && tab === 'account') || pathname.startsWith('/dashboard'),
+      to: user ? '/dashboard' : '/login', label: user ? 'Account' : 'Login', icon: CircleUserRound,
+      active: pathname.startsWith('/dashboard') || pathname === '/login' || pathname === '/register',
     },
   ];
   return (

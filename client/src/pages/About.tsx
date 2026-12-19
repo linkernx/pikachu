@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { HandCoins, ShieldCheck, Store } from 'lucide-react';
+import { ShieldCheck, Store } from 'lucide-react';
 import { useLang } from '../i18n';
 import ContactSupport from '../components/ContactSupport';
 
@@ -14,7 +14,7 @@ export default function About() {
       <h1 className="text-2xl font-extrabold text-forest-900 sm:text-3xl">{t('ft.about')}</h1>
       <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-slate-600">{t('ft.aboutText')}</p>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
           <Store size={20} className="text-brand-600" />
           <h2 className="mt-2 text-[15px] font-extrabold text-forest-900">
@@ -24,17 +24,6 @@ export default function About() {
             {lang === 'bn'
               ? 'আমাদের নিজের স্টোর থেকে সরাসরি কিনুন — ক্যাশ অন ডেলিভারি, ঢাকায় ৳৮০ ও বাইরে ৳১৩০ ডেলিভারি চার্জ।'
               : 'Buy from the separate shops in the Shop Directory — Cash on Delivery with free delivery all over Bangladesh.'}
-          </p>
-        </div>
-        <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">
-          <HandCoins size={20} className="text-orange-600" />
-          <h2 className="mt-2 text-[15px] font-extrabold text-forest-900">
-            {lang === 'bn' ? 'পার্টনার ডিল' : 'Partner Deals'}
-          </h2>
-          <p className="mt-1 text-[12.5px] leading-relaxed text-slate-600">
-            {lang === 'bn'
-              ? 'ফ্যাব্রিলাইফসহ যাচাইকৃত পার্টনার স্টোরে কেনাকাটা করুন — কেনাকাটা মার্চেন্ট সাইটেই শেষ হয়, আর ক্যাশব্যাক আসে যাচাইকৃত কমিশনের একটি অংশ হিসেবে।'
-              : 'Shop at verified partner stores like FabriLife — the purchase happens on the merchant site, and cashback comes as a share of the verified commission.'}
           </p>
         </div>
         <div className="rounded-2xl border border-slate-100 bg-white p-5 shadow-card">

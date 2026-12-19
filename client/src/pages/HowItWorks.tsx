@@ -1,13 +1,12 @@
 import React from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, CheckCircle2, Clock, ExternalLink, Store, Wallet, XCircle } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Clock, Store, Wallet, XCircle } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useSite } from '../lib/site';
 
 export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean }) {
   const { t, lang, fmt } = useLang();
   const site = useSite();
-  const pct = site?.settings.affiliate_cashback_pct ?? 40;
   const returnDays = site?.settings.return_period_days ?? 7;
 
   const directRules = lang === 'bn' ? [
@@ -21,19 +20,6 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
     'Cancelled or returned orders do not earn cashback.',
     'Only confirmed cashback can be withdrawn — pending amounts cannot.'
   ];
-  const affRules = lang === 'bn' ? [
-    `পার্টনার ক্যাশব্যাক = যাচাইকৃত যোগ্য কমিশনের ${pct}% (ডিফল্ট ${pct}%)।`,
-    'কেনাকাটা মার্চেন্টের ওয়েবসাইটে সম্পন্ন হয় — রিবহলাইফে নয়।',
-    'রিবহলাইফ আপনার ক্লিক আলাদা ক্লিক আইডি দিয়ে ট্র্যাক করে।',
-    'মার্চেন্ট কমিশন কনফার্ম না করলে ক্যাশব্যাক নিশ্চিত হয় না — কখনো আগে থেকে গ্যারান্টি নয়।',
-    'বাতিল, রিটার্ন বা আনট্র্যাকড অর্ডার সাধারণত ক্যাশব্যাক পায় না।'
-  ] : [
-    `Partner cashback = ${pct}% of the merchant-verified eligible commission.`,
-    'Purchases are completed on the merchant\u2019s own website — not on RibhLife.',
-    'RibhLife tracks your click with a unique internal Click ID.',
-    'Cashback confirms only after the merchant verifies the commission — never guaranteed in advance.',
-    'Cancelled, returned or untracked orders generally do not earn cashback.'
-  ];
 
   return (
     <div className="container-app py-8">
@@ -41,7 +27,7 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
         <h1 className="text-2xl font-extrabold text-forest-900 sm:text-3xl">{cashbackPage ? t('nav.cashback') : t('home.howWorks')}</h1>
         <p className="mt-1 text-[13.5px] text-slate-500">{t('home.cashbackExplain.d')}</p>
 
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
+        <div className="mt-6 grid gap-3">
           <div className="rounded-2xl border border-forest-100 bg-forest-50/50 p-5">
             <div className="mb-2 flex items-center gap-2">
               <span className="grid h-9 w-9 place-items-center rounded-xl bg-forest-900 text-white"><Store size={17} /></span>
@@ -49,15 +35,6 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
             </div>
             <ul className="space-y-2 text-[12.5px] leading-relaxed text-slate-600">
               {directRules.map(r => <li key={r} className="flex gap-1.5"><CheckCircle2 size={14} className="mt-0.5 shrink-0 text-orange-600" />{r}</li>)}
-            </ul>
-          </div>
-          <div className="rounded-2xl border border-accent-100 bg-accent-50/60 p-5">
-            <div className="mb-2 flex items-center gap-2">
-              <span className="grid h-9 w-9 place-items-center rounded-xl bg-accent-500 text-white"><ExternalLink size={17} /></span>
-              <h2 className="text-[15px] font-extrabold text-accent-700">{t('home.labelPartner')}</h2>
-            </div>
-            <ul className="space-y-2 text-[12.5px] leading-relaxed text-slate-600">
-              {affRules.map(r => <li key={r} className="flex gap-1.5"><CheckCircle2 size={14} className="mt-0.5 shrink-0 text-accent-500" />{r}</li>)}
             </ul>
           </div>
         </div>
@@ -86,7 +63,6 @@ export default function HowItWorks({ cashbackPage }: { cashbackPage?: boolean })
 
         <div className="mt-6 text-center">
           <Link to="/reseller" className="rounded-xl bg-forest-900 px-6 py-3 text-sm font-bold text-white">{t('nav.store')}</Link>
-          <Link to="/partner-deals" className="ml-2 rounded-xl bg-accent-500 px-6 py-3 text-sm font-bold text-white">{t('nav.partner')}</Link>
         </div>
       </div>
     </div>

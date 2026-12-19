@@ -6,12 +6,10 @@ import { useLang } from '../i18n';
 import { useSite } from '../lib/site';
 import HowCashbackWorks from '../components/HowCashbackWorks';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
-import { CategoryIcon, EmptyState, Spinner, TypeBadge } from '../components/ui';
+import { CategoryIcon, EmptyState, Spinner } from '../components/ui';
 import { Reveal } from '../components/motion';
 
-type Mode = 'affiliate' | 'all';
-
-export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mode; categoryFromRoute?: boolean; searchMode?: boolean }) {
+export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRoute?: boolean; searchMode?: boolean }) {
   const { t, pick } = useLang();
   const site = useSite();
   const params = useParams();
@@ -28,10 +26,8 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
     category: categoryFromRoute ? params.slug || '' : sp.get('category') || '',
     min: sp.get('min') || '',
     max: sp.get('max') || '',
-    merchant: sp.get('merchant') || '',
     avail: sp.get('avail') || '',
     cashback: sp.get('cashback') || '',
-    type: mode === 'all' ? 'affiliate' : mode,
     sort: sp.get('sort') || 'popular'
   });
 
@@ -43,11 +39,10 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
   // filters can never drift between pages.
   const buildQuery = (offset: number): Record<string, any> => ({
     q: q || undefined,
-    type: 'affiliate',
+    type: 'direct',
     category: filters.category || undefined,
     min: filters.min || undefined,
     max: filters.max || undefined,
-    merchant: filters.merchant || undefined,
     avail: filters.avail || undefined,
     cashback: filters.cashback || undefined,
     sort: filters.sort,
@@ -62,7 +57,7 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
     api.get<Product[]>(`/api/products${qs(buildQuery(0))}`)
       .then(list => { setProducts(list); setHasMore(list.length === PAGE); })
       .catch(() => setProducts([]));
-  }, [q, mode, filters]);
+  }, [q, filters]);
 
   const loadMore = async () => {
     if (!products || loadingMore || !hasMore) return;
@@ -77,13 +72,12 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
   };
 
   const title = searchMode ? t('shop.searchResults', { q }) :
-    mode === 'affiliate' ? t('shop.title.partner') :
     categoryFromRoute ? pick((site?.categories || []).find(c => c.slug === params.slug) || {}, 'name') || t('shop.title.all') : t('shop.title.all');
-  const sub = searchMode ? '' : mode === 'affiliate' ? t('shop.sub.partner') : t('shop.sub.all');
+  const sub = searchMode ? '' : t('shop.sub.all');
 
   const set = (k: string, v: string) => setFilters(f => ({ ...f, [k]: v }));
-  const activeCount = [filters.category, filters.min, filters.max, filters.merchant, filters.avail, filters.cashback, (mode === 'all' ? filters.type : '')].filter(Boolean).length;
-  const reset = () => setFilters({ category: categoryFromRoute ? params.slug || '' : '', min: '', max: '', merchant: '', avail: '', cashback: '', type: 'affiliate', sort: 'popular' });
+  const activeCount = [filters.category, filters.min, filters.max, filters.avail, filters.cashback].filter(Boolean).length;
+  const reset = () => setFilters({ category: categoryFromRoute ? params.slug || '' : '', min: '', max: '', avail: '', cashback: '', sort: 'popular' });
 
   const categoryName = useMemo(() => {
     const c = (site?.categories || []).find(c => c.slug === filters.category);
@@ -104,18 +98,6 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
           ))}
         </div>
       </div>
-
-      {mode === 'all' && (
-        <div>
-          <p className="label">{t('shop.productType')}</p>
-          <div className="flex flex-wrap gap-1.5">
-            {[['affiliate', t('home.labelPartner')]].map(([v, l]) => (
-              <button key={v} onClick={() => set('type', v)}
-                className={`rounded-lg border px-2.5 py-1.5 text-[12px] font-semibold ${filters.type === v ? 'border-brand-600 bg-brand-50 text-brand-800' : 'border-slate-200 text-slate-600 hover:border-slate-300'}`}>{l}</button>
-            ))}
-          </div>
-        </div>
-      )}
 
       <div>
         <p className="label">{t('shop.priceRange')}</p>
@@ -138,17 +120,6 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
         </label>
       </div>
 
-      {true && (
-        <div>
-          <p className="label">{t('shop.merchant')}</p>
-          <select value={filters.merchant} onChange={e => set('merchant', e.target.value)} className="input py-1.5 text-[13px]">
-            <option value="">{t('c.all')}</option>
-            <option value="FabriLife">FabriLife</option>
-            <option value="W3Space">W3Space</option>
-          </select>
-        </div>
-      )}
-
       {activeCount > 0 && (
         <button onClick={reset} className="w-full rounded-xl border border-slate-200 py-2 text-[12px] font-bold text-slate-600 hover:bg-slate-50">{t('c.reset')}</button>
       )}
@@ -167,21 +138,13 @@ export default function Shop({ mode, categoryFromRoute, searchMode }: { mode: Mo
           <button key={c.slug} onClick={() => set('category', c.slug)} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${filters.category === c.slug ? 'bg-[#0b1e3a] text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}>{pick(c,'name')}</button>
         ))}
       </div>
-      <div data-no-reveal className={`mb-5 rounded-2xl p-4 sm:p-5 ${mode === 'affiliate' ? 'border border-accent-200 bg-gradient-to-r from-accent-50 to-orange-50/60' : 'border border-orange-100 bg-gradient-to-r from-orange-50 to-orange-50/60'}`}>
+      <div data-no-reveal className="mb-5 rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 to-orange-50/60 p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <div className="mb-1 flex items-center gap-2">
-              {mode === 'affiliate' && <TypeBadge type="affiliate" />}
-            </div>
             <h1 className="text-xl font-extrabold text-forest-900 sm:text-2xl">{title}</h1>
             {sub && <p className="mt-1 max-w-2xl text-[12px] text-slate-500 sm:text-[13px]">{sub}</p>}
             {categoryName && <p className="mt-1 text-[12px] font-semibold text-brand-700">{categoryName}</p>}
           </div>
-          {mode === 'affiliate' && (
-            <p className="hidden max-w-[240px] rounded-xl bg-white/80 p-3 text-[11px] leading-relaxed text-slate-500 sm:block">
-              {t('shop.partnerNote')}
-            </p>
-          )}
         </div>
       </div>
 

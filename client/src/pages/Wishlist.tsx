@@ -14,7 +14,7 @@ export default function Wishlist() {
 
   useEffect(() => {
     if (!wish.ids.length) { setProducts([]); return; }
-    api.get<Product[]>('/api/products?limit=120').then(all => {
+    api.get<Product[]>('/api/products?type=direct&limit=120').then(all => {
       // wishlist may contain products not in first page; fetch each id individually if needed
       const found = all.filter(p => wish.ids.includes(p.id));
       setProducts(found);

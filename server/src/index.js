@@ -1085,7 +1085,7 @@ app.post('/api/auth/register', (req, res) => {
   const info = db.prepare(`INSERT INTO users(full_name,email,mobile,password_hash,pay_number,pay_type,referral_code,referred_by,email_verified)
     VALUES(?,?,?,?,?,?,?,?,1)`).run(String(full_name).trim(), String(email).toLowerCase(), mobile, hashPassword(password), hasPay ? pay_number : null, hasPay ? pay_type : null, code, referredBy);
   const registerToken = createSession(info.lastInsertRowid, res);
-  notify(info.lastInsertRowid, 'Welcome to RibhLife', 'রিবহলাইফে স্বাগতম', 'Your account is ready. Start shopping or explore partner deals.', 'আপনার অ্যাকাউন্ট প্রস্তুত। কেনাকাটা শুরু করুন বা পার্টনার ডিল দেখুন।', '/');
+  notify(info.lastInsertRowid, 'Welcome to RibhLife', 'রিবহলাইফে স্বাগতম', 'Your account is ready. Start shopping or explore the Shop Directory.', 'আপনার অ্যাকাউন্ট প্রস্তুত। কেনাকাটা শুরু করুন বা Shop Directory দেখুন।', '/');
   res.json({
     token: registerToken,
     user: publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(info.lastInsertRowid)),
@@ -2901,8 +2901,8 @@ app.delete('/api/admin/media/:id', requireAdmin, (req, res) => {
    static middleware so these win over client/public copies.        */
 /* ================================================================== */
 const SEO_STATIC_PAGES = [
-  ['/', '1.0'], ['/reseller', '0.9'], ['/products', '0.9'], ['/partner-deals', '0.9'], ['/amazon-finds', '0.8'], ['/usa', '0.8'],
-  ['/stores', '0.8'], ['/collections', '0.8'], ['/books', '0.8'], ['/cashback', '0.7'],
+  ['/', '1.0'], ['/reseller', '0.9'], ['/products', '0.9'], ['/amazon-finds', '0.8'], ['/usa', '0.8'],
+  ['/collections', '0.8'], ['/books', '0.8'], ['/cashback', '0.7'],
   ['/vouchers', '0.7'], ['/referral', '0.7'], ['/help', '0.6'], ['/about', '0.6'],
   ['/legal/terms', '0.3'], ['/legal/privacy', '0.3'], ['/legal/returns', '0.3']
 ];
@@ -3197,8 +3197,6 @@ if (fs.existsSync(CLIENT_DIST)) {
     if (path_ === '/' || path_ === '') return renderShell(req, res, base);
     const seg = path_.split('/').filter(Boolean);
     const exact = {
-      '/stores': 'Partner Stores | RibhLife',
-      '/partner-deals': 'Partner Deals with cashback | RibhLife',
       '/amazon-finds': 'Amazon Finds — home & kitchen picks | Ribhly',
       '/usa': 'Ribhly — Amazon, AliExpress & Etsy finds',
       '/vouchers': 'Vouchers & offers | RibhLife',

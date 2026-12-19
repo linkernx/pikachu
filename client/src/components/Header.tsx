@@ -10,7 +10,7 @@ import { useSite } from '../lib/site';
 import { api } from '../lib/api';
 import { CategoryIcon, Logo } from './ui';
 
-interface Sug { type: string; label: string; label_bn: string; slug: string; image?: string; price?: number }
+interface Sug { type: string; label: string; label_bn: string; slug: string; image?: string; price?: number; product_type?: string }
 
 /* Header — Awin-like network UI (2026-12-19): deep navy bar, orange
    CTA, directory nav. Search/account/cart/wishlist behaviour kept. */
@@ -46,7 +46,7 @@ export default function Header() {
     debounce.current = setTimeout(async () => {
       try {
         const r = await api.get<{ suggestions: Sug[] }>(`/api/search?q=${encodeURIComponent(q)}`);
-        setSugs(r.suggestions.slice(0, 8));
+        setSugs(r.suggestions.filter(s => s.product_type !== 'affiliate').slice(0, 8));
       } catch { setSugs([]); }
     }, 220);
     return () => clearTimeout(debounce.current);
@@ -116,7 +116,6 @@ export default function Header() {
     { to: '/', label: bn ? 'হোম' : 'Home' },
     { to: '/reseller', label: bn ? 'Shop Directory' : 'Shop Directory' },
     { to: '/products', label: bn ? 'সব পণ্য' : 'All Products' },
-    { to: '/partner-deals', label: bn ? 'পার্টনার ডিল' : 'Partner Deals' },
     { to: '/cashback', label: bn ? 'ক্যাশব্যাক' : 'Cashback' },
     { to: '/vouchers', label: bn ? 'ভাউচার' : 'Vouchers' },
     { to: '/usa', label: 'Ribhly (USA)' },

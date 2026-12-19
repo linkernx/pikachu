@@ -82,9 +82,6 @@ export default function Home() {
               <Link to="/reseller" className="btn-cta px-6 py-3 text-[14px]">
                 {bn ? 'Shop Directory দেখুন' : 'Browse Shop Directory'} <ArrowRight size={16} />
               </Link>
-              <Link to="/partner-deals" className="inline-flex items-center gap-1.5 rounded-lg border border-white/30 px-6 py-3 text-[14px] font-bold text-white transition hover:bg-white/10">
-                {bn ? 'পার্টনার ডিল' : 'Partner Deals'}
-              </Link>
             </div>
             <dl className="mt-7 grid max-w-lg grid-cols-3 divide-x divide-white/15 rounded-xl border border-white/10 bg-white/5 py-3 text-center">
               <div><dt className="stat-label !text-slate-400">{bn ? 'Shop' : 'Shops'}</dt>
@@ -210,10 +207,10 @@ export default function Home() {
             <span><b className="block text-[13.5px] text-[#0b1e3a]">{bn ? 'ক্যাশব্যাক কীভাবে পাবেন' : 'How Cashback Works'}</b>
             <span className="text-[12px] text-slate-500">{bn ? 'Delivery ও return সময় শেষে wallet-এ' : 'Credited after delivery and the return window'}</span></span>
           </Link>
-          <Link to="/partner-deals" className="card flex items-center gap-3 p-4 transition hover:border-[#ffd0ae]">
+          <Link to="/products" className="card flex items-center gap-3 p-4 transition hover:border-[#ffd0ae]">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-orange-50 text-[#f96302]"><Users size={19} /></span>
-            <span><b className="block text-[13.5px] text-[#0b1e3a]">{bn ? 'পার্টনার ডিল' : 'Partner Deals'}</b>
-            <span className="text-[12px] text-slate-500">{bn ? 'পার্টনার shop-এ কিনলেও ক্যাশব্যাক' : 'Cashback at partner shops too'}</span></span>
+            <span><b className="block text-[13.5px] text-[#0b1e3a]">{bn ? 'সব পণ্য' : 'All Products'}</b>
+            <span className="text-[12px] text-slate-500">{bn ? 'Shop-এর সব product এক জায়গায়' : 'Every shop product in one place'}</span></span>
           </Link>
           <Link to="/usa" className="card flex items-center gap-3 p-4 transition hover:border-[#ffd0ae]">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-orange-50 text-[#f96302]"><LayoutGrid size={19} /></span>

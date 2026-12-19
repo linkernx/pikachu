@@ -68,6 +68,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     updated_at TEXT NOT NULL DEFAULT (datetime('now')),
     delivered_at TEXT
   );
+  CREATE TABLE IF NOT EXISTS reseller_payout_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reseller_id INTEGER NOT NULL REFERENCES users(id),
+    amount REAL NOT NULL, number TEXT,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
   CREATE TABLE IF NOT EXISTS reseller_payouts (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     reseller_id INTEGER NOT NULL REFERENCES users(id),
@@ -228,6 +235,21 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     res.json({ order: resellerOrder(db.prepare('SELECT * FROM reseller_orders WHERE id=?').get(o.id)) });
   });
 
+  /* Reseller requests bKash payout (min 500, capped at payable). */
+  app.post('/api/reseller/payout-request', requireUser, (req, res) => {
+    const prof = profileOf(req.user.id);
+    if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    const amount = money(req.body?.amount);
+    const payable = earnings(req.user.id).payable;
+    if (amount < 500) return res.status(400).json({ error: 'Minimum payout BDT 500' });
+    if (amount > payable) return res.status(400).json({ error: `Payable BDT ${payable} — এর বেশি request করা যাবে না` });
+    const number = String(req.body?.number || prof.bkash_number || '').trim().slice(0, 15);
+    if (!number) return res.status(400).json({ error: 'bKash number দাও' });
+    const info = db.prepare(`INSERT INTO reseller_payout_requests(reseller_id,amount,number)
+      VALUES(?,?,?)`).run(req.user.id, amount, number);
+    res.status(201).json({ ok: true, id: Number(info.lastInsertRowid) });
+  });
+
   /* ---------- admin: full control, cost visible here only ---------- */
   app.get('/api/admin/reseller', requireAdmin, (_req, res) => {
     const shops = db.prepare('SELECT * FROM reseller_shops ORDER BY sort_order').all()
@@ -249,7 +271,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       network_profit_delivered: money(orders.filter(o => o.status === 'delivered')
         .reduce((a, o) => a + o.network_share, 0))
     };
-    res.json({ shops, orders, resellers, stats });
+    const payout_requests = db.prepare(`SELECT pr.*, u.full_name, rp.code
+      FROM reseller_payout_requests pr JOIN users u ON u.id=pr.reseller_id
+      LEFT JOIN reseller_profiles rp ON rp.user_id=pr.reseller_id
+      ORDER BY pr.id DESC LIMIT 100`).all();
+    res.json({ shops, orders, resellers, stats, payout_requests });
   });
   app.put('/api/admin/reseller/shops/:id', requireAdmin, (req, res) => {
     const s = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(num(req.params.id));

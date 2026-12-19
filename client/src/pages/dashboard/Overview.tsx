@@ -82,7 +82,7 @@ export default function Overview() {
     const slugs = getRecent().slice(0, 8);
     if (slugs.length) {
       Promise.all(slugs.map(s => api.get(`/api/products/${s}`).catch(() => null)))
-        .then(items => setRecent(items.filter(Boolean)));
+        .then(items => setRecent(items.filter((x: any) => x && x.product_type !== 'affiliate')));
     }
   }, [user?.role]);
 

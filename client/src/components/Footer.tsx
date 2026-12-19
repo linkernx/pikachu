@@ -15,7 +15,6 @@ export default function Footer() {
 
   const networkLinks = [
     { to: '/reseller', label: bn ? 'Shop Directory' : 'Shop Directory' },
-    { to: '/partner-deals', label: bn ? 'পার্টনার ডিল' : 'Partner Deals' },
     { to: '/cashback', label: t('nav.cashback') },
     { to: '/referral', label: t('nav.referral') },
     { to: '/vouchers', label: t('nav.vouchers') },

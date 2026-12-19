@@ -1,18 +1,28 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
+import {
+  ArrowLeft, Bell, Check, ClipboardList, Copy, Download, LayoutGrid,
+  Package, Phone, Search, Share2, ShoppingBag, Tag, User, Wallet,
+} from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth, useToast } from '../lib/store';
 
-/* Reseller Network (Huzaif 2026-12-19): Awin-like system on RibhLife.
-   10 niche shops, reseller link/coupon, two-step confirm
-   (reseller call -> RibhLife system confirm), delivered commission. */
+/* Reseller Network — UI exactly like Huzaif's reference (2026-12-19):
+   mobile: store list / offer details / payouts & orders, 5-tab bar;
+   desktop: navy bar, filter sidebar + 2-col directory, publisher
+   dashboard with chart, admin control with profit-split bar.
+   Real data only — reference sample numbers are NOT copied. */
 
-const tk = (v: any) => '৳' + Math.round(Number(v || 0)).toLocaleString('en-IN');
-const STATUS_BN: Record<string, string> = {
-  new: 'নতুন — কল বাকি', call_confirmed: 'কল confirm হয়েছে',
-  system_confirmed: 'System confirm হয়েছে', supplier_ordered: 'Supplier-এ order হয়েছে',
-  shipped: 'পাঠানো হয়েছে', delivered: 'Delivered', returned: 'Return', cancelled: 'বাতিল',
+const tk = (v: any) => 'BDT ' + Math.round(Number(v || 0)).toLocaleString('en-IN');
+const STATUS: Record<string, [string, string]> = {
+  new: ['Called', 'bg-amber-500'], call_confirmed: ['Called', 'bg-amber-500'],
+  system_confirmed: ['Confirmed', 'bg-blue-600'], supplier_ordered: ['Confirmed', 'bg-blue-600'],
+  shipped: ['Shipped', 'bg-blue-600'], delivered: ['Delivered', 'bg-emerald-600'],
+  returned: ['Returned', 'bg-red-600'], cancelled: ['Cancelled', 'bg-slate-500'],
 };
+const TILE = ['bg-blue-50', 'bg-orange-50', 'bg-emerald-50', 'bg-pink-50', 'bg-rose-50',
+  'bg-sky-50', 'bg-teal-50', 'bg-amber-50', 'bg-indigo-50', 'bg-cyan-50'];
+const ORANGE = '#f4511e';
 
 export default function Reseller() {
   const { shopSlug } = useParams();
@@ -24,24 +34,31 @@ export default function Reseller() {
   const [me, setMe] = useState<any>(null);
   const [admin, setAdmin] = useState<any>(null);
   const [tab, setTab] = useState<'shops' | 'mine' | 'admin'>('shops');
+  const [offer, setOffer] = useState<any>(null);
+  const [q, setQ] = useState('');
+  const [type, setType] = useState<'all' | 'internal' | 'external'>('all');
+  const [cats, setCats] = useState<string[]>([]);
   const [bkash, setBkash] = useState('');
+  const [payAmt, setPayAmt] = useState('');
 
   const loadMe = () => { if (user) api.get('/api/reseller/me').then(setMe).catch(() => {}); };
   const loadAdmin = () => { if (user?.role === 'admin') api.get('/api/admin/reseller').then(setAdmin).catch(() => {}); };
   useEffect(() => { api.get('/api/reseller/shops').then(r => setShops(r.shops)).catch(() => {}); }, []);
   useEffect(() => { loadMe(); loadAdmin(); }, [user?.id]);
   useEffect(() => {
+    setOffer(null);
     if (!shopSlug) { setShop(null); setProducts([]); return; }
     api.get(`/api/reseller/shops/${shopSlug}/products`)
       .then(r => { setShop(r.shop); setProducts(r.products); setTab('shops'); })
       .catch(() => toast.push('Shop পাওয়া যায়নি', 'error'));
   }, [shopSlug]);
 
+  const code = me?.profile?.code;
+  const copy = (text: string) => { navigator.clipboard?.writeText(text); toast.push('Copy হয়েছে'); };
   const join = async () => {
     try { const r = await api.post('/api/reseller/join', { bkash_number: bkash }); setMe((m: any) => ({ ...m, ...r })); loadMe(); toast.push('Reseller account তৈরি হয়েছে'); }
     catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
   };
-  const copy = (text: string) => { navigator.clipboard?.writeText(text); toast.push('Copy হয়েছে'); };
   const callResult = async (id: number, result: string) => {
     try { await api.post(`/api/reseller/my/orders/${id}/call`, { result }); loadMe(); toast.push('Save হয়েছে'); }
     catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
@@ -56,176 +73,511 @@ export default function Reseller() {
     try { await api.post('/api/admin/reseller/payouts', { reseller_id: r.user_id, amount: Number(amount) }); loadAdmin(); toast.push('Payment save হয়েছে'); }
     catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
   };
-  const code = me?.profile?.code;
+  const requestPayout = async () => {
+    try {
+      await api.post('/api/reseller/payout-request', { amount: Number(payAmt), number: bkash || me?.profile?.bkash_number });
+      toast.push('Payout request পাঠানো হয়েছে'); setPayAmt('');
+    } catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
+  };
+
+  const niches = useMemo(() => Array.from(new Set(shops.map(s => s.niche_bn))), [shops]);
+  const visible = shops.filter(s =>
+    type !== 'external' &&
+    (!cats.length || cats.includes(s.niche_bn)) &&
+    (!q.trim() || `${s.name} ${s.niche_bn}`.toLowerCase().includes(q.trim().toLowerCase())));
+  const title = tab === 'admin' ? 'Admin Network Control' : tab === 'mine' ? 'Reseller Portal' : 'Store & Brand Directory';
+
+  const joinBox = !code && (
+    <div className="border-b border-slate-200 bg-white px-4 py-3">
+      {user ? (
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="text-[13px] font-bold text-slate-800">Reseller হতে bKash number দাও:</span>
+          <input value={bkash} onChange={e => setBkash(e.target.value)} placeholder="bKash number"
+            className="rounded-lg border border-slate-300 px-3 py-2 text-[13px]" />
+          <button onClick={join} className="rounded-lg px-4 py-2 text-[13px] font-bold text-white" style={{ background: ORANGE }}>
+            Join Program
+          </button>
+        </div>
+      ) : (
+        <Link to="/login?next=/reseller" className="text-[13px] font-bold" style={{ color: ORANGE }}>
+          Login করে reseller join করো →
+        </Link>
+      )}
+    </div>
+  );
+
+  /* ---------- offer details (reference mobile screen 2) ---------- */
+  if (offer) {
+    const link = code ? `${window.location.origin}/r/${code}/${offer.slug}` : '';
+    return (
+      <div className="mx-auto w-full max-w-[560px] bg-white pb-24 sm:my-6 sm:rounded-2xl sm:border sm:border-slate-200">
+        <div className="flex items-center justify-between px-4 py-3">
+          <button onClick={() => setOffer(null)} aria-label="Back"><ArrowLeft size={20} /></button>
+          <h1 className="text-[17px] font-extrabold text-slate-900">Offer Details</h1>
+          <button onClick={() => copy(link || window.location.href)} aria-label="Share"><Share2 size={19} /></button>
+        </div>
+        <div className="px-4">
+          <div className="overflow-hidden rounded-xl border border-slate-200">
+            <img src={offer.images?.[0] || ''} alt={offer.name_bn || offer.name_en}
+              className="aspect-[4/3] w-full object-contain bg-white" />
+          </div>
+          <h2 className="mt-4 text-[20px] font-extrabold leading-tight text-slate-900">{offer.name_bn || offer.name_en}</h2>
+          <p className="mt-0.5 text-[13px] text-slate-500">{shop?.name} • Internal</p>
+          <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Sell Price</p>
+              <p className="text-[19px] font-extrabold text-slate-900">{tk(offer.price)}</p>
+            </div>
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Your Commission</p>
+              <p className="text-[19px] font-extrabold text-slate-900">{offer.commission_tk != null ? tk(offer.commission_tk) : '—'}</p>
+              <span className="mt-0.5 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">
+                {shop?.profit_share_pct ?? 60}% Net Profit
+              </span>
+            </div>
+            <p className="col-span-2 text-[12px] text-slate-500">Cost price is hidden from public</p>
+          </div>
+          {code ? (
+            <div className="mt-4 space-y-2.5">
+              <button onClick={() => copy(link)} className="w-full rounded-xl py-3.5 text-white" style={{ background: ORANGE }}>
+                <span className="flex items-center justify-center gap-2 text-[15px] font-extrabold"><Copy size={16} /> Copy Tracking Link</span>
+                <span className="block truncate px-4 text-[11px] opacity-90">{link.replace(/^https?:\/\//, '')}</span>
+              </button>
+              <button onClick={() => copy(code)}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 py-3 text-[14px] font-bold text-slate-800">
+                <Tag size={15} /> Copy Coupon: {code}
+              </button>
+              {offer.images?.[0] && (
+                <a href={offer.images[0]} download target="_blank" rel="noreferrer"
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 py-3 text-[14px] font-bold text-slate-800">
+                  <Download size={15} /> Download Product Media
+                </a>
+              )}
+            </div>
+          ) : <div className="mt-4">{joinBox}</div>}
+          <p className="mt-4 border-t border-slate-100 pt-3 text-center text-[12px] text-slate-500">
+            Estimated Delivery: 2–3 Days • ক্যাশ অন ডেলিভারি
+          </p>
+        </div>
+        <RefTabs tab="shops" setTab={t => { setOffer(null); setTab(t); }} isAdmin={user?.role === 'admin'} />
+      </div>
+    );
+  }
 
   return (
-    <div className="container-app py-6">
-      <div className="rounded-3xl bg-forest-900 p-6 text-white sm:p-8">
-        <p className="text-xs font-bold uppercase tracking-widest text-orange-300">RibhLife Reseller Network</p>
-        <h1 className="mt-2 text-2xl font-extrabold sm:text-4xl">নিজে কিনতে হবে না — link share করো, delivered হলে commission</h1>
-        <p className="mt-2 max-w-2xl text-sm text-orange-100">
-          ১০টা আলাদা shop থেকে product বেছে নিজের link/coupon দিয়ে post করো। Order এলে ক্রেতাকে কল করে confirm করবে তুমি,
-          তারপর RibhLife system-এ confirm করে delivery পর্যন্ত সব manage করবে। Commission শুধু delivered order-এ, bKash-এ payment।
+    <div className="mx-auto w-full max-w-[1180px] bg-white pb-24 sm:my-6 sm:rounded-2xl sm:border sm:border-slate-200 sm:pb-8">
+      {/* navy top bar (desktop reference) / white title (mobile reference) */}
+      <div className="hidden items-center justify-between bg-[#101c2e] px-5 py-3 text-white sm:flex sm:rounded-t-2xl">
+        <p className="flex items-center gap-2 text-[15px] font-extrabold">
+          <img src="/ribhlife-logo-awin.png" alt="" className="h-6 w-6 rounded" />
+          RibhLife <span className="font-semibold text-slate-400">|</span> <span className="font-bold">{title}</span>
         </p>
-        {code
-          ? <p className="mt-4 inline-block rounded-xl bg-white/10 px-4 py-2 text-sm font-bold">তোমার coupon code: {code}</p>
-          : user
-            ? <div className="mt-4 flex flex-wrap gap-2">
-                <input value={bkash} onChange={e => setBkash(e.target.value)} placeholder="bKash number"
-                  className="rounded-xl px-3 py-2 text-sm text-slate-900" />
-                <button onClick={join} className="rounded-xl bg-orange-400 px-4 py-2 text-sm font-extrabold text-forest-900">Reseller হিসেবে join করো</button>
-              </div>
-            : <Link to="/login?next=/reseller" className="mt-4 inline-block rounded-xl bg-orange-400 px-4 py-2 text-sm font-extrabold text-forest-900">Login করে join করো</Link>}
+        <p className="text-[12.5px] font-semibold text-slate-300">
+          {tab === 'mine' && me?.earnings
+            ? <>Approved: <b className="text-white">{tk(me.earnings.payable)}</b> · Pending: <b className="text-amber-400">{tk(me.earnings.pending)}</b></>
+            : user ? user.full_name : ''}
+        </p>
       </div>
-
-      <div className="mt-5 flex flex-wrap gap-2">
-        {([['shops', '🏬 ১০টা Shop'], ['mine', '📦 আমার Order ও Commission']] as const).map(([k, label]) => (
-          <button key={k} onClick={() => setTab(k)}
-            className={`rounded-full px-4 py-2 text-sm font-bold ${tab === k ? 'bg-forest-900 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}>{label}</button>
-        ))}
-        {user?.role === 'admin' && (
-          <button onClick={() => setTab('admin')}
-            className={`rounded-full px-4 py-2 text-sm font-bold ${tab === 'admin' ? 'bg-forest-900 text-white' : 'bg-white text-slate-700 ring-1 ring-slate-200'}`}>🛠 Admin Control</button>
-        )}
+      <div className="flex items-center justify-between px-4 pb-1 pt-4 sm:hidden">
+        <h1 className="text-[22px] font-extrabold tracking-tight text-slate-900">
+          {tab === 'mine' ? 'Payouts & Orders' : 'RibhLife'}
+        </h1>
+        <span className="flex gap-4 text-slate-700"><Search size={20} /><Bell size={20} /></span>
       </div>
+      {joinBox}
 
+      {/* ---------- directory ---------- */}
       {tab === 'shops' && !shop && (
-        <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {shops.map(s => (
-            <Link key={s.id} to={`/reseller/${s.slug}`} className="rounded-2xl bg-white p-5 shadow-sm ring-1 ring-slate-200 transition hover:shadow-md">
-              <div className="flex items-start justify-between">
-                <span className="text-3xl">{s.icon}</span>
-                <span className="rounded-full bg-orange-50 px-2 py-1 text-xs font-bold text-orange-700">লাভের {s.profit_share_pct}% commission</span>
-              </div>
-              <h2 className="mt-2 text-lg font-extrabold text-slate-900">{s.name}</h2>
-              <p className="text-sm text-slate-500">{s.niche_bn} · {s.product_count}টা product</p>
-              <p className="mt-3 text-sm font-bold text-forest-800">Product দেখো →</p>
-            </Link>
-          ))}
-          {!shops.length && <p className="text-sm text-slate-500">Shop load হচ্ছে…</p>}
-        </div>
-      )}
-
-      {tab === 'shops' && shop && (
-        <div className="mt-5">
-          <Link to="/reseller" className="text-sm font-bold text-forest-800">← সব shop</Link>
-          <h2 className="mt-2 text-2xl font-extrabold text-slate-900">{shop.icon} {shop.name}</h2>
-          <p className="text-sm text-slate-500">{shop.niche_bn} · লাভের {shop.profit_share_pct}% তোমার commission</p>
-          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {products.map(p => (
-              <div key={p.id} className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-slate-200">
-                <img src={p.images?.[0] || ''} alt={p.name_bn || p.name_en} className="aspect-square w-full object-contain bg-slate-50" loading="lazy" />
-                <div className="p-3">
-                  <p className="line-clamp-2 text-sm font-bold text-slate-900">{p.name_bn || p.name_en}</p>
-                  <p className="mt-1 text-sm font-extrabold text-forest-800">{tk(p.price)}</p>
-                  {p.commission_tk != null && <p className="text-xs font-bold text-orange-600">তোমার commission: {tk(p.commission_tk)}</p>}
-                  {code ? (
-                    <div className="mt-2 flex flex-col gap-1.5">
-                      <button onClick={() => copy(`${window.location.origin}/r/${code}/${p.slug}`)}
-                        className="rounded-lg bg-forest-900 px-3 py-1.5 text-xs font-bold text-white">Tracking link copy</button>
-                      <button onClick={() => copy(`${p.name_bn || p.name_en} — ${tk(p.price)}\nOrder: ${window.location.origin}/r/${code}/${p.slug}\nCoupon: ${code}`)}
-                        className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700">Caption copy</button>
-                    </div>
-                  ) : <p className="mt-2 text-xs text-slate-500">Link পেতে reseller join করো</p>}
-                </div>
-              </div>
+        <div className="px-4 pt-3 sm:px-5">
+          <div className="relative">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input value={q} onChange={e => setQ(e.target.value)} placeholder="Search stores & brands..."
+              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-[13.5px] outline-none focus:border-orange-500" />
+          </div>
+          {/* mobile segmented */}
+          <div className="mt-3 grid grid-cols-3 rounded-lg bg-slate-100 p-1 text-center sm:hidden">
+            {([['all', 'All Stores', ''], ['internal', 'Internal', 'ShopBase/Mamun'], ['external', 'External', '']] as const).map(([k, label, sub]) => (
+              <button key={k} onClick={() => setType(k)}
+                className={`rounded-md py-1.5 text-[13px] font-bold ${type === k ? 'bg-[#101c2e] text-white' : 'text-slate-700'}`}>
+                {label}{sub && <span className="block text-[9px] font-semibold opacity-70">{sub}</span>}
+              </button>
             ))}
           </div>
-          {!products.length && <p className="mt-4 text-sm text-slate-500">এই shop-এ এখনো product বসানো হয়নি।</p>}
-        </div>
-      )}
 
-      {tab === 'mine' && (
-        <div className="mt-5">
-          {!user && <p className="text-sm text-slate-600"><Link className="font-bold text-forest-800" to="/login?next=/reseller">Login করো</Link> — তারপর নিজের order দেখবে।</p>}
-          {user && !code && <p className="text-sm text-slate-600">আগে উপরে থেকে reseller join করো।</p>}
-          {code && me && (
-            <>
-              <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
-                {[['Click', me.clicks], ['অপেক্ষায় commission', tk(me.earnings.pending)],
-                  ['Confirmed commission', tk(me.earnings.confirmed)], ['Payment পেয়েছো', tk(me.earnings.paid)],
-                  ['Payable', tk(me.earnings.payable)]].map(([label, v]) => (
-                  <div key={label as string} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                    <p className="text-xs font-bold text-slate-500">{label}</p>
-                    <p className="mt-1 text-lg font-extrabold text-slate-900">{v}</p>
+          <div className="mt-4 sm:grid sm:grid-cols-[190px_1fr] sm:gap-6">
+            {/* desktop filter sidebar */}
+            <aside className="hidden sm:block">
+              <p className="text-[13px] font-extrabold text-slate-900">Categories</p>
+              <div className="mt-2 space-y-1.5">
+                {niches.map(n => (
+                  <label key={n} className="flex cursor-pointer items-center gap-2 text-[12.5px] text-slate-600">
+                    <input type="checkbox" checked={cats.includes(n)}
+                      onChange={e => setCats(e.target.checked ? [...cats, n] : cats.filter(c => c !== n))}
+                      className="h-3.5 w-3.5 accent-orange-600" /> {n}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-5 text-[13px] font-extrabold text-slate-900">Shop Type</p>
+              <div className="mt-2 space-y-1.5">
+                {([['internal', 'Internal (ShopBase/Mamun)'], ['external', 'External Brands (3rd Party)']] as const).map(([k, label]) => (
+                  <label key={k} className="flex cursor-pointer items-center gap-2 text-[12.5px] text-slate-600">
+                    <input type="checkbox" checked={type === k || type === 'all'}
+                      onChange={() => setType(type === k ? 'all' : k)} className="h-3.5 w-3.5 accent-orange-600" /> {label}
+                  </label>
+                ))}
+              </div>
+              <p className="mt-5 text-[13px] font-extrabold text-slate-900">Commission Rate</p>
+              <label className="mt-2 flex items-center gap-2 text-[12.5px] text-slate-600">
+                <input type="checkbox" checked readOnly className="h-3.5 w-3.5 accent-orange-600" /> 60% Net Profit
+              </label>
+            </aside>
+
+            <div>
+              {type === 'external' && (
+                <p className="rounded-lg border border-slate-200 p-6 text-center text-[13px] text-slate-500">
+                  External brand এখনো যোগ হয়নি — পরে আসল brand add হবে।
+                </p>
+              )}
+              {/* mobile list rows */}
+              <div className="divide-y divide-slate-100 sm:hidden">
+                {visible.map((s, i) => (
+                  <div key={s.id} className="flex items-center gap-3 py-3">
+                    <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-slate-200 text-[20px] ${TILE[i % TILE.length]}`}>{s.icon}</span>
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-[14.5px] font-extrabold text-slate-900">{s.name}</p>
+                      <p className="truncate text-[12px] text-slate-500">{s.niche_bn} • Internal</p>
+                      <p className="text-[12px] text-slate-500">Commission: {s.profit_share_pct}% Net Profit</p>
+                    </div>
+                    <Link to={`/reseller/${s.slug}`}
+                      className="shrink-0 rounded-lg border border-orange-300 px-3.5 py-1.5 text-[13px] font-bold" style={{ color: ORANGE }}>
+                      Join
+                    </Link>
                   </div>
                 ))}
               </div>
-              <div className="mt-4 space-y-3">
-                {me.orders.map((o: any) => (
-                  <div key={o.id} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <p className="font-extrabold text-slate-900">{o.code} · {o.product_name}</p>
-                      <span className="rounded-full bg-orange-50 px-2 py-1 text-xs font-bold text-orange-700">{STATUS_BN[o.status] || o.status}</span>
-                    </div>
-                    <p className="mt-1 text-sm text-slate-600">{o.customer_name} · {o.customer_phone} · {o.customer_address}</p>
-                    <p className="text-sm text-slate-600">মোট {tk(o.total)} · তোমার commission {tk(o.commission)} ({o.commission_status})</p>
-                    {!['delivered', 'returned', 'cancelled'].includes(o.status) && (
-                      <div className="mt-3 flex flex-wrap gap-2">
-                        <a href={`tel:${o.customer_phone}`} className="rounded-lg bg-forest-900 px-3 py-1.5 text-xs font-bold text-white">📞 কল করো</a>
-                        <button onClick={() => callResult(o.id, 'confirmed')} className="rounded-lg bg-orange-600 px-3 py-1.5 text-xs font-bold text-white">ক্রেতা confirm করেছে</button>
-                        <button onClick={() => callResult(o.id, 'no_answer')} className="rounded-lg bg-orange-100 px-3 py-1.5 text-xs font-bold text-orange-800">ধরেনি</button>
-                        <button onClick={() => callResult(o.id, 'refused')} className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-red-700">নেবে না</button>
+              {/* desktop 2-col cards */}
+              <div className="hidden gap-3.5 sm:grid lg:grid-cols-2">
+                {visible.map((s, i) => (
+                  <article key={s.id} className="rounded-xl border border-slate-200 p-4">
+                    <div className="flex items-start gap-3">
+                      <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg text-[20px] ${TILE[i % TILE.length]}`}>{s.icon}</span>
+                      <div className="min-w-0">
+                        <h2 className="truncate text-[14.5px] font-extrabold text-slate-900">{s.name}</h2>
+                        <p className="truncate text-[11.5px] text-slate-500">{s.niche_bn} | {s.product_count} Items</p>
                       </div>
-                    )}
-                  </div>
+                    </div>
+                    <p className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-2.5 text-[12px] text-slate-600">
+                      <span className="rounded bg-sky-50 px-1.5 py-0.5 font-bold text-sky-700">Internal</span>
+                      Commission: <b className="text-slate-900">{s.profit_share_pct}% Net Profit</b>
+                    </p>
+                    <Link to={`/reseller/${s.slug}`}
+                      className="mt-3 block rounded-lg py-2.5 text-center text-[13px] font-extrabold text-white" style={{ background: ORANGE }}>
+                      Join Program / Get Links
+                    </Link>
+                  </article>
                 ))}
-                {!me.orders.length && <p className="text-sm text-slate-500">এখনো order আসেনি। Link share করো।</p>}
+              </div>
+              {!shops.length && <p className="py-8 text-center text-[13px] text-slate-500">Shop load হচ্ছে…</p>}
+              {!!shops.length && !visible.length && type !== 'external' &&
+                <p className="py-8 text-center text-[13px] text-slate-500">এই নামে কোনো shop নেই।</p>}
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* ---------- shop products ---------- */}
+      {tab === 'shops' && shop && (
+        <div className="px-4 pt-3 sm:px-5">
+          <Link to="/reseller" className="text-[13px] font-bold" style={{ color: ORANGE }}>← সব shop</Link>
+          <h2 className="mt-1 text-[20px] font-extrabold text-slate-900">{shop.icon} {shop.name}</h2>
+          <p className="text-[12.5px] text-slate-500">{shop.niche_bn} • Internal • Commission: {shop.profit_share_pct}% Net Profit</p>
+          <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+            {products.map(p => (
+              <button key={p.id} onClick={() => setOffer(p)}
+                className="overflow-hidden rounded-xl border border-slate-200 bg-white text-left">
+                <img src={p.images?.[0] || ''} alt={p.name_bn || p.name_en} loading="lazy"
+                  className="aspect-square w-full bg-white object-contain" />
+                <span className="block p-3">
+                  <span className="line-clamp-2 block text-[13px] font-bold text-slate-900">{p.name_bn || p.name_en}</span>
+                  <span className="mt-1 block text-[13px] font-extrabold text-slate-900">{tk(p.price)}</span>
+                  {p.commission_tk != null &&
+                    <span className="block text-[11.5px] font-bold text-emerald-600">Your Commission: {tk(p.commission_tk)}</span>}
+                </span>
+              </button>
+            ))}
+          </div>
+          {!products.length && <p className="py-8 text-center text-[13px] text-slate-500">এই shop-এ এখনো product বসানো হয়নি।</p>}
+        </div>
+      )}
+
+      {/* ---------- payouts & orders / publisher dashboard ---------- */}
+      {tab === 'mine' && (
+        <div className="px-4 pt-3 sm:px-5">
+          {!user && <p className="py-6 text-[13.5px]"><Link className="font-bold" style={{ color: ORANGE }} to="/login?next=/reseller">Login করো</Link> — তারপর নিজের order দেখবে।</p>}
+          {user && !code && <p className="py-6 text-[13.5px] text-slate-600">আগে reseller join করো — উপরে bKash number দাও।</p>}
+          {code && me && (
+            <>
+              <p className="hidden text-[15px] font-extrabold text-slate-900 sm:block">Publisher Dashboard</p>
+              <div className="mt-2 grid grid-cols-2 divide-x divide-slate-200 rounded-xl border border-slate-200 bg-slate-50">
+                <div className="p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Approved Balance:</p>
+                  <p className="text-[19px] font-extrabold text-slate-900">{tk(me.earnings.payable)}</p>
+                </div>
+                <div className="p-3.5">
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Pending Commission:</p>
+                  <p className="text-[19px] font-extrabold text-slate-900">{tk(me.earnings.pending)}</p>
+                </div>
+              </div>
+
+              <div className="mt-4 hidden rounded-xl border border-slate-200 p-4 sm:block">
+                <div className="flex items-center justify-between">
+                  <p className="text-[13.5px] font-extrabold text-slate-900">Clicks vs Delivered Orders</p>
+                  <span className="rounded border border-slate-200 px-2 py-0.5 text-[11px] font-semibold text-slate-500">30 days</span>
+                </div>
+                <Chart orders={me.orders} clicks={me.clicks} />
+                <p className="mt-1 flex gap-6 text-[12px] text-slate-500">
+                  <span>Clicks <b className="text-slate-900">{me.clicks}</b></span>
+                  <span>Orders <b className="text-slate-900">{me.orders.length}</b></span>
+                  <span>Delivered <b className="text-slate-900">{me.orders.filter((o: any) => o.status === 'delivered').length}</b></span>
+                </p>
+              </div>
+
+              <div className="mt-4 grid gap-4 lg:grid-cols-[1fr_300px]">
+                <div className="rounded-xl border border-slate-200 p-4">
+                  <p className="text-[15px] font-extrabold text-slate-900">Recent Orders</p>
+                  <div className="mt-2 divide-y divide-slate-100">
+                    {me.orders.map((o: any) => (
+                      <div key={o.id} className="py-2.5">
+                        <div className="flex items-start justify-between gap-3">
+                          <div className="min-w-0">
+                            <p className="text-[13.5px] font-bold text-slate-900">Order {o.code}</p>
+                            <p className="truncate text-[12px] text-slate-500">{o.product_name} • {tk(o.sell_price)}</p>
+                            <p className="truncate text-[12px] text-slate-500">{o.customer_name} · {o.customer_phone}</p>
+                          </div>
+                          <div className="shrink-0 text-right">
+                            <p className="text-[13px] font-extrabold text-slate-900">{tk(o.commission)}</p>
+                            <span className={`mt-0.5 inline-block rounded px-1.5 py-0.5 text-[10.5px] font-bold text-white ${(STATUS[o.status] || STATUS.new)[1]}`}>
+                              {(STATUS[o.status] || STATUS.new)[0]}
+                            </span>
+                          </div>
+                        </div>
+                        {!['delivered', 'returned', 'cancelled'].includes(o.status) && (
+                          <div className="mt-2 flex flex-wrap gap-1.5">
+                            <a href={`tel:${o.customer_phone}`} className="flex items-center gap-1 rounded-lg bg-[#101c2e] px-2.5 py-1.5 text-[11.5px] font-bold text-white">
+                              <Phone size={12} /> কল করো
+                            </a>
+                            <button onClick={() => callResult(o.id, 'confirmed')} className="rounded-lg px-2.5 py-1.5 text-[11.5px] font-bold text-white" style={{ background: ORANGE }}>ক্রেতা confirm করেছে</button>
+                            <button onClick={() => callResult(o.id, 'no_answer')} className="rounded-lg bg-amber-100 px-2.5 py-1.5 text-[11.5px] font-bold text-amber-800">ধরেনি</button>
+                            <button onClick={() => callResult(o.id, 'refused')} className="rounded-lg bg-red-50 px-2.5 py-1.5 text-[11.5px] font-bold text-red-700">নেবে না</button>
+                          </div>
+                        )}
+                      </div>
+                    ))}
+                    {!me.orders.length && <p className="py-4 text-[13px] text-slate-500">এখনো order আসেনি। Link share করো।</p>}
+                  </div>
+                </div>
+
+                <div className="h-fit rounded-xl border border-slate-200 p-4">
+                  <p className="flex items-center justify-between text-[15px] font-extrabold text-slate-900">
+                    bKash Payout <span className="text-[11px] font-semibold text-slate-500">Min. BDT 500</span>
+                  </p>
+                  <label className="mt-3 block text-[11px] font-semibold text-slate-500">bKash Number</label>
+                  <input value={bkash || me.profile?.bkash_number || ''} onChange={e => setBkash(e.target.value)}
+                    className="mt-0.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" />
+                  <label className="mt-3 block text-[11px] font-semibold text-slate-500">Amount</label>
+                  <input value={payAmt} onChange={e => setPayAmt(e.target.value)} inputMode="numeric"
+                    placeholder={String(Math.round(me.earnings.payable))}
+                    className="mt-0.5 w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px]" />
+                  <button onClick={requestPayout}
+                    className="mt-3.5 w-full rounded-lg bg-[#101c2e] py-3 text-[13.5px] font-extrabold text-white">
+                    Request bKash Payout
+                  </button>
+                  <p className="mt-2 text-[11.5px] text-slate-500">Available: {tk(me.earnings.payable)} · Payment পেয়েছো: {tk(me.earnings.paid)}</p>
+                </div>
               </div>
             </>
           )}
         </div>
       )}
 
+      {/* ---------- admin control ---------- */}
       {tab === 'admin' && admin && (
-        <div className="mt-5 space-y-5">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-            {[['মোট order', admin.stats.orders], ['Delivered', admin.stats.delivered],
-              ['Return', admin.stats.returned], ['Reseller payable', tk(admin.stats.commission_payable)],
-              ['আমাদের লাভ (delivered)', tk(admin.stats.network_profit_delivered)]].map(([label, v]) => (
-              <div key={label as string} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                <p className="text-xs font-bold text-slate-500">{label}</p>
-                <p className="mt-1 text-lg font-extrabold text-slate-900">{v}</p>
+        <div className="px-4 pt-3 sm:px-5">
+          <p className="flex flex-wrap items-center justify-between gap-2">
+            <span className="text-[15px] font-extrabold text-slate-900">Admin Control Panel</span>
+            <span className="text-[12px] text-slate-500">Net Profit (Delivered): <b className="text-slate-900">{tk(admin.stats.network_profit_delivered)}</b></span>
+          </p>
+          <div className="mt-3 grid grid-cols-2 divide-x divide-slate-200 rounded-xl border border-slate-200 sm:grid-cols-4">
+            {[['Total Orders', admin.stats.orders], ['Delivered', admin.stats.delivered],
+              ['Returns', admin.stats.returned], ['Reseller Payable', tk(admin.stats.commission_payable)]].map(([label, v]) => (
+              <div key={label as string} className="p-3.5">
+                <p className="text-[10.5px] font-bold uppercase tracking-wide text-slate-500">{label}</p>
+                <p className="text-[19px] font-extrabold text-slate-900">{v}</p>
               </div>
             ))}
           </div>
-          <div className="space-y-3">
-            {admin.orders.map((o: any) => (
-              <div key={o.id} className="rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="font-extrabold text-slate-900">{o.code} · {o.product_name} · {o.shop_name || ''}</p>
-                  <span className="rounded-full bg-slate-100 px-2 py-1 text-xs font-bold text-slate-700">{STATUS_BN[o.status] || o.status}</span>
-                </div>
-                <p className="mt-1 text-sm text-slate-600">Reseller: {o.reseller_name} ({o.reseller_code}) · কল: {o.call_status}</p>
-                <p className="text-sm text-slate-600">{o.customer_name} · {o.customer_phone} · {o.customer_address}</p>
-                <p className="text-sm text-slate-600">Sell {tk(o.sell_price)} · কেনা {o.buy_cost == null ? '—' : tk(o.buy_cost)} · লাভ {tk(o.profit)} ·
-                  Reseller {tk(o.commission)} · আমাদের {tk(o.network_share)}</p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {[['system_confirmed', 'System confirm'], ['supplier_ordered', 'Supplier order'],
-                    ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['returned', 'Return'], ['cancelled', 'বাতিল']].map(([s, label]) => (
-                    <button key={s} onClick={() => adminStatus(o.id, s)}
-                      className="rounded-lg bg-slate-100 px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-forest-900 hover:text-white">{label}</button>
+
+          {admin.orders[0] && (() => {
+            const o = admin.orders[0];
+            const share = o.profit > 0 ? Math.round(o.commission / o.profit * 100) : 60;
+            return (
+              <div className="mt-4 rounded-xl border border-slate-200 p-4">
+                <p className="text-[14px] font-extrabold text-slate-900">Profit Split &amp; Sourcing Breakdown</p>
+                <p className="mt-1 text-[13px] font-bold text-slate-800">{o.product_name} ({o.code})</p>
+                <p className="text-[12px] text-slate-500">Store: {o.shop_name || '—'} · Shop Type: INTERNAL (ShopBase/Mamun)</p>
+                <dl className="mt-3 space-y-1.5 text-[12.5px]">
+                  {[['Retail Price (Sell)', tk(o.sell_price)], ['Secret Purchase Cost (Hidden)', o.buy_cost == null ? '—' : tk(o.buy_cost)],
+                    ['Distributable Net Profit', tk(o.profit)], [`Reseller Share (${share}%)`, tk(o.commission)],
+                    [`Platform Share (${100 - share}%)`, tk(o.network_share)]].map(([k, v], i) => (
+                    <div key={k} className={`flex justify-between ${i >= 2 ? 'font-extrabold text-slate-900' : 'text-slate-600'}`}>
+                      <dt>{k}</dt><dd>{v}</dd>
+                    </div>
                   ))}
+                </dl>
+                <div className="mt-3 flex h-2 overflow-hidden rounded-full">
+                  <span style={{ width: `${share}%`, background: ORANGE }} />
+                  <span className="flex-1 bg-blue-600" />
                 </div>
+                <p className="mt-1 flex justify-between text-[11px] font-bold">
+                  <span style={{ color: ORANGE }}>{share}% Reseller</span>
+                  <span className="text-blue-700">{100 - share}% Platform</span>
+                </p>
               </div>
-            ))}
-            {!admin.orders.length && <p className="text-sm text-slate-500">এখনো reseller order নেই।</p>}
+            );
+          })()}
+
+          <div className="mt-4 rounded-xl border border-slate-200 p-4">
+            <p className="text-[14px] font-extrabold text-slate-900">ShopBase / Mamun Fulfillment Queue</p>
+            <div className="mt-2 overflow-x-auto">
+              <table className="w-full min-w-[560px] text-left text-[12.5px]">
+                <thead><tr className="border-b border-slate-200 text-slate-500">
+                  <th className="py-2 pr-3 font-semibold">Order #</th><th className="py-2 pr-3 font-semibold">Shop</th>
+                  <th className="py-2 pr-3 font-semibold">Reseller</th><th className="py-2 pr-3 font-semibold">Call</th>
+                  <th className="py-2 font-semibold">Status</th></tr></thead>
+                <tbody>
+                  {admin.orders.map((o: any) => (
+                    <tr key={o.id} className="border-b border-slate-100 align-top">
+                      <td className="py-2.5 pr-3 font-bold text-slate-900">{o.code}
+                        <span className="block max-w-[220px] truncate text-[11.5px] font-normal text-slate-500">{o.product_name} · {o.customer_name} · {o.customer_phone}</span>
+                        <span className="block text-[11.5px] font-normal text-slate-500">Sell {tk(o.sell_price)} · কেনা {o.buy_cost == null ? '—' : tk(o.buy_cost)} · Reseller {tk(o.commission)} · আমাদের {tk(o.network_share)}</span>
+                      </td>
+                      <td className="py-2.5 pr-3">{o.shop_name || '—'}</td>
+                      <td className="py-2.5 pr-3">{o.reseller_name} ({o.reseller_code})</td>
+                      <td className="py-2.5 pr-3">{o.call_status}</td>
+                      <td className="py-2.5">
+                        <span className={`inline-block rounded px-1.5 py-0.5 text-[10.5px] font-bold text-white ${(STATUS[o.status] || STATUS.new)[1]}`}>
+                          {(STATUS[o.status] || STATUS.new)[0]}
+                        </span>
+                        <span className="mt-1.5 flex flex-wrap gap-1">
+                          {[['system_confirmed', 'System confirm'], ['supplier_ordered', 'Supplier order'],
+                            ['shipped', 'Shipped'], ['delivered', 'Delivered'], ['returned', 'Return'], ['cancelled', 'বাতিল']].map(([s, label]) => (
+                            <button key={s} onClick={() => adminStatus(o.id, s)}
+                              className="rounded bg-slate-100 px-2 py-1 text-[11px] font-bold text-slate-700 hover:bg-[#101c2e] hover:text-white">{label}</button>
+                          ))}
+                        </span>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+              {!admin.orders.length && <p className="py-4 text-[13px] text-slate-500">এখনো reseller order নেই।</p>}
+            </div>
           </div>
-          <div>
-            <h3 className="font-extrabold text-slate-900">Reseller payment</h3>
-            <div className="mt-2 space-y-2">
-              {admin.resellers.map((r: any) => (
-                <div key={r.user_id} className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-slate-200">
-                  <p className="text-sm font-bold text-slate-900">{r.full_name} ({r.code}) · payable {tk(r.earnings.payable)}</p>
-                  <button disabled={r.earnings.payable <= 0} onClick={() => payout(r)}
-                    className="rounded-lg bg-forest-900 px-3 py-1.5 text-xs font-bold text-white disabled:opacity-40">bKash payment দিলাম</button>
-                </div>
+
+          {!!admin.payout_requests?.length && (
+            <div className="mt-4 rounded-xl border border-slate-200 p-4">
+              <p className="text-[14px] font-extrabold text-slate-900">Payout Requests</p>
+              {admin.payout_requests.map((r: any) => (
+                <p key={r.id} className="mt-1.5 flex justify-between text-[12.5px] text-slate-600">
+                  <span>{r.full_name} ({r.code}) · {r.number}</span><b className="text-slate-900">{tk(r.amount)} · {r.status}</b>
+                </p>
               ))}
             </div>
+          )}
+
+          <div className="mt-4 rounded-xl border border-slate-200 p-4">
+            <p className="text-[14px] font-extrabold text-slate-900">Reseller Payment</p>
+            {admin.resellers.map((r: any) => (
+              <p key={r.user_id} className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
+                <span className="font-bold text-slate-800">{r.full_name} ({r.code}) · payable {tk(r.earnings.payable)}</span>
+                <button disabled={r.earnings.payable <= 0} onClick={() => payout(r)}
+                  className="rounded-lg px-3 py-1.5 text-[12px] font-extrabold text-white disabled:opacity-40" style={{ background: ORANGE }}>
+                  Withdraw via bKash
+                </button>
+              </p>
+            ))}
+          </div>
+
+          <div className="mt-4 rounded-xl border border-slate-200 p-4">
+            <p className="text-[14px] font-extrabold text-slate-900">External Brand Onboarding &amp; Plans</p>
+            <p className="mt-2 inline-block rounded bg-emerald-100 px-2 py-1 text-[12px] font-bold text-emerald-700">
+              পরে আসল brand add হবে
+            </p>
+            <p className="mt-2 text-[12px] text-slate-500">[Internal (ShopBase/Mamun)]&nbsp;&nbsp;[External Brand Plugin]</p>
           </div>
         </div>
       )}
+
+      {/* desktop tab switch (reference panels) */}
+      <div className="mt-6 hidden gap-2 px-5 sm:flex">
+        {([['shops', 'Store & Brand Directory'], ['mine', 'Reseller Portal']] as const).map(([k, label]) => (
+          <button key={k} onClick={() => setTab(k)}
+            className={`rounded-lg px-4 py-2 text-[13px] font-extrabold ${tab === k ? 'bg-[#101c2e] text-white' : 'border border-slate-300 text-slate-700'}`}>{label}</button>
+        ))}
+        {user?.role === 'admin' && (
+          <button onClick={() => setTab('admin')}
+            className={`rounded-lg px-4 py-2 text-[13px] font-extrabold ${tab === 'admin' ? 'bg-[#101c2e] text-white' : 'border border-slate-300 text-slate-700'}`}>Admin Control</button>
+        )}
+      </div>
+      <RefTabs tab={tab} setTab={setTab} isAdmin={user?.role === 'admin'} />
     </div>
+  );
+}
+
+/* mobile 5-tab bar — Programs / Products / Orders / Wallet / Account */
+function RefTabs({ tab, setTab, isAdmin }: { tab: string; setTab: (t: any) => void; isAdmin?: boolean }) {
+  const items = [
+    { k: 'shops', label: 'Programs', icon: LayoutGrid },
+    { k: 'shops', label: 'Products', icon: ShoppingBag },
+    { k: 'mine', label: 'Orders', icon: ClipboardList },
+    { k: 'mine', label: 'Wallet', icon: Wallet },
+    { k: isAdmin ? 'admin' : 'mine', label: 'Account', icon: User },
+  ];
+  return (
+    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
+      <div className="grid grid-cols-5">
+        {items.map(({ k, label, icon: Icon }, i) => {
+          const active = (i === 0 && tab === 'shops') || (i === 3 && tab === 'mine') || (i === 4 && tab === 'admin');
+          return (
+            <button key={label} onClick={() => setTab(k)}
+              className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${active ? 'text-slate-900' : 'text-slate-500'}`}>
+              <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />{label}
+            </button>
+          );
+        })}
+      </div>
+    </nav>
+  );
+}
+
+/* clicks (flat total) vs delivered orders by day — real orders only */
+function Chart({ orders, clicks }: { orders: any[]; clicks: number }) {
+  const days = 30;
+  const per = Array.from({ length: days }, () => 0);
+  orders.forEach(o => {
+    const d = Math.floor((Date.now() - new Date(String(o.created_at).replace(' ', 'T') + 'Z').getTime()) / 86400000);
+    if (d >= 0 && d < days && o.status === 'delivered') per[days - 1 - d]++;
+  });
+  const max = Math.max(1, ...per);
+  const pts = per.map((v, i) => `${(i / (days - 1)) * 100},${34 - (v / max) * 28}`).join(' ');
+  const clickY = 34 - Math.min(1, clicks / Math.max(10, clicks)) * 20;
+  return (
+    <svg viewBox="0 0 100 38" className="mt-2 h-36 w-full" preserveAspectRatio="none" aria-hidden>
+      {[8, 16, 24, 32].map(y => <line key={y} x1="0" x2="100" y1={y} y2={y} stroke="#eef2f7" strokeWidth="0.4" />)}
+      <polyline points={`0,${clickY} 100,${clickY}`} fill="none" stroke="#f4511e" strokeWidth="0.7" />
+      <polyline points={pts} fill="none" stroke="#059669" strokeWidth="0.7" />
+      {per.map((v, i) => v > 0 && <circle key={i} cx={(i / (days - 1)) * 100} cy={34 - (v / max) * 28} r="0.9" fill="#059669" />)}
+    </svg>
   );
 }
 
@@ -247,28 +599,28 @@ export function ResellerOrder() {
     } catch (e: any) { toast.push(e.message || 'Order হয়নি', 'error'); }
   };
   if (done) return (
-    <div className="container-app py-16 text-center">
-      <p className="text-5xl">✅</p>
-      <h1 className="mt-3 text-2xl font-extrabold text-slate-900">Order হয়েছে: {done}</h1>
-      <p className="mt-2 text-sm text-slate-600">কল করে confirm করা হবে। ক্যাশ অন ডেলিভারি।</p>
-      <button onClick={() => navigate('/')} className="mt-5 rounded-xl bg-forest-900 px-5 py-2.5 text-sm font-bold text-white">Home</button>
+    <div className="mx-auto w-full max-w-[560px] bg-white px-4 py-16 text-center sm:my-6 sm:rounded-2xl sm:border sm:border-slate-200">
+      <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-emerald-100 text-emerald-600"><Check size={28} /></span>
+      <h1 className="mt-3 text-[22px] font-extrabold text-slate-900">Order হয়েছে: {done}</h1>
+      <p className="mt-2 text-[13.5px] text-slate-600">কল করে confirm করা হবে। ক্যাশ অন ডেলিভারি।</p>
+      <button onClick={() => navigate('/')} className="mt-5 rounded-lg px-6 py-3 text-[13.5px] font-extrabold text-white" style={{ background: ORANGE }}>Home</button>
     </div>
   );
-  if (!product) return <div className="container-app py-16 text-center text-sm text-slate-500">Product load হচ্ছে…</div>;
-  const input = 'w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm';
+  if (!product) return <div className="py-16 text-center text-[13px] text-slate-500">Product load হচ্ছে…</div>;
+  const input = 'w-full rounded-lg border border-slate-300 px-3 py-2.5 text-[13.5px] outline-none focus:border-orange-500';
   return (
-    <div className="container-app py-6">
-      <div className="mx-auto grid max-w-3xl gap-5 sm:grid-cols-2">
-        <div className="overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-slate-200">
-          <img src={product.images?.[0] || ''} alt={product.name_bn || product.name_en} className="aspect-square w-full object-contain bg-slate-50" />
-          <div className="p-4">
-            <h1 className="font-extrabold text-slate-900">{product.name_bn || product.name_en}</h1>
-            <p className="mt-1 text-lg font-extrabold text-forest-800">{tk(product.price)}</p>
-            <p className="text-xs text-slate-500">Delivery charge: ঢাকায় ৳60, ঢাকার বাইরে ৳120 · ক্যাশ অন ডেলিভারি</p>
+    <div className="mx-auto w-full max-w-[880px] bg-white px-4 py-5 sm:my-6 sm:rounded-2xl sm:border sm:border-slate-200 sm:px-6">
+      <div className="grid gap-6 sm:grid-cols-2">
+        <div>
+          <div className="overflow-hidden rounded-xl border border-slate-200">
+            <img src={product.images?.[0] || ''} alt={product.name_bn || product.name_en} className="aspect-square w-full bg-white object-contain" />
           </div>
+          <h1 className="mt-3 text-[19px] font-extrabold text-slate-900">{product.name_bn || product.name_en}</h1>
+          <p className="mt-1 text-[17px] font-extrabold text-slate-900">{tk(product.price)}</p>
+          <p className="text-[12px] text-slate-500">Delivery charge: ঢাকায় BDT 60, ঢাকার বাইরে BDT 120 · ক্যাশ অন ডেলিভারি</p>
         </div>
-        <div className="rounded-3xl bg-white p-5 shadow-sm ring-1 ring-slate-200">
-          <h2 className="font-extrabold text-slate-900">Order করো</h2>
+        <div>
+          <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-slate-900"><Package size={18} /> Order করো</h2>
           <div className="mt-3 space-y-3">
             <input className={input} placeholder="তোমার নাম" value={form.customer_name} onChange={e => setForm({ ...form, customer_name: e.target.value })} />
             <input className={input} placeholder="Mobile number" value={form.customer_phone} onChange={e => setForm({ ...form, customer_phone: e.target.value })} />
@@ -276,7 +628,9 @@ export function ResellerOrder() {
             <select className={input} value={form.customer_area} onChange={e => setForm({ ...form, customer_area: e.target.value })}>
               <option value="outside">ঢাকার বাইরে</option><option value="dhaka">ঢাকার ভিতরে</option>
             </select>
-            <button onClick={submit} className="w-full rounded-xl bg-forest-900 py-3 text-sm font-extrabold text-white">Order confirm করো</button>
+            <button onClick={submit} className="w-full rounded-xl py-3.5 text-[15px] font-extrabold text-white" style={{ background: ORANGE }}>
+              Order confirm করো
+            </button>
           </div>
         </div>
       </div>

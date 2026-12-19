@@ -6,8 +6,8 @@ const FAQS = [
   {
     q_en: 'How does RibhLife cashback work?',
     q_bn: 'RibhLife ক্যাশব্যাক কীভাবে কাজ করে?',
-    a_en: 'When you buy from RibhLife Shops or click through to a partner store (like FabriLife, Rokomari, or Chaldal), we earn a commission and share a portion of it with you as real taka in your wallet.',
-    a_bn: 'আপনি যখন RibhLife স্টোর থেকে কেনেন বা আমাদের লিংকের মাধ্যমে পার্টনার স্টোর (যেমন ফ্যাব্রিলাইফ, রকমারি, চালডাল) থেকে কেনাকাটা করেন, তখন আমরা সেই কমিশনের একটি অংশ আপনার ওয়ালেটে আসল টাকা হিসেবে দিই।'
+    a_en: 'When you buy from the separate shops in the Shop Directory, cashback is credited to your wallet as real taka after delivery and the return window.',
+    a_bn: 'Shop Directory-র আলাদা shop থেকে কিনলে ডেলিভারি ও রিটার্ন সময় শেষে ক্যাশব্যাক আপনার ওয়ালেটে আসল টাকা হিসেবে যোগ হয়।'
   },
   {
     q_en: 'Is cashback real money or points?',
@@ -18,14 +18,14 @@ const FAQS = [
   {
     q_en: 'How long does it take for cashback to confirm?',
     q_bn: 'ক্যাশব্যাক কনফার্ম হতে কত সময় লাগে?',
-    a_en: 'For RibhLife Shops orders, cashback confirms after delivery and the 7-day return window. For partner stores, confirmation depends on the merchant verifying the delivered order (usually 2–4 weeks).',
-    a_bn: 'RibhLife স্টোরের অর্ডারে ডেলিভারি এবং ৭ দিনের রিটার্ন সময় শেষে ক্যাশব্যাক কনফার্ম হয়। পার্টনার স্টোরের ক্ষেত্রে মার্চেন্ট যাচাই করার পর (সাধারণত ২–৪ সপ্তাহ) কনফার্ম হয়।'
+    a_en: 'Cashback confirms after delivery and the 7-day return window.',
+    a_bn: 'ডেলিভারি এবং ৭ দিনের রিটার্ন সময় শেষে ক্যাশব্যাক কনফার্ম হয়।'
   },
   {
     q_en: 'Why is my cashback showing as Pending?',
     q_bn: 'আমার ক্যাশব্যাক Pending দেখাচ্ছে কেন?',
-    a_en: 'Pending means your order is recorded, but the return period or merchant verification is not finished yet. Once verified, it automatically moves to Available.',
-    a_bn: 'Pending মানে আপনার অর্ডারটি রেকর্ড হয়েছে, কিন্তু রিটার্ন সময় বা মার্চেন্ট যাচাই এখনও শেষ হয়নি। যাচাই শেষ হলে এটি স্বয়ংক্রিয়ভাবে Available ব্যালেন্সে চলে আসবে।'
+    a_en: 'Pending means your order is recorded, but the return period is not finished yet. Once it passes, it automatically moves to Available.',
+    a_bn: 'Pending মানে আপনার অর্ডারটি রেকর্ড হয়েছে, কিন্তু রিটার্ন সময় এখনও শেষ হয়নি। সময় শেষ হলে এটি স্বয়ংক্রিয়ভাবে Available ব্যালেন্সে চলে আসবে।'
   },
   {
     q_en: 'What happens if I cancel or return an order?',
@@ -42,8 +42,8 @@ const FAQS = [
   {
     q_en: 'Does using RibhLife increase product prices?',
     q_bn: 'RibhLife ব্যবহার করলে কি পণ্যের দাম বেড়ে যায়?',
-    a_en: 'No. You pay the exact same price on FabriLife, Rokomari, or any partner store. Cashback is paid out of our affiliate commission, never added to your bill.',
-    a_bn: 'না। ফ্যাব্রিলাইফ, রকমারি বা যেকোনো পার্টনার স্টোরে আপনি একই দামে পণ্য কিনবেন। ক্যাশব্যাক আমাদের অ্যাফিলিয়েট কমিশন থেকে দেওয়া হয়।'
+    a_en: 'No. Cashback is never added to your bill — it is credited to your wallet after delivery and the return window.',
+    a_bn: 'না। ক্যাশব্যাক আপনার বিলে যোগ হয় না — ডেলিভারি ও রিটার্ন সময় শেষে ওয়ালেটে যোগ হয়।'
   },
   {
     q_en: 'How does the Referral Program work?',

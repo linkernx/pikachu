@@ -31,7 +31,7 @@ export default function Collections() {
   const [products, setProducts] = useState<any[] | null>(null);
 
   useEffect(() => {
-    api.get('/api/products').then(d => setProducts(d.products || d || [])).catch(() => setProducts([]));
+    api.get('/api/products?type=direct&limit=120').then(d => setProducts(d.products || d || [])).catch(() => setProducts([]));
   }, []);
 
   const active = BUDGET_COLLECTIONS.find(c => c.slug === slug) || BUDGET_COLLECTIONS[0];

@@ -24,7 +24,6 @@ import Vouchers from './pages/Vouchers';
 import ReferralPublic from './pages/ReferralPublic';
 import HowItWorks from './pages/HowItWorks';
 import About from './pages/About';
-import Stores from './pages/Stores';
 import Help from './pages/Help';
 import Collections from './pages/Collections';
 import Books from './pages/Books';
@@ -169,14 +168,14 @@ export default function App() {
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/store" element={<Navigate to="/reseller" replace />} />
-          <Route path="/stores" element={<Stores />} />
-          <Route path="/stores/:slug" element={<Stores />} />
+          <Route path="/stores" element={<Navigate to="/reseller" replace />} />
+          <Route path="/stores/:slug" element={<Navigate to="/reseller" replace />} />
           <Route path="/help" element={<Help />} />
           <Route path="/about" element={<About />} />
           <Route path="/collections" element={<Collections />} />
           <Route path="/collections/:slug" element={<Collections />} />
           <Route path="/books" element={<Books />} />
-          <Route path="/partner-deals" element={<Shop mode="affiliate" />} />
+          <Route path="/partner-deals" element={<Navigate to="/reseller" replace />} />
           <Route path="/amazon-finds" element={<AmazonFinds />} />
           <Route path="/usa" element={<AmazonFinds />} />
           {/* Direct product link for Pinterest pins: /usa/p/<slug>
@@ -185,9 +184,9 @@ export default function App() {
           <Route path="/usa/p/:slug" element={<AmazonFinds />} />
           <Route path="/amazon-finds/p/:slug" element={<AmazonFinds />} />
           <Route path="/usa/amazon-finds" element={<Navigate to="/amazon-finds" replace />} />
-          <Route path="/products" element={<Shop mode="all" />} />
-          <Route path="/category/:slug" element={<Shop mode="all" categoryFromRoute />} />
-          <Route path="/search" element={<Shop mode="all" searchMode />} />
+          <Route path="/products" element={<Shop />} />
+          <Route path="/category/:slug" element={<Shop categoryFromRoute />} />
+          <Route path="/search" element={<Shop searchMode />} />
           <Route path="/product/:slug" element={<ProductPage />} />
           <Route path="/cashback" element={<HowItWorks cashbackPage />} />
           {/* /how-it-works was the same page as /cashback — one page now. */}
@@ -199,7 +198,7 @@ export default function App() {
           <Route path="/return-policy" element={<Navigate to="/legal/returns" replace />} />
           <Route path="/orders" element={<Navigate to="/dashboard/orders" replace />} />
           <Route path="/shop" element={<Navigate to="/reseller" replace />} />
-          <Route path="/partners" element={<Navigate to="/stores" replace />} />
+          <Route path="/partners" element={<Navigate to="/reseller" replace />} />
           <Route path="/refer" element={<Navigate to="/referral" replace />} />
           <Route path="/support" element={<Navigate to="/dashboard/support" replace />} />
           <Route path="/profile" element={<Navigate to="/dashboard/profile" replace />} />

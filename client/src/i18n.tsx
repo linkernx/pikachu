@@ -7,7 +7,6 @@ type Entry = { en: string; bn: string };
 export const dict: Record<string, Entry> = {
   /* ---------- navigation ---------- */
   'nav.store': { en: 'Shop Directory', bn: 'Shop Directory' },
-  'nav.partner': { en: 'Partner Deals', bn: 'পার্টনার ডিল' },
   'nav.all': { en: 'All Products', bn: 'সব পণ্য' },
   'nav.cashback': { en: 'Cashback Offers', bn: 'ক্যাশব্যাক অফার' },
   'nav.faq': { en: 'FAQ', bn: 'সাধারণ প্রশ্ন' },
@@ -127,8 +126,6 @@ export const dict: Record<string, Entry> = {
   'home.featured': { en: 'Featured Products', bn: 'ফিচার্ড প্রোডাক্ট' },
   'home.storeSection': { en: 'RibhLife Shops', bn: 'RibhLife shop' },
   'home.storeSub': { en: 'Buy directly from RibhLife — cashback after delivery', bn: 'রিবহলাইফ থেকে সরাসরি কিনুন — ডেলিভারির পরে ক্যাশব্যাক' },
-  'home.partnerSection': { en: 'Partner Deals', bn: 'পার্টনার ডিল' },
-  'home.partnerSub': { en: 'Shop on the merchant site — verified commission gives you cashback', bn: 'মার্চেন্ট সাইটে কিনুন — যাচাইকৃত কমিশন থেকে ক্যাশব্যাক' },
   'home.recommended': { en: 'Recommended For You', bn: 'আপনার জন্য রেকমেন্ডেড' },
   'home.recentlyViewed': { en: 'Recently Viewed', bn: 'সম্প্রতি দেখা' },
   'home.allProducts': { en: 'All Products', bn: 'সব পণ্য' },
@@ -194,11 +191,11 @@ export const dict: Record<string, Entry> = {
   'a.noBookRequests': { en: 'No book requests yet.', bn: 'এখনো কোনো বইয়ের অনুরোধ নেই।' },
   'home.howWorks': { en: 'How RibhLife Works', bn: 'রিবহলাইফ কীভাবে কাজ করে' },
   'home.step1.t': { en: 'Browse & choose', bn: 'ব্রাউজ করুন ও বেছে নিন' },
-  'home.step1.d': { en: 'Pick RibhLife Shops products or Partner Deals from verified merchants.', bn: 'RibhLife shop পণ্য অথবা যাচাইকৃত মার্চেন্টের পার্টনার ডিল বেছে নিন।' },
+  'home.step1.d': { en: 'Pick products from the separate shops in the Shop Directory.', bn: 'Shop Directory-র আলাদা shop থেকে product বেছে নিন।' },
   'home.step2.t': { en: 'Shop where it happens', bn: 'যেখানে কেনা হয় সেখানে কিনুন' },
-  'home.step2.d': { en: 'Store orders use RibhLife checkout. Partner Deals complete on the merchant website.', bn: 'স্টোর অর্ডার রিবহলাইফ চেকআউটে হয়। পার্টনার ডিল মার্চেন্টের ওয়েবসাইটে সম্পন্ন হয়।' },
+  'home.step2.d': { en: 'Shop orders use RibhLife checkout with Cash on Delivery.', bn: 'Shop order RibhLife checkout-এ হয়, ক্যাশ অন ডেলিভারি।' },
   'home.step3.t': { en: 'Earn eligible cashback', bn: 'যোগ্য ক্যাশব্যাক পান' },
-  'home.step3.d': { en: 'Store cashback confirms after the return period. Partner cashback confirms only after verified commission.', bn: 'স্টোর ক্যাশব্যাক রিটার্ন সময়ের পরে নিশ্চিত হয়। পার্টনার ক্যাশব্যাক কেবল যাচাইকৃত কমিশনের পরে নিশ্চিত হয়।' },
+  'home.step3.d': { en: 'Cashback confirms after delivery and the return period.', bn: 'ডেলিভারি ও রিটার্ন সময়ের পরে ক্যাশব্যাক নিশ্চিত হয়।' },
   'home.step4.t': { en: 'Withdraw your balance', bn: 'ব্যালেন্স উইথড্র করুন' },
   'home.step4.d': { en: 'Withdraw confirmed cashback to bKash or Rocket once you reach the minimum.', bn: 'সর্বনিম্ন সীমায় পৌঁছালে নিশ্চিত ক্যাশব্যাক বিকাশ বা রকেটে উইথড্র করুন।' },
   'home.newsletter': { en: 'Stay in the Loop', bn: 'আপডেট পেতে যুক্ত থাকুন' },
@@ -209,7 +206,7 @@ export const dict: Record<string, Entry> = {
   'home.labelPartner': { en: 'Partner Deal', bn: 'পার্টনার ডিল' },
   'home.endsIn': { en: 'Ends in', bn: 'শেষ হবে' },
   'home.cashbackExplain.t': { en: 'Cashback you can trust', bn: 'যে ক্যাশব্যাক আপনি বিশ্বাস করতে পারেন' },
-  'home.cashbackExplain.d': { en: 'Direct store cashback comes from real profit and confirms after the return period. Partner cashback is 40% of the merchant-confirmed commission — never estimated. Unverified orders never earn cashback.', bn: 'ডিরেক্ট স্টোর ক্যাশব্যাক প্রকৃত লাভ থেকে আসে এবং রিটার্ন সময়ের পরে নিশ্চিত হয়। পার্টনার ক্যাশব্যাক মার্চেন্ট-নিশ্চিত কমিশনের ৪০% — কখনো অনুমান নয়। যাচাই না হলে ক্যাশব্যাক হয় না।' },
+  'home.cashbackExplain.d': { en: 'Shop cashback comes from real profit and confirms after delivery and the return period. Returned or cancelled orders never earn cashback.', bn: 'Shop ক্যাশব্যাক প্রকৃত লাভ থেকে আসে এবং ডেলিভারি ও রিটার্ন সময়ের পরে নিশ্চিত হয়। রিটার্ন বা বাতিল order-এ ক্যাশব্যাক হয় না।' },
   'home.discover': { en: 'Discover', bn: 'ডিসকভার' },
 
   /* ---------- product ---------- */
@@ -252,15 +249,12 @@ export const dict: Record<string, Entry> = {
   'shop.sort.cashback': { en: 'Highest cashback', bn: 'সর্বোচ্চ ক্যাশব্যাক' },
   'shop.sort.featured': { en: 'Featured', bn: 'ফিচার্ড' },
   'shop.title.store': { en: 'RibhLife Shops', bn: 'RibhLife shop' },
-  'shop.title.partner': { en: 'Partner Deals', bn: 'পার্টনার ডিল' },
   'shop.title.all': { en: 'All Products', bn: 'সব পণ্য' },
   'shop.sub.store': { en: 'Direct RibhLife products — pay inside RibhLife, cashback after delivery.', bn: 'সরাসরি রিবহলাইফ পণ্য — রিবহলাইফেই পেমেন্ট, ডেলিভারির পরে ক্যাশব্যাক।' },
-  'shop.sub.partner': { en: 'Products from approved merchants. Purchases are completed on the merchant\u2019s own website.', bn: 'অনুমোদিত মার্চেন্টের পণ্য। কেনাকাটা মার্চেন্টের নিজস্ব ওয়েবসাইটে সম্পন্ন হয়।' },
-  'shop.sub.all': { en: 'Partner products in one place. Shop products live in the separate shops in the Shop Directory.', bn: 'পার্টনার product এক জায়গায়। Shop-এর product আলাদা shop-গুলোতেই থাকবে।' },
+  'shop.sub.all': { en: 'All shop products in one place — Cash on Delivery, cashback in percent.', bn: 'সব shop-এর product এক জায়গায় — ক্যাশ অন ডেলিভারি, % ক্যাশব্যাক।' },
   'shop.searchResults': { en: 'Search results for “{q}”', bn: '“{q}” এর সার্চ ফলাফল' },
   'shop.suggestions': { en: 'Suggestions', bn: 'সাজেশন' },
   'shop.categoriesMatch': { en: 'Categories', bn: 'ক্যাটাগরি' },
-  'shop.partnerNote': { en: 'Partner Deal products are purchased on the merchant website.', bn: 'পার্টনার ডিল পণ্য মার্চেন্টের ওয়েবসাইটে কেনা হয়।' },
 
   /* ---------- cart & checkout ---------- */
   'cart.title': { en: 'Your Cart', bn: 'আপনার কার্ট' },
@@ -303,7 +297,7 @@ export const dict: Record<string, Entry> = {
   'auth.loginTitle': { en: 'Welcome back', bn: 'ফিরে আসায় স্বাগতম' },
   'auth.loginSub': { en: 'Log in to track orders and cashback.', bn: 'অর্ডার ও ক্যাশব্যাক ট্র্যাক করতে লগ ইন করুন।' },
   'auth.registerTitle': { en: 'Create your account', bn: 'আপনার অ্যাকাউন্ট তৈরি করুন' },
-  'auth.registerSub': { en: 'One account for RibhLife Shops, Partner Deals and cashback.', bn: 'RibhLife shop, পার্টনার ডিল ও ক্যাশব্যাকের জন্য একটি অ্যাকাউন্ট।' },
+  'auth.registerSub': { en: 'One account for RibhLife Shops, reseller commission and cashback.', bn: 'RibhLife shop, reseller commission ও ক্যাশব্যাকের জন্য একটি অ্যাকাউন্ট।' },
   'auth.fullName': { en: 'Full Name', bn: 'পূর্ণ নাম' },
   'auth.email': { en: 'Email / Gmail', bn: 'ইমেইল / জিমেইল' },
   'auth.mobile': { en: 'Mobile Number', bn: 'মোবাইল নম্বর' },
@@ -332,7 +326,7 @@ export const dict: Record<string, Entry> = {
   'auth.resetDone': { en: 'Password changed. You can log in with your new password now.', bn: 'পাসওয়ার্ড বদলে গেছে। নতুন পাসওয়ার্ড দিয়ে এখন লগইন করতে পারবেন।' },
   'auth.resetInvalid': { en: 'This reset code is invalid or expired. Ask for a new one from the login page.', bn: 'এই রিসেট কোডটি ভুল বা মেয়াদ শেষ। লগইন পেজ থেকে নতুন কোড চান।' },
   'auth.loginRequired': { en: 'Please log in first', bn: 'অনুগ্রহ করে আগে লগ ইন করুন' },
-  'auth.affiliateLoginReason': { en: 'Log in so this Partner Deal click is tracked to your account. After login you will go straight to the merchant.', bn: 'লগ ইন করুন যাতে এই পার্টনার ডিল ক্লিক আপনার অ্যাকাউন্টে ট্র্যাক হয়। লগ ইন শেষে সরাসরি মার্চেন্টে যাবেন।' },
+  'auth.affiliateLoginReason': { en: 'Log in so this click is tracked to your account.', bn: 'লগ ইন করুন যাতে এই ক্লিক আপনার অ্যাকাউন্টে ট্র্যাক হয়।' },
 
   /* ---------- dashboard ---------- */
   'dash.overview': { en: 'Overview', bn: 'ওভারভিউ' },
@@ -381,7 +375,7 @@ export const dict: Record<string, Entry> = {
   /* ---------- partner click tracking ---------- */
   /* The Daraz order-claim keys were removed with the Daraz affiliate
      program (2026-12-07). Only the generic click-tracking keys remain. */
-  'dr.noClicks': { en: 'No tracked clicks yet. Visit a Partner Deal to start.', bn: 'এখনো কোনো ক্লিক ট্র্যাক হয়নি। শুরু করতে একটি পার্টনার ডিলে যান।' },
+  'dr.noClicks': { en: 'No tracked clicks yet.', bn: 'এখনো কোনো ক্লিক ট্র্যাক হয়নি।' },
   'dr.status.submitted': { en: 'Submitted — awaiting initial review.', bn: 'জমা হয়েছে — প্রাথমিক পর্যালোচনার অপেক্ষায়।' },
   'dr.status.pending_verification': { en: 'We are checking this order against merchant data.', bn: 'মার্চেন্ট ডেটার সাথে এই অর্ডার যাচাই করা হচ্ছে।' },
   'dr.status.under_review': { en: 'Our team is manually reviewing your submission.', bn: 'আমাদের টিম আপনার সাবমিশন ম্যানুয়ালি পর্যালোচনা করছে।' },
@@ -417,7 +411,7 @@ export const dict: Record<string, Entry> = {
 
   /* ---------- footer ---------- */
   'ft.about': { en: 'About RibhLife', bn: 'রিবহলাইফ সম্পর্কে' },
-  'ft.aboutText': { en: 'RibhLife is a hybrid shopping platform for Bangladesh: buy from the separate shops in the Shop Directory, discover verified partner deals, and earn transparent, tracked cashback.', bn: 'রিবহলাইফ বাংলাদেশের একটি হাইব্রিড শপিং প্ল্যাটফর্ম: Shop Directory-র আলাদা shop থেকে কিনুন, যাচাইকৃত পার্টনার ডিল দেখুন, এবং স্বচ্ছ ও ট্র্যাকড ক্যাশব্যাক আয় করুন।' },
+  'ft.aboutText': { en: 'RibhLife is a shopping and reseller network for Bangladesh: buy from the separate shops in the Shop Directory, earn transparent tracked cashback, or sell as a reseller and earn commission on delivered orders.', bn: 'রিবহলাইফ বাংলাদেশের একটি shopping ও reseller network: Shop Directory-র আলাদা shop থেকে কিনুন, স্বচ্ছ ও ট্র্যাকড ক্যাশব্যাক আয় করুন, অথবা reseller হিসেবে বিক্রি করে delivered order-এ commission পান।' },
   'ft.customerService': { en: 'Customer Service', bn: 'কাস্টমার সার্ভিস' },
   'ft.popularCategories': { en: 'Popular Categories', bn: 'জনপ্রিয় ক্যাটাগরি' },
   'ft.contact': { en: 'Contact Information', bn: 'যোগাযোগ তথ্য' },

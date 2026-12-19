@@ -89,13 +89,21 @@ export default function ProductPage() {
       // Other variants (e.g. Color) keep the old first-option default.
       setVariants(Object.fromEntries((d.variants || []).map(v => [v.name, v.name.toLowerCase() === 'size' ? '' : v.options[0]])));
       setSizeError(false);
-      if (d.category) api.get<Product[]>(`/api/products?category=${d.category.slug}&limit=30`).then(r => setRelated(r.filter(x => x.id !== d.id).sort((a, b) => relatedScore(b, d) - relatedScore(a, d)).slice(0, 4))).catch(() => {});
+      if (d.category) api.get<Product[]>(`/api/products?type=direct&category=${d.category.slug}&limit=30`).then(r => setRelated(r.filter(x => x.id !== d.id).sort((a, b) => relatedScore(b, d) - relatedScore(a, d)).slice(0, 4))).catch(() => {});
       api.get<{ reviews: CustomerReview[] }>(`/api/products/${slug}/reviews`).then(r => setReviews(r.reviews || [])).catch(() => {});
     }).catch(() => setErr(true));
   }, [slug]);
 
   if (err) return <div className="container-app py-24 text-center"><p className="text-lg font-bold text-slate-600">{t('c.notFound')}</p><Link to="/products" className="link mt-3 inline-block">{t('c.back')}</Link></div>;
   if (!p) return <Spinner />;
+  /* Partner Deals removed from the UI (Huzaif 2026-12-19): affiliate
+     products no longer render a public page. Data/admin unchanged. */
+  if (p.product_type === 'affiliate') return (
+    <div className="container-app py-24 text-center">
+      <p className="text-lg font-bold text-slate-600">{t('c.notFound')}</p>
+      <Link to="/reseller" className="link mt-3 inline-block">{t('nav.store')}</Link>
+    </div>
+  );
 
   const isDirect = p.product_type === 'direct';
   const out = isDirect && (p.stock ?? 0) <= 0;
@@ -614,8 +622,8 @@ export default function ProductPage() {
         </div>
       ) : (
         <div className="fixed inset-x-0 z-40 flex items-stretch gap-2 border-t border-slate-100 bg-white px-2.5 py-2 shadow-[0_-6px_18px_-10px_rgba(11,30,58,.4)] sm:hidden" style={{ bottom: 'calc(62px + env(safe-area-inset-bottom))' }}>
-          <Link to="/partner-deals" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-slate-600">
-            <Store size={19} /> {bn ? 'পার্টনার' : 'Partners'}
+          <Link to="/reseller" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-slate-600">
+            <Store size={19} /> {bn ? 'Shop' : 'Shops'}
           </Link>
           <button onClick={goPartner} disabled={redirecting} className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#f96302] to-[#0b1e3a] px-2 py-2.5 text-[12.5px] font-extrabold text-white shadow-md shadow-orange-700/30 disabled:opacity-60">
             <ExternalLink size={14} className="shrink-0" /> {redirecting ? t('c.loading') : (bn ? `${p.merchant || 'FabriLife'}-এ যান` : `Continue to ${p.merchant || 'FabriLife'}`)}

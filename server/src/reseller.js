@@ -26,6 +26,7 @@ const SHOPS = [
   ['sheetbazar-bd', 'SheetBazar BD', 'শীতের পোশাক ও অন্যান্য', ['winter-collection', 'islamic', 'books', 'special'], '❄️'],
 ];
 const STATUSES = ['new', 'call_confirmed', 'system_confirmed', 'supplier_ordered', 'shipped', 'delivered', 'returned', 'cancelled'];
+const CUSTOMER_CASHBACK_ENABLED = false; // temporary; reseller commission unchanged
 const money = v => Math.round(num(v) * 100) / 100;
 
 export function registerReseller(app, { requireUser, requireAdmin, publicProduct }) {
@@ -323,7 +324,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       ? money(Math.min(50, baseCommission)) : 0;
     const commission = money(baseCommission - couponDiscount);
     /* Customer cashback comes from network share only (reseller 60% untouched), capped at product cashback. */
-    const customerCashback = req.user && req.user.id !== prof.user_id ? money(Math.min(num(p.cashback)*qty, Math.max(0, profit-baseCommission))) : 0;
+    const customerCashback = CUSTOMER_CASHBACK_ENABLED && req.user && req.user.id !== prof.user_id ? money(Math.min(num(p.cashback)*qty, Math.max(0, profit-baseCommission))) : 0;
     const delivery = area === 'dhaka' ? 60 : 120;
     /* Attribution: explicit click > 30-day cookie > coupon code only. */
     let clickId = String(b.click_id || '').trim() || null;
@@ -618,7 +619,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       delivered_at=CASE WHEN ?='delivered' THEN ? ELSE delivered_at END,updated_at=? WHERE id=?`)
       .run(status, commissionStatus, String(req.body?.admin_note || o.admin_note || '').slice(0, 400) || null,
         status, nowISO(), nowISO(), o.id);
-    if (o.customer_user_id && num(o.customer_cashback) > 0) {
+    if (CUSTOMER_CASHBACK_ENABLED && o.customer_user_id && num(o.customer_cashback) > 0) {
       const sid = -o.id;
       if (status === 'delivered' && !db.prepare("SELECT 1 FROM wallet_transactions WHERE user_id=? AND source_type='adjustment' AND source_id=?").get(o.customer_user_id, sid)) {
         db.prepare("INSERT INTO wallet_transactions(user_id,source_type,source_id,amount,status,note) VALUES(?,'adjustment',?,?, 'pending',?)")

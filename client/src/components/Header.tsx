@@ -114,7 +114,6 @@ export default function Header() {
     { to: '/', label: bn ? 'হোম' : 'Home' },
     { to: '/reseller', label: bn ? 'Shop Directory' : 'Shop Directory' },
     { to: '/products', label: bn ? 'সব পণ্য' : 'All Products' },
-    { to: '/cashback', label: bn ? 'ক্যাশব্যাক' : 'Cashback' },
     { to: '/vouchers', label: bn ? 'ভাউচার' : 'Vouchers' },
     { to: '/usa', label: 'Ribhly (USA)' },
   ];

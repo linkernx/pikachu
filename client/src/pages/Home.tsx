@@ -83,8 +83,8 @@ export default function Home() {
                 {bn ? <>এক Network।<br /><span className="premium-grad-text">আয়ের আরো পথ।</span></> : <>One Network.<br /><span className="premium-grad-text">More Ways<br />to Earn.</span></>}
               </h1>
               <p className="mt-4 max-w-xl text-[14.5px] font-medium leading-relaxed text-[#33475f] sm:text-[17px]">
-                {bn ? 'পণ্য খুঁজুন, নিজের লিংক শেয়ার করুন, ডেলিভারি হওয়া অর্ডারে কমিশন আয় করুন। কেনাকাটায় % ক্যাশব্যাকও ওয়ালেটে জমবে।'
-                    : 'Discover products, share your link, earn commission on delivered orders. Cashback in percent on your shopping too.'}
+                {bn ? 'পণ্য খুঁজুন, নিজের লিংক শেয়ার করুন, ডেলিভারি হওয়া অর্ডারে কমিশন আয় করুন। '
+                    : 'Discover products, share your link, earn commission on delivered orders.'}
               </p>
               <div className="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
                 <Link to="/register" className="saas-btn premium-shine inline-flex items-center gap-2 rounded-full bg-[#f96302] px-4 py-3.5 text-[13px] sm:px-6 sm:text-[14px] font-extrabold text-white shadow-[0_18px_34px_-16px_rgba(249,99,2,.9)] hover:bg-[#d94f00]">
@@ -156,7 +156,7 @@ export default function Home() {
           {[
             {icon:Users,to:'/register',t:bn?'Reseller-দের জন্য':'For Resellers',d:bn?'এক account-এ সব shop-এর tracking link ও coupon, delivered order-এ commission।':'One account for every shop link and coupon, commission on delivered orders.',cta:bn?'Join Free':'Join Free'},
             {icon:Store,to:'/reseller',t:bn?'Shop ও Brand-এর জন্য':'For Shops & Brands',d:bn?'আলাদা shop directory, product, order management আর payout হিসাব এক জায়গায়।':'Separate shop directory, products, order management and payout tracking in one place.',cta:bn?'Shop Directory':'Shop Directory'},
-            {icon:BadgePercent,to:'/cashback',t:bn?'Customer-দের জন্য':'For Customers',d:bn?'কেনাকাটায় % ক্যাশব্যাক ওয়ালেটে জমবে। ক্যাশব্যাক নেটওয়ার্কের ৪০% অংশের বেশি নয়, রিসেলারের ৬০% কমিশন একই থাকবে।':'Cashback in percent in your wallet, capped at the network 40% share. Reseller commission stays 60%.',cta:bn?'ক্যাশব্যাক দেখুন':'See Cashback'},
+            {icon:BadgePercent,to:'/dashboard',t:bn?'Customer-দের জন্য':'For Customers',d:bn?'এক account-এ order ও delivery status দেখুন।':'See your orders and delivery status in one account.',cta:bn?'আমার account':'My Account'},
           ].map((x,i)=>(
             <Link key={x.t} to={x.to} className="card awin-audience rl-in group block p-5" style={{'--d':`${i*90}ms`} as React.CSSProperties}>
               <span className="grid h-11 w-11 place-items-center rounded-[10px] bg-[#fff4ec] text-[#f96302]"><x.icon size={20}/></span>
@@ -262,10 +262,10 @@ export default function Home() {
         </div>
 
         <div className="mt-4 grid gap-3 md:grid-cols-3">
-          <Link to="/cashback" className="card saas-card flex items-center gap-3 p-4">
+          <Link to="/reseller" className="card saas-card flex items-center gap-3 p-4">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-[#fff4ec] text-[#f96302]"><BadgePercent size={19} /></span>
-            <span><b className="block text-[13.5px] tracking-tight text-[#0b1e3a]">{bn ? 'ক্যাশব্যাক কীভাবে পাবেন' : 'How Cashback Works'}</b>
-            <span className="text-[12px] text-[#5b6b7f]">{bn ? 'Delivery ও return সময় শেষে wallet-এ' : 'Credited after delivery and the return window'}</span></span>
+            <span><b className="block text-[13.5px] tracking-tight text-[#0b1e3a]">{bn ? 'Reseller কীভাবে কাজ করে' : 'How Reselling Works'}</b>
+            <span className="text-[12px] text-[#5b6b7f]">{bn ? 'Link share করুন, delivered order-এ commission' : 'Share your link, earn commission on delivered orders'}</span></span>
           </Link>
           <Link to="/products" className="card saas-card flex items-center gap-3 p-4">
             <span className="grid h-10 w-10 shrink-0 place-items-center rounded-[10px] bg-[#fff4ec] text-[#f96302]"><Users size={19} /></span>

@@ -5,6 +5,7 @@ import { api, qs } from '../lib/api';
 import { useLang } from '../i18n';
 import { useSite } from '../lib/site';
 import HowCashbackWorks from '../components/HowCashbackWorks';
+import { CUSTOMER_CASHBACK_ENABLED } from '../lib/features';
 import ProductCard, { Product, ProductSkeletonGrid } from '../components/ProductCard';
 import { CategoryIcon, EmptyState, Spinner } from '../components/ui';
 import { Reveal } from '../components/motion';
@@ -109,14 +110,10 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
       </div>
 
       <div>
-        <p className="label">{t('shop.availability')} / {t('c.cashback')}</p>
+        <p className="label">{t('shop.availability')}</p>
         <label className="mb-1.5 flex cursor-pointer items-center gap-2 text-[13px] text-slate-600">
           <input type="checkbox" checked={filters.avail === 'in'} onChange={e => set('avail', e.target.checked ? 'in' : '')} className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
           {t('shop.inStockOnly')}
-        </label>
-        <label className="flex cursor-pointer items-center gap-2 text-[13px] text-slate-600">
-          <input type="checkbox" checked={filters.cashback === 'yes'} onChange={e => set('cashback', e.target.checked ? 'yes' : '')} className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500" />
-          {t('shop.withCashback')}
         </label>
       </div>
 
@@ -171,7 +168,7 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
               <div className="relative">
                 <select value={filters.sort} onChange={e => set('sort', e.target.value)} aria-label={t('c.sort')}
                   className="appearance-none rounded-xl border border-slate-200 bg-white py-2 pl-3 pr-8 text-[12px] font-bold text-slate-600 focus:border-brand-500 focus:outline-none">
-                  {['popular', 'newest', 'price_asc', 'price_desc', 'cashback', 'featured'].map(s => (
+                  {['popular', 'newest', 'price_asc', 'price_desc', 'featured'].map(s => (
                     <option key={s} value={s}>{t(`shop.sort.${s}`)}</option>
                   ))}
                 </select>
@@ -207,7 +204,7 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
       </div>
 
       {/* cashback explainer on deal / store listing pages */}
-      <HowCashbackWorks variant="compact" className="mt-8" />
+      {CUSTOMER_CASHBACK_ENABLED && <HowCashbackWorks variant="compact" className="mt-8" />}
 
       {filterOpen && (
         <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true">

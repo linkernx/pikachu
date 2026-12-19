@@ -12,6 +12,7 @@ import ProductCard, { Product } from '../components/ProductCard';
 import { useSite } from '../lib/site';
 import { specForSlug } from '../lib/specs';
 import CashbackCalculator from '../components/CashbackCalculator';
+import { CUSTOMER_CASHBACK_ENABLED } from '../lib/features';
 import { CustomerReview } from '../components/ReviewsSection';
 import WinterFitGuide from '../components/WinterFitGuide';
 
@@ -107,7 +108,7 @@ export default function ProductPage() {
 
   const isDirect = p.product_type === 'direct';
   const out = isDirect && (p.stock ?? 0) <= 0;
-  const pct = p.affiliate_cashback_pct || site?.settings.affiliate_cashback_pct || 40;
+  const pct = CUSTOMER_CASHBACK_ENABLED ? (p.affiliate_cashback_pct || site?.settings.affiliate_cashback_pct || 40) : 0;
   const images = p.images?.length ? p.images : [''];
   const cbPct = isDirect && p.cashback ? Math.round((p.cashback / p.price) * 100) : 0;
   const offPct = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
@@ -251,11 +252,11 @@ export default function ProductPage() {
             {/* Price row — cashback % only, never a taka amount */}
             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
               <span className="text-[22px] font-extrabold leading-none text-orange-700">{p.price > 0 ? fmt(p.price) : (bn ? 'দাম পার্টনার সাইটে' : 'Price at partner')}</span>
-              {isDirect && !!p.cashback ? (
+              {CUSTOMER_CASHBACK_ENABLED && isDirect && !!p.cashback ? (
                 <span className="flex items-center gap-1 rounded-md bg-orange-100 px-1.5 py-1 text-[11px] font-extrabold text-orange-700">
                   <Wallet size={12} /> {cbPct}% {bn ? 'ক্যাশব্যাক' : 'Cashback'}
                 </span>
-              ) : !isDirect ? (
+              ) : CUSTOMER_CASHBACK_ENABLED && !isDirect ? (
                 <span className="flex items-center gap-1 rounded-md bg-orange-100 px-1.5 py-1 text-[11px] font-extrabold text-orange-700">
                   <Wallet size={12} /> {bn ? `সর্বোচ্চ ${pct}% ক্যাশব্যাক` : `Up to ${pct}% Cashback`}
                 </span>
@@ -317,7 +318,7 @@ export default function ProductPage() {
             </div>
 
             {/* Cashback estimator — cream box like the reference, % only */}
-            <div className="mt-3">
+            {CUSTOMER_CASHBACK_ENABLED && <div className="mt-3">
               <CashbackCalculator
                 itemPrice={Number(p.price || 0)}
                 deliveryCharge={dDhaka}
@@ -331,7 +332,7 @@ export default function ProductPage() {
                 area={area}
                 onAreaChange={setArea}
               />
-            </div>
+            </div>}
 
             {/* Delivery & Services — reference list, real terms only */}
             <div className="mt-4 border-t border-slate-100 pt-3">

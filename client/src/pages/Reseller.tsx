@@ -1532,8 +1532,8 @@ export function ResellerOrder() {
         <div>
           <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-slate-900"><Package size={18} /> অর্ডার করুন</h2>
           {user
-            ? <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[12.5px] font-bold text-emerald-700">আপনি লগইন করা আছেন। ক্যাশব্যাক আপনার ওয়ালেটে জমবে। ক্যাশব্যাক আসবে নেটওয়ার্কের ৪০% অংশ থেকে, এর বেশি নয়। রিসেলারের ৬০% কমিশন একই থাকবে। <a className="underline" href="/dashboard/wallet">ওয়ালেট দেখুন</a></p>
-            : <p className="mt-2 rounded-lg bg-[#fff4ec] px-3 py-2 text-[12.5px] font-bold text-[#f96302]">ক্যাশব্যাক পেতে আগে অ্যাকাউন্ট খুলে লগইন করুন। <a className="underline" href={`/login?next=${encodeURIComponent(location.pathname+location.search)}`}>লগইন</a> · <a className="underline" href="/register">অ্যাকাউন্ট খুলুন</a><br/><span className="font-semibold text-slate-500">লগইন ছাড়াও অর্ডার করা যাবে, কিন্তু ক্যাশব্যাক ওয়ালেটে জমবে না। ক্যাশব্যাক নেটওয়ার্কের ৪০% অংশের বেশি নয়, রিসেলারের ৬০% কমিশন একই থাকবে।</span></p>}
+            ? <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[12.5px] font-bold text-emerald-700">আপনি লগইন করা আছেন। Order-এর status আপনার account-এ দেখতে পারবেন।</p>
+            : <p className="mt-2 rounded-lg bg-[#fff4ec] px-3 py-2 text-[12.5px] font-bold text-[#f96302]">Login ছাড়াও order করা যাবে। Account থাকলে order status সহজে দেখতে পারবেন। <a className="underline" href={`/login?next=${encodeURIComponent(location.pathname+location.search)}`}>লগইন</a> · <a className="underline" href="/register">অ্যাকাউন্ট খুলুন</a></p>}
           <div className="mt-3 space-y-3">
             <input className={input} placeholder="তোমার নাম" value={form.customer_name} onChange={e => setForm({ ...form, customer_name: e.target.value })} />
             <input className={input} placeholder="মোবাইল নম্বর" value={form.customer_phone} onChange={e => setForm({ ...form, customer_phone: e.target.value })} />

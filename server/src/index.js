@@ -12,6 +12,8 @@ import {
 import { registerReseller } from './reseller.js';
 
 bootstrapDb();
+/* Temporary (Huzaif 2026-12-19): customer cashback OFF. Existing balances stay; no new customer cashback is created/confirmed. Reseller commission unchanged. */
+const CUSTOMER_CASHBACK_ENABLED = false;
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
@@ -321,6 +323,7 @@ function walletSetStatus(sourceTypeQuery, sourceId, userId, newStatus) {
 
 /* Release direct cashback to pending when a direct order is delivered */
 function releaseDirectCashback(order) {
+  if (!CUSTOMER_CASHBACK_ENABLED) { maybeCreateReferralReward(order); return; }
   const items = db.prepare('SELECT * FROM order_items WHERE order_id = ?').all(order.id);
   const total = items.reduce((s, i) => s + i.cashback_each * i.qty, 0);
   if (total <= 0) return;
@@ -353,7 +356,7 @@ export function settle() {
   const matureOrders = db.prepare(`SELECT * FROM orders WHERE status = 'delivered' AND delivered_at IS NOT NULL
       AND datetime(delivered_at, '+' || ? || ' days') <= datetime('now') AND cashback_released_at IS NOT NULL`).all(days);
   for (const o of matureOrders) {
-    const pend = db.prepare(`SELECT * FROM wallet_transactions WHERE source_type='direct' AND source_id=? AND user_id=? AND status='pending'`).get(o.id, o.user_id);
+    const pend = CUSTOMER_CASHBACK_ENABLED ? db.prepare(`SELECT * FROM wallet_transactions WHERE source_type='direct' AND source_id=? AND user_id=? AND status='pending'`).get(o.id, o.user_id) : null;
     if (pend) {
       walletSetStatus('direct', o.id, o.user_id, 'confirmed');
       notify(o.user_id, 'Cashback confirmed', 'ক্যাশব্যাক নিশ্চিত',
@@ -471,13 +474,13 @@ function publicProduct(p, opts = {}) {
     status: p.status
   };
   if (p.product_type === 'direct') {
-    return { ...base, stock: p.stock, cashback: p.cashback, variants: parseVariants(p), delivery_info_en: p.delivery_info_en, delivery_info_bn: p.delivery_info_bn };
+    return { ...base, stock: p.stock, cashback: CUSTOMER_CASHBACK_ENABLED ? p.cashback : 0, variants: parseVariants(p), delivery_info_en: p.delivery_info_en, delivery_info_bn: p.delivery_info_bn };
   }
   return {
     ...base,
     merchant: p.merchant, original_url: p.original_url,
     cashback_eligible: p.cashback_eligible,
-    affiliate_cashback_pct: num(getSetting('affiliate_cashback_pct', 40), 40)
+    affiliate_cashback_pct: CUSTOMER_CASHBACK_ENABLED ? num(getSetting('affiliate_cashback_pct', 40), 40) : 0
   };
 }
 
@@ -870,6 +873,8 @@ app.get('/api/public/bootstrap', (_req, res) => {
     'affiliate_disclosure_en', 'affiliate_disclosure_bn', 'direct_cashback_note_en', 'direct_cashback_note_bn', 'return_period_days'];
   const pub = {};
   publicKeys.forEach(k => { if (s[k] !== undefined) pub[k] = s[k]; });
+  pub.customer_cashback_enabled = CUSTOMER_CASHBACK_ENABLED;
+  if (!CUSTOMER_CASHBACK_ENABLED) { pub.affiliate_cashback_pct = 0; pub.direct_cashback_note_en = ''; pub.direct_cashback_note_bn = ''; }
   // Only categories that are visible AND actually contain products reach the storefront.
   const categories = db.prepare(`SELECT slug,name_en,name_bn,icon,banner,featured,is_offer,sort_order,
       (SELECT p.images FROM products p WHERE p.category_id = c.id AND p.images IS NOT NULL AND p.images != '' ORDER BY p.sold DESC, p.id DESC LIMIT 1) AS _imgs
@@ -899,7 +904,7 @@ app.get('/api/home', (_req, res) => {
       case 'hero': items = banners; break;
       case 'vouchers': items = vouchers.map(v => ({ ...v, label: voucherLabel(v), expired: voucherIsExpired(v) })); break;
       case 'daily': items = listProducts({ sort: 'random', limit: '8' }); break;
-      case 'flash': items = listProducts({ featured: '1', sort: 'cashback', limit: '6' }); break;
+      case 'flash': items = listProducts({ featured: '1', sort: CUSTOMER_CASHBACK_ENABLED ? 'cashback' : 'popular', limit: '6' }); break;
       case 'featured': items = listProducts({ featured: '1', limit: '8' }); break;
       case 'store': items = listProducts({ type: 'direct', sort: 'random', limit: '8' }); break;
       case 'partner': items = listProducts({ type: 'affiliate', limit: '8' }); break;
@@ -914,7 +919,7 @@ app.get('/api/home', (_req, res) => {
   // at 14% while the real max was 16%).
   const maxRow = db.prepare(`SELECT MAX(CAST(cashback AS REAL) * 100.0 / NULLIF(price, 0)) AS pct
     FROM products WHERE status = 'active' AND product_type = 'direct' AND price > 0 AND cashback > 0`).get();
-  const maxCashbackPct = maxRow && maxRow.pct ? Math.ceil(maxRow.pct) : 0;
+  const maxCashbackPct = CUSTOMER_CASHBACK_ENABLED && maxRow && maxRow.pct ? Math.ceil(maxRow.pct) : 0;
   res.json({ sections: out, maxCashbackPct });
 });
 
@@ -1469,7 +1474,7 @@ app.post('/api/checkout', requireUser, (req, res) => {
       customer_note ? String(customer_note).slice(0, 500) : null);
     for (const r of resolved) {
       db.prepare('INSERT INTO order_items(order_id,product_id,name_en,name_bn,price,qty,cashback_each,variant) VALUES(?,?,?,?,?,?,?,?)')
-        .run(o.lastInsertRowid, r.p.id, r.p.name_en, r.p.name_bn, r.p.price, r.qty, r.p.cashback, r.variant);
+        .run(o.lastInsertRowid, r.p.id, r.p.name_en, r.p.name_bn, r.p.price, r.qty, CUSTOMER_CASHBACK_ENABLED ? r.p.cashback : 0, r.variant);
       db.prepare('UPDATE products SET stock = stock - ?, sold = sold + ? WHERE id = ?').run(r.qty, r.qty, r.p.id);
     }
     if (advance > 0) {
@@ -2550,7 +2555,7 @@ app.post('/api/admin/book-requests/:id/quote', requireAdmin, (req, res) => {
   /* Cashback = 40% of (quoted price − buy cost), rounded to whole taka.
      A quote at or below cost leaves no margin: cashback is ৳0 and the
      admin is told so explicitly (margin_warning) — never silent. */
-  const cashback = Math.max(0, Math.round(0.4 * (price - cost)));
+  const cashback = CUSTOMER_CASHBACK_ENABLED ? Math.max(0, Math.round(0.4 * (price - cost))) : 0;
   const marginWarning = cost >= price;
   const store = String(store_name || '').trim();
   if (!store || store.length > 120) return res.status(400).json({ error: 'Enter the store where the book was found' });
@@ -2601,7 +2606,7 @@ app.get('/api/admin/cashback', requireAdmin, (_req, res) => {
   res.json(txns);
 });
 app.get('/api/admin/cashback/config', requireAdmin, (_req, res) => res.json({
-  affiliate_cashback_pct: num(getSetting('affiliate_cashback_pct', 40), 40),
+  affiliate_cashback_pct: CUSTOMER_CASHBACK_ENABLED ? num(getSetting('affiliate_cashback_pct', 40), 40) : 0,
   referral_bonus: num(getSetting('referral_bonus', 30), 30),
   min_withdrawal: num(getSetting('min_withdrawal', 500), 500),
   return_period_days: num(getSetting('return_period_days', 7), 7)

@@ -136,14 +136,14 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
           <Logo />
           <div>
             <h2 className="text-2xl font-extrabold leading-tight">
-              {lang === 'bn' ? 'এক অ্যাকাউন্টে কেনাকাটা, ট্র্যাকিং ও ক্যাশব্যাক' : 'One account for shopping, tracking and cashback'}
+              {lang === 'bn' ? 'এক অ্যাকাউন্টে কেনাকাটা ও ট্র্যাকিং' : 'One account for shopping and tracking'}
             </h2>
             <ul className="mt-5 space-y-3 text-[13px] text-slate-600">
               {[
                 lang === 'bn' ? '✓ RibhLife shop ও reseller commission' : '✓ RibhLife Shops & reseller commission',
-                lang === 'bn' ? '✓ প্রতিটি ক্যাশব্যাক লেনদেন অডিটযোগ্য' : '✓ Every cashback transaction auditable',
-                lang === 'bn' ? '✓ নিশ্চিত ক্যাশব্যাক বিকাশ/রকেটে উইথড্র' : '✓ Withdraw confirmed cashback to bKash/Rocket',
-                lang === 'bn' ? '✓ Shop order-এ ক্যাশব্যাক' : '✓ Cashback on shop orders'
+                lang === 'bn' ? '✓ প্রতিটি অর্ডারের status দেখা যাবে' : '✓ Track every order status',
+                lang === 'bn' ? '✓ Reseller commission বিকাশে payment' : '✓ Reseller commission paid by bKash',
+                lang === 'bn' ? '✓ সব shop এক account-এ' : '✓ Every shop in one account'
               ].map(x => <li key={x}>{x}</li>)}
             </ul>
           </div>
@@ -222,7 +222,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
                 </Field>
               </div>
               <div className="rounded-xl border border-slate-100 bg-slate-50/60 p-3">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">{lang === 'bn' ? 'পেমেন্ট তথ্য (ঐচ্ছিক — ক্যাশব্যাক উইথড্রর জন্য)' : 'Payment details (optional — for cashback withdrawals)'}</p>
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-slate-500">{lang === 'bn' ? 'পেমেন্ট তথ্য (ঐচ্ছিক)' : 'Payment details (optional)'}</p>
                 <p className="mb-2 text-[11px] leading-relaxed text-slate-400">{lang === 'bn' ? 'এখন না দিলে পরে প্রোফাইল থেকে বা উইথড্র করার সময় দিতে পারবেন।' : 'You can add this later from your profile or when you withdraw.'}</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Field label={t('auth.payName')} error={errs.pay_number}><input className={`input ${errs.pay_number ? 'input-err' : ''}`} inputMode="tel" placeholder="01XXXXXXXXX" value={form.pay_number} onChange={e => set('pay_number', e.target.value)} /></Field>

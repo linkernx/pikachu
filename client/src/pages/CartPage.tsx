@@ -1,4 +1,5 @@
 import React from 'react';
+import { CUSTOMER_CASHBACK_ENABLED } from '../lib/features';
 import { Link, useNavigate } from 'react-router-dom';
 import { Minus, Plus, ShoppingBag, Trash2 } from 'lucide-react';
 import { useLang } from '../i18n';
@@ -38,7 +39,7 @@ export default function CartPage() {
     );
   }
 
-  const cashbackTotal = cart.items.reduce((s, i) => s + (i.cashback || 0) * i.qty, 0);
+  const cashbackTotal = CUSTOMER_CASHBACK_ENABLED ? cart.items.reduce((s, i) => s + (i.cashback || 0) * i.qty, 0) : 0;
 
   return (
     <div className="container-app py-6">
@@ -103,7 +104,7 @@ export default function CartPage() {
           <button onClick={() => nav('/checkout')} className="mt-4 w-full rounded-xl bg-forest-900 py-3 text-sm font-bold text-white transition hover:bg-forest-800">
             {t('cart.checkout')}
           </button>
-          <div className="mt-4">
+          {CUSTOMER_CASHBACK_ENABLED && <div className="mt-4">
             <CashbackCalculator
               itemPrice={cart.subtotal}
               deliveryCharge={dDhaka}
@@ -111,7 +112,7 @@ export default function CartPage() {
               estimatedCashback={cashbackTotal}
               currentAvailable={user?.wallet?.available || 0}
             />
-          </div>
+          </div>}
         </div>
       </div>
     </div>

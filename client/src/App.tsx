@@ -189,9 +189,9 @@ export default function App() {
           <Route path="/category/:slug" element={<Shop categoryFromRoute />} />
           <Route path="/search" element={<Shop searchMode />} />
           <Route path="/product/:slug" element={<ProductPage />} />
-          <Route path="/cashback" element={<HowItWorks cashbackPage />} />
+          <Route path="/cashback" element={<Navigate to="/reseller" replace />} />
           {/* /how-it-works was the same page as /cashback — one page now. */}
-          <Route path="/how-it-works" element={<Navigate to="/cashback" replace />} />
+          <Route path="/how-it-works" element={<Navigate to="/reseller" replace />} />
           {/* Guessed / old URLs redirect to the real routes instead of 404. */}
           <Route path="/account" element={<Navigate to="/dashboard" replace />} />
           <Route path="/terms" element={<Navigate to="/legal/terms" replace />} />

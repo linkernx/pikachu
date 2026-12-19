@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { CUSTOMER_CASHBACK_ENABLED } from '../lib/features';
 import { Link, useNavigate } from 'react-router-dom';
 import { Banknote, CheckCircle2, ChevronRight, Info, MapPin, Minus, Plus, ShieldCheck, Store, Truck } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
@@ -159,7 +160,7 @@ export default function Checkout() {
     </div>;
   }
 
-  const cashbackTotal = cart.items.reduce((a, i) => a + i.cashback * i.qty, 0);
+  const cashbackTotal = CUSTOMER_CASHBACK_ENABLED ? cart.items.reduce((a, i) => a + i.cashback * i.qty, 0) : 0;
   const addrFilled = ship.name.trim() && ship.phone.trim() && ship.address.trim();
   const payRows = [
     { v: 'cod' as const, label: t('co.cod'), sub: lang === 'bn' ? 'পণ্য হাতে পেয়ে টাকা দিন' : 'Pay when you receive', badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-orange-50 text-orange-700"><Banknote size={20} /></span> },

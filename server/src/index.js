@@ -660,6 +660,18 @@ try {
   }
 } catch (e) { console.error('usa amazon comforter seed failed:', e.message); }
 
+/* Huzaif 2026-12-19: Amazon Wearable Blanket Hoodie (black) from his
+   exact screenshot + link; faceless mannequin picture, no price. */
+try {
+  if (!getSetting('usa_amazon_wearable_blanket_seed_v1', false)) {
+    const row = ['Wearable Blanket Hoodie Black', 'Fashion Finds', 'amazon', 'https://link.amazon/B0a9QF5XF', '/amazon-finds-img/amazon-wearable-blanket-hoodie-black.webp', 'A warm oversized flannel hooded blanket with sleeves and a giant front pocket for cozy days at home.', 4];
+    if (!db.prepare('SELECT id FROM usa_affiliate_products WHERE affiliate_url=?').get(row[3])) {
+      db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order) VALUES(?,?,?,?,?,?,?)`).run(...row);
+    }
+    setSetting('usa_amazon_wearable_blanket_seed_v1', true);
+  }
+} catch (e) { console.error('usa amazon wearable blanket seed failed:', e.message); }
+
 /* Direct product link slug (Huzaif 2026-12-18): /usa/p/<slug> from a
    Pinterest pin opens the USA page on that exact product. Same
    slugify rule as the client + admin copy button. */

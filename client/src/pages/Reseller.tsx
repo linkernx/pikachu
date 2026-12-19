@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ArrowLeft, Bell, Check, ChevronRight, ClipboardList, Copy, Download, Home,
   LayoutGrid, Link2, Megaphone, Package, Phone, Search, Settings, Share2,
-  ShoppingBag, ShoppingCart, Store, Tag, User, Wallet,
+  ShoppingBag, ShoppingCart, Store, Tag, User, Wallet, FileText,
 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useAuth, useToast } from '../lib/store';
@@ -34,7 +34,9 @@ export default function Reseller() {
   const [products, setProducts] = useState<any[]>([]);
   const [me, setMe] = useState<any>(null);
   const [admin, setAdmin] = useState<any>(null);
-  const [tab, setTab] = useState<'shops' | 'mine' | 'admin' | 'account'>('shops');
+  /* Programs = shop/brand directory; Products = ready-to-post products.
+     Two separate jobs (Huzaif 2026-12-19), never the same list. */
+  const [tab, setTab] = useState<'programs' | 'products' | 'mine' | 'admin' | 'account'>('programs');
   const [offer, setOffer] = useState<any>(null);
   const [q, setQ] = useState('');
   const [type, setType] = useState<'all' | 'internal' | 'external'>('all');
@@ -42,6 +44,13 @@ export default function Reseller() {
   const [bkash, setBkash] = useState('');
   const [payAmt, setPayAmt] = useState('');
   const [shopEdits, setShopEdits] = useState<Record<number, { name: string; share: string; active: boolean }>>({});
+  /* Products tab filters */
+  const [prodShop, setProdShop] = useState('');
+  const [prodQ, setProdQ] = useState('');
+  const [inStockOnly, setInStockOnly] = useState(true);
+  const [prodSort, setProdSort] = useState<'commission' | 'best_selling' | 'newest'>('best_selling');
+  const [prodTotal, setProdTotal] = useState(0);
+  const [prodLoading, setProdLoading] = useState(false);
 
   const loadMe = () => { if (user) api.get('/api/reseller/me').then(setMe).catch(() => {}); };
   const loadAdmin = () => { if (user?.role === 'admin') api.get('/api/admin/reseller').then(setAdmin).catch(() => {}); };
@@ -51,11 +60,54 @@ export default function Reseller() {
     setOffer(null);
     if (!shopSlug) { setShop(null); setProducts([]); return; }
     api.get(`/api/reseller/shops/${shopSlug}/products`)
-      .then(r => { setShop(r.shop); setProducts(r.products); setTab('shops'); })
+      .then(r => { setShop(r.shop); setProdShop(shopSlug); setTab('products'); })
       .catch(() => toast.push('Shop পাওয়া যায়নি', 'error'));
   }, [shopSlug]);
 
+  useEffect(() => {
+    if (tab !== 'products') return;
+    setProdLoading(true);
+    const qs = new URLSearchParams({ sort: prodSort, limit: '60', offset: '0' });
+    if (prodShop) qs.set('shop', prodShop);
+    if (inStockOnly) qs.set('in_stock', '1');
+    if (prodQ.trim()) qs.set('q', prodQ.trim());
+    api.get(`/api/reseller/products?${qs}`)
+      .then(r => { setProducts(r.products); setProdTotal(r.total); })
+      .catch(() => toast.push('Product load হয়নি', 'error'))
+      .finally(() => setProdLoading(false));
+  }, [tab, prodShop, prodSort, inStockOnly, prodQ]);
+  const loadMoreProducts = async () => {
+    const qs = new URLSearchParams({ sort: prodSort, limit: '60', offset: String(products.length) });
+    if (prodShop) qs.set('shop', prodShop);
+    if (inStockOnly) qs.set('in_stock', '1');
+    if (prodQ.trim()) qs.set('q', prodQ.trim());
+    try { const r = await api.get(`/api/reseller/products?${qs}`);
+      setProducts(prev => [...prev, ...r.products]); setProdTotal(r.total); }
+    catch { toast.push('Product load হয়নি', 'error'); }
+  };
+
   const code = me?.profile?.code;
+  const joinedSlugs = new Set<string>((me?.joined_shops || []).map((j: any) => j.shop_slug));
+  const joinShop = async (s: any) => {
+    if (!user) { toast.push('আগে login করো', 'error'); return; }
+    if (!code) { toast.push('আগে উপরে bKash number দিয়ে reseller join করো', 'error'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    try {
+      const r = await api.post(`/api/reseller/shops/${s.slug}/join`, {});
+      toast.push(r.status === 'approved' ? `${s.name} — Approved` : `${s.name} — Pending`);
+      loadMe();
+    } catch (e: any) { toast.push(e.message || 'Join হয়নি', 'error'); }
+  };
+  const viewProducts = (slug: string) => { setProdShop(slug); setTab('products'); window.scrollTo({ top: 0 }); };
+  const trackLink = (p: any, discount = false) =>
+    code ? `${window.location.origin}/r/${code}/${p.slug}${discount ? '?discount=50' : ''}` : '';
+  const needJoin = () => { toast.push('আগে reseller join করো — উপরে bKash number দাও', 'error'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const captionFor = (p: any) => [
+    p.name_bn || p.name_en,
+    `দাম: ${tk(p.price)}`,
+    'ক্যাশ অন ডেলিভারি — সারাদেশে ডেলিভারি',
+    code ? `Order করো: ${trackLink(p)}` : '',
+    code ? `Coupon: ${code}` : '',
+  ].filter(Boolean).join('\n');
   const copy = (text: string) => { navigator.clipboard?.writeText(text); toast.push('Copy হয়েছে'); };
   const join = async () => {
     try { const r = await api.post('/api/reseller/join', { bkash_number: bkash }); setMe((m: any) => ({ ...m, ...r })); loadMe(); toast.push('Reseller account তৈরি হয়েছে'); }
@@ -98,7 +150,8 @@ export default function Reseller() {
     (!cats.length || cats.includes(s.niche_bn)) &&
     (!q.trim() || `${s.name} ${s.niche_bn}`.toLowerCase().includes(q.trim().toLowerCase())));
   const title = tab === 'admin' ? 'Admin Network Control' : tab === 'mine' ? 'Reseller Portal'
-    : tab === 'account' ? 'Publisher Account' : 'Store & Brand Directory';
+    : tab === 'account' ? 'Publisher Account' : tab === 'products' ? 'Products — Post করার জন্য'
+    : 'Programs — Store & Brand Directory';
   /* admin mobile (reference 16806): real aggregates from admin payload */
   const aOrders: any[] = admin?.orders || [];
   const aDelivered = aOrders.filter(o => o.status === 'delivered');
@@ -198,7 +251,11 @@ export default function Reseller() {
 
   /* ---------- offer details (reference mobile screen 2) ---------- */
   if (offer) {
-    const link = code ? `${window.location.origin}/r/${code}/${offer.slug}` : '';
+    const link = trackLink(offer);
+    const offerShopName = offer.shop_name || shop?.name || '—';
+    const offerShare = offer.profit_share_pct ?? shop?.profit_share_pct ?? 60;
+    const comm = offer.commission_tk;
+    const disc = comm != null ? Math.min(50, comm) : 0;
     return (
       <div className="mx-auto w-full max-w-[560px] bg-white pb-24 sm:my-6 sm:rounded-2xl sm:border sm:border-slate-200">
         <div className="flex items-center justify-between px-4 py-3">
@@ -212,7 +269,22 @@ export default function Reseller() {
               className="aspect-[4/3] w-full object-contain bg-white" />
           </div>
           <h2 className="mt-4 text-[20px] font-extrabold leading-tight text-slate-900">{offer.name_bn || offer.name_en}</h2>
-          <p className="mt-0.5 text-[13px] text-slate-500">{shop?.name} • Internal</p>
+          <p className="mt-0.5 text-[13px] text-slate-500">
+            {offerShopName} • Internal{offer.sku ? ` • SKU: ${offer.sku}` : ''}
+            {offer.stock != null ? ` • ${offer.stock > 0 ? `In Stock (${offer.stock})` : 'Stock শেষ'}` : ''}
+          </p>
+          {!!offer.variants?.length && (
+            <div className="mt-2.5 space-y-1.5">
+              {offer.variants.map((v: any) => (
+                <p key={v.name} className="flex flex-wrap items-center gap-1.5 text-[12px]">
+                  <b className="text-slate-700">{v.name}:</b>
+                  {(v.options || []).map((o: string) => (
+                    <span key={o} className="rounded-full border border-slate-300 px-2 py-0.5 font-semibold text-slate-600">{o}</span>
+                  ))}
+                </p>
+              ))}
+            </div>
+          )}
           <div className="mt-3 grid grid-cols-2 gap-3 rounded-xl bg-slate-50 p-4">
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Sell Price</p>
@@ -222,10 +294,16 @@ export default function Reseller() {
               <p className="text-[10px] font-bold uppercase tracking-wide text-slate-500">Your Commission</p>
               <p className="text-[19px] font-extrabold text-slate-900">{offer.commission_tk != null ? tk(offer.commission_tk) : '—'}</p>
               <span className="mt-0.5 inline-block rounded bg-emerald-100 px-1.5 py-0.5 text-[11px] font-bold text-emerald-700">
-                {shop?.profit_share_pct ?? 60}% Net Profit
+                {offerShare}% Net Profit
               </span>
             </div>
             <p className="col-span-2 text-[12px] text-slate-500">Cost price is hidden from public</p>
+            {comm != null && disc > 0 && (
+              <p className="col-span-2 rounded-lg bg-amber-50 px-3 py-2 text-[12.5px] font-semibold text-amber-900">
+                ক্রেতাকে ৳{disc} coupon ছাড় দিলে তোমার commission হবে {tk(comm - disc)}
+                <span className="block text-[11.5px] font-normal">ছাড়টা তোমার commission থেকেই যাবে — {tk(comm)} − ৳{disc} = {tk(comm - disc)}</span>
+              </p>
+            )}
           </div>
           {code ? (
             <div className="mt-4 space-y-2.5">
@@ -233,23 +311,39 @@ export default function Reseller() {
                 <span className="flex items-center justify-center gap-2 text-[15px] font-extrabold"><Copy size={16} /> Copy Tracking Link</span>
                 <span className="block truncate px-4 text-[11px] opacity-90">{link.replace(/^https?:\/\//, '')}</span>
               </button>
+              {disc > 0 && (
+                <button onClick={() => copy(trackLink(offer, true))}
+                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-amber-300 bg-amber-50 py-3 text-[14px] font-bold text-amber-900">
+                  <Tag size={15} /> ৳{disc} ছাড়সহ Link Copy (commission {tk(comm - disc)})
+                </button>
+              )}
               <button onClick={() => copy(code)}
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 py-3 text-[14px] font-bold text-slate-800">
                 <Tag size={15} /> Copy Coupon: {code}
               </button>
-              {offer.images?.[0] && (
-                <a href={offer.images[0]} download target="_blank" rel="noreferrer"
-                  className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 py-3 text-[14px] font-bold text-slate-800">
-                  <Download size={15} /> Download Product Media
-                </a>
+              <button onClick={() => copy(captionFor(offer))}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border border-slate-300 py-3 text-[14px] font-bold text-slate-800">
+                <FileText size={15} /> Ready Caption Copy
+              </button>
+              {!!offer.images?.length && (
+                <div className="flex flex-wrap gap-2">
+                  {offer.images.map((im: string, i: number) => (
+                    <a key={i} href={im} download target="_blank" rel="noreferrer"
+                      className="flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border border-slate-300 px-2 py-3 text-[13px] font-bold text-slate-800">
+                      <Download size={14} /> ছবি {i + 1}
+                    </a>
+                  ))}
+                </div>
               )}
+              <p className="text-center text-[11.5px] text-slate-400">Download Media: ছবি উপরে — এই product-এর video নেই।</p>
             </div>
           ) : <div className="mt-4">{joinBox}</div>}
           <p className="mt-4 border-t border-slate-100 pt-3 text-center text-[12px] text-slate-500">
-            Estimated Delivery: 2–3 Days • ক্যাশ অন ডেলিভারি
+            Estimated Delivery: 2–3 Days • Delivery charge ঢাকায় BDT 60, বাইরে BDT 120 • ক্যাশ অন ডেলিভারি
+            <span className="block">Return হলে commission বাদ যাবে।</span>
           </p>
         </div>
-        <RefTabs tab="shops" setTab={t => { setOffer(null); setTab(t); }} isAdmin={user?.role === 'admin'} />
+        <RefTabs tab="products" setTab={t => { setOffer(null); setTab(t); }} isAdmin={user?.role === 'admin'} />
       </div>
     );
   }
@@ -271,7 +365,7 @@ export default function Reseller() {
       <div className="flex items-center justify-between px-4 pb-1 pt-4 sm:hidden">
         {tab === 'account' ? (
           <>
-            <button onClick={() => setTab('shops')} aria-label="Back"><ArrowLeft size={20} /></button>
+            <button onClick={() => setTab('programs')} aria-label="Back"><ArrowLeft size={20} /></button>
             <h1 className="text-[17px] font-extrabold text-slate-900">Publisher Account</h1>
             <Settings size={20} className="text-slate-700" />
           </>
@@ -291,7 +385,7 @@ export default function Reseller() {
         ) : (
           <>
             <h1 className="text-[22px] font-extrabold tracking-tight text-slate-900">
-              {tab === 'mine' ? 'Payouts & Orders' : 'RibhLife'}
+              {tab === 'mine' ? 'Payouts & Orders' : tab === 'products' ? 'Products' : tab === 'programs' ? 'Programs' : 'RibhLife'}
             </h1>
             <span className="flex gap-4 text-slate-700"><Search size={20} /><Bell size={20} /></span>
           </>
@@ -300,7 +394,7 @@ export default function Reseller() {
       {joinBox}
 
       {/* ---------- directory ---------- */}
-      {tab === 'shops' && !shop && (
+      {tab === 'programs' && (
         <div className="px-4 pt-3 sm:px-5">
           <div className="relative">
             <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -314,6 +408,15 @@ export default function Reseller() {
                 className={`rounded-md py-1.5 text-[13px] font-bold ${type === k ? 'bg-[#101c2e] text-white' : 'text-slate-700'}`}>
                 {label}{sub && <span className="block text-[9px] font-semibold opacity-70">{sub}</span>}
               </button>
+            ))}
+          </div>
+
+          <div className="mt-3 flex gap-1.5 overflow-x-auto pb-1 sm:hidden">
+            <button onClick={() => setCats([])}
+              className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-bold ${!cats.length ? 'bg-[#101c2e] text-white' : 'border-slate-300 text-slate-600'}`}>সব Category</button>
+            {niches.map(n => (
+              <button key={n} onClick={() => setCats(cats.includes(n) ? [] : [n])}
+                className={`shrink-0 rounded-full border px-3 py-1.5 text-[12px] font-bold ${cats.includes(n) ? 'bg-[#101c2e] text-white' : 'border-slate-300 text-slate-600'}`}>{n}</button>
             ))}
           </div>
 
@@ -358,13 +461,21 @@ export default function Reseller() {
                     <span className={`grid h-11 w-11 shrink-0 place-items-center rounded-lg border border-slate-200 text-[20px] ${TILE[i % TILE.length]}`}>{s.icon}</span>
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[14.5px] font-extrabold text-slate-900">{s.name}</p>
-                      <p className="truncate text-[12px] text-slate-500">{s.niche_bn} • Internal</p>
+                      <p className="truncate text-[12px] text-slate-500">{s.niche_bn} • Internal • {s.product_count} Items</p>
                       <p className="text-[12px] text-slate-500">Commission: {s.profit_share_pct}% Net Profit</p>
+                      <p className="truncate text-[11px] text-slate-400">Delivery {s.delivery_days || '2–3'} দিন • {s.return_policy || 'Return হলে commission বাদ'}</p>
                     </div>
-                    <Link to={`/reseller/${s.slug}`}
-                      className="shrink-0 rounded-lg border border-orange-300 px-3.5 py-1.5 text-[13px] font-bold" style={{ color: ORANGE }}>
-                      Join
-                    </Link>
+                    {joinedSlugs.has(s.slug) ? (
+                      <button onClick={() => viewProducts(s.slug)}
+                        className="shrink-0 rounded-lg px-3 py-1.5 text-[12.5px] font-extrabold text-white" style={{ background: ORANGE }}>
+                        View Products
+                      </button>
+                    ) : (
+                      <button onClick={() => joinShop(s)}
+                        className="shrink-0 rounded-lg border border-orange-300 px-3.5 py-1.5 text-[13px] font-bold" style={{ color: ORANGE }}>
+                        Join
+                      </button>
+                    )}
                   </div>
                 ))}
               </div>
@@ -379,14 +490,24 @@ export default function Reseller() {
                         <p className="truncate text-[11.5px] text-slate-500">{s.niche_bn} | {s.product_count} Items</p>
                       </div>
                     </div>
-                    <p className="mt-3 flex items-center gap-2 border-t border-slate-100 pt-2.5 text-[12px] text-slate-600">
+                    <p className="mt-3 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-2.5 text-[12px] text-slate-600">
                       <span className="rounded bg-sky-50 px-1.5 py-0.5 font-bold text-sky-700">Internal</span>
                       Commission: <b className="text-slate-900">{s.profit_share_pct}% Net Profit</b>
                     </p>
-                    <Link to={`/reseller/${s.slug}`}
-                      className="mt-3 block rounded-lg py-2.5 text-center text-[13px] font-extrabold text-white" style={{ background: ORANGE }}>
-                      Join Program / Get Links
-                    </Link>
+                    <p className="mt-1 text-[11.5px] text-slate-400">
+                      Delivery {s.delivery_days || '2–3'} দিন · charge ঢাকায় BDT {s.delivery_charge_dhaka ?? 60}, বাইরে BDT {s.delivery_charge_outside ?? 120} · {s.return_policy || 'Return হলে commission বাদ'}
+                    </p>
+                    {joinedSlugs.has(s.slug) ? (
+                      <button onClick={() => viewProducts(s.slug)}
+                        className="mt-3 block w-full rounded-lg py-2.5 text-center text-[13px] font-extrabold text-white" style={{ background: ORANGE }}>
+                        Approved — View Products
+                      </button>
+                    ) : (
+                      <button onClick={() => joinShop(s)}
+                        className="mt-3 block w-full rounded-lg py-2.5 text-center text-[13px] font-extrabold text-white" style={{ background: ORANGE }}>
+                        Join Program
+                      </button>
+                    )}
                   </article>
                 ))}
               </div>
@@ -398,28 +519,98 @@ export default function Reseller() {
         </div>
       )}
 
-      {/* ---------- shop products ---------- */}
-      {tab === 'shops' && shop && (
+      {/* ---------- products: ready to post (separate from Programs) ---------- */}
+      {tab === 'products' && (
         <div className="px-4 pt-3 sm:px-5">
-          <Link to="/reseller" className="text-[13px] font-bold" style={{ color: ORANGE }}>← সব shop</Link>
-          <h2 className="mt-1 text-[20px] font-extrabold text-slate-900">{shop.icon} {shop.name}</h2>
-          <p className="text-[12.5px] text-slate-500">{shop.niche_bn} • Internal • Commission: {shop.profit_share_pct}% Net Profit</p>
+          <p className="text-[12.5px] text-slate-500">
+            Post করার জন্য তৈরি product — ছবি, দাম, commission, এক click-এ link/coupon/caption copy।
+          </p>
+          <div className="relative mt-3">
+            <Search size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <input value={prodQ} onChange={e => setProdQ(e.target.value)} placeholder="Product খোঁজো (নাম / SKU)..."
+              className="w-full rounded-lg border border-slate-300 py-2.5 pl-9 pr-3 text-[13.5px] outline-none focus:border-orange-500" />
+          </div>
+          <div className="mt-3 flex flex-wrap items-center gap-2">
+            <select value={prodShop} onChange={e => setProdShop(e.target.value)} aria-label="Shop বাছাই"
+              className="rounded-lg border border-slate-300 px-2.5 py-2 text-[13px] font-bold text-slate-800">
+              <option value="">সব Shop</option>
+              {shops.map(s => <option key={s.id} value={s.slug}>{s.icon} {s.name}</option>)}
+            </select>
+            <select value={prodSort} onChange={e => setProdSort(e.target.value as any)} aria-label="সাজানো"
+              className="rounded-lg border border-slate-300 px-2.5 py-2 text-[13px] font-bold text-slate-800">
+              <option value="best_selling">Best Selling</option>
+              <option value="commission">High Commission</option>
+              <option value="newest">Newest</option>
+            </select>
+            <button onClick={() => setInStockOnly(v => !v)} aria-pressed={inStockOnly}
+              className={`flex items-center gap-2 rounded-lg border px-3 py-2 text-[13px] font-bold ${inStockOnly ? 'border-emerald-600 bg-emerald-50 text-emerald-700' : 'border-slate-300 text-slate-600'}`}>
+              <span className={`relative h-5 w-9 rounded-full ${inStockOnly ? 'bg-emerald-600' : 'bg-slate-300'}`}>
+                <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all ${inStockOnly ? 'left-[18px]' : 'left-0.5'}`} />
+              </span>
+              শুধু In Stock
+            </button>
+            <span className="text-[12px] font-semibold text-slate-500">{prodTotal}টা product</span>
+          </div>
+
           <div className="mt-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
             {products.map(p => (
-              <button key={p.id} onClick={() => setOffer(p)}
-                className="overflow-hidden rounded-xl border border-slate-200 bg-white text-left">
-                <img src={p.images?.[0] || ''} alt={p.name_bn || p.name_en} loading="lazy"
-                  className="aspect-square w-full bg-white object-contain" />
-                <span className="block p-3">
-                  <span className="line-clamp-2 block text-[13px] font-bold text-slate-900">{p.name_bn || p.name_en}</span>
-                  <span className="mt-1 block text-[13px] font-extrabold text-slate-900">{tk(p.price)}</span>
-                  {p.commission_tk != null &&
-                    <span className="block text-[11.5px] font-bold text-emerald-600">Your Commission: {tk(p.commission_tk)}</span>}
-                </span>
-              </button>
+              <article key={p.id} className="overflow-hidden rounded-xl border border-slate-200 bg-white">
+                <button onClick={() => setOffer(p)} className="block w-full text-left">
+                  <img src={p.images?.[0] || ''} alt={p.name_bn || p.name_en} loading="lazy"
+                    className="aspect-square w-full bg-white object-contain" />
+                  <span className="block px-3 pt-3">
+                    <span className="line-clamp-2 block min-h-[36px] text-[13px] font-bold leading-snug text-slate-900">{p.name_bn || p.name_en}</span>
+                    <span className="mt-0.5 block truncate text-[11px] text-slate-400">SKU: {p.sku} • {p.shop_name}</span>
+                    <span className="mt-1 flex flex-wrap items-baseline gap-x-2">
+                      <b className="text-[14px] text-slate-900">{tk(p.price)}</b>
+                      {p.stock > 0
+                        ? <span className="text-[11px] font-bold text-emerald-600">In Stock</span>
+                        : <span className="text-[11px] font-bold text-red-600">Stock শেষ</span>}
+                    </span>
+                    {p.commission_tk != null
+                      ? <span className="block text-[11.5px] font-extrabold text-emerald-600">Commission: {tk(p.commission_tk)}</span>
+                      : <span className="block text-[11.5px] font-semibold text-slate-400">Commission হিসাব নেই</span>}
+                  </span>
+                </button>
+                <div className="grid grid-cols-4 gap-1 p-2.5">
+                  <button title="Copy Link" aria-label="Copy Link"
+                    onClick={() => code ? copy(trackLink(p)) : needJoin()}
+                    className="flex flex-col items-center gap-0.5 rounded-lg py-1.5 text-[9.5px] font-extrabold text-white" style={{ background: ORANGE }}>
+                    <Link2 size={15} />Link
+                  </button>
+                  <button title="Copy Coupon" aria-label="Copy Coupon"
+                    onClick={() => code ? copy(code) : needJoin()}
+                    className="flex flex-col items-center gap-0.5 rounded-lg border border-slate-200 py-1.5 text-[9.5px] font-extrabold text-slate-700">
+                    <Tag size={15} />Coupon
+                  </button>
+                  <button title="Ready Caption Copy" aria-label="Ready Caption Copy"
+                    onClick={() => code ? copy(captionFor(p)) : needJoin()}
+                    className="flex flex-col items-center gap-0.5 rounded-lg border border-slate-200 py-1.5 text-[9.5px] font-extrabold text-slate-700">
+                    <FileText size={15} />Caption
+                  </button>
+                  {p.images?.[0] ? (
+                    <a title="Download Media" aria-label="Download Media" href={p.images[0]} download target="_blank" rel="noreferrer"
+                      className="flex flex-col items-center gap-0.5 rounded-lg border border-slate-200 py-1.5 text-[9.5px] font-extrabold text-slate-700">
+                      <Download size={15} />Media
+                    </a>
+                  ) : (
+                    <span className="flex flex-col items-center gap-0.5 rounded-lg border border-slate-100 py-1.5 text-[9.5px] font-extrabold text-slate-300">
+                      <Download size={15} />Media
+                    </span>
+                  )}
+                </div>
+              </article>
             ))}
           </div>
-          {!products.length && <p className="py-8 text-center text-[13px] text-slate-500">এই shop-এ এখনো product বসানো হয়নি।</p>}
+          {prodLoading && <p className="py-8 text-center text-[13px] text-slate-500">Product load হচ্ছে…</p>}
+          {!prodLoading && !products.length &&
+            <p className="py-8 text-center text-[13px] text-slate-500">এই filter-এ কোনো product নেই।</p>}
+          {products.length < prodTotal && (
+            <button onClick={loadMoreProducts}
+              className="mx-auto mt-5 block rounded-lg border border-slate-300 px-6 py-2.5 text-[13px] font-extrabold text-slate-800">
+              আরো product দেখাও ({products.length}/{prodTotal})
+            </button>
+          )}
         </div>
       )}
 
@@ -558,8 +749,8 @@ export default function Reseller() {
                 {[
                   { icon: Wallet, label: 'bKash Number', sub: maskedBkash, go: () => setTab('mine') },
                   { icon: Tag, label: 'Payout Threshold', sub: 'Min. BDT 500', go: () => setTab('mine') },
-                  { icon: Store, label: 'Joined Stores', sub: `${shops.length} Active Niche Shops`, go: () => setTab('shops') },
-                  { icon: Megaphone, label: 'Promoted Channels', sub: 'Tracking link / coupon share করো', go: () => setTab('shops') },
+                  { icon: Store, label: 'Joined Stores', sub: `${joinedSlugs.size}/${shops.length} Shop-এ join করা`, go: () => setTab('programs') },
+                  { icon: Megaphone, label: 'Promoted Channels', sub: 'Tracking link / coupon share করো', go: () => setTab('products') },
                   { icon: ShoppingCart, label: 'Total Validated Sales', sub: `${validatedSales} Orders`, go: () => setTab('mine') },
                 ].map(({ icon: Icon, label, sub, go }) => (
                   <button key={label} onClick={go} className="flex w-full items-center gap-3 px-4 py-3.5 text-left">
@@ -791,7 +982,7 @@ export default function Reseller() {
 
       {/* desktop tab switch (reference panels) */}
       <div className="mt-6 hidden gap-2 px-5 sm:flex">
-        {([['shops', 'Store & Brand Directory'], ['mine', 'Reseller Portal'], ['account', 'Publisher Account']] as const).map(([k, label]) => (
+        {([['programs', 'Programs'], ['products', 'Products'], ['mine', 'Reseller Portal'], ['account', 'Publisher Account']] as const).map(([k, label]) => (
           <button key={k} onClick={() => setTab(k)}
             className={`rounded-lg px-4 py-2 text-[13px] font-extrabold ${tab === k ? 'bg-[#101c2e] text-white' : 'border border-slate-300 text-slate-700'}`}>{label}</button>
         ))}
@@ -809,20 +1000,20 @@ export default function Reseller() {
    admin: Dashboard/Shops/Orders/Wallet/Account; account: Home/Links/Wallet/Profile */
 function RefTabs({ tab, setTab, isAdmin }: { tab: string; setTab: (t: any) => void; isAdmin?: boolean }) {
   const items = tab === 'account' ? [
-    { k: 'shops', label: 'Home', icon: Home },
-    { k: 'shops', label: 'Links', icon: Link2 },
+    { k: 'programs', label: 'Home', icon: Home },
+    { k: 'products', label: 'Links', icon: Link2 },
     { k: 'mine', label: 'Orders', icon: ClipboardList },
     { k: 'mine', label: 'Wallet', icon: Wallet },
     { k: 'account', label: 'Profile', icon: User },
   ] : isAdmin ? [
     { k: 'admin', label: 'Dashboard', icon: LayoutGrid },
-    { k: 'shops', label: 'Shops', icon: Store },
+    { k: 'programs', label: 'Programs', icon: Store },
+    { k: 'products', label: 'Products', icon: ShoppingBag },
     { k: 'mine', label: 'Orders', icon: ClipboardList },
-    { k: 'mine', label: 'Wallet', icon: Wallet },
     { k: 'account', label: 'Account', icon: User },
   ] : [
-    { k: 'shops', label: 'Programs', icon: LayoutGrid },
-    { k: 'shops', label: 'Products', icon: ShoppingBag },
+    { k: 'programs', label: 'Programs', icon: LayoutGrid },
+    { k: 'products', label: 'Products', icon: ShoppingBag },
     { k: 'mine', label: 'Orders', icon: ClipboardList },
     { k: 'mine', label: 'Wallet', icon: Wallet },
     { k: 'account', label: 'Account', icon: User },
@@ -831,7 +1022,7 @@ function RefTabs({ tab, setTab, isAdmin }: { tab: string; setTab: (t: any) => vo
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden">
       <div className="grid grid-cols-5">
         {items.map(({ k, label, icon: Icon }) => {
-          const active = tab === k && !(['Products', 'Links', 'Orders'].includes(label));
+          const active = tab === k && !(['Links', 'Orders'].includes(label));
           return (
             <button key={label} onClick={() => setTab(k)}
               className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${active ? 'text-slate-900' : 'text-slate-500'}`}>
@@ -875,10 +1066,11 @@ export function ResellerOrder() {
   const [form, setForm] = useState({ customer_name: '', customer_phone: '', customer_address: '', customer_area: 'outside', qty: 1 });
   const [done, setDone] = useState('');
   const ref = params.get('ref') || '';
+  const couponDiscount = params.get('discount') === '50' ? 50 : 0;
   useEffect(() => { api.get(`/api/products/${slug}`).then(setProduct).catch(() => {}); }, [slug]);
   const submit = async () => {
     try {
-      const r = await api.post('/api/reseller/orders', { ...form, product_id: product.id, reseller_code: ref });
+      const r = await api.post('/api/reseller/orders', { ...form, product_id: product.id, reseller_code: ref, coupon_discount: couponDiscount });
       setDone(r.code);
     } catch (e: any) { toast.push(e.message || 'Order হয়নি', 'error'); }
   };
@@ -900,7 +1092,12 @@ export function ResellerOrder() {
             <img src={product.images?.[0] || ''} alt={product.name_bn || product.name_en} className="aspect-square w-full bg-white object-contain" />
           </div>
           <h1 className="mt-3 text-[19px] font-extrabold text-slate-900">{product.name_bn || product.name_en}</h1>
-          <p className="mt-1 text-[17px] font-extrabold text-slate-900">{tk(product.price)}</p>
+          <p className="mt-1 text-[17px] font-extrabold text-slate-900">
+            {tk(Math.max(0, product.price - couponDiscount))}
+            {couponDiscount > 0 && <span className="ml-2 text-[13px] font-semibold text-slate-400 line-through">{tk(product.price)}</span>}
+          </p>
+          {couponDiscount > 0 &&
+            <p className="text-[12.5px] font-bold text-emerald-600">Coupon ছাড়: ৳{couponDiscount} বাদ দেওয়া হয়েছে</p>}
           <p className="text-[12px] text-slate-500">Delivery charge: ঢাকায় BDT 60, ঢাকার বাইরে BDT 120 · ক্যাশ অন ডেলিভারি</p>
         </div>
         <div>

@@ -125,9 +125,6 @@ export default function Header() {
           <div className="container-app flex h-8 items-center justify-end gap-3 text-[11px] font-semibold text-[#5b6b7f] sm:justify-between">
             <span className="hidden sm:block">RibhLife — Profit in Every Step</span>
             <span className="flex items-center gap-2.5">
-              <span aria-hidden>🇧🇩</span><span>Bangladesh</span>
-              <span aria-hidden className="text-[#d8cfcf]">|</span><span>BDT ৳</span>
-              <span aria-hidden className="text-[#d8cfcf]">|</span>
               <button onClick={() => setLang(bn ? 'en' : 'bn')} aria-label={t('nav.language')}
                 className="font-bold text-[#33475f] transition hover:text-[#f96302]">বাংলা / EN</button>
             </span>

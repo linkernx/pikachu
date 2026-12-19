@@ -55,6 +55,7 @@ export default function Footer() {
     { to: '/cashback', label: t('nav.cashback') },
     { to: '/help', label: t('nav.faq') },
     { to: '/referral', label: t('nav.referral') },
+    { to: '/reseller', label: lang === 'bn' ? 'Reseller Network' : 'Reseller Network' },
     { to: '/dashboard/orders', label: t('dash.orders') },
     { to: '/dashboard/support', label: lang === 'bn' ? 'কাস্টমার সাপোর্ট' : 'Customer Support' },
     { to: '/legal/returns', label: t('ft.returns') },

@@ -9,6 +9,7 @@ import {
   makeOrderCode, makeReferralCode, makeClickCode, audit, notify, nowISO,
   voucherIsExpired, voucherDiscountFor, voucherLabel
 } from './db.js';
+import { registerReseller } from './reseller.js';
 
 bootstrapDb();
 
@@ -515,6 +516,8 @@ function listProducts(query) {
     WHERE ${where.join(' AND ')} ORDER BY ${orderBy}, p.id DESC LIMIT ? OFFSET ?`).all(...args, Math.min(num(limit, 60), 120), Math.max(0, num(offset, 0)));
   return rows.map(r => publicProduct(r));
 }
+
+registerReseller(app, { requireUser, requireAdmin, publicProduct });
 
 /* ================================================================== */
 /* PUBLIC API                                                          */

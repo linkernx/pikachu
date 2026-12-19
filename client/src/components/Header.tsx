@@ -1,11 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  ChevronDown, Heart, LayoutGrid, LogOut, Menu, Minus, Plus, Search,
-  ShoppingBag, ShoppingCart, Trash2, User, X
+  Bell, ChevronDown, Heart, LayoutGrid, LogOut, Menu, Search, User, X
 } from 'lucide-react';
 import { useLang } from '../i18n';
-import { useAuth, useCart, useWishlist } from '../lib/store';
+import { useAuth, useWishlist } from '../lib/store';
 import { useSite } from '../lib/site';
 import { api } from '../lib/api';
 import { CategoryIcon, Logo } from './ui';
@@ -14,12 +13,11 @@ interface Sug { type: string; label: string; label_bn: string; slug: string; ima
 
 /* Header — SaaS Apple style (reference 16809_0_payc screen 1):
    locale strip, white glass bar, Login outline + Join Free maroon.
-   Search/account/cart/wishlist behaviour kept. */
+   Search/account/wishlist behaviour kept; no cart (reseller network). */
 export default function Header() {
   const { t, pick, lang, setLang } = useLang();
   const bn = lang === 'bn';
   const { user, logout } = useAuth();
-  const cart = useCart();
   const wish = useWishlist();
   const site = useSite();
   const nav = useNavigate();
@@ -28,18 +26,17 @@ export default function Header() {
   const [sugs, setSugs] = useState<Sug[]>([]);
   const [searchOpen, setSearchOpen] = useState(false);
   const [mobileMenu, setMobileMenu] = useState(false);
-  const [cartOpen, setCartOpen] = useState(false);
   const [accountOpen, setAccountOpen] = useState(false);
   const searchRef = useRef<HTMLDivElement>(null);
   const accountRef = useRef<HTMLDivElement>(null);
   const debounce = useRef<any>(null);
 
   useEffect(() => {
-    if (!mobileMenu && !cartOpen) return;
+    if (!mobileMenu) return;
     const prev = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
     return () => { document.body.style.overflow = prev; };
-  }, [mobileMenu, cartOpen]);
+  }, [mobileMenu]);
 
   useEffect(() => {
     if (!q.trim()) { setSugs([]); return; }
@@ -185,11 +182,10 @@ export default function Header() {
               <Heart size={20} />
               {wish.ids.length > 0 && <span className="dz-badge absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#7f1424] px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
-            <button type="button" onClick={() => setCartOpen(true)} data-cart-target aria-label={t('nav.cart')}
+            <Link to={user ? '/dashboard/notifications' : '/login'} aria-label={bn ? 'নোটিফিকেশন' : 'Notifications'}
               className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#1d1d1f] transition hover:bg-[#fdf3f2]">
-              <ShoppingCart size={24} strokeWidth={1.9} />
-              {cart.count > 0 && <span key={cart.count} className="dz-badge absolute -right-0.5 top-0 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#7f1424] px-1 text-[10px] font-bold leading-none text-white">{cart.count}</span>}
-            </button>
+              <Bell size={20} />
+            </Link>
             {!user && (
               <Link to="/login"
                 className="saas-btn ml-1 hidden shrink-0 rounded-[9px] border border-[#e3c9cc] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#1d1d1f] hover:border-[#7f1424] hover:text-[#7f1424] min-[560px]:block">
@@ -283,59 +279,6 @@ export default function Header() {
         </div>
       )}
 
-      {cartOpen && (
-        <div className="fixed inset-0 z-[80]" role="dialog" aria-modal="true" aria-label={t('nav.cart')}>
-          <div className="absolute inset-0 bg-slate-900/60" onClick={() => setCartOpen(false)} />
-          <aside className="absolute inset-y-0 right-0 flex w-[88%] max-w-sm flex-col bg-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-[#f3ecec] bg-[#fdf3f2] px-4 py-3.5 text-[#1d1d1f]">
-              <b className="text-[15px] font-extrabold">{t('nav.cart')} ({cart.count})</b>
-              <button onClick={() => setCartOpen(false)} aria-label={t('c.close')} className="grid h-9 w-9 place-items-center rounded-full hover:bg-white"><X size={18} /></button>
-            </div>
-            <div className="min-h-0 flex-1 overflow-y-auto p-4">
-              {!cart.items.length ? (
-                <div className="grid h-full place-items-center text-center">
-                  <div>
-                    <ShoppingBag size={44} className="mx-auto text-slate-300" />
-                    <p className="mt-3 text-sm font-bold text-slate-700">{bn ? 'কার্ট খালি' : 'Your cart is empty'}</p>
-                    <Link to="/reseller" onClick={() => setCartOpen(false)} className="btn-cta mt-3">{bn ? 'কেনাকাটা শুরু করুন' : 'Start Shopping'}</Link>
-                  </div>
-                </div>
-              ) : cart.items.map(it => {
-                const key = Object.values(it.variant || {}).join(',');
-                return (
-                  <div key={it.productId + key} className="mb-3 flex gap-3 border-b border-slate-100 pb-3">
-                    <Link to={`/product/${it.slug}`} onClick={() => setCartOpen(false)} className="h-20 w-16 shrink-0 overflow-hidden rounded-lg bg-slate-50">
-                      <img src={it.image} alt="" className="h-full w-full object-contain p-1" />
-                    </Link>
-                    <div className="min-w-0 flex-1">
-                      <Link to={`/product/${it.slug}`} onClick={() => setCartOpen(false)} className="line-2 text-[13px] font-semibold text-slate-800">{pick(it, 'name')}</Link>
-                      <p className="mt-1 text-[13px] font-extrabold text-[#7f1424]">৳{Number(it.price).toLocaleString(bn ? 'bn-BD' : 'en-US')}</p>
-                      <div className="mt-2 flex items-center justify-between">
-                        <span className="flex items-center rounded-full border border-slate-200">
-                          <button onClick={() => cart.setQty(it.productId, key, it.qty - 1)} className="px-2 py-1" aria-label="Decrease"><Minus size={13} /></button>
-                          <b className="w-6 text-center text-[12px]">{it.qty}</b>
-                          <button onClick={() => cart.setQty(it.productId, key, it.qty + 1)} className="px-2 py-1" aria-label="Increase"><Plus size={13} /></button>
-                        </span>
-                        <button onClick={() => cart.remove(it.productId, key)} aria-label={t('cart.remove')} className="p-1.5 text-slate-400 hover:text-red-600"><Trash2 size={16} /></button>
-                      </div>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-            {cart.items.length > 0 && (
-              <div className="border-t border-slate-100 p-4">
-                <p className="mb-3 flex justify-between text-sm">
-                  <span className="font-semibold text-slate-500">{bn ? 'কার্ট মোট' : 'Cart Total'}</span>
-                  <b className="text-slate-900">৳{Number(cart.subtotal).toLocaleString(bn ? 'bn-BD' : 'en-US')}</b>
-                </p>
-                <Link to="/checkout" onClick={() => setCartOpen(false)} className="btn-cta w-full py-3">{bn ? 'চেকআউট' : 'Checkout'}</Link>
-                <Link to="/cart" onClick={() => setCartOpen(false)} className="btn-ghost mt-2 w-full">{bn ? 'কার্ট দেখুন' : 'View Cart'}</Link>
-              </div>
-            )}
-          </aside>
-        </div>
-      )}
     </>
   );
 }

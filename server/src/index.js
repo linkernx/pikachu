@@ -648,6 +648,18 @@ try {
   }
 } catch (e) { console.error('usa aliexpress seed v4 failed:', e.message); }
 
+/* Huzaif 2026-12-19: Amazon Queen Comforter Set from his exact
+   screenshot + link. No hand-written price. */
+try {
+  if (!getSetting('usa_amazon_comforter_seed_v1', false)) {
+    const row = ['Queen Comforter Set Black 7 Piece', 'Home Finds', 'amazon', 'https://link.amazon/B0g3Me83P', '/amazon-finds-img/amazon-queen-comforter-set-black.webp', 'A black queen comforter set with sheets and shams for a cozy bed in a bag.', 3];
+    if (!db.prepare('SELECT id FROM usa_affiliate_products WHERE affiliate_url=?').get(row[3])) {
+      db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order) VALUES(?,?,?,?,?,?,?)`).run(...row);
+    }
+    setSetting('usa_amazon_comforter_seed_v1', true);
+  }
+} catch (e) { console.error('usa amazon comforter seed failed:', e.message); }
+
 /* Direct product link slug (Huzaif 2026-12-18): /usa/p/<slug> from a
    Pinterest pin opens the USA page on that exact product. Same
    slugify rule as the client + admin copy button. */

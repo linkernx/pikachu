@@ -18,9 +18,9 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
     : (lang === 'bn' ? 'ভারী উষ্ণতা (৩৮০+ GSM হুডি, প্যাডেড জ্যাকেট বা ৩০০+ GSM কমফোর্টার)' : 'Heavy Warmth (380+ GSM Hoodie, Padded Jacket or 300+ GSM Comforter)');
 
   return (
-    <div className="rounded-2xl border border-rose-200 bg-rose-50/40 p-4 sm:p-5">
+    <div className="rounded-2xl border border-rose-200 bg-orange-50/40 p-4 sm:p-5">
       <div className="flex items-center gap-2 text-[14px] font-extrabold text-forest-900">
-        <ThermometerSnowflake size={17} className="text-rose-900" />
+        <ThermometerSnowflake size={17} className="text-orange-700" />
         {lang === 'bn' ? 'উইন্টার ওয়ার্মথ ও ফিট গাইড (বাংলাদেশ)' : 'Winter Warmth & Fit Guide (Bangladesh)'}
       </div>
 
@@ -75,7 +75,7 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
         )}
         <div>
           <p className="text-[11px] font-bold text-slate-400">{lang === 'bn' ? 'উষ্ণতার ধরন' : 'Recommended Warmth'}</p>
-          <p className="text-[12.5px] font-bold text-rose-900">{warmth}</p>
+          <p className="text-[12.5px] font-bold text-orange-700">{warmth}</p>
         </div>
       </div>
 

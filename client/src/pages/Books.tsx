@@ -84,7 +84,7 @@ export default function Books() {
       )}
 
       {/* ---- Request a book that is not listed ---- */}
-      <section className="mt-10 rounded-2xl border border-rose-100 bg-rose-50/60 p-4 shadow-card sm:p-6">
+      <section className="mt-10 rounded-2xl border border-rose-100 bg-orange-50/60 p-4 shadow-card sm:p-6">
         <h2 className="flex items-center gap-2 text-lg font-extrabold text-forest-900">
           <BookOpen size={18} className="text-brand-600" /> {t('br.title')}
         </h2>
@@ -139,7 +139,7 @@ export default function Books() {
               <Link to="/dashboard/book-requests" className="ml-3 text-[12.5px] font-bold text-brand-700 hover:underline">{t('br.myRequests')} →</Link>
             </div>
             {msg && (
-              <p className={`rounded-xl px-3 py-2.5 text-[12px] font-semibold sm:col-span-2 ${msg.type === 'ok' ? 'bg-rose-50 text-rose-900' : 'bg-red-50 text-red-600'}`}>{msg.text}</p>
+              <p className={`rounded-xl px-3 py-2.5 text-[12px] font-semibold sm:col-span-2 ${msg.type === 'ok' ? 'bg-orange-50 text-orange-700' : 'bg-red-50 text-red-600'}`}>{msg.text}</p>
             )}
           </form>
         )}

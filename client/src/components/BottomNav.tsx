@@ -26,8 +26,8 @@ export default function BottomNav() {
         {tabs.map(({ to, label, icon: Icon, active }) => (
           <Link key={label} to={to}
             className={`relative z-10 flex min-w-0 flex-col items-center gap-0.5 px-1 pb-2 pt-2 text-[10.5px] font-bold leading-tight transition-colors ${
-              active ? 'text-white' : 'text-[#6e6e73]'}`}>
-            {active && <span aria-hidden className="rl-pop absolute inset-x-1 inset-y-1 -z-0 rounded-[18px] bg-gradient-to-br from-[#9b1c2e] to-[#64101d] shadow-lg" />}
+              active ? 'text-white' : 'text-[#5b6b7f]'}`}>
+            {active && <span aria-hidden className="rl-pop absolute inset-x-1 inset-y-1 -z-0 rounded-[18px] bg-gradient-to-br from-[#ff7a1a] to-[#d94f00] shadow-lg" />}
             <span key={String(active)} className={`relative ${active ? 'rl-pop' : ''}`}>
               <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
             </span>

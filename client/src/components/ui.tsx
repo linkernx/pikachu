@@ -16,10 +16,10 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
     <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="RibhLife home">
       <img src="/ribhlife-logo-awin.png" alt="" aria-hidden="true"
         className={`${box} shrink-0 rounded-lg bg-white object-cover ring-1 ring-black/5`} />
-      <span className={`leading-none ${text} font-extrabold tracking-tight ${light ? 'text-white' : 'text-[#1d1d1f]'}`}>
+      <span className={`leading-none ${text} font-extrabold tracking-tight ${light ? 'text-white' : 'text-[#0b1e3a]'}`}>
         RibhLife
-        <span className={`mt-0.5 block text-[9.5px] font-semibold tracking-normal normal-case ${light ? 'text-slate-400' : 'text-slate-400'}`}>
-          Shop Smart, Earn Cashback.
+        <span className={`mt-0.5 hidden text-[9.5px] font-semibold tracking-normal normal-case min-[560px]:block ${light ? 'text-slate-400' : 'text-slate-400'}`}>
+          Profit in Every Step
         </span>
       </span>
     </Link>
@@ -78,16 +78,16 @@ export function CashbackChip({ amount, price, pctOnly }: { amount: number; price
   const pct = price && price > 0 ? Math.round((amount / price) * 100) : null;
   const pctNum = pct === null ? '' : pct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US');
   const label = pct === null ? t('c.cashback') : `${pctNum}% ${t('c.cashback')}`;
-  if (pctOnly) return <span className="text-[10.5px] font-bold text-[#7f1424]">{label}</span>;
-  return <span className="chip bg-[#fdf3f2] text-[#7f1424] ring-1 ring-inset ring-rose-200">{label}</span>;
+  if (pctOnly) return <span className="text-[10.5px] font-bold text-[#f96302]">{label}</span>;
+  return <span className="chip bg-[#fff4ec] text-[#f96302] ring-1 ring-inset ring-rose-200">{label}</span>;
 }
 
 const STATUS_STYLES: Record<string, string> = {
-  pending: 'bg-rose-50 text-rose-900 ring-rose-900/15',
-  pending_payment: 'bg-rose-50 text-rose-900 ring-rose-900/15',
+  pending: 'bg-orange-50 text-orange-700 ring-rose-900/15',
+  pending_payment: 'bg-orange-50 text-orange-700 ring-rose-900/15',
   payment_verification: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   submitted: 'bg-slate-100 text-slate-600 ring-slate-500/15',
-  pending_verification: 'bg-rose-50 text-rose-900 ring-rose-900/15',
+  pending_verification: 'bg-orange-50 text-orange-700 ring-rose-900/15',
   under_review: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
   commission_confirmed: 'bg-emerald-50 text-emerald-700 ring-emerald-600/15',
@@ -100,10 +100,10 @@ const STATUS_STYLES: Record<string, string> = {
   paid: 'bg-emerald-100 text-emerald-800 ring-emerald-600/20',
   rejected: 'bg-red-50 text-red-600 ring-red-600/15',
   cancelled: 'bg-slate-100 text-slate-500 ring-slate-400/15',
-  returned: 'bg-rose-50 text-rose-900 ring-rose-900/15',
+  returned: 'bg-orange-50 text-orange-700 ring-rose-900/15',
   reversed: 'bg-red-50 text-red-600 ring-red-600/15',
   commission_reversed: 'bg-red-50 text-red-600 ring-red-600/15',
-  unable_to_verify: 'bg-rose-50 text-rose-900 ring-rose-900/15'
+  unable_to_verify: 'bg-orange-50 text-orange-700 ring-rose-900/15'
 };
 
 export function StatusChip({ status, label }: { status: string; label?: string }) {
@@ -200,7 +200,7 @@ export function DemoBanner() {
    */
   if (!isDemo) return null;
   return (
-    <div className="border-b border-rose-200/60 bg-rose-50 px-3 py-1.5 text-center text-[11px] font-semibold text-rose-900">
+    <div className="border-b border-rose-200/60 bg-orange-50 px-3 py-1.5 text-center text-[11px] font-semibold text-orange-700">
       Demo mode is on — some data is sample data.
     </div>
   );

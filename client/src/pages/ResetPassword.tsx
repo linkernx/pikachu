@@ -34,7 +34,7 @@ export default function ResetPassword() {
         <p className="mt-1 text-center text-[13px] text-slate-500">{t('auth.resetSub')}</p>
         {done ? (
           <div className="mt-5 space-y-3 text-center">
-            <p className="rounded-lg bg-rose-50 px-3 py-2 text-[12px] font-semibold text-rose-900">{t('auth.resetDone')}</p>
+            <p className="rounded-lg bg-orange-50 px-3 py-2 text-[12px] font-semibold text-orange-700">{t('auth.resetDone')}</p>
             <Link to="/login" className="inline-block rounded-xl bg-forest-900 px-5 py-2.5 text-[12px] font-bold text-white">{t('nav.login')}</Link>
           </div>
         ) : (

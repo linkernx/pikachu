@@ -29,17 +29,17 @@ export default function Footer() {
     { to: '/legal/privacy', label: t('ft.privacy') },
   ];
   const payBadges = [
-    { label: bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery', color: 'bg-[#7f1424]' },
+    { label: bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery', color: 'bg-[#f96302]' },
     { label: 'bKash', color: 'bg-[#e2136e]' },
     { label: 'Rocket', color: 'bg-[#8c3494]' },
   ];
   const col = (title: string, links: { to: string; label: string }[]) => (
     <div>
-      <h4 className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#1d1d1f]">{title}</h4>
+      <h4 className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#0b1e3a]">{title}</h4>
       <ul className="space-y-1 text-[13px]">
         {links.map(l => (
           <li key={l.to + l.label}>
-            <Link to={l.to} className="flex min-h-8 items-center text-[#6e6e73] transition hover:text-[#7f1424]">{l.label}</Link>
+            <Link to={l.to} className="flex min-h-8 items-center text-[#5b6b7f] transition hover:text-[#f96302]">{l.label}</Link>
           </li>
         ))}
       </ul>
@@ -55,21 +55,21 @@ export default function Footer() {
             {bn ? 'কেনাকাটায় % ক্যাশব্যাক, reseller-দের জন্য commission — Profit in Every Step।'
                 : 'Cashback in percent on shopping, commission for resellers — Profit in Every Step.'}
           </p>
-          <a href="mailto:ribhlife@gmail.com" className="mt-2 inline-block text-[13px] font-bold text-[#7f1424]">ribhlife@gmail.com</a>
+          <a href="mailto:ribhlife@gmail.com" className="mt-2 inline-block text-[13px] font-bold text-[#f96302]">ribhlife@gmail.com</a>
           <div className="mt-4 flex items-center gap-2.5">
             <a href="https://www.facebook.com/profile.php?id=61597288111447" target="_blank" rel="noopener noreferrer" aria-label="Facebook"
-              className="grid h-9 w-9 place-items-center rounded-full bg-white text-[#424245] shadow-sm transition hover:bg-[#7f1424] hover:text-white"><Facebook size={16} /></a>
+              className="grid h-9 w-9 place-items-center rounded-full bg-white text-[#33475f] shadow-sm transition hover:bg-[#f96302] hover:text-white"><Facebook size={16} /></a>
             <a href="https://www.instagram.com/ribhlife/" target="_blank" rel="noopener noreferrer" aria-label="Instagram"
-              className="grid h-9 w-9 place-items-center rounded-full bg-white text-[#424245] shadow-sm transition hover:bg-[#7f1424] hover:text-white"><Instagram size={16} /></a>
+              className="grid h-9 w-9 place-items-center rounded-full bg-white text-[#33475f] shadow-sm transition hover:bg-[#f96302] hover:text-white"><Instagram size={16} /></a>
             <a href="https://www.tiktok.com/@ribhlife.com" target="_blank" rel="noopener noreferrer" aria-label="TikTok"
-              className="grid h-9 w-9 place-items-center rounded-full bg-white text-[11px] font-extrabold text-[#424245] shadow-sm transition hover:bg-[#7f1424] hover:text-white">TT</a>
+              className="grid h-9 w-9 place-items-center rounded-full bg-white text-[11px] font-extrabold text-[#33475f] shadow-sm transition hover:bg-[#f96302] hover:text-white">TT</a>
           </div>
         </div>
         {col(bn ? 'নেটওয়ার্ক' : 'Network', networkLinks)}
         {col(t('ft.customerService'), serviceLinks)}
         {col(t('ft.popularCategories'), cats.map(c => ({ to: `/category/${c.slug}`, label: pick(c, 'name') })))}
         <div>
-          <h4 className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#1d1d1f]">{bn ? 'পেমেন্ট' : 'Payment Methods'}</h4>
+          <h4 className="mb-3 text-[12px] font-extrabold uppercase tracking-[0.12em] text-[#0b1e3a]">{bn ? 'পেমেন্ট' : 'Payment Methods'}</h4>
           <div className="flex flex-col items-start gap-2">
             {payBadges.map(b => (
               <span key={b.label} className={`inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 text-[11px] font-bold text-white ${b.color}`}>
@@ -77,15 +77,15 @@ export default function Footer() {
               </span>
             ))}
           </div>
-          <p className="mt-3 text-[11px] leading-relaxed text-[#86868b]">
+          <p className="mt-3 text-[11px] leading-relaxed text-[#7a8799]">
             {bn ? 'সব পেমেন্ট ম্যানুয়ালি যাচাই করা হয়।' : 'All payments are verified manually.'}
           </p>
         </div>
       </div>
       <div className="border-t border-white/10">
         <div className="container-app flex flex-wrap items-center justify-between gap-2 py-3.5">
-          <p className="text-[12px] font-semibold text-[#86868b]">{`© RibhLife ${new Date().getFullYear()} — Profit in Every Step`}</p>
-          <span className="text-[12px] font-semibold text-[#86868b]">Shop Smart, Earn Cashback.</span>
+          <p className="text-[12px] font-semibold text-[#7a8799]">{`© RibhLife ${new Date().getFullYear()} — Profit in Every Step`}</p>
+
         </div>
       </div>
     </footer>

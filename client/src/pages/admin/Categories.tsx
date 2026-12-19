@@ -77,7 +77,7 @@ export default function Categories() {
                   <td className="font-mono text-[11px] text-slate-400">{c.slug}</td>
                   <td className="text-[12px]">{c.product_count}</td>
                   <td className="text-[12px]">{c.sort_order}</td>
-                  <td><span className={`chip ${c.visible ? 'bg-rose-50 text-rose-900' : 'bg-slate-100 text-slate-400'}`}>{c.visible ? '✓' : '✕'}</span></td>
+                  <td><span className={`chip ${c.visible ? 'bg-orange-50 text-orange-700' : 'bg-slate-100 text-slate-400'}`}>{c.visible ? '✓' : '✕'}</span></td>
                   <td>{c.featured ? '⭐' : '—'}</td>
                   <td>
                     <div className="flex gap-1">
@@ -116,7 +116,7 @@ export default function Categories() {
                 <tr key={m.id}>
                   <td className="text-[12.5px] font-bold text-slate-800">{m.name}</td>
                   <td className="text-[12px] text-brand-700">{m.website || '—'}</td>
-                  <td><span className={`chip ${m.active ? 'bg-rose-50 text-rose-900' : 'bg-slate-100 text-slate-500'}`}>{m.active ? t('a.statusActive') : t('a.statusHidden')}</span></td>
+                  <td><span className={`chip ${m.active ? 'bg-orange-50 text-orange-700' : 'bg-slate-100 text-slate-500'}`}>{m.active ? t('a.statusActive') : t('a.statusHidden')}</span></td>
                   <td className="max-w-[380px] text-[11px] leading-relaxed text-slate-500">{m.notes}</td>
                 </tr>
               ))}

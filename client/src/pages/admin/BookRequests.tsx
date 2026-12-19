@@ -152,7 +152,7 @@ export default function BookRequests() {
               {detail.quoted_price != null && (
                 <p className="sm:col-span-2"><b>{t('br.quotedPrice')}:</b> {fmt(detail.quoted_price)}
                   {detail.buy_cost != null && <span className="text-slate-400"> · {t('br.buyCost')}: {fmt(detail.buy_cost)}</span>}
-                  {detail.cashback_amount != null && <span className="font-bold text-rose-900"> · {t('c.cashback')}: {fmt(detail.cashback_amount)}</span>}
+                  {detail.cashback_amount != null && <span className="font-bold text-orange-700"> · {t('c.cashback')}: {fmt(detail.cashback_amount)}</span>}
                 </p>
               )}
               {detail.admin_note && <p className="sm:col-span-2"><b>{t('a.adminNote')}:</b> {detail.admin_note}</p>}
@@ -165,8 +165,8 @@ export default function BookRequests() {
             </div>
 
             {['pending', 'quoted'].includes(detail.status) && (
-              <div className="rounded-xl border border-rose-100 bg-rose-50/60 p-3">
-                <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-rose-900"><BookOpen size={12} /> {t('a.quotePrice')}</p>
+              <div className="rounded-xl border border-rose-100 bg-orange-50/60 p-3">
+                <p className="mb-2 flex items-center gap-1.5 text-[11px] font-bold text-orange-700"><BookOpen size={12} /> {t('a.quotePrice')}</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <div>
                     <label className="label">{t('br.quotedPrice')} (৳) *</label>
@@ -187,7 +187,7 @@ export default function BookRequests() {
                   </div>
                 </div>
                 {qCashback !== null && (
-                  <div className={`mt-2 rounded-lg px-3 py-2 text-[12px] font-bold ${qNoMargin ? 'bg-red-50 text-red-700' : 'bg-rose-50 text-rose-900'}`}>
+                  <div className={`mt-2 rounded-lg px-3 py-2 text-[12px] font-bold ${qNoMargin ? 'bg-red-50 text-red-700' : 'bg-orange-50 text-orange-700'}`}>
                     {t('br.cashbackPreview')}: {fmt(qCashback)}
                     {qNoMargin && <span className="mt-0.5 block font-semibold">⚠ {t('br.noMarginWarn')}</span>}
                   </div>
@@ -204,8 +204,8 @@ export default function BookRequests() {
             )}
 
             {detail.status === 'confirmed' && (
-              <div className="rounded-xl border border-rose-100 bg-rose-50/60 p-3">
-                <p className="mb-2 text-[11px] font-bold text-rose-900">{t('a.createOrder')} — {t('br.quotedPrice')}: {fmt(detail.quoted_price)} {detail.store_name ? `· ${detail.store_name}` : ''}{detail.cashback_amount > 0 ? ` · ${t('c.cashback')}: ${fmt(detail.cashback_amount)}` : ''}</p>
+              <div className="rounded-xl border border-rose-100 bg-orange-50/60 p-3">
+                <p className="mb-2 text-[11px] font-bold text-orange-700">{t('a.createOrder')} — {t('br.quotedPrice')}: {fmt(detail.quoted_price)} {detail.store_name ? `· ${detail.store_name}` : ''}{detail.cashback_amount > 0 ? ` · ${t('c.cashback')}: ${fmt(detail.cashback_amount)}` : ''}</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <div>
                     <label className="label">{t('co.fullName')}</label>

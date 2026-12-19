@@ -69,7 +69,7 @@ export function ConfirmProvider({ children }: { children: React.ReactNode }) {
             exit={{ opacity: 0, scale: 0.94, y: 32 }}
             transition={{ duration: 0.32, ease: APPLE_EASE }}>
             <div className="flex items-start gap-3">
-              <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full ${danger ? 'bg-red-50 text-red-600' : 'bg-rose-50 text-rose-900'}`}>
+              <span className={`mt-0.5 grid h-9 w-9 shrink-0 place-items-center rounded-full ${danger ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-700'}`}>
                 <AlertTriangle size={17} />
               </span>
               <div className="min-w-0">

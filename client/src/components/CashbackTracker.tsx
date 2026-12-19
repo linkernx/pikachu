@@ -53,9 +53,9 @@ export default function CashbackTracker({
     const Icon = STEPS[Math.max(0, activeIdx)].icon;
     const tone =
       state.stage === 'available'
-        ? 'bg-rose-50 text-rose-900'
+        ? 'bg-orange-50 text-orange-700'
         : state.stage === 'return_window'
-          ? 'bg-rose-50 text-rose-900'
+          ? 'bg-orange-50 text-orange-700'
           : 'bg-slate-100 text-slate-600';
     return (
       <span className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10.5px] font-bold ${tone}`}>
@@ -73,7 +73,7 @@ export default function CashbackTracker({
           {lang === 'bn' ? 'ক্যাশব্যাক স্ট্যাটাস' : 'Cashback status'}
         </h3>
         {state.amount > 0 && (
-          <span className={`text-[13px] font-extrabold ${state.stage === 'available' ? 'text-rose-900' : 'text-rose-900'}`}>
+          <span className={`text-[13px] font-extrabold ${state.stage === 'available' ? 'text-orange-700' : 'text-orange-700'}`}>
             {fmt(state.amount)}
           </span>
         )}

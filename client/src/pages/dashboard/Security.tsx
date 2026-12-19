@@ -51,15 +51,15 @@ export default function Security() {
       <h1 className="flex items-center gap-2 text-xl font-extrabold text-forest-900"><ShieldCheck size={20} className="text-brand-600" /> {t('dash.security')}</h1>
 
       {!user?.email_verified && (
-        <section className="rounded-2xl border border-rose-100 bg-rose-50/60 p-4">
-          <h2 className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-rose-900"><MailCheck size={15} /> {t('auth.verifyTitle')}</h2>
+        <section className="rounded-2xl border border-rose-100 bg-orange-50/60 p-4">
+          <h2 className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-orange-700"><MailCheck size={15} /> {t('auth.verifyTitle')}</h2>
           <div className="mt-2 flex flex-wrap items-end gap-2">
             <input className="input max-w-[160px] text-center font-mono tracking-[.3em]" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} placeholder="000000" />
             <button onClick={verify} disabled={code.length !== 6} className="rounded-xl bg-forest-900 px-4 py-2.5 text-[12px] font-bold text-white disabled:opacity-50">{t('auth.verify')}</button>
-            <button onClick={resend} className="text-[11.5px] font-bold text-rose-900 hover:underline">{t('auth.resend')}</button>
+            <button onClick={resend} className="text-[11.5px] font-bold text-orange-700 hover:underline">{t('auth.resend')}</button>
           </div>
-          {demoCode && <p className="mt-2 text-[11px] font-semibold text-rose-900">{t('auth.demoCode', { code: demoCode })}</p>}
-          {vMsg && <p className="mt-1 text-[11.5px] font-semibold text-rose-900">{vMsg}</p>}
+          {demoCode && <p className="mt-2 text-[11px] font-semibold text-orange-700">{t('auth.demoCode', { code: demoCode })}</p>}
+          {vMsg && <p className="mt-1 text-[11.5px] font-semibold text-orange-700">{vMsg}</p>}
         </section>
       )}
 
@@ -71,7 +71,7 @@ export default function Security() {
           <Field label={t('c.confirmPassword')}><PasswordInput className="input" minLength={8} required value={pw.confirm} onChange={e => setPw(p => ({ ...p, confirm: e.target.value }))} /></Field>
           <div className="sm:col-span-3">
             <button disabled={busy} className="rounded-xl bg-forest-900 px-5 py-2.5 text-[12px] font-bold text-white disabled:opacity-60">{busy ? t('c.loading') : t('c.save')}</button>
-            {pwMsg && <p className={`mt-2 text-[11.5px] font-semibold ${pwMsg.ok ? 'text-rose-900' : 'text-red-600'}`}>{pwMsg.text}</p>}
+            {pwMsg && <p className={`mt-2 text-[11.5px] font-semibold ${pwMsg.ok ? 'text-orange-700' : 'text-red-600'}`}>{pwMsg.text}</p>}
           </div>
         </form>
         <div className="mt-3"><TrustNote>{lang === 'bn' ? 'পাসওয়ার্ড scrypt দিয়ে হ্যাশ করা হয় এবং কখনো লগ বা ক্লায়েন্টে সংরক্ষণ হয় না।' : 'Passwords are hashed with scrypt and never logged or stored client-side.'}</TrustNote></div>
@@ -85,7 +85,7 @@ export default function Security() {
             <Field label={t('c.confirmPassword')}><PasswordInput className="input" minLength={8} required value={adminPw.confirm} onChange={e => setAdminPw(p => ({ ...p, confirm: e.target.value }))} /></Field>
             <div className="sm:col-span-2">
               <button disabled={busy} className="rounded-xl bg-forest-900 px-5 py-2.5 text-[12px] font-bold text-white disabled:opacity-60">{busy ? t('c.loading') : t('c.save')}</button>
-              {adminPwMsg && <p className={`mt-2 text-[11.5px] font-semibold ${adminPwMsg.ok ? 'text-rose-900' : 'text-red-600'}`}>{adminPwMsg.text}</p>}
+              {adminPwMsg && <p className={`mt-2 text-[11.5px] font-semibold ${adminPwMsg.ok ? 'text-orange-700' : 'text-red-600'}`}>{adminPwMsg.text}</p>}
             </div>
           </form>
         </section>

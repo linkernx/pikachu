@@ -9,14 +9,14 @@ export default {
            (shop, dashboard, admin, USA) recolors into the new UI
            without touching its data or logic. */
         brand: {
-          50: '#fdf3f2', 100: '#f9e3e1', 200: '#f0d7da', 300: '#e3a7ae', 400: '#9b1c2e',
-          500: '#7f1424', 600: '#64101d', 700: '#7f1424', 800: '#2c2c2e', 900: '#1d1d1f'
+          50: '#fff4ec', 100: '#ffe8d9', 200: '#ffd9c2', 300: '#ffb27d', 400: '#ff7a1a',
+          500: '#f96302', 600: '#d94f00', 700: '#f96302', 800: '#132c4d', 900: '#0b1e3a'
         },
         forest: {
-          50: '#eef2f8', 100: '#dbe4f2', 600: '#7f1424', 700: '#3a3a3c', 800: '#2c2c2e', 900: '#1d1d1f', 950: '#111113'
+          50: '#eef2f8', 100: '#dbe4f2', 600: '#f96302', 700: '#1d3a5f', 800: '#132c4d', 900: '#0b1e3a', 950: '#111113'
         },
         accent: {
-          50: '#fdf3f2', 100: '#f9e3e1', 200: '#f0d7da', 400: '#9b1c2e', 500: '#7f1424', 600: '#64101d', 700: '#7f1424'
+          50: '#fff4ec', 100: '#ffe8d9', 200: '#ffd9c2', 400: '#ff7a1a', 500: '#f96302', 600: '#d94f00', 700: '#f96302'
         }
       },
       fontFamily: {
@@ -25,7 +25,7 @@ export default {
       },
       borderRadius: { xl2: '1.25rem' },
       boxShadow: {
-        card: '0 1px 2px rgba(29,29,31,.05), 0 12px 30px -24px rgba(127,20,36,.35)',
+        card: '0 1px 2px rgba(29,29,31,.05), 0 12px 30px -24px rgba(249,99,2,.35)',
         lift: '0 16px 36px -16px rgba(29,29,31,.4)'
       }
     }

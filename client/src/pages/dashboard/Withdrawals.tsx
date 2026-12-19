@@ -59,9 +59,9 @@ export default function Withdrawals() {
             </button>
           </div>
         </form>
-        {msg && <p className={`mt-3 rounded-xl px-3 py-2.5 text-[12px] font-semibold ${msg.type === 'ok' ? 'bg-rose-50 text-rose-900' : 'bg-red-50 text-red-600'}`}>{msg.text}</p>}
+        {msg && <p className={`mt-3 rounded-xl px-3 py-2.5 text-[12px] font-semibold ${msg.type === 'ok' ? 'bg-orange-50 text-orange-700' : 'bg-red-50 text-red-600'}`}>{msg.text}</p>}
         {available < min && (
-          <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-rose-50 p-3 text-[11.5px] text-rose-900">
+          <p className="mt-3 flex items-start gap-1.5 rounded-xl bg-orange-50 p-3 text-[11.5px] text-orange-700">
             <Info size={14} className="mt-0.5 shrink-0" /> {lang === 'bn' ? `সর্বনিম্ন ${fmt(min)} নিশ্চিত ক্যাশব্যাক হলে উইথড্র করা যাবে।` : `You need at least ${fmt(min)} in confirmed cashback to request a withdrawal.`}
           </p>
         )}

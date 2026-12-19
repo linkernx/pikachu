@@ -136,29 +136,29 @@ export default function Orders() {
                     <tr key={it.id}>
                       <td className="text-[11.5px]">{lang === 'bn' ? it.name_bn : it.name_en}{it.variant && <span className="block text-[10px] text-slate-400">{Object.entries(JSON.parse(it.variant || '{}')).map(([k, v]) => `${k}: ${v}`).join(', ')}</span>}
                         {it.supplier_url && (
-                          <a href={it.supplier_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 rounded-lg bg-rose-50 px-2 py-1 text-[10.5px] font-bold text-rose-900 hover:bg-rose-100">
+                          <a href={it.supplier_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 rounded-lg bg-orange-50 px-2 py-1 text-[10.5px] font-bold text-orange-700 hover:bg-orange-100">
                             {supplierLabel(it, lang) || (lang === 'bn' ? 'সাপ্লায়ারের পেজ খুলুন ↗' : 'Open supplier page ↗')}
                           </a>
                         )}
                       </td>
                       <td className="text-[12px]">{it.qty}</td>
                       <td className="text-[12px]"><Money n={it.price} /></td>
-                      <td className="text-[11.5px] text-rose-900"><Money n={it.supplier_cost} /></td>
+                      <td className="text-[11.5px] text-orange-700"><Money n={it.supplier_cost} /></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <PrivateField label={`${lang === 'bn' ? 'ইন্টার্নাল প্রফিট (শুধু অ্যাডমিন)' : 'Internal profit (admin only)'}`}>
-              <p className="text-[13px] font-extrabold text-rose-900">{fmt(profit)}</p>
+              <p className="text-[13px] font-extrabold text-orange-700">{fmt(profit)}</p>
             </PrivateField>
 
             {['payment_verification', 'pending_payment'].includes(detail.status) && detail.payments?.some((p: any) => p.status === 'pending') && (
-              <div className="rounded-xl border border-rose-100 bg-rose-50 p-3">
-                <p className="text-[12px] font-bold text-rose-900">{t('a.verifyPayment')}</p>
-                <p className="mt-0.5 text-[11px] text-rose-900">{lang === 'bn' ? 'ম্যানুয়ালি বিকাশ/রকেটে TrxID মিলিয়ে যাচাই করুন। কোনো অটো গেটওয়ে নেই।' : 'Manually confirm the TrxID in bKash/Rocket. No automated gateway is connected.'}</p>
+              <div className="rounded-xl border border-rose-100 bg-orange-50 p-3">
+                <p className="text-[12px] font-bold text-orange-700">{t('a.verifyPayment')}</p>
+                <p className="mt-0.5 text-[11px] text-orange-700">{lang === 'bn' ? 'ম্যানুয়ালি বিকাশ/রকেটে TrxID মিলিয়ে যাচাই করুন। কোনো অটো গেটওয়ে নেই।' : 'Manually confirm the TrxID in bKash/Rocket. No automated gateway is connected.'}</p>
                 {detail.payments.filter((p: any) => p.status === 'pending').map((p: any) => (
-                  <p key={p.id} className="mt-1 font-mono text-[11.5px] font-bold text-rose-900">TrxID: {p.trx_id} · {fmt(p.amount)}</p>
+                  <p key={p.id} className="mt-1 font-mono text-[11.5px] font-bold text-orange-700">TrxID: {p.trx_id} · {fmt(p.amount)}</p>
                 ))}
                 <div className="mt-2 flex gap-2">
                   <button onClick={() => verify(true)} className="rounded-lg bg-rose-900 px-3 py-1.5 text-[11.5px] font-bold text-white">{t('a.approve')}</button>

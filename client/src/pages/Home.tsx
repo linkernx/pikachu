@@ -49,7 +49,7 @@ export default function Home() {
   return (
     <div className="pb-6">
       {/* ---------- hero ---------- */}
-      <section className="bg-[#0b1e3a] text-white">
+      <section className="rl-navy text-white">
         <div className="container-app grid items-center gap-8 py-10 sm:py-14 lg:grid-cols-[1.15fr_.85fr]">
           <div className="rise-in">
             <div className="flex flex-wrap gap-1.5" role="tablist" aria-label={bn ? 'আপনি কে?' : 'Who are you?'}>
@@ -68,7 +68,7 @@ export default function Home() {
               {bn ? <>কেনাকাটায় ক্যাশব্যাক,<br /><span className="text-[#ff7a29]">বিক্রিতে commission।</span></>
                   : <>Cashback when you shop,<br /><span className="text-[#ff7a29]">commission when you sell.</span></>}
             </h1>
-            <p className="mt-3 max-w-xl text-[14px] leading-relaxed text-slate-300 sm:text-[15px]">
+            <p key={audience} className="rl-tab-in mt-3 max-w-xl text-[14px] leading-relaxed text-slate-300 sm:text-[15px]">
               {audience === 'customer'
                 ? (bn ? 'RibhLife — Profit in Every Step। কেনাকাটায় % ক্যাশব্যাক wallet-এ জমবে, COD ডেলিভারি সারাদেশে।'
                       : 'RibhLife — Profit in Every Step. Cashback in percent on your shopping, credited to your wallet, COD delivery nationwide.')
@@ -152,8 +152,8 @@ export default function Home() {
               </div>
             ) : (
               <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {visibleShops.map(s => (
-                  <article key={s.id} className="card flex flex-col p-4 transition hover:border-[#ffd0ae] hover:shadow-lift">
+                {visibleShops.map((s, i) => (
+                  <article key={s.id} className="card rl-in rl-card flex flex-col p-4" style={{ '--d': `${i * 70}ms` } as React.CSSProperties}>
                     <div className="flex items-start gap-3">
                       <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-orange-50 text-[22px]">{s.icon}</span>
                       <div className="min-w-0 flex-1">
@@ -194,7 +194,7 @@ export default function Home() {
         <SectionHead title={bn ? 'Reseller system কীভাবে কাজ করে' : 'How the Reseller System Works'} link="/reseller" />
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((s, i) => (
-            <div key={s.title} className="card p-5">
+            <div key={s.title} className="card rl-in rl-card p-5" style={{ '--d': `${i * 80}ms` } as React.CSSProperties}>
               <span className="grid h-11 w-11 place-items-center rounded-lg bg-[#0b1e3a] text-white"><s.icon size={20} /></span>
               <p className="mt-3 text-[14px] font-extrabold text-[#0b1e3a]">{i + 1}. {s.title}</p>
               <p className="mt-1 text-[12.5px] leading-relaxed text-slate-500">{s.desc}</p>

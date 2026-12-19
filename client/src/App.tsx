@@ -145,6 +145,7 @@ export default function App() {
      products, prices or cashback. BD visitors see the BD shop.
      No geo auto-redirect (SEO + wrong-country risk): clear switch
      on both sides, choice remembered in localStorage. */
+  const isReseller = pathname === '/reseller' || pathname.startsWith('/reseller/');
   const isUsa = pathname === '/amazon-finds' || pathname === '/usa' || pathname.startsWith('/usa/') || pathname.startsWith('/amazon-finds/');
   React.useEffect(() => {
     try { if (isUsa) localStorage.setItem('ribhlife_region', 'usa'); } catch {}
@@ -156,9 +157,9 @@ export default function App() {
       <ScrollTop />
       <PageViewTracker />
       <AutoReveal />
-      {!isAdmin && <ScrollProgress />}
-      {!isAdmin && !isUsa && <Header />}
-      {!isAdmin && !isAuth && !isUsa && <DemoBanner />}
+      {!isAdmin && !isReseller && <ScrollProgress />}
+      {!isAdmin && !isUsa && !isReseller && <Header />}
+      {!isAdmin && !isAuth && !isUsa && !isReseller && <DemoBanner />}
       {/* Page change: clearly visible Apple rise (Huzaif: animation
           dekha jay na) — 40px + scale + fade, Framer Motion. */}
       <motion.main key={pathname} className="flex-1"
@@ -239,10 +240,10 @@ export default function App() {
           <Route path="*" element={<NotFound />} />
         </Routes>
       </motion.main>
-      {!isAdmin && !isUsa && <Footer />}
+      {!isAdmin && !isUsa && !isReseller && <Footer />}
       {/* Mobile bottom nav (sm and below only) + spacer so it never covers
           the footer or page content on phones. */}
-      {!isAdmin && !isUsa && <BottomNav />}
+      {!isAdmin && !isUsa && !isReseller && <BottomNav />}
       {!isAdmin && !isUsa && <div className="h-[86px] shrink-0 sm:hidden" aria-hidden />}
     </div>
     </ConfirmProvider>

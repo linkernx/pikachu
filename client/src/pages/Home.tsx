@@ -69,57 +69,91 @@ export default function Home() {
 
   return (
     <div className="pb-8">
-      {/* ---------- hero (reference screen 1) ---------- */}
-      <section className="container-app pt-4 sm:pt-8">
-        <div className="saas-hero rl-in px-5 py-7 sm:px-10 sm:py-12">
-          <div className="relative z-10 max-w-2xl">
-            <h1 className="text-[30px] font-extrabold leading-[1.12] tracking-tight text-[#1d1d1f] sm:text-[48px]">
-              {bn ? <>এক Network।<br />আয়ের আরো পথ।</> : <>One Network.<br />More Ways to Earn.</>}
-            </h1>
-            <p className="mt-3 max-w-xl text-[13.5px] leading-relaxed text-[#424245] sm:text-[15px]">
-              {bn
-                ? 'Product খুঁজুন, link শেয়ার করুন, commission আয় করুন। কেনাকাটায় % ক্যাশব্যাকও wallet-এ জমবে।'
-                : 'Discover products, share links, earn commission. Cashback in percent on your shopping too.'}
-            </p>
-            <div className="mt-5 flex flex-wrap gap-2.5">
-              <Link to="/reseller"
-                className="saas-btn inline-flex items-center gap-1.5 rounded-[10px] bg-[#7f1424] px-5 py-3 text-[13.5px] font-extrabold text-white hover:bg-[#64101d]">
-                {bn ? 'Explore Programs' : 'Explore Programs'}
-              </Link>
-              <Link to="/register"
-                className="saas-btn inline-flex items-center gap-1.5 rounded-[10px] border border-[#e3c9cc] bg-white/80 px-5 py-3 text-[13.5px] font-extrabold text-[#1d1d1f] hover:border-[#7f1424] hover:text-[#7f1424]">
-                {bn ? 'Join as Reseller' : 'Join as Reseller'}
-              </Link>
+      {/* ---------- premium hero ---------- */}
+      <section className="container-app pt-3 sm:pt-7">
+        <div className="premium-hero rl-in px-5 pb-6 pt-7 sm:px-10 sm:py-12">
+          <span aria-hidden className="premium-orb right-[8%] top-8 h-24 w-24 bg-[#ff7a59]/20 blur-xl" />
+          <span aria-hidden className="premium-orb bottom-10 left-[42%] h-16 w-16 bg-[#f2a03d]/20 blur-lg" style={{animationDelay:'-3s'}} />
+          <div className="relative z-10 grid items-center gap-7 lg:grid-cols-[1.08fr_.92fr]">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[.14em] text-[#7f1424] shadow-sm ring-1 ring-white">
+                <span className="rl-dot h-2 w-2 rounded-full bg-emerald-500" /> RibhLife Network
+              </span>
+              <h1 className="mt-4 text-[42px] font-black leading-[.98] tracking-[-.045em] text-[#1d1d1f] sm:text-[68px]">
+                {bn ? <>এক Network।<br /><span className="premium-grad-text">আয়ের আরো পথ।</span></> : <>One Network.<br /><span className="premium-grad-text">More Ways<br />to Earn.</span></>}
+              </h1>
+              <p className="mt-4 max-w-xl text-[14.5px] font-medium leading-relaxed text-[#424245] sm:text-[17px]">
+                {bn ? 'Product খুঁজুন, নিজের link শেয়ার করুন, delivered order-এ commission আয় করুন। কেনাকাটায় % ক্যাশব্যাকও wallet-এ জমবে।'
+                    : 'Discover products, share your link, earn commission on delivered orders. Cashback in percent on your shopping too.'}
+              </p>
+              <div className="mt-6 grid grid-cols-2 gap-2.5 sm:flex sm:flex-wrap">
+                <Link to="/reseller" className="saas-btn premium-shine inline-flex items-center gap-2 rounded-full bg-[#7f1424] px-4 py-3.5 text-[13px] sm:px-6 sm:text-[14px] font-extrabold text-white shadow-[0_18px_34px_-16px_rgba(127,20,36,.9)] hover:bg-[#64101d]">
+                  Explore Programs <ArrowRight size={16} />
+                </Link>
+                <Link to="/register" className="saas-btn inline-flex items-center gap-2 rounded-full bg-white/85 px-4 py-3.5 text-[13px] sm:px-6 sm:text-[14px] font-extrabold text-[#1d1d1f] ring-1 ring-white hover:text-[#7f1424]">
+                  Join as Reseller
+                </Link>
+              </div>
+              <dl className="mt-7 grid max-w-md grid-cols-3 divide-x divide-[#7f1424]/10">
+                {[
+                  {v:shops.length||10,l:'Shops',f:(n:number)=>String(Math.round(n))},
+                  {v:totalProducts,l:'Products',f:(n:number)=>totalProducts?Math.round(n).toLocaleString(bn?'bn-BD':'en-US'):'—'},
+                  {v:share,l:'Net Profit share',f:(n:number)=>`${Math.round(n)}%`},
+                ].map((x,i)=>(
+                  <div key={x.l} className={i?'pl-4':'pr-4'}>
+                    <dd className="text-[24px] font-black tracking-tight text-[#1d1d1f] sm:text-[30px]">{x.f(x.v)}</dd>
+                    <dt className="text-[10.5px] font-bold uppercase tracking-wide text-[#6e6e73]">{x.l}</dt>
+                  </div>
+                ))}
+              </dl>
+              <div className="mt-5 flex flex-wrap gap-x-5 gap-y-2 text-[12px] font-bold text-[#424245]">
+                <span className="flex items-center gap-1.5"><Truck size={15} className="text-[#7f1424]" />{bn?'সারাদেশে COD ডেলিভারি':'COD delivery nationwide'}</span>
+                <span className="flex items-center gap-1.5"><ShieldCheck size={15} className="text-[#7f1424]" />{bn?'Delivered হলেই commission':'Commission only on delivery'}</span>
+              </div>
             </div>
-            <dl className="mt-6 flex max-w-md items-center gap-6 text-left">
-              <div>
-                <dd className="text-[19px] font-extrabold tracking-tight text-[#1d1d1f]">{shops.length || 10}</dd>
-                <dt className="text-[11px] font-semibold text-[#6e6e73]">{bn ? 'Shops' : 'Shops'}</dt>
+
+            {/* floating glass dashboard — real network numbers */}
+            <div className="relative mx-auto w-full max-w-[430px]">
+              <div className="premium-glass premium-float relative z-10 rounded-[28px] p-5">
+                <div className="flex items-center justify-between">
+                  <div><p className="text-[11px] font-extrabold uppercase tracking-[.14em] text-[#86868b]">Reseller Dashboard</p>
+                  <p className="mt-1 text-[20px] font-black tracking-tight">Your earning network</p></div>
+                  <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#7f1424] text-white shadow-lg"><Wallet size={20}/></span>
+                </div>
+                <div className="mt-5 flex h-28 items-end gap-2 rounded-3xl bg-gradient-to-b from-[#fdf3f2] to-white p-4 ring-1 ring-[#f3d9d7]">
+                  {[34,52,44,68,58,84,100].map((h,i)=>(
+                    <span key={i} className="premium-bar flex-1 rounded-t-xl bg-gradient-to-t from-[#64101d] via-[#9b1c2e] to-[#f2a03d]" style={{height:`${h}%`,'--d':`${i*90}ms`} as React.CSSProperties} />
+                  ))}
+                </div>
+                <div className="mt-4 space-y-2.5">
+                  {(shops.slice(0,3).length?shops.slice(0,3):[]).map((sh,i)=>{const Icon=SHOP_ICON[sh.slug]||Store;return(
+                    <Link key={sh.id} to={`/reseller/${sh.slug}`} className="flex items-center gap-3 rounded-2xl bg-white/80 p-3 ring-1 ring-[#f3ecec] transition hover:-translate-y-0.5 hover:shadow-lg">
+                      <span className={`grid h-10 w-10 place-items-center rounded-xl ${TILE[i%TILE.length]}`}><Icon size={18}/></span>
+                      <span className="min-w-0 flex-1"><b className="block truncate text-[13.5px]">{sh.name}</b><span className="text-[11px] font-semibold text-[#86868b]">{sh.product_count.toLocaleString()} items · {nicheEn(sh)}</span></span>
+                      <b className="rounded-full bg-[#f9e3e1] px-2.5 py-1 text-[11px] text-[#7f1424]">{sh.profit_share_pct}%</b>
+                    </Link>)})}
+                  {!shops.length && <div className="skeleton h-[150px] rounded-3xl" />}
+                </div>
               </div>
-              <div>
-                <dd className="text-[19px] font-extrabold tracking-tight text-[#1d1d1f]">
-                  {totalProducts ? totalProducts.toLocaleString(bn ? 'bn-BD' : 'en-US') : '—'}
-                </dd>
-                <dt className="text-[11px] font-semibold text-[#6e6e73]">{bn ? 'Products' : 'Products'}</dt>
-              </div>
-              <div>
-                <dd className="text-[19px] font-extrabold tracking-tight text-[#7f1424]">{share}%</dd>
-                <dt className="text-[11px] font-semibold text-[#6e6e73]">{bn ? 'Net Profit share' : 'Net Profit share'}</dt>
-              </div>
-            </dl>
-            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-1.5 text-[12px] font-semibold text-[#424245]">
-              <span className="flex items-center gap-1.5"><Truck size={14} className="text-[#7f1424]" /> {bn ? 'সারাদেশে COD ডেলিভারি' : 'COD delivery nationwide'}</span>
-              <span className="flex items-center gap-1.5"><ShieldCheck size={14} className="text-[#7f1424]" /> {bn ? 'Delivered হলেই commission' : 'Commission only on delivery'}</span>
+              <span className="premium-glass premium-chip-float absolute -left-2 -top-4 z-20 flex items-center gap-2 rounded-full px-3.5 py-2 text-[11.5px] font-extrabold text-[#7f1424]"><BadgePercent size={15}/>{share}% Net Profit</span>
+              <span className="premium-glass premium-chip-float absolute -bottom-4 right-2 z-20 flex items-center gap-2 rounded-full px-3.5 py-2 text-[11.5px] font-extrabold text-[#1d1d1f]" style={{animationDelay:'-2.4s'}}><PackageCheck size={15} className="text-emerald-600"/>Paid on delivery</span>
             </div>
           </div>
         </div>
+        {shops.length>0 && (
+          <div aria-hidden className="mt-5 overflow-hidden [mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]">
+            <div className="premium-marquee gap-8 pr-8">
+              {[...shops,...shops].map((sh,i)=><span key={i} className="flex shrink-0 items-center gap-2 text-[13px] font-extrabold tracking-tight text-[#86868b]"><span className="h-1.5 w-1.5 rounded-full bg-[#e4572e]"/>{sh.name}</span>)}
+            </div>
+          </div>
+        )}
       </section>
 
       {/* ---------- explore our 10 shops (reference screen 1) ---------- */}
       <section className="container-app mt-8 sm:mt-12">
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div>
-            <h2 className="text-[20px] font-extrabold tracking-tight text-[#1d1d1f] sm:text-[24px]">
+            <h2 className="text-[26px] font-black tracking-[-.03em] text-[#1d1d1f] sm:text-[34px]">
               {bn ? 'Explore Our 10 Shops' : 'Explore Our 10 Shops'}
             </h2>
             <p className="mt-0.5 text-[12.5px] font-medium text-[#6e6e73]">
@@ -159,7 +193,7 @@ export default function Home() {
               const Icon = SHOP_ICON[s.slug] || Store;
               return (
                 <Link key={s.id} to={`/reseller/${s.slug}`}
-                  className="card saas-card rl-in group block p-4" style={{ '--d': `${i * 65}ms` } as React.CSSProperties}>
+                  className="card premium-shop premium-shine rl-in group block p-4" style={{ '--d': `${i * 65}ms` } as React.CSSProperties}>
                   <span className={`grid h-10 w-10 place-items-center rounded-[10px] ${TILE[i % TILE.length]}`}>
                     <Icon size={19} strokeWidth={1.9} />
                   </span>
@@ -187,21 +221,21 @@ export default function Home() {
       {/* ---------- how it works (reference screen 3 timeline) ---------- */}
       <section className="container-app mt-10 sm:mt-14">
         <SectionHead title={bn ? 'How It Works' : 'How It Works'} link="/reseller" />
-        <div className="card rl-in p-5 sm:p-7">
+        <div className="premium-dark rl-in p-5 sm:p-8">
           <ol className="grid gap-x-8 gap-y-5 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map((s, i) => (
-              <li key={s.title} className="relative pl-6">
+              <li key={s.title} className="premium-step relative rounded-3xl p-5 pl-6">
                 <span aria-hidden className="absolute left-0 top-1.5 h-2.5 w-2.5 rounded-full bg-[#7f1424] ring-4 ring-[#f9e3e1]" />
                 {i < steps.length - 1 && (
                   <span aria-hidden className="absolute left-[4px] top-6 hidden h-[calc(100%-8px)] w-px bg-[#f0d7da] sm:block lg:hidden" />
                 )}
-                <p className="text-[14px] font-extrabold tracking-tight text-[#1d1d1f]">{i + 1}. {s.title}</p>
-                <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#6e6e73]">{s.desc}</p>
+                <p className="relative text-[15px] font-extrabold tracking-tight text-white">{i + 1}. {s.title}</p>
+                <p className="relative mt-1 text-[12.5px] leading-relaxed text-white/65">{s.desc}</p>
               </li>
             ))}
           </ol>
-          <p className="mt-5 flex items-start gap-2 border-t border-[#f3ecec] pt-4 text-[12.5px] leading-relaxed text-[#6e6e73]">
-            <PhoneCall size={15} className="mt-0.5 shrink-0 text-[#7f1424]" />
+          <p className="relative mt-5 flex items-start gap-2 border-t border-white/15 pt-4 text-[12.5px] leading-relaxed text-white/70">
+            <PhoneCall size={15} className="mt-0.5 shrink-0 text-[#f2a03d]" />
             {bn
               ? 'Reseller ক্রেতাকে কল করে confirm করবে, তারপর RibhLife order manage করবে। Delivered হলেই commission wallet-এ, bKash-এ payment।'
               : 'The reseller calls the buyer to confirm, then RibhLife manages the order. Commission lands in your wallet on delivery, paid by bKash.'}

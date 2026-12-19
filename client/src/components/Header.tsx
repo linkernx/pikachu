@@ -197,7 +197,7 @@ export default function Header() {
               </Link>
             )}
             <Link to={user ? '/reseller' : '/register'}
-              className="saas-btn ml-1 shrink-0 rounded-[9px] bg-[#7f1424] px-3.5 py-2.5 text-[13px] font-extrabold text-white hover:bg-[#64101d] sm:px-4">
+              className="saas-btn ml-1 hidden shrink-0 rounded-[9px] bg-[#7f1424] px-3.5 py-2.5 text-[13px] font-extrabold text-white hover:bg-[#64101d] min-[560px]:block sm:px-4">
               {user ? 'Reseller Portal' : 'Join Free'}
             </Link>
           </div>

@@ -207,3 +207,46 @@ details[open]>*:not(summary){animation:fadeUp .35s ease both}
 @keyframes saasSheet{from{opacity:0;transform:translateY(34px) scale(.985)}to{opacity:1;transform:none}}
 .saas-sheet{animation:saasSheet .55s cubic-bezier(.16,1,.3,1) both}
 @media(prefers-reduced-motion:reduce){.saas-hero::before,.saas-hero::after,.saas-sheet{animation:none}.saas-card:hover,.saas-btn:hover{transform:none}}
+
+/* ---- Premium SaaS Apple v14 (Huzaif: "Ui design ta normal") ----
+   Visible depth: animated gradient mesh, glass, shine, floating
+   dashboard, gradient type, dark section, floating bottom nav. */
+body{background:linear-gradient(180deg,#fff 0,#fdf7f6 420px,#fafafa 900px)}
+.card{border-radius:20px;box-shadow:0 1px 2px rgba(29,29,31,.05),0 18px 38px -28px rgba(127,20,36,.45)}
+.reveal,.saas-reveal{opacity:0;transform:translate3d(0,34px,0) scale(.975);filter:blur(5px);transition:opacity .8s cubic-bezier(.16,1,.3,1),transform .8s cubic-bezier(.16,1,.3,1),filter .8s cubic-bezier(.16,1,.3,1)}
+.reveal.is-visible,.saas-reveal.is-visible{opacity:1;transform:none;filter:blur(0)}
+.premium-hero{position:relative;overflow:hidden;border-radius:30px;border:1px solid rgba(255,255,255,.75);
+ background:
+  radial-gradient(560px 340px at 88% -10%,rgba(255,122,89,.38),transparent 62%),
+  radial-gradient(520px 360px at -8% 105%,rgba(155,28,46,.30),transparent 62%),
+  radial-gradient(420px 300px at 55% 115%,rgba(255,196,86,.34),transparent 64%),
+  linear-gradient(135deg,#fff7f4 0%,#fdeceb 48%,#f9e3e1 100%);
+ box-shadow:0 34px 70px -38px rgba(127,20,36,.55),inset 0 1px 0 #fff}
+.premium-hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(127,20,36,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(127,20,36,.055) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(70% 80% at 70% 20%,#000 0,transparent 78%);pointer-events:none}
+.premium-orb{position:absolute;border-radius:9999px;filter:blur(2px);pointer-events:none;animation:premiumFloat 7s ease-in-out infinite}
+@keyframes premiumFloat{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-16px,20px,0) scale(1.08)}}
+.premium-grad-text{background:linear-gradient(92deg,#1d1d1f 8%,#7f1424 52%,#e4572e 88%,#f2a03d 105%);background-size:180% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:premiumText 6s ease-in-out infinite alternate}
+@keyframes premiumText{from{background-position:0% 50%}to{background-position:100% 50%}}
+.premium-glass{background:rgba(255,255,255,.72);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.85);box-shadow:0 28px 60px -30px rgba(100,16,29,.55),inset 0 1px 0 #fff}
+.premium-float{animation:premiumCardFloat 6s ease-in-out infinite}
+@keyframes premiumCardFloat{0%,100%{transform:translateY(0) rotate(-.4deg)}50%{transform:translateY(-11px) rotate(.4deg)}}
+.premium-chip-float{animation:premiumChip 5s ease-in-out infinite}
+@keyframes premiumChip{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+.premium-bar{transform-origin:bottom;animation:premiumBar 1.15s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0ms)}
+@keyframes premiumBar{from{transform:scaleY(0)}to{transform:scaleY(1)}}
+.premium-shine{position:relative;overflow:hidden}
+.premium-shine:after{content:"";position:absolute;inset:-40% auto -40% -70%;width:45%;transform:rotate(18deg);background:linear-gradient(90deg,transparent,rgba(255,255,255,.55),transparent);transition:left .75s cubic-bezier(.16,1,.3,1);pointer-events:none}
+@media(hover:hover){.premium-shine:hover:after{left:125%}}
+.premium-shop{position:relative;overflow:hidden;background:linear-gradient(160deg,#fff 55%,#fdf3f2);transition:transform .4s cubic-bezier(.16,1,.3,1),box-shadow .4s ease,border-color .4s ease}
+.premium-shop:before{content:"";position:absolute;right:-44px;top:-44px;width:112px;height:112px;border-radius:9999px;background:radial-gradient(circle,rgba(228,87,46,.20),transparent 68%);transition:transform .5s cubic-bezier(.16,1,.3,1)}
+@media(hover:hover){.premium-shop:hover{transform:translateY(-7px) scale(1.012);border-color:#eec9cc;box-shadow:0 30px 52px -30px rgba(127,20,36,.6)}.premium-shop:hover:before{transform:scale(1.7)}}
+.premium-shop:active{transform:scale(.98)}
+.premium-dark{position:relative;overflow:hidden;border-radius:30px;color:#fff;background:radial-gradient(520px 320px at 90% -20%,rgba(228,87,46,.55),transparent 62%),radial-gradient(460px 340px at -10% 115%,rgba(155,28,46,.75),transparent 64%),linear-gradient(140deg,#171114,#2a0d14 58%,#64101d);box-shadow:0 36px 72px -40px rgba(29,29,31,.85)}
+.premium-dark:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(75% 90% at 80% 0,#000,transparent 80%)}
+.premium-step{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);transition:transform .4s cubic-bezier(.16,1,.3,1),background .4s ease}
+@media(hover:hover){.premium-step:hover{transform:translateY(-6px);background:rgba(255,255,255,.13)}}
+.premium-marquee{display:flex;width:max-content;animation:marquee 24s linear infinite}
+.premium-nav{margin:0 10px calc(10px + env(safe-area-inset-bottom));border:1px solid rgba(255,255,255,.8)!important;border-radius:24px;background:rgba(255,255,255,.86)!important;backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 24px 48px -24px rgba(100,16,29,.55)!important;padding-bottom:0!important}
+.premium-footer{background:radial-gradient(560px 300px at 95% -30%,rgba(228,87,46,.42),transparent 62%),linear-gradient(150deg,#191114,#2c0d15 65%,#4a0e1a)!important;color:#f5e9e7!important;border-top:0!important}
+.premium-footer h4{color:#fff!important}.premium-footer a{color:#d8c6c4}.premium-footer a:hover{color:#fff}
+@media(prefers-reduced-motion:reduce){.premium-orb,.premium-grad-text,.premium-float,.premium-chip-float,.premium-bar,.premium-marquee{animation:none}.reveal,.saas-reveal{opacity:1;transform:none;filter:none;transition:none}}

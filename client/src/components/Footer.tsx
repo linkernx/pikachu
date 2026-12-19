@@ -47,11 +47,11 @@ export default function Footer() {
   );
 
   return (
-    <footer className="mt-12 border-t border-[#ece7e7] bg-[#f5f5f7] text-[#424245]">
+    <footer className="premium-footer mt-14">
       <div className="container-app grid grid-cols-2 gap-x-6 gap-y-8 py-10 lg:grid-cols-5">
         <div className="col-span-2 lg:col-span-1">
           <Logo />
-          <p className="mt-3 max-w-[250px] text-[12.5px] leading-relaxed text-[#6e6e73]">
+          <p className="mt-3 max-w-[250px] text-[12.5px] leading-relaxed text-[#d8c6c4]">
             {bn ? 'কেনাকাটায় % ক্যাশব্যাক, reseller-দের জন্য commission — Profit in Every Step।'
                 : 'Cashback in percent on shopping, commission for resellers — Profit in Every Step.'}
           </p>
@@ -82,7 +82,7 @@ export default function Footer() {
           </p>
         </div>
       </div>
-      <div className="border-t border-[#e8e2e2]">
+      <div className="border-t border-white/10">
         <div className="container-app flex flex-wrap items-center justify-between gap-2 py-3.5">
           <p className="text-[12px] font-semibold text-[#86868b]">{`© RibhLife ${new Date().getFullYear()} — Profit in Every Step`}</p>
           <span className="text-[12px] font-semibold text-[#86868b]">Shop Smart, Earn Cashback.</span>

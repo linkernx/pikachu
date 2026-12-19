@@ -7,8 +7,8 @@ export function AdminHead({ title, sub, actions }: { title: string; sub?: string
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-lg font-extrabold tracking-tight text-[#211133] sm:text-xl">{title}</h1>
-        {sub && <p className="mt-0.5 text-[12px] text-[#66547e]">{sub}</p>}
+        <h1 className="text-lg font-extrabold tracking-tight text-[#0f1111] sm:text-xl">{title}</h1>
+        {sub && <p className="mt-0.5 text-[12px] text-[#565959]">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
     </div>
@@ -17,11 +17,11 @@ export function AdminHead({ title, sub, actions }: { title: string; sub?: string
 
 export function KPI({ label, value, sub, tone = 'default', to }: { label: string; value: any; sub?: string; tone?: 'default' | 'green' | 'amber' | 'red' | 'blue'; to?: string }) {
   const tones = {
-    default: 'bg-white text-[#211133] border-[#e9e2f4]',
+    default: 'bg-white text-[#0f1111] border-[#d5d9d9]',
     green: 'bg-emerald-50 text-emerald-700 border-emerald-100',
-    amber: 'bg-[#fff4ec] text-[#d94f00] border-[#ffd9c2]',
+    amber: 'bg-[#fef8f2] text-[#c7511f] border-[#fbd8b4]',
     red: 'bg-red-50 text-red-900 border-red-100',
-    blue: 'bg-[#f3eaff] text-[#5b21b6] border-[#e9e2f4]'
+    blue: 'bg-[#edfdff] text-[#232f3e] border-[#d5d9d9]'
   };
   const inner = (<>
       <p className="text-[17px] font-extrabold leading-tight">{value}</p>
@@ -35,8 +35,8 @@ export function KPI({ label, value, sub, tone = 'default', to }: { label: string
 
 export function PrivateField({ children, label }: { children: React.ReactNode; label: string }) {
   return (
-    <div className="rounded-xl border border-[#e9e2f4] bg-[#f7f4fc] p-2.5">
-      <p className="mb-1 text-[10px] font-extrabold uppercase tracking-wide text-[#6d28d9]">🔒 {label}</p>
+    <div className="rounded-xl border border-[#d5d9d9] bg-[#eaeded] p-2.5">
+      <p className="mb-1 text-[10px] font-extrabold uppercase tracking-wide text-[#007185]">🔒 {label}</p>
       {children}
     </div>
   );
@@ -79,7 +79,7 @@ export function LoadError({ error, onRetry, compact }: { error: any; onRetry?: (
       )}
       <div className="mt-3 flex items-center justify-center gap-2">
         {onRetry && (
-          <button onClick={onRetry} className="flex items-center gap-1.5 rounded-xl bg-[#f96302] px-4 py-2 text-[11.5px] font-bold text-white hover:bg-[#d94f00]">
+          <button onClick={onRetry} className="flex items-center gap-1.5 rounded-xl bg-[#f08804] px-4 py-2 text-[11.5px] font-bold text-white hover:bg-[#c7511f]">
             <RefreshCw size={13} /> {t('c.reset') === 'Reset' ? 'Retry' : 'আবার চেষ্টা'}
           </button>
         )}
@@ -94,5 +94,5 @@ export function LoadError({ error, onRetry, compact }: { error: any; onRetry?: (
 }
 
 export function TableEmpty({ cols, text }: { cols: number; text: string }) {
-  return <tr><td colSpan={cols} className="py-10 text-center text-[12px] text-[#8b7aa8]">{text}</td></tr>;
+  return <tr><td colSpan={cols} className="py-10 text-center text-[12px] text-[#767676]">{text}</td></tr>;
 }

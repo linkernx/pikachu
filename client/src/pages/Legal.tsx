@@ -102,19 +102,19 @@ export default function Legal() {
   return (
     <div className="container-app py-10">
       <div className="mx-auto max-w-3xl">
-        <nav className="mb-3 flex flex-wrap gap-2 text-[11px] font-semibold text-[#8b7aa8]">
+        <nav className="mb-3 flex flex-wrap gap-2 text-[11px] font-semibold text-[#767676]">
           {Object.entries(DOCS).map(([k, v]) => (
-            <Link key={k} to={`/legal/${k}`} className={`rounded-full px-3 py-1.5 ${doc === k || (!doc && k === 'privacy') ? 'bg-[#5b21b6] text-white' : 'bg-[#f1ecfb] text-[#66547e] hover:bg-[#e9e2f4]'}`}>
+            <Link key={k} to={`/legal/${k}`} className={`rounded-full px-3 py-1.5 ${doc === k || (!doc && k === 'privacy') ? 'bg-[#232f3e] text-white' : 'bg-[#f0f2f2] text-[#565959] hover:bg-[#d5d9d9]'}`}>
               {v[lang].title}
             </Link>
           ))}
         </nav>
-        <div className="rounded-2xl border border-[#e9e2f4] bg-white p-6 shadow-card sm:p-8">
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#211133]">{content.title}</h1>
-          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[#8b7aa8]">{lang === 'bn' ? 'সর্বশেষ আপডেট: ডিসেম্বর ২০২৬' : 'Last updated: December 2026'}</p>
+        <div className="rounded-2xl border border-[#d5d9d9] bg-white p-6 shadow-card sm:p-8">
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#0f1111]">{content.title}</h1>
+          <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[#767676]">{lang === 'bn' ? 'সর্বশেষ আপডেট: ডিসেম্বর ২০২৬' : 'Last updated: December 2026'}</p>
           <div className="mt-5 space-y-3.5">
             {content.body.map((p, i) => (
-              <p key={i} className="text-[13px] leading-relaxed text-[#66547e]">{p.replace('default 40%', `default ${kicker}%`)}</p>
+              <p key={i} className="text-[13px] leading-relaxed text-[#565959]">{p.replace('default 40%', `default ${kicker}%`)}</p>
             ))}
           </div>
           <ContactSupport className="mt-5" />

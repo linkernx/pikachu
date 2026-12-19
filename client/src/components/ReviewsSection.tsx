@@ -29,7 +29,7 @@ export default function ReviewsSection({ reviews = [] }: { reviews?: CustomerRev
       </div>
 
       {reviews.length === 0 ? (
-        <div className="rounded-2xl border border-[#e9e2f4] bg-white p-8 text-center shadow-card">
+        <div className="rounded-2xl border border-[#d5d9d9] bg-white p-8 text-center shadow-card">
           <div className="mx-auto flex max-w-md flex-col items-center">
             <div className="flex items-center gap-1 text-lilac-300">
               {[1, 2, 3, 4, 5].map(n => <Star key={n} size={20} />)}
@@ -44,7 +44,7 @@ export default function ReviewsSection({ reviews = [] }: { reviews?: CustomerRev
             </p>
             <Link
               to="/reseller"
-              className="mt-4 inline-block rounded-[14px] bg-[#5b21b6] px-5 py-3 text-[12.5px] font-bold text-white transition hover:bg-[#6d28d9]"
+              className="mt-4 inline-block rounded-[14px] bg-[#232f3e] px-5 py-3 text-[12.5px] font-bold text-white transition hover:bg-[#007185]"
             >
               {lang === 'bn' ? 'Shop Directory দেখুন' : 'Browse Shop Directory'}
             </Link>
@@ -53,7 +53,7 @@ export default function ReviewsSection({ reviews = [] }: { reviews?: CustomerRev
       ) : (
         <div className="grid gap-4 md:grid-cols-3">
           {reviews.map(r => (
-            <div key={r.id} className="rounded-2xl border border-[#e9e2f4] bg-white p-6 shadow-card">
+            <div key={r.id} className="rounded-2xl border border-[#d5d9d9] bg-white p-6 shadow-card">
               <div className="flex items-center gap-1 text-amber-400">
                 {Array.from({ length: Math.max(1, Math.min(5, r.rating)) }).map((_, i) => (
                   <Star key={i} size={14} fill="currentColor" />

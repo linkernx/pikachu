@@ -18,7 +18,7 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
     : (lang === 'bn' ? 'ভারী উষ্ণতা (৩৮০+ GSM হুডি, প্যাডেড জ্যাকেট বা ৩০০+ GSM কমফোর্টার)' : 'Heavy Warmth (380+ GSM Hoodie, Padded Jacket or 300+ GSM Comforter)');
 
   return (
-    <div className="rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] p-5 sm:p-6">
+    <div className="rounded-2xl border border-[#d5d9d9] bg-[#eaeded] p-5 sm:p-6">
       <div className="flex items-center gap-2 text-[14px] font-extrabold text-forest-900">
         <ThermometerSnowflake size={17} className="text-orange-700" />
         {lang === 'bn' ? 'উইন্টার ওয়ার্মথ ও ফিট গাইড (বাংলাদেশ)' : 'Winter Warmth & Fit Guide (Bangladesh)'}
@@ -28,7 +28,7 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
           M/L/XL table: kids' sizes are by age (2–3Y, 4–5Y…), shown in the
           size chart above this guide. */}
       {kids ? (
-        <p className="mt-3 rounded-2xl bg-white p-4 text-[12.5px] leading-relaxed text-[#66547e] ring-1 ring-[#e9e2f4]">
+        <p className="mt-3 rounded-2xl bg-white p-4 text-[12.5px] leading-relaxed text-[#565959] ring-1 ring-[#d5d9d9]">
           {lang === 'bn'
             ? 'বাচ্চাদের সাইজ বয়স অনুযায়ী — উপরের সাইজ চার্ট দেখুন (২–৩ বছর, ৪–৫ বছর, ৬–৭ বছর, ৮–৯ বছর)। নিচে আবহাওয়া অনুযায়ী কতটা উষ্ণতা দরকার দেখে নিন।'
             : 'Kids sizes are by age — see the size chart above (2–3Y, 4–5Y, 6–7Y, 8–9Y). Pick your region below to see how much warmth is needed.'}
@@ -47,7 +47,7 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
               max={140}
               value={weight}
               onChange={e => setWeight(Number(e.target.value) || 60)}
-              className="w-full rounded-[14px] border border-[#e9e2f4] bg-white px-4 py-2.5 text-[13px] font-bold text-[#211133] outline-none transition focus:border-[#6d28d9] focus:ring-4 focus:ring-[#6d28d9]/15"
+              className="w-full rounded-[14px] border border-[#d5d9d9] bg-white px-4 py-2.5 text-[13px] font-bold text-[#0f1111] outline-none transition focus:border-[#007185] focus:ring-4 focus:ring-[#007185]/15"
             />
           </div>
         )}
@@ -58,7 +58,7 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
           <select
             value={climate}
             onChange={e => setClimate(e.target.value as 'dhaka' | 'north')}
-            className="w-full rounded-[14px] border border-[#e9e2f4] bg-white px-4 py-2.5 text-[13px] font-bold text-[#211133] outline-none transition focus:border-[#6d28d9] focus:ring-4 focus:ring-[#6d28d9]/15"
+            className="w-full rounded-[14px] border border-[#d5d9d9] bg-white px-4 py-2.5 text-[13px] font-bold text-[#0f1111] outline-none transition focus:border-[#007185] focus:ring-4 focus:ring-[#007185]/15"
           >
             <option value="dhaka">{lang === 'bn' ? 'ঢাকা / হালকা শীত (১৬–২২°C)' : 'Light Dhaka Chill (16–22°C)'}</option>
             <option value="north">{lang === 'bn' ? 'উত্তরাঞ্চল / বেশি শীত (৮–১৫°C)' : 'Colder Northern Nights (8–15°C)'}</option>
@@ -66,7 +66,7 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
         </div>
       </div>
 
-      <div className="mt-3 grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-[#e9e2f4] sm:grid-cols-2">
+      <div className="mt-3 grid gap-2 rounded-2xl bg-white p-4 ring-1 ring-[#d5d9d9] sm:grid-cols-2">
         {!kids && (
           <div>
             <p className="text-[11px] font-bold text-lilac-400">{lang === 'bn' ? 'প্রস্তাবিত সাইজ' : 'Recommended Size'}</p>
@@ -86,14 +86,14 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
           </p>
           <table className="w-full text-left text-[11.5px] text-lilac-600">
             <thead>
-              <tr className="border-b border-[#e9e2f4] text-[#66547e]">
+              <tr className="border-b border-[#d5d9d9] text-[#565959]">
                 <th className="py-1 pr-3">Size</th>
                 <th className="py-1 pr-3">Chest</th>
                 <th className="py-1 pr-3">Length</th>
                 <th className="py-1">Comforter GSM</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#f1ebfa]">
+            <tbody className="divide-y divide-[#f0f2f2]">
               <tr><td className="py-1 font-bold">M</td><td>38–40"</td><td>27"</td><td>Single: 250–300 GSM</td></tr>
               <tr><td className="py-1 font-bold">L</td><td>41–43"</td><td>28"</td><td>Double: 300–350 GSM</td></tr>
               <tr><td className="py-1 font-bold">XL</td><td>44–46"</td><td>29"</td><td>King: 350–400 GSM</td></tr>

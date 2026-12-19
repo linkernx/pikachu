@@ -23,10 +23,10 @@ export default function Wishlist({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <div className={embedded ? "" : "container-app py-8"}>
-      <h1 className="mb-5 text-xl font-extrabold tracking-tight text-[#211133] sm:text-2xl">{t('nav.wishlist')}</h1>
+      <h1 className="mb-5 text-xl font-extrabold tracking-tight text-[#0f1111] sm:text-2xl">{t('nav.wishlist')}</h1>
       {products === null ? <Spinner /> : products.length === 0 ? (
         <EmptyState icon={<Heart size={22} />} title={t('nav.wishlist')} sub={t('shop.noResults')}
-          action={<Link to="/products" className="rounded-xl bg-[#5b21b6] px-5 py-2.5 text-sm font-bold text-white">{t('nav.all')}</Link>} />
+          action={<Link to="/products" className="rounded-xl bg-[#232f3e] px-5 py-2.5 text-sm font-bold text-white">{t('nav.all')}</Link>} />
       ) : (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
           {products.map(p => <ProductCard key={p.id} p={p} />)}

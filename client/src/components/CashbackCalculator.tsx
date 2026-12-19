@@ -45,7 +45,7 @@ export default function CashbackCalculator({
 
   if (affiliate) {
     return (
-      <div className="rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] p-4">
+      <div className="rounded-2xl border border-[#d5d9d9] bg-[#eaeded] p-4">
         <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-lilac-900">
           <Wallet size={14} className="text-orange-700" />
           {bn ? 'ক্যাশব্যাক এস্টিমেটর' : 'Cashback Estimator'}
@@ -66,7 +66,7 @@ export default function CashbackCalculator({
   }
 
   return (
-    <div className="rounded-2xl border border-[#e9e2f4] bg-[#f7f4fc] p-4">
+    <div className="rounded-2xl border border-[#d5d9d9] bg-[#eaeded] p-4">
       <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-lilac-900">
         <Wallet size={14} className="text-orange-700" />
         {bn ? 'ক্যাশব্যাক ও নেট খরচ এস্টিমেটর' : 'Cashback & Net Cost Estimator'}
@@ -75,7 +75,7 @@ export default function CashbackCalculator({
         <span className="font-semibold text-lilac-600">{bn ? 'ডেলিভারি এলাকা:' : 'Delivery Area:'}</span>
         {([['dhaka', bn ? 'ঢাকা' : 'Dhaka', deliveryCharge], ['outside', bn ? 'ঢাকার বাইরে' : 'Outside Dhaka', deliveryOutside]] as const).map(([v, name, amount]) => (
           <button key={v} type="button" onClick={() => setArea(v)}
-            className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${area === v ? 'bg-[#5b21b6] text-white' : 'bg-white text-lilac-600 ring-1 ring-lilac-200 hover:ring-lilac-300'}`}>
+            className={`rounded-full px-2.5 py-1 text-[11px] font-bold transition ${area === v ? 'bg-[#232f3e] text-white' : 'bg-white text-lilac-600 ring-1 ring-lilac-200 hover:ring-lilac-300'}`}>
             {name} {amount === 0 ? (bn ? 'ফ্রি' : 'Free') : fmt(amount)}
           </button>
         ))}

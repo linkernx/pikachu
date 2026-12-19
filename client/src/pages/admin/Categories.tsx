@@ -55,11 +55,11 @@ export default function Categories() {
     <div>
       <AdminHead title={t('a.categories')} sub={lang === 'bn' ? 'ডাইনামিক ক্যাটাগরি, সাপ্লায়ার ও অ্যাফিলিয়েট মার্চেন্ট ব্যবস্থাপনা।' : 'Dynamic categories, suppliers and affiliate merchants.'}
         actions={<button onClick={() => { setEditId(null); setF({ name_en: '', name_bn: '', icon: '', sort_order: 99, visible: true, featured: false, contact: '', note: '', website: '' }); setModal(tab === 'cats' ? 'cat' : tab === 'sups' ? 'sup' : 'merchant'); }}
-          className="flex items-center gap-1.5 rounded-xl bg-[#f96302] px-4 py-2.5 text-[12px] font-bold text-white"><Plus size={14} /> {t('c.new')}</button>} />
+          className="flex items-center gap-1.5 rounded-xl bg-[#f08804] px-4 py-2.5 text-[12px] font-bold text-white"><Plus size={14} /> {t('c.new')}</button>} />
 
       <div className="mb-3 flex gap-1.5">
         {[['cats', t('a.categories')], ['sups', t('a.suppliers')], ['merchants', t('a.merchants')]].map(([v, l]) => (
-          <button key={v} onClick={() => setTab(v as any)} className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${tab === v ? 'bg-[#f96302] text-white' : 'bg-white text-[#66547e] ring-1 ring-[#e9e2f4]'}`}>{l}</button>
+          <button key={v} onClick={() => setTab(v as any)} className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${tab === v ? 'bg-[#f08804] text-white' : 'bg-white text-[#565959] ring-1 ring-[#d5d9d9]'}`}>{l}</button>
         ))}
       </div>
 
@@ -71,17 +71,17 @@ export default function Categories() {
               {cats.map(c => (
                 <tr key={c.id}>
                   <td>
-                    <p className="text-[12.5px] font-bold text-[#211133]">{c.icon} {c.name_en}</p>
-                    <p className="font-bangla text-[11px] text-[#8b7aa8]">{c.name_bn}</p>
+                    <p className="text-[12.5px] font-bold text-[#0f1111]">{c.icon} {c.name_en}</p>
+                    <p className="font-bangla text-[11px] text-[#767676]">{c.name_bn}</p>
                   </td>
-                  <td className="font-mono text-[11px] text-[#8b7aa8]">{c.slug}</td>
+                  <td className="font-mono text-[11px] text-[#767676]">{c.slug}</td>
                   <td className="text-[12px]">{c.product_count}</td>
                   <td className="text-[12px]">{c.sort_order}</td>
-                  <td><span className={`chip ${c.visible ? 'bg-[#f7f4fc] text-[#6d28d9]' : 'bg-[#f3eaff] text-[#8b7aa8]'}`}>{c.visible ? '✓' : '✕'}</span></td>
+                  <td><span className={`chip ${c.visible ? 'bg-[#eaeded] text-[#007185]' : 'bg-[#edfdff] text-[#767676]'}`}>{c.visible ? '✓' : '✕'}</span></td>
                   <td>{c.featured ? '⭐' : '—'}</td>
                   <td>
                     <div className="flex gap-1">
-                      <button onClick={() => { setEditId(c.id); setF({ ...c, visible: !!c.visible, featured: !!c.featured }); setModal('cat'); }} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#66547e] hover:bg-[#f3eaff] hover:text-[#6d28d9]"><Pencil size={12} /> {t('c.edit')}</button>
+                      <button onClick={() => { setEditId(c.id); setF({ ...c, visible: !!c.visible, featured: !!c.featured }); setModal('cat'); }} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#565959] hover:bg-[#edfdff] hover:text-[#007185]"><Pencil size={12} /> {t('c.edit')}</button>
                       <button onClick={() => delCat(c)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-red-500 hover:bg-red-50 hover:text-red-700"><Trash2 size={12} /> {t('c.delete')}</button>
                     </div>
                   </td>
@@ -97,13 +97,13 @@ export default function Categories() {
             <tbody>
               {sups.map(s => (
                 <tr key={s.id}>
-                  <td className="text-[12.5px] font-bold text-[#211133]">{s.name}</td>
-                  <td className="text-[12px] text-[#66547e]">{s.contact || '—'}</td>
-                  <td className="text-[12px] text-[#66547e]">{s.note || '—'}</td>
-                  <td><button onClick={() => { setEditId(s.id); setF({ ...s }); setModal('sup'); }} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#66547e] hover:bg-[#f3eaff] hover:text-[#6d28d9]"><Pencil size={12} /> {t('c.edit')}</button></td>
+                  <td className="text-[12.5px] font-bold text-[#0f1111]">{s.name}</td>
+                  <td className="text-[12px] text-[#565959]">{s.contact || '—'}</td>
+                  <td className="text-[12px] text-[#565959]">{s.note || '—'}</td>
+                  <td><button onClick={() => { setEditId(s.id); setF({ ...s }); setModal('sup'); }} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#565959] hover:bg-[#edfdff] hover:text-[#007185]"><Pencil size={12} /> {t('c.edit')}</button></td>
                 </tr>
               ))}
-              {sups.length === 0 && <tr><td colSpan={4} className="py-8 text-center text-[12px] text-[#8b7aa8]">—</td></tr>}
+              {sups.length === 0 && <tr><td colSpan={4} className="py-8 text-center text-[12px] text-[#767676]">—</td></tr>}
             </tbody>
           </table>
         </div>
@@ -114,10 +114,10 @@ export default function Categories() {
             <tbody>
               {merchants.map(m => (
                 <tr key={m.id}>
-                  <td className="text-[12.5px] font-bold text-[#211133]">{m.name}</td>
-                  <td className="text-[12px] text-[#6d28d9]">{m.website || '—'}</td>
-                  <td><span className={`chip ${m.active ? 'bg-[#f7f4fc] text-[#6d28d9]' : 'bg-[#f3eaff] text-[#66547e]'}`}>{m.active ? t('a.statusActive') : t('a.statusHidden')}</span></td>
-                  <td className="max-w-[380px] text-[11px] leading-relaxed text-[#66547e]">{m.notes}</td>
+                  <td className="text-[12.5px] font-bold text-[#0f1111]">{m.name}</td>
+                  <td className="text-[12px] text-[#007185]">{m.website || '—'}</td>
+                  <td><span className={`chip ${m.active ? 'bg-[#eaeded] text-[#007185]' : 'bg-[#edfdff] text-[#565959]'}`}>{m.active ? t('a.statusActive') : t('a.statusHidden')}</span></td>
+                  <td className="max-w-[380px] text-[11px] leading-relaxed text-[#565959]">{m.notes}</td>
                 </tr>
               ))}
             </tbody>
@@ -134,25 +134,25 @@ export default function Categories() {
               <Field label="Icon (emoji)"><input className="input" value={f.icon || ''} onChange={e => setF({ ...f, icon: e.target.value })} /></Field>
               <Field label="Sort order"><input className="input" type="number" value={f.sort_order || 0} onChange={e => setF({ ...f, sort_order: e.target.value })} /></Field>
             </div>
-            <div className="flex gap-4 text-[12px] font-semibold text-[#66547e]">
-              <label className="flex items-center gap-1.5"><input type="checkbox" checked={!!f.visible} onChange={e => setF({ ...f, visible: e.target.checked })} className="h-4 w-4 rounded text-[#6d28d9]" /> Visible</label>
-              <label className="flex items-center gap-1.5"><input type="checkbox" checked={!!f.featured} onChange={e => setF({ ...f, featured: e.target.checked })} className="h-4 w-4 rounded text-[#6d28d9]" /> {t('a.featured')}</label>
+            <div className="flex gap-4 text-[12px] font-semibold text-[#565959]">
+              <label className="flex items-center gap-1.5"><input type="checkbox" checked={!!f.visible} onChange={e => setF({ ...f, visible: e.target.checked })} className="h-4 w-4 rounded text-[#007185]" /> Visible</label>
+              <label className="flex items-center gap-1.5"><input type="checkbox" checked={!!f.featured} onChange={e => setF({ ...f, featured: e.target.checked })} className="h-4 w-4 rounded text-[#007185]" /> {t('a.featured')}</label>
             </div>
-            <button onClick={saveCat} className="w-full rounded-xl bg-[#f96302] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
+            <button onClick={saveCat} className="w-full rounded-xl bg-[#f08804] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
           </div>
         ) : modal === 'sup' ? (
           <div className="space-y-3">
             <Field label={t('c.name')}><input className="input" value={f.name || ''} onChange={e => setF({ ...f, name: e.target.value })} /></Field>
             <Field label="Contact"><input className="input" value={f.contact || ''} onChange={e => setF({ ...f, contact: e.target.value })} /></Field>
             <Field label={t('c.note')}><textarea className="input" rows={2} value={f.note || ''} onChange={e => setF({ ...f, note: e.target.value })} /></Field>
-            <button onClick={saveSup} className="w-full rounded-xl bg-[#f96302] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
+            <button onClick={saveSup} className="w-full rounded-xl bg-[#f08804] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
           </div>
         ) : (
           <div className="space-y-3">
             <Field label={t('c.name')}><input className="input" value={f.name || ''} onChange={e => setF({ ...f, name: e.target.value })} placeholder="e.g. FabriLife" /></Field>
             <Field label="Website"><input className="input" value={f.website || ''} onChange={e => setF({ ...f, website: e.target.value })} /></Field>
             <Field label={t('c.note')}><textarea className="input" rows={2} value={f.notes || ''} onChange={e => setF({ ...f, notes: e.target.value })} /></Field>
-            <button onClick={saveMerchant} className="w-full rounded-xl bg-[#f96302] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
+            <button onClick={saveMerchant} className="w-full rounded-xl bg-[#f08804] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
           </div>
         )}
       </Modal>

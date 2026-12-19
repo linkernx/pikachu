@@ -7,8 +7,8 @@ import { Spinner } from '../../components/ui';
 const money = (n: any) => '৳' + Number(n || 0).toLocaleString('en-US');
 const badge = (s: string) => `shrink-0 rounded-full px-2.5 py-1 text-[10px] font-extrabold ${
   ['urgent','high','cancelled','returned'].includes(s) ? 'bg-red-50 text-red-700' :
-  ['resolved','delivered','confirmed'].includes(s) ? 'bg-[#f7f4fc] text-[#6d28d9]' :
-  'bg-[#f7f4fc] text-[#6d28d9]'}`;
+  ['resolved','delivered','confirmed'].includes(s) ? 'bg-[#eaeded] text-[#007185]' :
+  'bg-[#eaeded] text-[#007185]'}`;
 
 export default function SupportCenter() {
   const { user } = useAuth(); const { push: toast } = useToast(); const isAdmin = user?.role === 'admin'; const isOwner = !!user?.is_owner;
@@ -71,21 +71,21 @@ export default function SupportCenter() {
   ] as const;
 
   return <div className="space-y-4">
-    <div><h1 className="flex items-center gap-2 text-xl font-extrabold text-[#211133]"><Headset className="text-[#6d28d9]" /> Support Center</h1>
-      <p className="mt-1 text-[12px] text-[#66547e]">Order ও customer support — supplier cost/profit এখানে দেখা যাবে না। Payment verify, delivered/cancelled/returned শুধু Admin।</p></div>
+    <div><h1 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1111]"><Headset className="text-[#007185]" /> Support Center</h1>
+      <p className="mt-1 text-[12px] text-[#565959]">Order ও customer support — supplier cost/profit এখানে দেখা যাবে না। Payment verify, delivered/cancelled/returned শুধু Admin।</p></div>
 
     {overview && <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
       {[['Open tickets', overview.open_tickets], ['Waiting customer', overview.pending_customer], ['High priority', overview.urgent_tickets], ['Active orders', overview.active_orders], ['Customers', overview.customers]]
-        .map(([label, value]: any) => <div key={label} className="rounded-2xl border border-[#e9e2f4] bg-white p-3.5 shadow-card"><b className="text-xl text-[#211133]">{value}</b><p className="mt-0.5 text-[11px] font-bold text-[#66547e]">{label}</p></div>)}
+        .map(([label, value]: any) => <div key={label} className="rounded-2xl border border-[#d5d9d9] bg-white p-3.5 shadow-card"><b className="text-xl text-[#0f1111]">{value}</b><p className="mt-0.5 text-[11px] font-bold text-[#565959]">{label}</p></div>)}
     </div>}
 
     <div className="flex gap-2 overflow-x-auto pb-1">
       {tabs.map(([key, Icon, label]: any) => <button key={key} onClick={() => setTab(key)}
-        className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-[12px] font-extrabold ${tab === key ? 'bg-[#f96302] text-white' : 'bg-white text-[#66547e] ring-1 ring-[#e9e2f4]'}`}><Icon size={15} /> {label}</button>)}
+        className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2.5 text-[12px] font-extrabold ${tab === key ? 'bg-[#f08804] text-white' : 'bg-white text-[#565959] ring-1 ring-[#d5d9d9]'}`}><Icon size={15} /> {label}</button>)}
     </div>
 
     <div className="flex flex-col gap-2 sm:flex-row">
-      <label className="flex flex-1 items-center gap-2 rounded-xl border border-[#e9e2f4] bg-white px-3"><Search size={16} className="text-[#8b7aa8]" />
+      <label className="flex flex-1 items-center gap-2 rounded-xl border border-[#d5d9d9] bg-white px-3"><Search size={16} className="text-[#767676]" />
         <input className="min-w-0 flex-1 py-2.5 text-[13px] outline-none" value={q} onChange={e => setQ(e.target.value)}
           placeholder={tab === 'access' ? 'Existing customer search: name/email/mobile' : 'Search code, name, phone, email'} /></label>
       {(tab === 'tickets' || tab === 'orders') && <select className="input sm:w-52" value={status} onChange={e => setStatus(e.target.value)}>
@@ -97,25 +97,25 @@ export default function SupportCenter() {
 
     {tab !== 'access' && <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_minmax(360px,520px)]">
       <section className="space-y-2">
-        {rows === null ? <Spinner /> : rows.length === 0 ? <p className="rounded-2xl border border-dashed border-[#e9e2f4] bg-white py-12 text-center text-[13px] text-[#66547e]">Nothing found.</p> :
+        {rows === null ? <Spinner /> : rows.length === 0 ? <p className="rounded-2xl border border-dashed border-[#d5d9d9] bg-white py-12 text-center text-[13px] text-[#565959]">Nothing found.</p> :
           rows.map((r: any) => <button key={r.id} onClick={() => tab === 'tickets' ? openTicket(r) : tab === 'orders' ? openOrder(r) : openCustomer(r)}
-            className={`w-full rounded-2xl border bg-white p-4 text-left shadow-card ${detail?.id === r.id ? 'border-[#d9cdef] ring-1 ring-[#e9e2f4]' : 'border-[#e9e2f4]'}`}>
+            className={`w-full rounded-2xl border bg-white p-4 text-left shadow-card ${detail?.id === r.id ? 'border-[#d5d9d9] ring-1 ring-[#d5d9d9]' : 'border-[#d5d9d9]'}`}>
             {tab === 'tickets' && <><span className="flex justify-between gap-3"><b className="min-w-0 truncate text-[13.5px]">{r.subject}</b><span className={badge(r.priority)}>{r.priority}</span></span>
-              <span className="mt-1 block text-[11.5px] text-[#66547e]">{r.code} · {r.customer_name} · {r.customer_mobile || r.customer_email}{r.order_code ? ` · ${r.order_code}` : ''} · {timeAgo(r.last_message_at)}</span>
-              <span className="mt-2 flex gap-2"><span className={badge(r.status)}>{r.status.replaceAll('_',' ')}</span><span className="text-[11px] font-bold text-[#66547e]">{r.assigned_name || 'Unassigned'}</span></span></>}
+              <span className="mt-1 block text-[11.5px] text-[#565959]">{r.code} · {r.customer_name} · {r.customer_mobile || r.customer_email}{r.order_code ? ` · ${r.order_code}` : ''} · {timeAgo(r.last_message_at)}</span>
+              <span className="mt-2 flex gap-2"><span className={badge(r.status)}>{r.status.replaceAll('_',' ')}</span><span className="text-[11px] font-bold text-[#565959]">{r.assigned_name || 'Unassigned'}</span></span></>}
             {tab === 'orders' && <><span className="flex justify-between gap-3"><b className="text-[13.5px]">{r.code}</b><span className={badge(r.status)}>{r.status.replaceAll('_',' ')}</span></span>
-              <span className="mt-1 block text-[11.5px] text-[#66547e]">{r.ship_name} · {r.ship_phone} · {money(r.total)} · {timeAgo(r.created_at)}</span></>}
+              <span className="mt-1 block text-[11.5px] text-[#565959]">{r.ship_name} · {r.ship_phone} · {money(r.total)} · {timeAgo(r.created_at)}</span></>}
             {tab === 'customers' && <><span className="flex justify-between gap-3"><b className="min-w-0 truncate text-[13.5px]">{r.full_name}</b><span className={badge('confirmed')}>{r.order_count} orders</span></span>
-              <span className="mt-1 block truncate text-[11.5px] text-[#66547e]">{r.email} · {r.mobile || 'No mobile'} · {r.ticket_count} tickets</span></>}
+              <span className="mt-1 block truncate text-[11.5px] text-[#565959]">{r.email} · {r.mobile || 'No mobile'} · {r.ticket_count} tickets</span></>}
           </button>)}
       </section>
 
-      <section className="rounded-2xl border border-[#e9e2f4] bg-white p-4 shadow-card xl:sticky xl:top-[72px]">
-        {!detail ? <p className="py-14 text-center text-[13px] text-[#66547e]">Select an item to view details.</p> :
+      <section className="rounded-2xl border border-[#d5d9d9] bg-white p-4 shadow-card xl:sticky xl:top-[72px]">
+        {!detail ? <p className="py-14 text-center text-[13px] text-[#565959]">Select an item to view details.</p> :
         tab === 'tickets' ? <div className="space-y-4">
-          <div><p className="text-[11px] font-extrabold text-[#f96302]">{detail.code}{detail.order_code ? ` · ${detail.order_code}` : ''}</p>
+          <div><p className="text-[11px] font-extrabold text-[#f08804]">{detail.code}{detail.order_code ? ` · ${detail.order_code}` : ''}</p>
             <h2 className="mt-1 text-[16px] font-extrabold">{detail.subject}</h2>
-            <p className="mt-1 text-[12px] text-[#66547e]">{detail.customer_name} · {detail.customer_mobile || ''} · {detail.customer_email}</p></div>
+            <p className="mt-1 text-[12px] text-[#565959]">{detail.customer_name} · {detail.customer_mobile || ''} · {detail.customer_email}</p></div>
           <div className="grid grid-cols-2 gap-2">
             <select className="input" value={detail.status} onChange={e => act(async () => { const r = await api.post(`/api/support-admin/tickets/${detail.id}/update`, { status: e.target.value }); setDetail(r.ticket); load(); }, 'Ticket updated')}>
               {['open','pending_customer','resolved','closed'].map(s => <option key={s} value={s}>{s.replaceAll('_',' ')}</option>)}</select>
@@ -123,51 +123,51 @@ export default function SupportCenter() {
               {['low','normal','high','urgent'].map(s => <option key={s} value={s}>{s}</option>)}</select>
           </div>
           <button onClick={() => act(async () => { const r = await api.post(`/api/support-admin/tickets/${detail.id}/update`, { assign: 'me' }); setDetail(r.ticket); }, 'Assigned to you')}
-            className="w-full rounded-full border border-[#e9e2f4] py-2.5 text-[12px] font-extrabold text-[#6d28d9]">Assign to me{detail.assigned_name ? ` · now ${detail.assigned_name}` : ''}</button>
+            className="w-full rounded-full border border-[#d5d9d9] py-2.5 text-[12px] font-extrabold text-[#007185]">Assign to me{detail.assigned_name ? ` · now ${detail.assigned_name}` : ''}</button>
           <div className="max-h-[42vh] space-y-2.5 overflow-y-auto pr-1">
-            {messages.map(m => <div key={m.id} className={`rounded-2xl p-3 text-[12.5px] leading-relaxed ${m.is_internal ? 'bg-[#f7f4fc] ring-1 ring-[#e9e2f4]' : m.sender_role === 'customer' ? 'bg-[#f3eaff]' : 'bg-[#f7f4fc]'}`}>
-              <p className="mb-1 text-[10px] font-extrabold text-[#66547e]">{m.is_internal ? 'Internal note · ' : ''}{m.sender_name} ({m.sender_role}) · {timeAgo(m.created_at)}</p>
+            {messages.map(m => <div key={m.id} className={`rounded-2xl p-3 text-[12.5px] leading-relaxed ${m.is_internal ? 'bg-[#eaeded] ring-1 ring-[#d5d9d9]' : m.sender_role === 'customer' ? 'bg-[#edfdff]' : 'bg-[#eaeded]'}`}>
+              <p className="mb-1 text-[10px] font-extrabold text-[#565959]">{m.is_internal ? 'Internal note · ' : ''}{m.sender_name} ({m.sender_role}) · {timeAgo(m.created_at)}</p>
               <p className="whitespace-pre-wrap">{m.body}</p></div>)}
           </div>
           <textarea className="input" rows={4} value={reply} onChange={e => setReply(e.target.value)} placeholder={internal ? 'Internal note (customer will not see)' : 'Reply to customer'} />
-          <label className="flex items-center gap-2 text-[12px] font-bold text-[#66547e]"><input type="checkbox" checked={internal} onChange={e => setInternal(e.target.checked)} /> Internal note only</label>
+          <label className="flex items-center gap-2 text-[12px] font-bold text-[#565959]"><input type="checkbox" checked={internal} onChange={e => setInternal(e.target.checked)} /> Internal note only</label>
           <button disabled={!reply.trim()} onClick={() => act(async () => { await api.post(`/api/support-admin/tickets/${detail.id}/reply`, { body: reply, is_internal: internal }); setReply(''); await openTicket(detail); load(); }, internal ? 'Note saved' : 'Reply sent')}
-            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#f96302] py-3 text-[13px] font-extrabold text-white disabled:opacity-50"><Send size={15} /> {internal ? 'Save note' : 'Send reply'}</button>
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-[#f08804] py-3 text-[13px] font-extrabold text-white disabled:opacity-50"><Send size={15} /> {internal ? 'Save note' : 'Send reply'}</button>
         </div> :
         tab === 'orders' ? <div className="space-y-4">
-          <div><p className="text-[11px] font-extrabold text-[#f96302]">{detail.code}</p><h2 className="mt-1 text-[16px] font-extrabold">{detail.ship_name}</h2>
-            <p className="mt-1 text-[12px] leading-relaxed text-[#66547e]">{detail.ship_phone} · {detail.email}<br />{detail.ship_address} ({detail.ship_area})</p></div>
+          <div><p className="text-[11px] font-extrabold text-[#f08804]">{detail.code}</p><h2 className="mt-1 text-[16px] font-extrabold">{detail.ship_name}</h2>
+            <p className="mt-1 text-[12px] leading-relaxed text-[#565959]">{detail.ship_phone} · {detail.email}<br />{detail.ship_address} ({detail.ship_area})</p></div>
           <div className="grid grid-cols-2 gap-2 text-[12px]">
-            <div className="rounded-xl bg-[#f7f4fc] p-3"><span className="text-[#66547e]">Status</span><b className="block capitalize">{detail.status.replaceAll('_',' ')}</b></div>
-            <div className="rounded-xl bg-[#f7f4fc] p-3"><span className="text-[#66547e]">Total</span><b className="block">{money(detail.total)}</b></div>
-            <div className="rounded-xl bg-[#f7f4fc] p-3"><span className="text-[#66547e]">Payment</span><b className="block uppercase">{detail.pay_method}</b></div>
-            <div className="rounded-xl bg-[#f7f4fc] p-3"><span className="text-[#66547e]">Advance / Trx</span><b className="block">{money(detail.advance_amount)}{detail.trx_id ? ` · ${detail.trx_id}` : ''}</b></div>
+            <div className="rounded-xl bg-[#eaeded] p-3"><span className="text-[#565959]">Status</span><b className="block capitalize">{detail.status.replaceAll('_',' ')}</b></div>
+            <div className="rounded-xl bg-[#eaeded] p-3"><span className="text-[#565959]">Total</span><b className="block">{money(detail.total)}</b></div>
+            <div className="rounded-xl bg-[#eaeded] p-3"><span className="text-[#565959]">Payment</span><b className="block uppercase">{detail.pay_method}</b></div>
+            <div className="rounded-xl bg-[#eaeded] p-3"><span className="text-[#565959]">Advance / Trx</span><b className="block">{money(detail.advance_amount)}{detail.trx_id ? ` · ${detail.trx_id}` : ''}</b></div>
           </div>
-          <div className="space-y-2">{(detail.items || []).map((i: any) => <div key={i.id} className="flex justify-between gap-3 rounded-xl border border-[#e9e2f4] p-3 text-[12px]"><span><b>{i.name_en}</b>{i.variant ? <span className="block text-[#66547e]">{i.variant}</span> : null}</span><b>{money(i.price)} × {i.qty}</b></div>)}</div>
-          {detail.customer_note && <p className="rounded-xl bg-[#f7f4fc] p-3 text-[12px]"><b>Customer note:</b> {detail.customer_note}</p>}
-          {detail.admin_note && <p className="whitespace-pre-wrap rounded-xl bg-[#f7f4fc] p-3 text-[12px]"><b>Support note:</b><br />{detail.admin_note}</p>}
+          <div className="space-y-2">{(detail.items || []).map((i: any) => <div key={i.id} className="flex justify-between gap-3 rounded-xl border border-[#d5d9d9] p-3 text-[12px]"><span><b>{i.name_en}</b>{i.variant ? <span className="block text-[#565959]">{i.variant}</span> : null}</span><b>{money(i.price)} × {i.qty}</b></div>)}</div>
+          {detail.customer_note && <p className="rounded-xl bg-[#eaeded] p-3 text-[12px]"><b>Customer note:</b> {detail.customer_note}</p>}
+          {detail.admin_note && <p className="whitespace-pre-wrap rounded-xl bg-[#eaeded] p-3 text-[12px]"><b>Support note:</b><br />{detail.admin_note}</p>}
           <select className="input" value={orderStatus} onChange={e => setOrderStatus(e.target.value)}>
             <option value="confirmed">Confirmed</option><option value="processing">Processing</option><option value="shipped">Shipped</option></select>
           <textarea className="input" rows={3} value={orderNote} onChange={e => setOrderNote(e.target.value)} placeholder="Support note (optional)" />
           <button onClick={() => act(async () => { await api.post(`/api/support-admin/orders/${detail.id}/status`, { status: orderStatus, note: orderNote }); setOrderNote(''); await openOrder(detail); load(); }, 'Order updated')}
-            className="w-full rounded-full bg-[#f96302] py-3 text-[13px] font-extrabold text-white">Update order</button>
+            className="w-full rounded-full bg-[#f08804] py-3 text-[13px] font-extrabold text-white">Update order</button>
         </div> :
         <div className="space-y-4">
           <div><h2 className="flex items-center gap-2 text-[16px] font-extrabold"><UserRound size={18} /> {detail.full_name}</h2>
-            <p className="mt-1 text-[12px] text-[#66547e]">{detail.email} · {detail.mobile || 'No mobile'} · joined {timeAgo(detail.created_at)} ago</p></div>
-          <div><h3 className="mb-2 text-[12px] font-extrabold uppercase tracking-wide text-[#66547e]">Recent orders</h3>
-            <div className="space-y-2">{(detail.orders || []).map((o: any) => <div key={o.id} className="flex justify-between rounded-xl border border-[#e9e2f4] p-3 text-[12px]"><b>{o.code}</b><span>{o.status.replaceAll('_',' ')} · {money(o.total)}</span></div>)}</div></div>
+            <p className="mt-1 text-[12px] text-[#565959]">{detail.email} · {detail.mobile || 'No mobile'} · joined {timeAgo(detail.created_at)} ago</p></div>
+          <div><h3 className="mb-2 text-[12px] font-extrabold uppercase tracking-wide text-[#565959]">Recent orders</h3>
+            <div className="space-y-2">{(detail.orders || []).map((o: any) => <div key={o.id} className="flex justify-between rounded-xl border border-[#d5d9d9] p-3 text-[12px]"><b>{o.code}</b><span>{o.status.replaceAll('_',' ')} · {money(o.total)}</span></div>)}</div></div>
           <textarea className="input" rows={4} value={customerMsg} onChange={e => setCustomerMsg(e.target.value)} placeholder="Send dashboard notification to customer" />
           <button disabled={!customerMsg.trim()} onClick={() => act(async () => { await api.post(`/api/support-admin/customers/${detail.id}/notify`, { body: customerMsg }); setCustomerMsg(''); }, 'Customer notified')}
-            className="w-full rounded-full bg-[#f96302] py-3 text-[13px] font-extrabold text-white disabled:opacity-50">Send notification</button>
+            className="w-full rounded-full bg-[#f08804] py-3 text-[13px] font-extrabold text-white disabled:opacity-50">Send notification</button>
         </div>}
       </section>
     </div>}
 
     {tab === 'access' && isOwner && <div className="grid items-start gap-4 lg:grid-cols-2">
-      <section className="rounded-2xl border border-[#e9e2f4] bg-white p-4 shadow-card">
+      <section className="rounded-2xl border border-[#d5d9d9] bg-white p-4 shadow-card">
         <h2 className="text-[15px] font-extrabold">Create staff account</h2>
-        <p className="mt-1 text-[12px] text-[#66547e]">Temporary password একবারই দেখাবে। নিরাপদভাবে দিন, login-এর পর change করতে বলুন। Admin = full access (সব বদলাতে পারবে), কিন্তু Admin access বদলাতে পারবে না — সেটা শুধু owner-এর। Support = restricted access।</p>
+        <p className="mt-1 text-[12px] text-[#565959]">Temporary password একবারই দেখাবে। নিরাপদভাবে দিন, login-এর পর change করতে বলুন। Admin = full access (সব বদলাতে পারবে), কিন্তু Admin access বদলাতে পারবে না — সেটা শুধু owner-এর। Support = restricted access।</p>
         <div className="mt-4 space-y-3">
           <input className="input" placeholder="Full name" value={staffForm.full_name} onChange={e => setStaffForm({ ...staffForm, full_name: e.target.value })} />
           <input className="input" placeholder="Email" value={staffForm.email} onChange={e => setStaffForm({ ...staffForm, email: e.target.value })} />
@@ -177,51 +177,51 @@ export default function SupportCenter() {
             <option value="admin">Admin — full access</option>
           </select>
           <button onClick={() => { const form = { ...staffForm }; const run = async () => { const r = await api.post('/api/admin/support-access', form); setTemp(r.temp_password); setStaffForm({ full_name:'', email:'', mobile:'', role:'support' }); load(); }; if (form.role === 'admin') askAdminGrant(form.full_name, form.email, run, 'Admin account created'); else act(run, 'Support account created'); }}
-            className="w-full rounded-full bg-[#f96302] py-3 text-[13px] font-extrabold text-white">{staffForm.role === 'admin' ? 'Create Admin access' : 'Create support access'}</button>
-          {temp && <div className="rounded-xl bg-[#f7f4fc] p-3 text-[12px] ring-1 ring-[#e9e2f4]"><b>Temporary password:</b> <span className="select-all font-mono font-extrabold">{temp}</span></div>}
+            className="w-full rounded-full bg-[#f08804] py-3 text-[13px] font-extrabold text-white">{staffForm.role === 'admin' ? 'Create Admin access' : 'Create support access'}</button>
+          {temp && <div className="rounded-xl bg-[#eaeded] p-3 text-[12px] ring-1 ring-[#d5d9d9]"><b>Temporary password:</b> <span className="select-all font-mono font-extrabold">{temp}</span></div>}
         </div>
-        {!!access?.candidates?.length && <div className="mt-5"><h3 className="mb-2 text-[12px] font-extrabold uppercase text-[#66547e]">Promote existing customer</h3>
-          <div className="space-y-2">{access.candidates.map((c: any) => <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#e9e2f4] p-3 text-[12px]">
-            <span className="min-w-0"><b className="block truncate">{c.full_name}</b><span className="text-[#66547e]">{c.email} · {c.mobile || ''}</span></span>
+        {!!access?.candidates?.length && <div className="mt-5"><h3 className="mb-2 text-[12px] font-extrabold uppercase text-[#565959]">Promote existing customer</h3>
+          <div className="space-y-2">{access.candidates.map((c: any) => <div key={c.id} className="flex items-center justify-between gap-3 rounded-xl border border-[#d5d9d9] p-3 text-[12px]">
+            <span className="min-w-0"><b className="block truncate">{c.full_name}</b><span className="text-[#565959]">{c.email} · {c.mobile || ''}</span></span>
             <span className="flex shrink-0 gap-2">
             <button onClick={() => askConfirm({ title: 'Confirm Support access', name: c.full_name, email: c.email, warning: 'Support access দেবেন? তিনি restricted access পাবেন — supplier cost/profit দেখতে পারবেন না।', confirmLabel: 'Confirm — Give Support Access', run: async () => { await api.post(`/api/admin/support-access/${c.id}`, { role: 'support', is_active: true }); load(); }, success: 'Support access given' })}
-              className="rounded-full bg-[#5b21b6] px-3 py-2 font-extrabold text-white">Make Support</button>
+              className="rounded-full bg-[#232f3e] px-3 py-2 font-extrabold text-white">Make Support</button>
             <button onClick={() => askAdminGrant(c.full_name, c.email, async () => { await api.post(`/api/admin/support-access/${c.id}`, { role: 'admin', is_active: true }); load(); })}
-              className="rounded-full bg-[#f96302] px-3 py-2 font-extrabold text-white">Make Admin</button></span></div>)}</div></div>}
+              className="rounded-full bg-[#f08804] px-3 py-2 font-extrabold text-white">Make Admin</button></span></div>)}</div></div>}
       </section>
       <section className="space-y-2">
-        {!access ? <Spinner /> : access.staff.map((u: any) => <div key={u.id} className="rounded-2xl border border-[#e9e2f4] bg-white p-4 shadow-card">
+        {!access ? <Spinner /> : access.staff.map((u: any) => <div key={u.id} className="rounded-2xl border border-[#d5d9d9] bg-white p-4 shadow-card">
           <div className="flex justify-between gap-3"><span className="min-w-0"><b className="block truncate text-[13.5px]">{u.full_name}</b>
-            <span className="block truncate text-[11.5px] text-[#66547e]">{u.email} · {u.mobile || 'No mobile'}</span></span>
+            <span className="block truncate text-[11.5px] text-[#565959]">{u.email} · {u.mobile || 'No mobile'}</span></span>
             <span className={badge(u.role === 'admin' ? 'confirmed' : u.is_active ? 'open' : 'cancelled')}>{u.role}{u.is_active ? '' : ' · disabled'}</span></div>
           {u.role === 'support' && <div className="mt-3 flex flex-wrap gap-2">
             <button onClick={() => act(async () => { await api.post(`/api/admin/support-access/${u.id}`, { role: 'support', is_active: !u.is_active }); load(); }, u.is_active ? 'Access disabled' : 'Access enabled')}
-              className="rounded-full border border-[#e9e2f4] px-3 py-2 text-[11px] font-extrabold">{u.is_active ? 'Disable' : 'Enable'}</button>
+              className="rounded-full border border-[#d5d9d9] px-3 py-2 text-[11px] font-extrabold">{u.is_active ? 'Disable' : 'Enable'}</button>
             <button onClick={() => act(async () => { await api.post(`/api/admin/support-access/${u.id}`, { role: 'customer', is_active: true }); load(); }, 'Support access removed')}
               className="rounded-full border border-red-200 px-3 py-2 text-[11px] font-extrabold text-red-700">Remove support</button>
             <button onClick={() => askAdminGrant(u.full_name, u.email, async () => { await api.post(`/api/admin/support-access/${u.id}`, { role: 'admin', is_active: true }); load(); })}
-              className="rounded-full bg-[#f96302] px-3 py-2 text-[11px] font-extrabold text-white">Make Admin</button>
+              className="rounded-full bg-[#f08804] px-3 py-2 text-[11px] font-extrabold text-white">Make Admin</button>
             <button onClick={() => act(async () => { const r = await api.post(`/api/admin/support-access/${u.id}/reset-password`); setTemp(r.temp_password); }, 'Temporary password created')}
-              className="flex items-center gap-1 rounded-full border border-[#e9e2f4] px-3 py-2 text-[11px] font-extrabold text-[#6d28d9]"><KeyRound size={13} /> Reset password</button>
+              className="flex items-center gap-1 rounded-full border border-[#d5d9d9] px-3 py-2 text-[11px] font-extrabold text-[#007185]"><KeyRound size={13} /> Reset password</button>
           </div>}
         </div>)}
       </section>
     </div>}
 
-    {confirmAction && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#211133]/60 p-4" role="dialog" aria-modal="true" aria-label={confirmAction.title}
+    {confirmAction && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0f1111]/60 p-4" role="dialog" aria-modal="true" aria-label={confirmAction.title}
       onClick={() => { if (!confirmBusy) setConfirmAction(null); }}>
       <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
-        <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-[#211133]"><ShieldCheck className="text-[#6d28d9]" /> {confirmAction.title}</h2>
-        {(confirmAction.name || confirmAction.email) && <p className="mt-3 rounded-2xl bg-[#f7f4fc] p-3 text-[13px] leading-relaxed">
+        <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-[#0f1111]"><ShieldCheck className="text-[#007185]" /> {confirmAction.title}</h2>
+        {(confirmAction.name || confirmAction.email) && <p className="mt-3 rounded-2xl bg-[#eaeded] p-3 text-[13px] leading-relaxed">
           {confirmAction.name && <b className="block">{confirmAction.name}</b>}
-          {confirmAction.email && <span className="block break-all font-bold text-[#66547e]">{confirmAction.email}</span>}
+          {confirmAction.email && <span className="block break-all font-bold text-[#565959]">{confirmAction.email}</span>}
         </p>}
-        <p className="mt-3 text-[13px] leading-relaxed text-[#66547e]">{confirmAction.warning}</p>
+        <p className="mt-3 text-[13px] leading-relaxed text-[#565959]">{confirmAction.warning}</p>
         <div className="mt-5 flex gap-2">
           <button disabled={confirmBusy} onClick={() => setConfirmAction(null)}
-            className="flex-1 rounded-full border border-[#e9e2f4] py-3 text-[13px] font-extrabold text-[#4b3a63] disabled:opacity-50">Cancel</button>
+            className="flex-1 rounded-full border border-[#d5d9d9] py-3 text-[13px] font-extrabold text-[#37475a] disabled:opacity-50">Cancel</button>
           <button disabled={confirmBusy} onClick={runConfirm} autoFocus
-            className="flex-1 rounded-full bg-[#f96302] py-3 text-[13px] font-extrabold text-white disabled:opacity-50">{confirmBusy ? 'Working…' : confirmAction.confirmLabel}</button>
+            className="flex-1 rounded-full bg-[#f08804] py-3 text-[13px] font-extrabold text-white disabled:opacity-50">{confirmBusy ? 'Working…' : confirmAction.confirmLabel}</button>
         </div>
       </div>
     </div>}

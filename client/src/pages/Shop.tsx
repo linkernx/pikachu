@@ -90,11 +90,11 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
       <div>
         <p className="label">{t('shop.category')}</p>
         <div className="max-h-52 space-y-0.5 overflow-y-auto pr-1">
-          <button onClick={() => set('category', '')} className={`block w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] ${!filters.category ? 'bg-[#f1ecfb] font-bold text-[#5b21b6]' : 'text-[#66547e] hover:bg-[#f7f4fc]'}`}>{t('c.all')}</button>
+          <button onClick={() => set('category', '')} className={`block w-full rounded-lg px-2.5 py-1.5 text-left text-[13px] ${!filters.category ? 'bg-[#f0f2f2] font-bold text-[#232f3e]' : 'text-[#565959] hover:bg-[#eaeded]'}`}>{t('c.all')}</button>
           {(site?.categories || []).map(c => (
             <button key={c.slug} onClick={() => set('category', c.slug)}
-              className={`flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-[13px] ${filters.category === c.slug ? 'bg-[#f1ecfb] font-bold text-[#5b21b6]' : 'text-[#66547e] hover:bg-[#f7f4fc]'}`}>
-              <CategoryIcon slug={c.slug} size={16} className="text-[#f96302]" /> {pick(c, 'name')}
+              className={`flex w-full items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-left text-[13px] ${filters.category === c.slug ? 'bg-[#f0f2f2] font-bold text-[#232f3e]' : 'text-[#565959] hover:bg-[#eaeded]'}`}>
+              <CategoryIcon slug={c.slug} size={16} className="text-[#f08804]" /> {pick(c, 'name')}
             </button>
           ))}
         </div>
@@ -104,54 +104,54 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
         <p className="label">{t('shop.priceRange')}</p>
         <div className="flex items-center gap-2">
           <input type="number" inputMode="numeric" value={filters.min} onChange={e => set('min', e.target.value)} placeholder={t('c.min')} className="input py-1.5 text-[13px]" />
-          <span className="text-[#c4b2dd]">–</span>
+          <span className="text-[#aab7b8]">–</span>
           <input type="number" inputMode="numeric" value={filters.max} onChange={e => set('max', e.target.value)} placeholder={t('c.max')} className="input py-1.5 text-[13px]" />
         </div>
       </div>
 
       <div>
         <p className="label">{t('shop.availability')}</p>
-        <label className="mb-1.5 flex cursor-pointer items-center gap-2 text-[13px] text-[#66547e]">
-          <input type="checkbox" checked={filters.avail === 'in'} onChange={e => set('avail', e.target.checked ? 'in' : '')} className="h-4 w-4 rounded border-[#d9cbf0] text-[#f96302] focus:ring-[#6d28d9]" />
+        <label className="mb-1.5 flex cursor-pointer items-center gap-2 text-[13px] text-[#565959]">
+          <input type="checkbox" checked={filters.avail === 'in'} onChange={e => set('avail', e.target.checked ? 'in' : '')} className="h-4 w-4 rounded border-[#d5d9d9] text-[#f08804] focus:ring-[#007185]" />
           {t('shop.inStockOnly')}
         </label>
       </div>
 
       {activeCount > 0 && (
-        <button onClick={reset} className="w-full rounded-xl border border-[#e9e2f4] py-2 text-[12px] font-bold text-[#66547e] hover:bg-[#f7f4fc]">{t('c.reset')}</button>
+        <button onClick={reset} className="w-full rounded-xl border border-[#d5d9d9] py-2 text-[12px] font-bold text-[#565959] hover:bg-[#eaeded]">{t('c.reset')}</button>
       )}
     </div>
   );
 
   return (
     <div className="container-app py-4 sm:py-5">
-      <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold text-[#66547e]">
-        <Link to="/" className="hover:text-[#f96302]">{pick({name_en:'Home',name_bn:'হোম'}, 'name')}</Link><span>/</span>
-        <span className="truncate text-[#211133]">{title}</span>
+      <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold text-[#565959]">
+        <Link to="/" className="hover:text-[#f08804]">{pick({name_en:'Home',name_bn:'হোম'}, 'name')}</Link><span>/</span>
+        <span className="truncate text-[#0f1111]">{title}</span>
       </nav>
       <div className="no-scrollbar -mx-3 mb-4 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
-        <button onClick={() => set('category','')} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${!filters.category ? 'bg-[#5b21b6] text-white' : 'bg-white text-[#4b3a63] ring-1 ring-[#e9e2f4]'}`}>{t('c.all')}</button>
+        <button onClick={() => set('category','')} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${!filters.category ? 'bg-[#232f3e] text-white' : 'bg-white text-[#37475a] ring-1 ring-[#d5d9d9]'}`}>{t('c.all')}</button>
         {(site?.categories || []).map(c => (
-          <button key={c.slug} onClick={() => set('category', c.slug)} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${filters.category === c.slug ? 'bg-[#5b21b6] text-white' : 'bg-white text-[#4b3a63] ring-1 ring-[#e9e2f4]'}`}>{pick(c,'name')}</button>
+          <button key={c.slug} onClick={() => set('category', c.slug)} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${filters.category === c.slug ? 'bg-[#232f3e] text-white' : 'bg-white text-[#37475a] ring-1 ring-[#d5d9d9]'}`}>{pick(c,'name')}</button>
         ))}
       </div>
-      <div data-no-reveal className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#211133] via-[#5b21b6] to-[#6d28d9] p-5 sm:p-7">
-        <span aria-hidden="true" className="pointer-events-none absolute -right-8 top-0 h-full w-24 rotate-12 bg-[#f96302]/25" />
+      <div data-no-reveal className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0f1111] via-[#232f3e] to-[#007185] p-5 sm:p-7">
+        <span aria-hidden="true" className="pointer-events-none absolute -right-8 top-0 h-full w-24 rotate-12 bg-[#f08804]/25" />
         <div className="relative flex items-start justify-between gap-3">
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{title}</h1>
             {sub && <p className="mt-1.5 max-w-2xl text-[12px] leading-relaxed text-white/75 sm:text-[13px]">{sub}</p>}
-            {categoryName && <p className="mt-1.5 text-[12px] font-semibold text-[#ffd9c2]">{categoryName}</p>}
+            {categoryName && <p className="mt-1.5 text-[12px] font-semibold text-[#fbd8b4]">{categoryName}</p>}
           </div>
         </div>
       </div>
 
       <div className="flex gap-5">
         <aside className="hidden w-56 shrink-0 lg:block">
-          <div className="sticky top-36 rounded-2xl border border-[#e9e2f4] bg-white p-4 shadow-card">
+          <div className="sticky top-36 rounded-2xl border border-[#d5d9d9] bg-white p-4 shadow-card">
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-[13px] font-extrabold text-[#211133]">{t('c.filter')}</p>
-              {activeCount > 0 && <span className="chip bg-[#f1ecfb] text-[#5b21b6]">{activeCount}</span>}
+              <p className="text-[13px] font-extrabold text-[#0f1111]">{t('c.filter')}</p>
+              {activeCount > 0 && <span className="chip bg-[#f0f2f2] text-[#232f3e]">{activeCount}</span>}
             </div>
             {FilterPanel}
           </div>
@@ -159,21 +159,21 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
 
         <div className="min-w-0 flex-1">
           <div className="mb-3 flex items-center justify-between gap-2">
-            <p className="text-[13px] font-semibold text-[#66547e]">
+            <p className="text-[13px] font-semibold text-[#565959]">
               {products ? `${products.length} ${t('shop.products')}` : t('c.loading')}
             </p>
             <div className="flex items-center gap-2">
-              <button onClick={() => setFilterOpen(true)} className="flex items-center gap-1.5 rounded-xl border border-[#e9e2f4] bg-white px-3 py-2 text-[12px] font-bold text-[#66547e] lg:hidden">
-                <SlidersHorizontal size={14} /> {t('c.filter')} {activeCount > 0 && <span className="chip bg-[#f96302] text-white">{activeCount}</span>}
+              <button onClick={() => setFilterOpen(true)} className="flex items-center gap-1.5 rounded-xl border border-[#d5d9d9] bg-white px-3 py-2 text-[12px] font-bold text-[#565959] lg:hidden">
+                <SlidersHorizontal size={14} /> {t('c.filter')} {activeCount > 0 && <span className="chip bg-[#f08804] text-white">{activeCount}</span>}
               </button>
               <div className="relative">
                 <select value={filters.sort} onChange={e => set('sort', e.target.value)} aria-label={t('c.sort')}
-                  className="appearance-none rounded-xl border border-[#e9e2f4] bg-white py-2 pl-3 pr-8 text-[12px] font-bold text-[#66547e] focus:border-[#6d28d9] focus:outline-none">
+                  className="appearance-none rounded-xl border border-[#d5d9d9] bg-white py-2 pl-3 pr-8 text-[12px] font-bold text-[#565959] focus:border-[#007185] focus:outline-none">
                   {['popular', 'newest', 'price_asc', 'price_desc', 'featured'].map(s => (
                     <option key={s} value={s}>{t(`shop.sort.${s}`)}</option>
                   ))}
                 </select>
-                <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#8b7aa8]" />
+                <ChevronDown size={13} className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 text-[#767676]" />
               </div>
             </div>
           </div>
@@ -181,9 +181,9 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
           {products === null ? <ProductSkeletonGrid n={12} /> : products.length === 0 ? (
             <EmptyState title={t('shop.noResults')} sub={searchMode ? q : undefined} action={
               <div className="flex flex-col items-center gap-2">
-                <button onClick={reset} className="rounded-xl bg-[#5b21b6] px-4 py-2 text-[13px] font-bold text-white">{t('c.reset')}</button>
+                <button onClick={reset} className="rounded-xl bg-[#232f3e] px-4 py-2 text-[13px] font-bold text-white">{t('c.reset')}</button>
                 {searchMode && (
-                  <Link to="/books" className="text-[12.5px] font-bold text-[#5b21b6] hover:underline">{t('br.searchCta')}</Link>
+                  <Link to="/books" className="text-[12.5px] font-bold text-[#232f3e] hover:underline">{t('br.searchCta')}</Link>
                 )}
               </div>
             } />
@@ -194,7 +194,7 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
               </div>
               {hasMore && (
                 <div className="mt-6 text-center">
-                  <button onClick={loadMore} disabled={loadingMore} className="rounded-xl bg-[#5b21b6] px-8 py-3 text-[13px] font-bold text-white transition hover:bg-[#6d28d9] disabled:opacity-60">
+                  <button onClick={loadMore} disabled={loadingMore} className="rounded-xl bg-[#232f3e] px-8 py-3 text-[13px] font-bold text-white transition hover:bg-[#007185] disabled:opacity-60">
                     {loadingMore ? t('c.loading') : t('c.loadMore')}
                   </button>
                 </div>
@@ -209,14 +209,14 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
 
       {filterOpen && (
         <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-[#211133]/50" onClick={() => setFilterOpen(false)} />
+          <div className="absolute inset-0 bg-[#0f1111]/50" onClick={() => setFilterOpen(false)} />
           <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5 anim-in">
             <div className="mb-4 flex items-center justify-between">
-              <p className="text-base font-extrabold text-[#211133]">{t('c.filter')}</p>
-              <button onClick={() => setFilterOpen(false)} className="rounded-lg p-1.5 text-[#8b7aa8] hover:bg-[#f1ecfb]" aria-label={t('c.close')}><X size={18} /></button>
+              <p className="text-base font-extrabold text-[#0f1111]">{t('c.filter')}</p>
+              <button onClick={() => setFilterOpen(false)} className="rounded-lg p-1.5 text-[#767676] hover:bg-[#f0f2f2]" aria-label={t('c.close')}><X size={18} /></button>
             </div>
             {FilterPanel}
-            <button onClick={() => setFilterOpen(false)} className="mt-5 w-full rounded-xl bg-[#5b21b6] py-3 text-sm font-bold text-white">{t('c.apply')}</button>
+            <button onClick={() => setFilterOpen(false)} className="mt-5 w-full rounded-xl bg-[#232f3e] py-3 text-sm font-bold text-white">{t('c.apply')}</button>
           </div>
         </div>
       )}

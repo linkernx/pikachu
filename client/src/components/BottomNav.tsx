@@ -2,9 +2,8 @@ import { Link, useLocation } from 'react-router-dom';
 import { CircleUserRound, ClipboardList, Home, LayoutGrid, ShoppingBag } from 'lucide-react';
 import { useAuth } from '../lib/store';
 
-/* Mobile bottom navigation — SaaS Apple reference (16809_0_payc):
-   Home | Programs | Products | Orders | Profile, white glass bar,
-   primary-purple active tab with pop animation. */
+/* Mobile bottom navigation — Amazon app style: plain white tab bar,
+   teal active tab with a top indicator. */
 export default function BottomNav() {
   const { user } = useAuth();
   const { pathname, search } = useLocation();
@@ -26,8 +25,8 @@ export default function BottomNav() {
         {tabs.map(({ to, label, icon: Icon, active }) => (
           <Link key={label} to={to}
             className={`relative z-10 flex min-w-0 flex-col items-center gap-0.5 px-1 pb-2 pt-2 text-[10.5px] font-bold leading-tight transition-colors ${
-              active ? 'text-white' : 'text-[#66547e]'}`}>
-            {active && <span aria-hidden className="rl-pop absolute inset-x-1 inset-y-1 -z-0 rounded-[14px] bg-gradient-to-br from-[#5b21b6] to-[#6d28d9] shadow-[0_12px_24px_-12px_rgba(91,33,182,.8)]" />}
+              active ? 'text-[#007185]' : 'text-[#565959]'}`}>
+            {active && <span aria-hidden className="absolute inset-x-3 top-0 h-[3px] rounded-b bg-[#007185]" />}
             <span key={String(active)} className={`relative ${active ? 'rl-pop' : ''}`}>
               <Icon size={20} strokeWidth={active ? 2.4 : 1.8} />
             </span>

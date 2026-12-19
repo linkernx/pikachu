@@ -24,25 +24,25 @@ export default function Overview() {
       {/* Quick actions — the owner should never have to hunt for Add Product */}
       <div className="mb-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:items-center">
         <Link to="/admin/products?new=1"
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-[#f96302] px-3 py-2.5 text-[12.5px] font-bold text-white shadow-sm transition hover:bg-[#d94f00] sm:justify-start sm:px-4">
+          className="flex items-center justify-center gap-1.5 rounded-xl bg-[#f08804] px-3 py-2.5 text-[12.5px] font-bold text-white shadow-sm transition hover:bg-[#c7511f] sm:justify-start sm:px-4">
           <Plus size={15} /> {lang === 'bn' ? 'নতুন প্রোডাক্ট যোগ করুন' : 'Add Product'}
         </Link>
         <Link to="/admin/products"
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-[12.5px] font-bold text-[#4b3a63] ring-1 ring-[#e9e2f4] transition hover:bg-[#f7f4fc] sm:justify-start sm:px-4">
+          className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-[12.5px] font-bold text-[#37475a] ring-1 ring-[#d5d9d9] transition hover:bg-[#eaeded] sm:justify-start sm:px-4">
           <Package size={15} /> {lang === 'bn' ? 'সব প্রোডাক্ট' : 'All Products'}
         </Link>
         <Link to="/admin/orders"
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-[12.5px] font-bold text-[#4b3a63] ring-1 ring-[#e9e2f4] transition hover:bg-[#f7f4fc] sm:justify-start sm:px-4">
+          className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-[12.5px] font-bold text-[#37475a] ring-1 ring-[#d5d9d9] transition hover:bg-[#eaeded] sm:justify-start sm:px-4">
           <Store size={15} /> {lang === 'bn' ? 'অর্ডার দেখুন' : 'View Orders'}
         </Link>
         {isOwnerUser(user) && (
           <Link to="/admin/usa"
-            className="flex items-center justify-center gap-1.5 rounded-xl bg-[#c4b5fd] px-3 py-2.5 text-[12.5px] font-extrabold text-[#211133] shadow-sm transition hover:bg-[#c4b5fd] sm:justify-start sm:px-4">
+            className="flex items-center justify-center gap-1.5 rounded-xl bg-[#c4b5fd] px-3 py-2.5 text-[12.5px] font-extrabold text-[#0f1111] shadow-sm transition hover:bg-[#c4b5fd] sm:justify-start sm:px-4">
             <MousePointerClick size={15} /> USA Affiliate
           </Link>
         )}
         <Link to="/admin/content"
-          className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-[12.5px] font-bold text-[#4b3a63] ring-1 ring-[#e9e2f4] transition hover:bg-[#f7f4fc] sm:justify-start sm:px-4">
+          className="flex items-center justify-center gap-1.5 rounded-xl bg-white px-3 py-2.5 text-[12.5px] font-bold text-[#37475a] ring-1 ring-[#d5d9d9] transition hover:bg-[#eaeded] sm:justify-start sm:px-4">
           <LayoutGrid size={15} /> {lang === 'bn' ? 'হোমপেজ ও ভাউচার' : 'Homepage & Vouchers'}
         </Link>
       </div>
@@ -83,28 +83,28 @@ export default function Overview() {
           </div>
 
           <div className="grid min-w-0 gap-4 xl:grid-cols-2">
-            <section className="min-w-0 rounded-2xl border border-[#e9e2f4] bg-white shadow-card">
-              <h2 className="border-b border-[#e9e2f4] px-4 py-3 text-[13px] font-extrabold text-[#211133]">{lang === 'bn' ? 'আজ সবচেয়ে বেশি দেখা পেজ' : 'Top Pages Today'}</h2>
+            <section className="min-w-0 rounded-2xl border border-[#d5d9d9] bg-white shadow-card">
+              <h2 className="border-b border-[#d5d9d9] px-4 py-3 text-[13px] font-extrabold text-[#0f1111]">{lang === 'bn' ? 'আজ সবচেয়ে বেশি দেখা পেজ' : 'Top Pages Today'}</h2>
               <div className="table-wrap border-0 shadow-none">
                 <table className="table">
                   <thead><tr><th>{lang === 'bn' ? 'পেজ' : 'Page'}</th><th>{lang === 'bn' ? 'ভিউ' : 'Views'}</th><th>{lang === 'bn' ? 'ভিজিটর' : 'Visitors'}</th></tr></thead>
                   <tbody>
                     {(d.visitors.top_pages || []).map((p: any) => (
                       <tr key={p.path}>
-                        <td className="max-w-[220px] truncate text-[12px] font-bold text-[#4b3a63]">{p.path}</td>
+                        <td className="max-w-[220px] truncate text-[12px] font-bold text-[#37475a]">{p.path}</td>
                         <td>{p.views}</td>
                         <td>{p.visitors}</td>
                       </tr>
                     ))}
                     {(d.visitors.top_pages || []).length === 0 && (
-                      <tr><td colSpan={3} className="py-8 text-center text-[12px] text-[#8b7aa8]">{lang === 'bn' ? 'আজ এখনো কোনো ভিজিটর আসেনি' : 'No visitors yet today'}</td></tr>
+                      <tr><td colSpan={3} className="py-8 text-center text-[12px] text-[#767676]">{lang === 'bn' ? 'আজ এখনো কোনো ভিজিটর আসেনি' : 'No visitors yet today'}</td></tr>
                     )}
                   </tbody>
                 </table>
               </div>
             </section>
-            <section className="min-w-0 rounded-2xl border border-[#e9e2f4] bg-white shadow-card">
-              <h2 className="border-b border-[#e9e2f4] px-4 py-3 text-[13px] font-extrabold text-[#211133]">{t('a.recentOrders')}</h2>
+            <section className="min-w-0 rounded-2xl border border-[#d5d9d9] bg-white shadow-card">
+              <h2 className="border-b border-[#d5d9d9] px-4 py-3 text-[13px] font-extrabold text-[#0f1111]">{t('a.recentOrders')}</h2>
               <div className="table-wrap border-0 shadow-none">
                 <table className="table">
                   <thead><tr><th>{t('c.name')}</th><th>{t('c.total')}</th><th>{t('c.status')}</th></tr></thead>
@@ -112,15 +112,15 @@ export default function Overview() {
                     {(d.recent_orders || []).map((o: any) => (
                       <tr key={o.id}>
                         <td>
-                          <Link to={`/admin/orders?q=${o.code}`} className="text-[12px] font-bold text-[#6d28d9] hover:underline">{o.code}</Link>
-                          <p className="text-[10.5px] text-[#8b7aa8]">{o.full_name} · {fmtDate(o.created_at, lang)}</p>
+                          <Link to={`/admin/orders?q=${o.code}`} className="text-[12px] font-bold text-[#007185] hover:underline">{o.code}</Link>
+                          <p className="text-[10.5px] text-[#767676]">{o.full_name} · {fmtDate(o.created_at, lang)}</p>
                         </td>
                         <td><Money n={o.total} /></td>
                         <td><StatusChip status={o.status} /></td>
                       </tr>
                     ))}
                     {(d.recent_orders || []).length === 0 && (
-                      <tr><td colSpan={3} className="py-8 text-center text-[12px] text-[#8b7aa8]">—</td></tr>
+                      <tr><td colSpan={3} className="py-8 text-center text-[12px] text-[#767676]">—</td></tr>
                     )}
                   </tbody>
                 </table>

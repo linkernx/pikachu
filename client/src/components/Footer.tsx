@@ -10,13 +10,13 @@ export default function Footer() {
   const { t, lang } = useLang();
   const bn = lang === 'bn';
   const social =
-    'grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-[#f96302]';
+    'grid h-8 w-8 place-items-center rounded-full bg-white/10 text-white transition hover:bg-[#f08804]';
 
   return (
     <footer className="rl-corporate-footer mt-0">
       <div className="container-app flex flex-wrap items-center gap-x-5 gap-y-3 py-5">
         <div className="w-fit [&_span]:!text-white"><Logo size="sm" /></div>
-        <a href="mailto:ribhlife@gmail.com" className="text-[13px] font-extrabold text-[#ffb27d] hover:underline">
+        <a href="mailto:ribhlife@gmail.com" className="text-[13px] font-extrabold text-[#febd69] hover:underline">
           ribhlife@gmail.com
         </a>
         <div className="flex items-center gap-2">
@@ -30,10 +30,10 @@ export default function Footer() {
             TT
           </a>
         </div>
-        <p className="text-[12px] font-semibold text-[#9d8ab5]">
+        <p className="text-[12px] font-semibold text-[#767676]">
           {`© RibhLife ${new Date().getFullYear()} · Profit in Every Step · ${bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery'} · bKash · Rocket`}
         </p>
-        <nav className="flex items-center gap-4 text-[12px] font-semibold text-[#9d8ab5] sm:ml-auto" aria-label="Legal">
+        <nav className="flex items-center gap-4 text-[12px] font-semibold text-[#767676] sm:ml-auto" aria-label="Legal">
           <Link to="/legal/terms" className="transition hover:text-white">{t('ft.terms')}</Link>
           <Link to="/legal/privacy" className="transition hover:text-white">{t('ft.privacy')}</Link>
           <Link to="/legal/returns" className="transition hover:text-white">{t('ft.returns')}</Link>

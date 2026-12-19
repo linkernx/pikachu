@@ -25,8 +25,8 @@ export default function Logs({ reports }: { reports?: boolean }) {
               <KPI label={t('a.affCommission')} value={<Money n={rep.affiliate.confirmed_commission} /> as any} tone="blue" />
             </div>
             <div className="grid gap-4 lg:grid-cols-2">
-              <section className="rounded-2xl border border-[#e9e2f4] bg-white shadow-card">
-                <h2 className="border-b border-[#e9e2f4] px-4 py-3 text-[13px] font-extrabold">{lang === 'bn' ? 'অর্ডার স্ট্যাটাস অনুযায়ী' : 'Orders by status'}</h2>
+              <section className="rounded-2xl border border-[#d5d9d9] bg-white shadow-card">
+                <h2 className="border-b border-[#d5d9d9] px-4 py-3 text-[13px] font-extrabold">{lang === 'bn' ? 'অর্ডার স্ট্যাটাস অনুযায়ী' : 'Orders by status'}</h2>
                 <div className="table-wrap rounded-none border-0 shadow-none">
                 <table className="table min-w-[420px]">
                   <thead><tr><th>{t('c.status')}</th><th>Count</th><th>{t('c.total')}</th></tr></thead>
@@ -38,7 +38,7 @@ export default function Logs({ reports }: { reports?: boolean }) {
                 </table>
                 </div>
               </section>
-              <section className="rounded-2xl border border-[#e9e2f4] bg-white p-4 shadow-card">
+              <section className="rounded-2xl border border-[#d5d9d9] bg-white p-4 shadow-card">
                 <h2 className="mb-2 text-[13px] font-extrabold">{lang === 'bn' ? 'দায় ও পেমেন্ট' : 'Liabilities & payments'}</h2>
                 <div className="space-y-1.5 text-[12px]">
                   {[
@@ -49,8 +49,8 @@ export default function Logs({ reports }: { reports?: boolean }) {
                     ['Affiliate customer cashback', rep.affiliate.customer_cashback],
                     ['Affiliate clicks', rep.affiliate.clicks_total]
                   ].map(([l, v]: any) => (
-                    <div key={l} className="flex justify-between rounded-lg bg-[#f7f4fc] px-2.5 py-1.5">
-                      <span className="text-[#66547e]">{l}</span>
+                    <div key={l} className="flex justify-between rounded-lg bg-[#eaeded] px-2.5 py-1.5">
+                      <span className="text-[#565959]">{l}</span>
                       <span className="font-bold">{typeof v === 'number' && v > 1000 ? <Money n={v} /> : v}</span>
                     </div>
                   ))}
@@ -73,14 +73,14 @@ export default function Logs({ reports }: { reports?: boolean }) {
             <tbody>
               {logs.map(l => (
                 <tr key={l.id}>
-                  <td className="whitespace-nowrap text-[11px] text-[#8b7aa8]">{fmtDate(l.created_at, lang)}</td>
-                  <td className="text-[11.5px] text-[#66547e]">{l.admin_name}</td>
-                  <td><span className="chip bg-[#f3eaff] font-mono text-[10px] text-[#66547e]">{l.action}</span></td>
-                  <td className="font-mono text-[10.5px] text-[#8b7aa8]">{l.entity} {l.entity_id ? '#' + l.entity_id : ''}</td>
+                  <td className="whitespace-nowrap text-[11px] text-[#767676]">{fmtDate(l.created_at, lang)}</td>
+                  <td className="text-[11.5px] text-[#565959]">{l.admin_name}</td>
+                  <td><span className="chip bg-[#edfdff] font-mono text-[10px] text-[#565959]">{l.action}</span></td>
+                  <td className="font-mono text-[10.5px] text-[#767676]">{l.entity} {l.entity_id ? '#' + l.entity_id : ''}</td>
                   <td className="max-w-[340px]">
-                    <span className="block text-[11px] text-[#66547e]" title={String(l.detail || '')}>
+                    <span className="block text-[11px] text-[#565959]" title={String(l.detail || '')}>
                       {(() => {
-                        if (!l.detail) return <span className="text-[#b8a6cf]">—</span>;
+                        if (!l.detail) return <span className="text-[#aab7b8]">—</span>;
                         let v: any = l.detail;
                         try { v = typeof v === 'string' ? JSON.parse(v) : v; } catch { return String(l.detail).slice(0, 90); }
                         if (v === null || typeof v !== 'object') return String(v);
@@ -94,7 +94,7 @@ export default function Logs({ reports }: { reports?: boolean }) {
                   </td>
                 </tr>
               ))}
-              {logs.length === 0 && <tr><td colSpan={5} className="py-10 text-center text-[12px] text-[#8b7aa8]">—</td></tr>}
+              {logs.length === 0 && <tr><td colSpan={5} className="py-10 text-center text-[12px] text-[#767676]">—</td></tr>}
             </tbody>
           </table>
         </div>

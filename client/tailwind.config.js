@@ -12,39 +12,39 @@ export default {
            forest = purple/ink scale, brand/accent = orange CTA scale
            with purple dark ends. Semantic green/red/amber stay
            on Tailwind's emerald/red/amber. */
-        ink: '#211133',
-        primary: { DEFAULT: '#5b21b6', light: '#6d28d9', dark: '#35115e' },
-        cta: { DEFAULT: '#f96302', dark: '#d94f00' },
-        canvas: '#f7f4fc',
-        line: '#e9e2f4',
-        muted: '#66547e',
+        ink: '#0f1111',
+        primary: { DEFAULT: '#232f3e', light: '#007185', dark: '#131921' },
+        cta: { DEFAULT: '#f08804', dark: '#c7511f' },
+        canvas: '#eaeded',
+        line: '#d5d9d9',
+        muted: '#565959',
         lilac: {
-          50: '#f7f4fc', 100: '#f1ebfa', 200: '#e9e2f4', 300: '#d8c8f5',
-          400: '#b3a1cc', 500: '#8a76a8', 600: '#66547e', 700: '#4a3766',
-          800: '#35115e', 900: '#211133', 950: '#17082e'
+          50: '#eaeded', 100: '#f0f2f2', 200: '#d5d9d9', 300: '#d5d9d9',
+          400: '#aab7b8', 500: '#767676', 600: '#565959', 700: '#37475a',
+          800: '#131921', 900: '#0f1111', 950: '#131921'
         },
         brand: {
-          50: '#fff4ec', 100: '#ffe8d9', 200: '#ffd9c2', 300: '#ffb27d', 400: '#ff7a1a',
-          500: '#f96302', 600: '#d94f00', 700: '#d94f00', 800: '#5b21b6', 900: '#211133'
+          50: '#fef8f2', 100: '#fdeeda', 200: '#fbd8b4', 300: '#febd69', 400: '#ff7a1a',
+          500: '#f08804', 600: '#c7511f', 700: '#c7511f', 800: '#232f3e', 900: '#0f1111'
         },
         forest: {
-          50: '#f7f4fc', 100: '#f1ebfa', 200: '#e9e2f4', 300: '#d8c8f5',
-          400: '#b3a1cc', 500: '#8a76a8', 600: '#6d28d9', 700: '#6d28d9',
-          800: '#5b21b6', 900: '#211133', 950: '#17082e'
+          50: '#eaeded', 100: '#f0f2f2', 200: '#d5d9d9', 300: '#d5d9d9',
+          400: '#aab7b8', 500: '#767676', 600: '#007185', 700: '#007185',
+          800: '#232f3e', 900: '#0f1111', 950: '#131921'
         },
         accent: {
-          50: '#fff4ec', 100: '#ffe8d9', 200: '#ffd9c2', 300: '#ffb27d', 400: '#ff7a1a',
-          500: '#f96302', 600: '#d94f00', 700: '#d94f00', 800: '#5b21b6', 900: '#211133'
+          50: '#fef8f2', 100: '#fdeeda', 200: '#fbd8b4', 300: '#febd69', 400: '#ff7a1a',
+          500: '#f08804', 600: '#c7511f', 700: '#c7511f', 800: '#232f3e', 900: '#0f1111'
         }
       },
       fontFamily: {
-        sans: ['-apple-system','BlinkMacSystemFont','SF Pro Text','Inter', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],
+        sans: ['Arial','Hind Siliguri','Helvetica Neue','Helvetica','ui-sans-serif','system-ui','sans-serif'],
         bangla: ['Hind Siliguri', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
       },
       borderRadius: { xl2: '1rem' },
       boxShadow: {
-        card: '0 1px 2px rgba(53,17,94,.05), 0 16px 36px -24px rgba(91,33,182,.35)',
-        lift: '0 18px 38px -18px rgba(53,17,94,.4)'
+        card: '0 1px 2px rgba(15,17,17,.08)',
+        lift: '0 4px 14px rgba(15,17,17,.18)'
       }
     }
   },

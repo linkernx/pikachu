@@ -23,18 +23,18 @@ export default function Clicks() {
             <tbody>
               {list.map(c => (
                 <tr key={c.id}>
-                  <td className="font-mono text-[11px] font-bold text-[#6d28d9]">{c.click_code}</td>
+                  <td className="font-mono text-[11px] font-bold text-[#007185]">{c.click_code}</td>
                   <td>
-                    <p className="text-[12px] text-[#4b3a63]">{c.full_name}</p>
-                    <p className="text-[10px] text-[#8b7aa8]">{c.email}</p>
+                    <p className="text-[12px] text-[#37475a]">{c.full_name}</p>
+                    <p className="text-[10px] text-[#767676]">{c.email}</p>
                   </td>
-                  <td className="max-w-[200px] text-[11.5px] text-[#66547e]">{c.product_name}</td>
-                  <td className="text-[12px] text-[#66547e]">{c.product_price != null ? `৳${c.product_price}` : '—'}</td>
-                  <td className="whitespace-nowrap text-[11px] text-[#8b7aa8]">{fmtDate(c.clicked_at, lang)}</td>
+                  <td className="max-w-[200px] text-[11.5px] text-[#565959]">{c.product_name}</td>
+                  <td className="text-[12px] text-[#565959]">{c.product_price != null ? `৳${c.product_price}` : '—'}</td>
+                  <td className="whitespace-nowrap text-[11px] text-[#767676]">{fmtDate(c.clicked_at, lang)}</td>
                   <td><StatusChip status={c.status === 'converted' ? 'commission_confirmed' : 'submitted'} label={c.status} /></td>
                 </tr>
               ))}
-              {list.length === 0 && <tr><td colSpan={6} className="py-10 text-center text-[12px] text-[#8b7aa8]">{t('dr.noClicks')}</td></tr>}
+              {list.length === 0 && <tr><td colSpan={6} className="py-10 text-center text-[12px] text-[#767676]">{t('dr.noClicks')}</td></tr>}
             </tbody>
           </table>
         </div>

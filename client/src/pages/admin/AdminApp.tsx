@@ -29,14 +29,14 @@ function AdminNotFound() {
   return (
     <div className="mx-auto max-w-md py-16 text-center">
       <p className="text-4xl">🧭</p>
-      <h1 className="mt-3 text-lg font-extrabold text-[#211133]">That admin page does not exist</h1>
-      <p className="mt-1 text-[12.5px] text-[#66547e]">
+      <h1 className="mt-3 text-lg font-extrabold text-[#0f1111]">That admin page does not exist</h1>
+      <p className="mt-1 text-[12.5px] text-[#565959]">
         <span className="font-mono">{loc.pathname}</span> is not a real section.
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
-        <Link to="/admin" className="rounded-xl bg-[#f96302] px-4 py-2 text-[12px] font-bold text-white">Back to Dashboard</Link>
-        <Link to="/admin/products" className="rounded-xl bg-[#f3eaff] px-4 py-2 text-[12px] font-bold text-[#4b3a63]">Products</Link>
-        <Link to="/admin/content" className="rounded-xl bg-[#f3eaff] px-4 py-2 text-[12px] font-bold text-[#4b3a63]">Homepage &amp; Vouchers</Link>
+        <Link to="/admin" className="rounded-xl bg-[#f08804] px-4 py-2 text-[12px] font-bold text-white">Back to Dashboard</Link>
+        <Link to="/admin/products" className="rounded-xl bg-[#edfdff] px-4 py-2 text-[12px] font-bold text-[#37475a]">Products</Link>
+        <Link to="/admin/content" className="rounded-xl bg-[#edfdff] px-4 py-2 text-[12px] font-bold text-[#37475a]">Homepage &amp; Vouchers</Link>
       </div>
     </div>
   );
@@ -74,7 +74,7 @@ export default function AdminApp() {
       {nav.map(({ to, end, icon: Icon, label }) => (
         <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)}
           className={({ isActive }) => `flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-[12.5px] font-semibold transition ${
-            isActive ? 'bg-[#f96302] text-white shadow-[0_10px_24px_-12px_rgba(249,99,2,.9)]' : 'text-white/70 hover:bg-white/10 hover:text-white'
+            isActive ? 'bg-[#f08804] text-white shadow-[0_10px_24px_-12px_rgba(249,99,2,.9)]' : 'text-white/70 hover:bg-white/10 hover:text-white'
           }`}>
           <Icon size={15} className="shrink-0" /> <span className="truncate">{label}</span>
         </NavLink>
@@ -83,15 +83,15 @@ export default function AdminApp() {
   );
 
   return (
-    <div className="mx-auto min-h-screen w-full max-w-[1440px] bg-[#f7f4fc] text-[#211133]">
+    <div className="mx-auto min-h-screen w-full max-w-[1440px] bg-[#eaeded] text-[#0f1111]">
       {/* top bar */}
-      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#211133] via-[#5b21b6] to-[#6d28d9] text-white shadow-[0_12px_32px_-20px_rgba(33,17,51,.7)]">
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#0f1111] via-[#232f3e] to-[#007185] text-white shadow-[0_12px_32px_-20px_rgba(33,17,51,.7)]">
         <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-3 sm:px-5">
           <button onClick={() => setOpen(true)} className="rounded-lg p-1.5 hover:bg-white/10 lg:hidden" aria-label={t('nav.menu')}><Menu size={19} /></button>
           <Logo size="sm" light />
-          <span className="hidden rounded-md bg-[#f96302]/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#ffb27d] sm:block">{isSupport ? 'Support' : 'Admin'}</span>
+          <span className="hidden rounded-md bg-[#f08804]/20 px-2 py-0.5 text-[10px] font-extrabold uppercase tracking-widest text-[#febd69] sm:block">{isSupport ? 'Support' : 'Admin'}</span>
           <div className="ml-auto flex items-center gap-2 text-[12px]">
-            <span className="hidden items-center gap-1.5 text-white/70 sm:flex"><ShieldCheck size={13} className="text-[#ffb27d]" /> {user?.email}</span>
+            <span className="hidden items-center gap-1.5 text-white/70 sm:flex"><ShieldCheck size={13} className="text-[#febd69]" /> {user?.email}</span>
             <AdminBell />
             <Link to="/" className="shrink-0 whitespace-nowrap rounded-lg bg-white/10 px-2.5 py-1.5 font-bold hover:bg-white/20"><span className="hidden sm:inline">{lang === 'bn' ? 'সাইটে দেখুন' : 'View site'} </span>→</Link>
           </div>
@@ -99,7 +99,7 @@ export default function AdminApp() {
       </header>
 
       <div className="mx-auto flex w-full max-w-[1440px] justify-center">
-        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto bg-gradient-to-b from-[#211133] via-[#35115e] to-[#5b21b6] p-4 lg:block">
+        <aside className="sticky top-14 hidden h-[calc(100vh-3.5rem)] w-60 shrink-0 overflow-y-auto bg-gradient-to-b from-[#0f1111] via-[#131921] to-[#232f3e] p-4 lg:block">
           {sidebar}
           <div className="mt-4 rounded-xl bg-white/5 p-3 text-[10px] leading-relaxed text-white/50 ring-1 ring-white/10">
             <Bell size={12} className="mb-1" />
@@ -109,8 +109,8 @@ export default function AdminApp() {
 
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <div className="absolute inset-0 bg-[#211133]/60" onClick={() => setOpen(false)} />
-            <div className="absolute inset-y-0 left-0 w-[80%] max-w-xs overflow-y-auto bg-gradient-to-b from-[#211133] via-[#35115e] to-[#5b21b6] p-4">
+            <div className="absolute inset-0 bg-[#0f1111]/60" onClick={() => setOpen(false)} />
+            <div className="absolute inset-y-0 left-0 w-[80%] max-w-xs overflow-y-auto bg-gradient-to-b from-[#0f1111] via-[#131921] to-[#232f3e] p-4">
               <div className="mb-4 flex items-center justify-between">
                 <Logo size="sm" light />
                 <button onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-white hover:bg-white/10"><X size={18} /></button>

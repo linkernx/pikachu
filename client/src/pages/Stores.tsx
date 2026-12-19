@@ -7,11 +7,11 @@ import { PARTNER_STORES } from '../lib/storesData';
 
 /* Purple/canvas tint per partner box (same palette as homepage). */
 const STORE_TINTS = [
-  'from-[#f7f4fc] to-[#f7f4fc] ring-[#d9cbf0]', 'from-[#f7f4fc] to-[#f7f4fc] ring-[#d9cbf0]',
-  'from-[#f7f4fc] to-[#f7f4fc] ring-[#d9cbf0]', 'from-[#f7f4fc] to-[#f7f4fc] ring-[#d9cbf0]',
-  'from-[#f7f4fc] to-[#f7f4fc] ring-[#d9cbf0]', 'from-[#f7f4fc] to-[#f7f4fc] ring-[#d9cbf0]',
-  'from-[#f7f4fc] to-[#f7f4fc] ring-[#d9cbf0]', 'from-[#f7f4fc] to-[#f7f4fc] ring-[#d9cbf0]',
-  'from-[#f7f4fc] to-[#f7f4fc] ring-[#d9cbf0]', 'from-[#f7f4fc] to-[#f7f4fc] ring-[#d9cbf0]',
+  'from-[#eaeded] to-[#eaeded] ring-[#d5d9d9]', 'from-[#eaeded] to-[#eaeded] ring-[#d5d9d9]',
+  'from-[#eaeded] to-[#eaeded] ring-[#d5d9d9]', 'from-[#eaeded] to-[#eaeded] ring-[#d5d9d9]',
+  'from-[#eaeded] to-[#eaeded] ring-[#d5d9d9]', 'from-[#eaeded] to-[#eaeded] ring-[#d5d9d9]',
+  'from-[#eaeded] to-[#eaeded] ring-[#d5d9d9]', 'from-[#eaeded] to-[#eaeded] ring-[#d5d9d9]',
+  'from-[#eaeded] to-[#eaeded] ring-[#d5d9d9]', 'from-[#eaeded] to-[#eaeded] ring-[#d5d9d9]',
 ] as const;
 
 export default function Stores() {
@@ -48,10 +48,10 @@ export default function Stores() {
     return (
       <div className="container-app py-16 text-center">
         <p className="text-4xl">🏪</p>
-        <h1 className="mt-3 text-xl font-extrabold tracking-tight text-[#211133]">
+        <h1 className="mt-3 text-xl font-extrabold tracking-tight text-[#0f1111]">
           {lang === 'bn' ? 'স্টোর পাওয়া যায়নি' : 'Store not found'}
         </h1>
-        <Link to="/stores" className="mt-4 inline-block rounded-xl bg-[#5b21b6] px-5 py-2.5 text-sm font-bold text-white">
+        <Link to="/stores" className="mt-4 inline-block rounded-xl bg-[#232f3e] px-5 py-2.5 text-sm font-bold text-white">
           {lang === 'bn' ? 'সব স্টোর দেখুন' : 'Back to all stores'}
         </Link>
       </div>
@@ -62,38 +62,38 @@ export default function Stores() {
     const steps = lang === 'bn' ? store.steps_bn : store.steps_en;
     return (
       <div className="container-app py-10">
-        <Link to="/stores" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#66547e] hover:text-[#211133]">
+        <Link to="/stores" className="inline-flex items-center gap-1.5 text-[13px] font-bold text-[#565959] hover:text-[#0f1111]">
           <ArrowLeft size={15} /> {lang === 'bn' ? 'সব স্টোর' : 'All Stores'}
         </Link>
 
-        <div className="mt-4 rounded-2xl border border-[#e9e2f4] bg-white p-6 shadow-card sm:p-8">
+        <div className="mt-4 rounded-2xl border border-[#d5d9d9] bg-white p-6 shadow-card sm:p-8">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div className="flex items-center gap-4">
               <div className={`grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br ${store.color} text-2xl font-extrabold text-white shadow-sm`}>
                 {store.name[0]}
               </div>
               <div>
-                <span className="inline-block rounded-full bg-[#f1ecfb] px-2.5 py-0.5 text-[11px] font-bold text-[#66547e]">
+                <span className="inline-block rounded-full bg-[#f0f2f2] px-2.5 py-0.5 text-[11px] font-bold text-[#565959]">
                   {lang === 'bn' ? store.category_bn : store.category}
                 </span>
-                <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#211133] sm:text-3xl">
+                <h1 className="mt-1 text-2xl font-extrabold tracking-tight text-[#0f1111] sm:text-3xl">
                   {lang === 'bn' ? store.name_bn : store.name}
                 </h1>
-                <p className="mt-1 text-[13px] text-[#66547e]">{lang === 'bn' ? store.short_bn : store.short}</p>
+                <p className="mt-1 text-[13px] text-[#565959]">{lang === 'bn' ? store.short_bn : store.short}</p>
               </div>
             </div>
 
-            <div className="rounded-2xl bg-[#fff4ec] px-5 py-3 text-center ring-1 ring-[#d9cbf0]">
-              <p className="text-[11px] font-bold uppercase tracking-wide text-[#d94f00]">
+            <div className="rounded-2xl bg-[#fef8f2] px-5 py-3 text-center ring-1 ring-[#d5d9d9]">
+              <p className="text-[11px] font-bold uppercase tracking-wide text-[#c7511f]">
                 {lang === 'bn' ? 'ক্যাশব্যাক রেট' : 'Cashback Rate'}
               </p>
-              <p className="text-2xl font-extrabold text-[#d94f00]">
+              <p className="text-2xl font-extrabold text-[#c7511f]">
                 {lang === 'bn' ? `সর্বোচ্চ ${store.rate.toLocaleString('bn-BD')}%` : `Up to ${store.rate}%`}
               </p>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#e9e2f4] pt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-3 border-t border-[#d5d9d9] pt-6">
             {/* Store clicks go through /go/:slug like product clicks: the
                 server logs the click and signed-out visitors hit the login
                 gate first, so the visit can be linked to their account. */}
@@ -104,29 +104,29 @@ export default function Stores() {
                 if (!user) nav(`/login?next=${encodeURIComponent(dest)}&reason=affiliate_login`);
                 else window.location.href = dest;
               }}
-              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#f96302] to-[#5b21b6] px-6 py-3 text-sm font-extrabold text-white shadow-md shadow-[#5b21b6]/30 transition hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-[#f08804] to-[#232f3e] px-6 py-3 text-sm font-extrabold text-white shadow-md shadow-[#232f3e]/30 transition hover:brightness-110"
             >
               {lang === 'bn' ? 'শপে যান ও ক্যাশব্যাক পান' : 'GO TO SHOP'} <ExternalLink size={16} />
             </button>
           </div>
         </div>
 
-        <div className="mt-6 rounded-2xl border border-[#e9e2f4] bg-white p-6 shadow-card">
-          <h2 className="text-lg font-extrabold text-[#211133]">
+        <div className="mt-6 rounded-2xl border border-[#d5d9d9] bg-white p-6 shadow-card">
+          <h2 className="text-lg font-extrabold text-[#0f1111]">
             {lang === 'bn' ? 'কীভাবে ক্যাশব্যাক পাবেন' : 'How to get cashback'}
           </h2>
           <ol className="mt-4 space-y-3">
             {steps.map((step, i) => (
               <li key={i} className="flex items-start gap-3">
-                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#f1ecfb] text-[12px] font-extrabold text-[#5b21b6]">
+                <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-[#f0f2f2] text-[12px] font-extrabold text-[#232f3e]">
                   {i + 1}
                 </span>
-                <p className="pt-0.5 text-[13.5px] text-[#4b3a63]">{step}</p>
+                <p className="pt-0.5 text-[13.5px] text-[#37475a]">{step}</p>
               </li>
             ))}
           </ol>
-          <div className="mt-5 flex items-center gap-2 rounded-xl bg-[#f7f4fc] p-3 text-[12px] text-[#66547e]">
-            <CheckCircle2 size={15} className="shrink-0 text-[#d94f00]" />
+          <div className="mt-5 flex items-center gap-2 rounded-xl bg-[#eaeded] p-3 text-[12px] text-[#565959]">
+            <CheckCircle2 size={15} className="shrink-0 text-[#c7511f]" />
             {lang === 'bn'
               ? 'ক্যাশব্যাক শুধুমাত্র সফল ডেলিভারির পর যাচাই করে ওয়ালেটে যোগ করা হয়।'
               : 'Cashback is verified and credited only after successful order delivery.'}
@@ -140,11 +140,11 @@ export default function Stores() {
     <div className="container-app py-10">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#211133] sm:text-3xl">
-            <StoreIcon size={24} className="text-[#f96302]" />
+          <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#0f1111] sm:text-3xl">
+            <StoreIcon size={24} className="text-[#f08804]" />
             {lang === 'bn' ? 'পার্টনার স্টোরসমূহ' : 'Partner Stores'}
           </h1>
-          <p className="mt-1 text-[13px] text-[#66547e]">
+          <p className="mt-1 text-[13px] text-[#565959]">
             {lang === 'bn'
               ? `বাংলাদেশের ${PARTNER_STORES.length.toLocaleString('bn-BD')}টি যাচাইকৃত স্টোরে কেনাকাটা করে ক্যাশব্যাক পান।`
               : `Shop at ${PARTNER_STORES.length} verified Bangladesh stores and earn tracked cashback.`}
@@ -155,19 +155,19 @@ export default function Stores() {
       {/* Search + Category filter */}
       <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1 sm:max-w-sm">
-          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#8b7aa8]" />
+          <Search size={16} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-[#767676]" />
           <input
             type="text"
             value={q}
             onChange={e => setQ(e.target.value)}
             placeholder={lang === 'bn' ? 'স্টোর খুঁজুন...' : 'Search stores...'}
-            className="w-full rounded-xl border border-[#e9e2f4] bg-white py-2.5 pl-10 pr-4 text-[13px] text-[#211133] outline-none focus:border-[#6d28d9]"
+            className="w-full rounded-xl border border-[#d5d9d9] bg-white py-2.5 pl-10 pr-4 text-[13px] text-[#0f1111] outline-none focus:border-[#007185]"
           />
         </div>
         <div className="flex flex-wrap gap-1.5">
           <button
             onClick={() => setCat('all')}
-            className={`rounded-lg px-3 py-1.5 text-[12px] font-bold transition ${cat === 'all' ? 'bg-[#5b21b6] text-white' : 'bg-white text-[#66547e] ring-1 ring-[#e9e2f4] hover:bg-[#f7f4fc]'}`}
+            className={`rounded-lg px-3 py-1.5 text-[12px] font-bold transition ${cat === 'all' ? 'bg-[#232f3e] text-white' : 'bg-white text-[#565959] ring-1 ring-[#d5d9d9] hover:bg-[#eaeded]'}`}
           >
             {lang === 'bn' ? 'সব' : 'All'}
           </button>
@@ -175,7 +175,7 @@ export default function Stores() {
             <button
               key={key}
               onClick={() => setCat(key)}
-              className={`rounded-lg px-3 py-1.5 text-[12px] font-bold transition ${cat === key ? 'bg-[#5b21b6] text-white' : 'bg-white text-[#66547e] ring-1 ring-[#e9e2f4] hover:bg-[#f7f4fc]'}`}
+              className={`rounded-lg px-3 py-1.5 text-[12px] font-bold transition ${cat === key ? 'bg-[#232f3e] text-white' : 'bg-white text-[#565959] ring-1 ring-[#d5d9d9] hover:bg-[#eaeded]'}`}
             >
               {label}
             </button>
@@ -184,7 +184,7 @@ export default function Stores() {
       </div>
 
       {filtered.length === 0 ? (
-        <div className="mt-10 rounded-2xl border border-[#e9e2f4] bg-white p-10 text-center text-sm text-[#8b7aa8]">
+        <div className="mt-10 rounded-2xl border border-[#d5d9d9] bg-white p-10 text-center text-sm text-[#767676]">
           {lang === 'bn' ? 'কোনো স্টোর পাওয়া যায়নি।' : 'No stores match your search.'}
         </div>
       ) : (
@@ -210,21 +210,21 @@ export default function Stores() {
                       onError={e => { (e.currentTarget as HTMLImageElement).style.display = 'none'; }}
                     />
                   </div>
-                  <span className="rounded-full bg-white/80 px-3 py-1 text-[12px] font-extrabold text-[#d94f00] shadow-sm ring-1 ring-[#d9cbf0]">
+                  <span className="rounded-full bg-white/80 px-3 py-1 text-[12px] font-extrabold text-[#c7511f] shadow-sm ring-1 ring-[#d5d9d9]">
                     {lang === 'bn' ? `${s.rate.toLocaleString('bn-BD')}% ক্যাশব্যাক` : `${s.rate}% Cashback`}
                   </span>
                 </div>
-                <h2 className="mt-4 text-lg font-extrabold text-[#211133] group-hover:text-[#5b21b6]">
+                <h2 className="mt-4 text-lg font-extrabold text-[#0f1111] group-hover:text-[#232f3e]">
                   {lang === 'bn' ? s.name_bn : s.name}
                 </h2>
-                <p className="text-[11px] font-bold uppercase tracking-wide text-[#8b7aa8]">
+                <p className="text-[11px] font-bold uppercase tracking-wide text-[#767676]">
                   {lang === 'bn' ? s.category_bn : s.category}
                 </p>
-                <p className="mt-2 text-[12.5px] text-[#66547e]">
+                <p className="mt-2 text-[12.5px] text-[#565959]">
                   {lang === 'bn' ? s.short_bn : s.short}
                 </p>
               </div>
-              <div className="mt-4 flex items-center justify-between border-t border-[#e9e2f4] pt-3 text-[12px] font-bold text-[#5b21b6]">
+              <div className="mt-4 flex items-center justify-between border-t border-[#d5d9d9] pt-3 text-[12px] font-bold text-[#232f3e]">
                 <span>{lang === 'bn' ? 'বিস্তারিত ও ক্যাশব্যাক' : 'View rate & steps'}</span>
                 <span>→</span>
               </div>

@@ -117,7 +117,7 @@ export default function Home() {
           <div>
             <motion.p initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, ease: APPLE_EASE }}
-              className="text-[12px] font-extrabold uppercase tracking-[.22em] text-[#ffb27d]">
+              className="text-[12px] font-extrabold uppercase tracking-[.22em] text-[#febd69]">
               {bn ? 'বাংলাদেশ রিসেলার নেটওয়ার্ক' : 'Bangladesh reseller network'}
             </motion.p>
             <motion.h1 initial={{ opacity: 0, y: 38 }} animate={{ opacity: 1, y: 0 }}
@@ -145,8 +145,8 @@ export default function Home() {
             <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}
               transition={{ duration: 0.8, delay: 0.42 }}
               className="mt-9 flex flex-wrap gap-x-7 gap-y-2 text-[13px] font-bold text-white/80">
-              <span className="flex items-center gap-2"><Truck size={16} className="text-[#ffb27d]" />{bn ? 'সারাদেশে ক্যাশ অন ডেলিভারি' : 'Cash on delivery nationwide'}</span>
-              <span className="flex items-center gap-2"><ShieldCheck size={16} className="text-[#ffb27d]" />{bn ? 'ডেলিভারিতেই কমিশন' : 'Commission only on delivery'}</span>
+              <span className="flex items-center gap-2"><Truck size={16} className="text-[#febd69]" />{bn ? 'সারাদেশে ক্যাশ অন ডেলিভারি' : 'Cash on delivery nationwide'}</span>
+              <span className="flex items-center gap-2"><ShieldCheck size={16} className="text-[#febd69]" />{bn ? 'ডেলিভারিতেই কমিশন' : 'Commission only on delivery'}</span>
             </motion.div>
           </div>
 
@@ -156,12 +156,12 @@ export default function Home() {
             <div className="rl-dashboard">
               <div className="relative flex items-start justify-between gap-4">
                 <div>
-                  <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.18em] text-[#ffb27d]">
+                  <p className="flex items-center gap-2 text-[11px] font-extrabold uppercase tracking-[.18em] text-[#febd69]">
                     <span className="rl-live-dot" />{bn ? 'রিসেলার ড্যাশবোর্ড' : 'Reseller dashboard'}
                   </p>
-                  <p className="mt-1.5 text-[24px] font-black tracking-tight text-white">{bn ? 'আপনার আয়ের নেটওয়ার্ক' : 'Your earning network'}</p>
+                  <p className="mt-1.5 text-[24px] font-bold tracking-tight text-[#0f1111]">{bn ? 'আপনার আয়ের নেটওয়ার্ক' : 'Your earning network'}</p>
                 </div>
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#ff8a3d] to-[#f96302] text-white shadow-lg shadow-orange-500/40 ring-1 ring-white/30"><Wallet size={21} /></span>
+                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-gradient-to-br from-[#febd69] to-[#f08804] text-white shadow-lg shadow-orange-500/40 ring-1 ring-white/30"><Wallet size={21} /></span>
               </div>
 
               <div className="relative mt-6 grid grid-cols-3 gap-2.5">
@@ -170,9 +170,9 @@ export default function Home() {
                   { v: totalProducts ? totalProducts.toLocaleString() : '—', l: bn ? 'পণ্য' : 'Products' },
                   { v: `${share}%`, l: bn ? 'নিট লাভ' : 'Net profit' },
                 ].map(s => (
-                  <div key={s.l} className="rounded-2xl border border-white/12 bg-white/[.07] px-3 py-3 backdrop-blur">
-                    <b className="block text-[19px] font-black leading-none tracking-tight text-white">{s.v}</b>
-                    <span className="mt-1.5 block text-[10.5px] font-bold uppercase tracking-[.12em] text-white/55">{s.l}</span>
+                  <div key={s.l} className="rounded-lg border border-[#d5d9d9] bg-[#f7fafa] px-3 py-3">
+                    <b className="block text-[19px] font-bold leading-none tracking-tight text-[#0f1111]">{s.v}</b>
+                    <span className="mt-1.5 block text-[10.5px] font-bold uppercase tracking-[.12em] text-[#565959]">{s.l}</span>
                   </div>
                 ))}
               </div>
@@ -183,8 +183,8 @@ export default function Home() {
                     <motion.span key={i} initial={{ height: 0 }} animate={{ height: `${h}%` }}
                       transition={{ duration: 0.9, delay: 0.45 + i * 0.09, ease: APPLE_EASE }}
                       className={`flex-1 rounded-t-lg ${i === 6
-                        ? 'bg-gradient-to-t from-[#f96302] to-[#ffb27d] shadow-[0_0_22px_rgba(249,99,2,.65)]'
-                        : 'bg-gradient-to-t from-[#5b21b6]/70 via-[#9333ea]/85 to-[#c084fc]'}`} />
+                        ? 'bg-gradient-to-t from-[#f08804] to-[#febd69] shadow-[0_0_22px_rgba(249,99,2,.65)]'
+                        : 'bg-gradient-to-t from-[#232f3e]/70 via-[#232f3e]/85 to-[#48a3b5]'}`} />
                   ))}
                 </div>
               </div>
@@ -193,30 +193,30 @@ export default function Home() {
                 {topShops.length ? topShops.map(sh => {
                   return (
                     <Link key={sh.id} to={`/reseller/${sh.slug}`}
-                      className="group flex items-center gap-3 rounded-2xl border border-white/10 bg-white/[.06] p-3 backdrop-blur transition hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/[.11]">
+                      className="group flex items-center gap-3 rounded-lg border border-[#d5d9d9] bg-white p-3 transition hover:bg-[#f7fafa]">
                       <ShopLogo name={sh.name} slug={sh.slug} size="sm" />
                       <span className="min-w-0 flex-1">
-                        <b className="block truncate text-[14px] text-white">{sh.name}</b>
-                        <span className="text-[12px] font-semibold text-white/55">{sh.product_count.toLocaleString()} {bn ? 'পণ্য' : 'products'} · {nicheEn(sh)}</span>
+                        <b className="block truncate text-[14px] text-[#007185]">{sh.name}</b>
+                        <span className="text-[12px] text-[#565959]">{sh.product_count.toLocaleString()} {bn ? 'পণ্য' : 'products'} · {nicheEn(sh)}</span>
                       </span>
-                      <b className="rounded-full bg-[#f96302]/15 px-2.5 py-1 text-[11px] text-[#ffb27d] ring-1 ring-[#f96302]/30">{sh.profit_share_pct}%</b>
-                      <ArrowUpRight size={15} className="shrink-0 text-white/35 transition group-hover:text-white" />
+                      <b className="rounded-full bg-[#f08804]/15 px-2.5 py-1 text-[11px] text-[#c7511f] ring-1 ring-[#f08804]/30">{sh.profit_share_pct}%</b>
+                      <ArrowUpRight size={15} className="shrink-0 text-[#565959] transition group-hover:text-[#c7511f]" />
                     </Link>
                   );
                 }) : <div className="skeleton h-[168px] rounded-3xl" />}
               </div>
             </div>
-            <span className="rl-float-chip -left-2 -top-5"><BarChart3 size={15} />{share}% {bn ? 'নিট লাভ' : 'net profit'}</span>
-            <span className="rl-float-chip -bottom-5 right-3" style={{ animationDelay: '-2.2s' }}><PackageCheck size={15} className="text-emerald-600" />{bn ? 'ডেলিভারিতে পেমেন্ট' : 'Paid on delivery'}</span>
+            <span className="rl-float-chip -left-2 -top-5 hidden sm:flex"><BarChart3 size={15} />{share}% {bn ? 'নিট লাভ' : 'net profit'}</span>
+            <span className="rl-float-chip -bottom-5 right-3 hidden sm:flex" style={{ animationDelay: '-2.2s' }}><PackageCheck size={15} className="text-emerald-600" />{bn ? 'ডেলিভারিতে পেমেন্ট' : 'Paid on delivery'}</span>
           </motion.div>
         </div>
       </section>
 
       {/* ---------- brand strip ---------- */}
-      <section aria-label={bn ? 'আমাদের শপ' : 'Our shops'} className="border-b border-[#e9e2f4] bg-white">
+      <section aria-label={bn ? 'আমাদের শপ' : 'Our shops'} className="border-b border-[#d5d9d9] bg-white">
         <div className="container-app py-9">
           <Reveal>
-            <p className="text-center text-[11px] font-extrabold uppercase tracking-[.22em] text-[#8b7aa8]">
+            <p className="text-center text-[11px] font-extrabold uppercase tracking-[.22em] text-[#767676]">
               {bn ? 'একটি নেটওয়ার্কে আলাদা আলাদা শপ' : 'Separate shops, one network'}
             </p>
           </Reveal>
@@ -225,7 +225,7 @@ export default function Home() {
               <div className="premium-marquee items-center gap-12 pr-12">
                 {[...shops, ...shops].map((sh, i) => (
                   <Link key={`${sh.id}-${i}`} to={`/reseller/${sh.slug}`}
-                    className="shrink-0 text-[19px] font-black tracking-tight text-[#4b3a63] opacity-55 transition hover:text-[#6d28d9] hover:opacity-100">
+                    className="shrink-0 text-[19px] font-black tracking-tight text-[#37475a] opacity-55 transition hover:text-[#007185] hover:opacity-100">
                     {sh.name}
                   </Link>
                 ))}
@@ -244,18 +244,18 @@ export default function Home() {
             { value: share, suffix: '%', label: bn ? 'নিট লাভের অংশ' : 'Net profit share' },
             { value: 500, suffix: '', prefix: '৳', label: bn ? 'সর্বনিম্ন উত্তোলন' : 'Minimum payout' },
           ].map((x, i) => (
-            <Reveal key={x.label} delay={i * 0.08} className={i ? 'border-l border-[#e9e2f4] pl-5 sm:pl-8' : ''}>
-              <p className="text-[42px] font-black leading-none tracking-[-.04em] text-[#35115e] sm:text-[56px]">
+            <Reveal key={x.label} delay={i * 0.08} className={i ? 'border-l border-[#d5d9d9] pl-5 sm:pl-8' : ''}>
+              <p className="text-[42px] font-black leading-none tracking-[-.04em] text-[#131921] sm:text-[56px]">
                 {x.prefix || ''}<AnimatedCounter value={x.value} format={n => Math.round(n).toLocaleString(bn ? 'bn-BD' : 'en-US')} />{x.suffix}
               </p>
-              <p className="mt-2 text-[13px] font-bold text-[#77658f]">{x.label}</p>
+              <p className="mt-2 text-[13px] font-bold text-[#565959]">{x.label}</p>
             </Reveal>
           ))}
         </div>
       </section>
 
       {/* ---------- partnership types ---------- */}
-      <section className="bg-[#f7f4fc]">
+      <section className="bg-[#eaeded]">
         <div className="container-app py-16 sm:py-24">
           <Reveal className="max-w-3xl">
             <p className="rl-eyebrow">{bn ? 'পার্টনারশিপ' : 'Partnerships'}</p>
@@ -266,10 +266,10 @@ export default function Home() {
             {partnerships.map((x, i) => (
               <Reveal key={x.title} delay={i * 0.1}>
                 <Link to={x.to} className="rl-partner-card group">
-                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#efe7ff] text-[#6d28d9] transition group-hover:bg-[#f96302] group-hover:text-white"><x.icon size={25} /></span>
-                  <h3 className="mt-7 text-[24px] font-black tracking-tight text-[#211133]">{x.title}</h3>
-                  <p className="mt-3 flex-1 text-[15px] leading-relaxed text-[#66547e]">{x.desc}</p>
-                  <span className="mt-8 flex items-center gap-2 text-[14px] font-extrabold text-[#d94f00]">{x.cta}<ArrowRight size={16} className="transition group-hover:translate-x-1" /></span>
+                  <span className="grid h-14 w-14 place-items-center rounded-2xl bg-[#edfdff] text-[#007185] transition group-hover:bg-[#f08804] group-hover:text-white"><x.icon size={25} /></span>
+                  <h3 className="mt-7 text-[24px] font-black tracking-tight text-[#0f1111]">{x.title}</h3>
+                  <p className="mt-3 flex-1 text-[15px] leading-relaxed text-[#565959]">{x.desc}</p>
+                  <span className="mt-8 flex items-center gap-2 text-[14px] font-extrabold text-[#c7511f]">{x.cta}<ArrowRight size={16} className="transition group-hover:translate-x-1" /></span>
                 </Link>
               </Reveal>
             ))}
@@ -293,9 +293,9 @@ export default function Home() {
                 <Reveal key={sh.id} delay={(i % 5) * 0.06}>
                   <Link to={`/reseller/${sh.slug}`} className="rl-sector-card group">
                     <ShopLogo name={sh.name} slug={sh.slug} />
-                    <b className="mt-5 block text-[16px] leading-tight tracking-tight text-[#211133]">{nicheEn(sh)}</b>
-                    <span className="mt-1 block truncate text-[12.5px] font-semibold text-[#8b7aa8]">{sh.name}</span>
-                    <span className="mt-4 block text-[12px] font-extrabold text-[#d94f00]">{sh.product_count.toLocaleString()} {bn ? 'পণ্য' : 'products'}</span>
+                    <b className="mt-5 block text-[16px] leading-tight tracking-tight text-[#0f1111]">{nicheEn(sh)}</b>
+                    <span className="mt-1 block truncate text-[12.5px] font-semibold text-[#767676]">{sh.name}</span>
+                    <span className="mt-4 block text-[12px] font-extrabold text-[#c7511f]">{sh.product_count.toLocaleString()} {bn ? 'পণ্য' : 'products'}</span>
                   </Link>
                 </Reveal>
               );
@@ -306,11 +306,11 @@ export default function Home() {
       </section>
 
       {/* ---------- shop directory ---------- */}
-      <section className="bg-[#211133] text-white">
+      <section className="bg-[#0f1111] text-white">
         <div className="container-app py-16 sm:py-24">
           <Reveal className="grid gap-7 lg:grid-cols-[1fr_360px] lg:items-end">
             <div>
-              <p className="rl-eyebrow !text-[#ffb27d]">{bn ? 'শপ ডিরেক্টরি' : 'Shop directory'}</p>
+              <p className="rl-eyebrow !text-[#febd69]">{bn ? 'শপ ডিরেক্টরি' : 'Shop directory'}</p>
               <h2 className="rl-h2 !text-white">{bn ? 'আমাদের ১০টি শপ দেখুন' : 'Explore our 10 shops'}</h2>
               <p className="mt-4 max-w-2xl text-[16px] leading-relaxed text-white/65">{bn ? 'প্রতিটি শপ আলাদা। একটি অ্যাকাউন্ট দিয়েই সব শপের পণ্য শেয়ার করা যাবে।' : 'Every shop is separate. One account lets you share products from all of them.'}</p>
             </div>
@@ -318,14 +318,14 @@ export default function Home() {
               <Search size={17} className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/45" />
               <input value={shopQ} onChange={e => setShopQ(e.target.value)}
                 placeholder={bn ? 'শপ খুঁজুন' : 'Search shops'} aria-label={bn ? 'শপ খুঁজুন' : 'Search shops'}
-                className="h-[52px] w-full rounded-full border border-white/15 bg-white/10 pl-11 pr-5 text-[15px] font-semibold text-white outline-none placeholder:text-white/45 focus:border-[#f96302] focus:ring-4 focus:ring-[#f96302]/20" />
+                className="h-[52px] w-full rounded-full border border-white/15 bg-white/10 pl-11 pr-5 text-[15px] font-semibold text-white outline-none placeholder:text-white/45 focus:border-[#f08804] focus:ring-4 focus:ring-[#f08804]/20" />
             </label>
           </Reveal>
 
           <div className="no-scrollbar -mx-4 mt-9 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:px-0">
             {niches.map(n => (
               <button key={n} onClick={() => setNiche(n)}
-                className={`shrink-0 rounded-full px-4 py-2.5 text-[13px] font-extrabold transition ${niche === n ? 'bg-[#f96302] text-white' : 'border border-white/15 bg-white/5 text-white/70 hover:border-white/40 hover:text-white'}`}>
+                className={`shrink-0 rounded-full px-4 py-2.5 text-[13px] font-extrabold transition ${niche === n ? 'bg-[#f08804] text-white' : 'border border-white/15 bg-white/5 text-white/70 hover:border-white/40 hover:text-white'}`}>
                 {n === 'all' ? (bn ? 'সব শপ' : 'All shops') : n}
               </button>
             ))}
@@ -341,13 +341,13 @@ export default function Home() {
                     <Link to={`/reseller/${sh.slug}`} className="rl-directory-card group">
                       <span className="flex items-start justify-between gap-4">
                         <ShopLogo name={sh.name} slug={sh.slug} size="lg" />
-                        <ArrowUpRight size={20} className="text-[#b8a6cf] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#f96302]" />
+                        <ArrowUpRight size={20} className="text-[#aab7b8] transition group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[#f08804]" />
                       </span>
-                      <h3 className="mt-6 text-[22px] font-black tracking-tight text-[#211133]">{sh.name}</h3>
-                      <p className="mt-1 text-[14px] font-semibold text-[#77658f]">{nicheEn(sh)}</p>
-                      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#eee7fa] pt-5">
-                        <span className="rounded-full bg-[#fff1e6] px-3 py-1.5 text-[12px] font-extrabold text-[#d94f00]">{bn ? `নিট লাভের ${sh.profit_share_pct}% পর্যন্ত` : `Up to ${sh.profit_share_pct}% of net profit`}</span>
-                        <span className="text-[12.5px] font-bold text-[#8b7aa8]">{sh.product_count.toLocaleString()} {bn ? 'পণ্য' : 'products'}</span>
+                      <h3 className="mt-6 text-[22px] font-black tracking-tight text-[#0f1111]">{sh.name}</h3>
+                      <p className="mt-1 text-[14px] font-semibold text-[#565959]">{nicheEn(sh)}</p>
+                      <div className="mt-6 flex flex-wrap items-center gap-2 border-t border-[#e3e6e6] pt-5">
+                        <span className="rounded-full bg-[#fef8f2] px-3 py-1.5 text-[12px] font-extrabold text-[#c7511f]">{bn ? `নিট লাভের ${sh.profit_share_pct}% পর্যন্ত` : `Up to ${sh.profit_share_pct}% of net profit`}</span>
+                        <span className="text-[12.5px] font-bold text-[#767676]">{sh.product_count.toLocaleString()} {bn ? 'পণ্য' : 'products'}</span>
                       </div>
                     </Link>
                   </Reveal>
@@ -368,18 +368,18 @@ export default function Home() {
           <div className="mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
             {steps.map(([title, desc], i) => (
               <Reveal key={title} delay={i * 0.09}>
-                <div className="relative border-t-2 border-[#e9e2f4] pt-7">
-                  <span aria-hidden className="absolute -top-[9px] left-0 h-4 w-4 rounded-full bg-[#f96302] ring-8 ring-[#fff1e6]" />
-                  <p className="text-[13px] font-black text-[#f96302]">0{i + 1}</p>
-                  <h3 className="mt-3 text-[21px] font-black tracking-tight text-[#211133]">{title}</h3>
-                  <p className="mt-2 text-[15px] leading-relaxed text-[#66547e]">{desc}</p>
+                <div className="relative border-t-2 border-[#d5d9d9] pt-7">
+                  <span aria-hidden className="absolute -top-[9px] left-0 h-4 w-4 rounded-full bg-[#f08804] ring-8 ring-[#fef8f2]" />
+                  <p className="text-[13px] font-black text-[#f08804]">0{i + 1}</p>
+                  <h3 className="mt-3 text-[21px] font-black tracking-tight text-[#0f1111]">{title}</h3>
+                  <p className="mt-2 text-[15px] leading-relaxed text-[#565959]">{desc}</p>
                 </div>
               </Reveal>
             ))}
           </div>
           <Reveal className="mt-12">
-            <p className="flex items-start gap-3 rounded-3xl bg-[#f7f4fc] p-6 text-[15px] font-semibold leading-relaxed text-[#4b3a63]">
-              <PhoneCall size={20} className="mt-0.5 shrink-0 text-[#f96302]" />
+            <p className="flex items-start gap-3 rounded-3xl bg-[#eaeded] p-6 text-[15px] font-semibold leading-relaxed text-[#37475a]">
+              <PhoneCall size={20} className="mt-0.5 shrink-0 text-[#f08804]" />
               {bn ? 'রিসেলার ক্রেতাকে কল করে অর্ডার নিশ্চিত করবেন। তারপর RibhLife অর্ডার পরিচালনা করবে এবং ডেলিভারির পর কমিশন ওয়ালেটে যোগ হবে।'
                   : 'The reseller confirms the order with the buyer by phone. RibhLife then manages the order, and commission reaches the wallet after delivery.'}
             </p>
@@ -388,7 +388,7 @@ export default function Home() {
       </section>
 
       {/* ---------- partner journeys / stories ---------- */}
-      <section className="overflow-hidden bg-[#f7f4fc]">
+      <section className="overflow-hidden bg-[#eaeded]">
         <div className="container-app py-16 sm:py-24">
           <Reveal className="max-w-3xl">
             <p className="rl-eyebrow">{bn ? 'পার্টনার যাত্রা' : 'Partner journeys'}</p>
@@ -417,15 +417,15 @@ export default function Home() {
             <h2 className="rl-h2">{bn ? 'শুরু করার আগে যা জানা দরকার' : 'What to know before you start'}</h2>
             <Link to="/help" className="rl-text-link mt-7">{bn ? 'সব সাহায্য দেখুন' : 'Visit help centre'}<ArrowUpRight size={16} /></Link>
           </Reveal>
-          <div className="divide-y divide-[#e9e2f4] border-y border-[#e9e2f4]">
+          <div className="divide-y divide-[#d5d9d9] border-y border-[#d5d9d9]">
             {faqs.map(([q, a], i) => (
               <Reveal key={q} delay={i * 0.05}>
                 <details className="group py-1">
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-[17px] font-extrabold tracking-tight text-[#211133] [&::-webkit-details-marker]:hidden">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 py-5 text-[17px] font-extrabold tracking-tight text-[#0f1111] [&::-webkit-details-marker]:hidden">
                     {q}
-                    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#f3eaff] text-[20px] font-light text-[#6d28d9] transition group-open:rotate-45">+</span>
+                    <span aria-hidden className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#edfdff] text-[20px] font-light text-[#007185] transition group-open:rotate-45">+</span>
                   </summary>
-                  <p className="max-w-2xl pb-6 text-[15px] leading-relaxed text-[#66547e]">{a}</p>
+                  <p className="max-w-2xl pb-6 text-[15px] leading-relaxed text-[#565959]">{a}</p>
                 </details>
               </Reveal>
             ))}
@@ -437,7 +437,7 @@ export default function Home() {
         <span aria-hidden className="rl-hero-diagonal opacity-70" />
         <div className="container-app relative z-10 flex flex-wrap items-center justify-between gap-8 py-16 sm:py-20">
           <Reveal className="max-w-2xl">
-            <p className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[.2em] text-[#ffb27d]"><Link2 size={15} />{bn ? 'আজই শুরু করুন' : 'Start today'}</p>
+            <p className="flex items-center gap-2 text-[12px] font-extrabold uppercase tracking-[.2em] text-[#febd69]"><Link2 size={15} />{bn ? 'আজই শুরু করুন' : 'Start today'}</p>
             <h2 className="mt-4 text-[38px] font-black leading-[1.05] tracking-[-.035em] text-white sm:text-[56px]">
               {bn ? 'নিজের লিংক। নিজের কমিশন।' : 'Your link. Your commission.'}
             </h2>

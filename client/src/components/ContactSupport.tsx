@@ -19,7 +19,7 @@ export default function ContactSupport({ className = '' }: { className?: string 
     : (c.hours_en || 'Sat–Thu, 10:00 AM – 8:00 PM');
 
   return (
-    <section className={`rounded-2xl border border-[#e9e2f4] bg-white p-6 shadow-card ${className}`}>
+    <section className={`rounded-2xl border border-[#d5d9d9] bg-white p-6 shadow-card ${className}`}>
       <h2 className="mb-1 flex items-center gap-1.5 text-[15px] font-extrabold text-forest-900">
         <Headphones size={15} className="text-brand-600" />
         {lang === 'bn' ? 'সাপোর্টে যোগাযোগ' : 'Contact support'}
@@ -31,10 +31,10 @@ export default function ContactSupport({ className = '' }: { className?: string 
       </p>
 
       <div className="flex flex-wrap items-center gap-2">
-        <Link to="/dashboard/support" className="inline-flex min-h-10 items-center rounded-[14px] bg-[#5b21b6] px-4 py-2.5 transition hover:bg-[#6d28d9] text-[12.5px] font-bold text-white">
+        <Link to="/dashboard/support" className="inline-flex min-h-10 items-center rounded-[14px] bg-[#232f3e] px-4 py-2.5 transition hover:bg-[#007185] text-[12.5px] font-bold text-white">
           {lang === 'bn' ? 'সাপোর্ট টিকিট খুলুন' : 'Open Support Ticket'}
         </Link>
-        <a href={`mailto:${email}`} className="inline-flex min-h-10 items-center rounded-[14px] bg-[#f7f4fc] px-4 py-2.5 text-[12.5px] font-bold text-[#211133] ring-1 ring-[#e9e2f4] transition hover:bg-[#f1ebfa]">✉ {email}</a>
+        <a href={`mailto:${email}`} className="inline-flex min-h-10 items-center rounded-[14px] bg-[#eaeded] px-4 py-2.5 text-[12.5px] font-bold text-[#0f1111] ring-1 ring-[#d5d9d9] transition hover:bg-[#f0f2f2]">✉ {email}</a>
       </div>
 
       <p className="mt-3 text-[11.5px] font-semibold text-lilac-500">

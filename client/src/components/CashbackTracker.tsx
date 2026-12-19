@@ -34,7 +34,7 @@ export default function CashbackTracker({
   /* Cancelled orders never reach the wallet — show a single honest row. */
   if (state.stage === 'cancelled') {
     return (
-      <div className="flex items-start gap-2 rounded-[14px] bg-[#f7f4fc] px-4 py-3 text-[11.5px] text-lilac-500">
+      <div className="flex items-start gap-2 rounded-[14px] bg-[#eaeded] px-4 py-3 text-[11.5px] text-lilac-500">
         <XCircle size={13} className="mt-0.5 shrink-0" />
         <span>{lang === 'bn' ? state.note_bn : state.note_en}</span>
       </div>
@@ -67,7 +67,7 @@ export default function CashbackTracker({
   }
 
   return (
-    <div className="rounded-2xl border border-[#e9e2f4] bg-white p-5 shadow-card">
+    <div className="rounded-2xl border border-[#d5d9d9] bg-white p-5 shadow-card">
       <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
         <h3 className="text-[12.5px] font-extrabold text-lilac-800">
           {lang === 'bn' ? 'ক্যাশব্যাক স্ট্যাটাস' : 'Cashback status'}
@@ -113,7 +113,7 @@ export default function CashbackTracker({
         })}
       </ol>
 
-      <p className="mt-3 rounded-[14px] bg-[#f7f4fc] px-4 py-3 text-[11.5px] leading-relaxed text-lilac-600">
+      <p className="mt-3 rounded-[14px] bg-[#eaeded] px-4 py-3 text-[11.5px] leading-relaxed text-lilac-600">
         {lang === 'bn' ? state.note_bn : state.note_en}
       </p>
     </div>

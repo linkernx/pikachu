@@ -1361,6 +1361,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       else if (!applicant?.email) console.error('reseller approval email skipped: no applicant email', prof.user_id);
       else {
         const loginUrl = `${siteUrl}/reseller-portal?next=${encodeURIComponent('/reseller')}`;
+        /* Email header brand (Huzaif 2026-12-20): hosted logo by
+           absolute URL + RibhLife name directly beside it, so the
+           sender brand is clear even before images load (alt text). */
+        const logoUrl = `${siteUrl.replace(/\/$/, '')}/ribhlife-logo-awin.png`;
         const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const text = [
           `আসসালামু আলাইকুম ${applicant.full_name || ''},`, '',
@@ -1375,10 +1379,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
 <div style="display:none;max-height:0;overflow:hidden">অভিনন্দন! আপনার RibhLife Reseller account চালু হয়েছে।</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f0;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 4px 24px rgba(7,64,44,.10)">
-  <tr><td style="background:#07402c;padding:18px 28px">
+  <tr><td style="background:#07402c;padding:16px 28px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td style="color:#ffffff;font-size:26px;font-weight:800;letter-spacing:-.5px">Ribh<span style="color:#f5b942">Life</span></td>
-      <td align="right" style="color:#cfe6da;font-size:12px">Profit in Every Step</td>
+      <td width="58" valign="middle"><a href="${siteUrl}" style="text-decoration:none"><img src="${logoUrl}" width="48" height="48" alt="RibhLife logo" style="display:block;width:48px;height:48px;border:0;border-radius:10px;background:#ffffff"></a></td>
+      <td valign="middle">
+        <a href="${siteUrl}" style="color:#ffffff;font-size:27px;font-weight:800;letter-spacing:-.5px;line-height:1.1;text-decoration:none">RibhLife</a>
+        <div style="color:#cfe6da;font-size:12px;line-height:1.4;margin-top:2px">Profit in Every Step</div>
+      </td>
     </tr></table>
   </td></tr>
   <tr><td align="center" style="background:linear-gradient(135deg,#07402c 0%,#0a7a4b 60%,#12a150 100%);padding:40px 28px 34px">

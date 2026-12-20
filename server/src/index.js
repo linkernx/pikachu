@@ -1651,6 +1651,9 @@ function broadcastOfferEmail(kind, refId, { title_bn, desc_bn, code, discountLin
   if (!mailer) { console.error('offer broadcast skipped: mailer not configured', kind, refId); return; }
   const offerUrl = link && /^https?:\/\//.test(link) ? link : `${SITE_URL}${link && link.startsWith('/') ? link : '/vouchers'}`;
   const bannerImg = image ? (/^https?:\/\//.test(image) ? image : `${SITE_URL}${image.startsWith('/') ? image : '/' + image}`) : null;
+  /* Email header brand (Huzaif 2026-12-20): hosted logo by absolute
+     URL + RibhLife name directly beside it (alt text if blocked). */
+  const logoUrl = `${SITE_URL}/ribhlife-logo-awin.png`;
   const recipients = new Map();
   for (const u of db.prepare(`SELECT id, full_name, email, email_unsub_token FROM users
       WHERE is_active=1 AND role='customer' AND COALESCE(email_offers_opt_out,0)=0 AND email LIKE '%@%'`).all())
@@ -1686,10 +1689,13 @@ function broadcastOfferEmail(kind, refId, { title_bn, desc_bn, code, discountLin
 <div style="display:none;max-height:0;overflow:hidden">${escHtml(title_bn)} — RibhLife-এ নতুন অফার, এখনই দেখুন।</div>
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f0;padding:24px 12px"><tr><td align="center">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 4px 24px rgba(7,64,44,.10)">
-  <tr><td style="background:#07402c;padding:18px 28px">
+  <tr><td style="background:#07402c;padding:16px 28px">
     <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td style="color:#ffffff;font-size:26px;font-weight:800;letter-spacing:-.5px">Ribh<span style="color:#f5b942">Life</span></td>
-      <td align="right" style="color:#cfe6da;font-size:12px">Profit in Every Step</td>
+      <td width="58" valign="middle"><a href="${SITE_URL}" style="text-decoration:none"><img src="${logoUrl}" width="48" height="48" alt="RibhLife logo" style="display:block;width:48px;height:48px;border:0;border-radius:10px;background:#ffffff"></a></td>
+      <td valign="middle">
+        <a href="${SITE_URL}" style="color:#ffffff;font-size:27px;font-weight:800;letter-spacing:-.5px;line-height:1.1;text-decoration:none">RibhLife</a>
+        <div style="color:#cfe6da;font-size:12px;line-height:1.4;margin-top:2px">Profit in Every Step</div>
+      </td>
     </tr></table>
   </td></tr>
   ${bannerImg ? `<tr><td style="padding:0"><a href="${offerUrl}"><img src="${escHtml(bannerImg)}" alt="${escHtml(title_bn)}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>`

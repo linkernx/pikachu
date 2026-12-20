@@ -27,7 +27,7 @@ const DOCS: Record<string, { en: { title: string; body: string[] }; bn: { title:
     en: { title: 'Terms & Conditions', body: [
       'By creating a RibhLife account you agree to provide accurate personal and payment information and to use one account per mobile number.',
       'RibhLife Shops orders are fulfilled by RibhLife with products sourced from approved suppliers. Delivery charge is ৳60 inside Dhaka and ৳120 outside Dhaka, shown at checkout.',
-      'Advance delivery payments made via bKash or Rocket are verified manually. Orders may be cancelled if a transaction ID cannot be verified.',
+      'Advance delivery payments are made via bKash only and are verified against the payment SMS / transaction ID. Orders may be cancelled if a payment cannot be verified.',
       'Partner Deal purchases are transactions between you and the merchant. RibhLife does not process those payments, deliveries, returns or warranties.',
       'RibhLife may update product prices, availability, cashback rates and platform rules. Material changes to your account or wallet are communicated through notifications.',
       'Accounts found abusing referrals, cashback or duplicate submissions may be restricted pending review.'
@@ -35,7 +35,7 @@ const DOCS: Record<string, { en: { title: string; body: string[] }; bn: { title:
     bn: { title: 'শর্তাবলী', body: [
       'রিবহলাইফ অ্যাকাউন্ট তৈরি করার মাধ্যমে আপনি সঠিক ব্যক্তিগত ও পেমেন্ট তথ্য দেওয়ার এবং প্রতি মোবাইল নম্বরে একটি অ্যাকাউন্ট ব্যবহারের শর্তে সম্মত হচ্ছেন।',
       'RibhLife shop অর্ডার অনুমোদিত সাপ্লায়ার থেকে পণ্য সংগ্রহ করে রিবহলাইফ পূরণ করে। চেকআউটে দেখানো ডেলিভারি চার্জ প্রযোজ্য (ঢাকা / ঢাকার বাইরে)।',
-      'বিকাশ বা রকেটে অ্যাডভান্স ডেলিভারি পেমেন্ট ম্যানুয়ালি যাচাই করা হয়। ট্রানজেকশন আইডি যাচাই না হলে অর্ডার বাতিল হতে পারে।',
+      'অ্যাডভান্স ডেলিভারি পেমেন্ট শুধু বিকাশে নেওয়া হয় এবং পেমেন্ট SMS / ট্রানজেকশন আইডি দিয়ে যাচাই করা হয়। পেমেন্ট যাচাই না হলে অর্ডার বাতিল হতে পারে।',
       'পার্টনার ডিল কেনাকাটা আপনার ও মার্চেন্টের মধ্যে লেনদেন। রিবহলাইফ ওই পেমেন্ট, ডেলিভারি, রিটার্ন বা ওয়ারেন্টি প্রসেস করে না।',
       'রিবহলাইফ পণ্যের দাম, স্টক, ক্যাশব্যাক হার ও প্ল্যাটফর্মের নিয়ম আপডেট করতে পারে। গুরুত্বপূর্ণ পরিবর্তন নোটিফিকেশনের মাধ্যমে জানানো হয়।',
       'রেফারেল, ক্যাশব্যাক বা ডুপ্লিকেট সাবমিশন অপব্যবহারকারী অ্যাকাউন্ট পর্যালোচনার জন্য সীমিত করা হতে পারে।'

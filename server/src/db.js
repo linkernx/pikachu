@@ -928,7 +928,7 @@ export function seed() {
     // Fresh installs start in PRODUCTION mode with NO invented payment numbers.
     setSetting('demo_mode', false);
     setSetting('payment_numbers', {
-      bkash: { number: '', label: 'bKash' },
+      bkash: { number: '01942172123', label: 'bKash' },
       rocket: { number: '', label: 'Rocket' }
     });
     setSetting('contact', {
@@ -1142,7 +1142,7 @@ export function migrateProductDataFixes() {
     }
   } catch(e) { console.error('migrateProductDataFixes error', e.message); }
 }
-export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateDelivery60120(); migratePriceMinus80(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); migrateProductDataFixes(); };
+export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateDelivery60120(); migratePriceMinus80(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); migrateProductDataFixes(); migrateBkashOnlyAdvance(); };
 
 /* ------------------------------------------------------------------ */
 /* RENAME SUPPLIER (2026-12-08, Huzaif) — the seed supplier was named */
@@ -1552,4 +1552,23 @@ export function migrateReferralCodeRibh() {
   try {
     db.prepare("UPDATE users SET referral_code = 'RibhLife' || (100000 + id) WHERE referral_code IS NOT NULL AND referral_code NOT GLOB 'RibhLife[0-9][0-9][0-9][0-9][0-9][0-9]'").run();
   } catch (e) { console.error('migrateReferralCodeRibh error', e.message); }
+}
+
+/* Customer advance is bKash-only (Huzaif 2026-12-20): the old advance
+   SIM 01871016476 is not with him, so its SMS cannot reach MacroDroid.
+   Advance now goes to his current bKash 01942172123 (SIM in the
+   MacroDroid phone). Rocket stays available for reseller payout /
+   wallet withdrawal / refunds and historical orders — only the
+   customer advance number is cleared. One-time flag so an admin can
+   change the bKash number later. */
+export function migrateBkashOnlyAdvance() {
+  try {
+    if (getSetting('bkash_only_advance_v1', false)) return;
+    setSetting('payment_numbers', {
+      bkash: { number: '01942172123', label: 'bKash' },
+      rocket: { number: '', label: 'Rocket' }
+    });
+    setSetting('bkash_only_advance_v1', true);
+    console.log('migrateBkashOnlyAdvance: customer advance bKash 01942172123 only');
+  } catch (e) { console.error('migrateBkashOnlyAdvance error', e.message); }
 }

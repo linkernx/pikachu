@@ -616,8 +616,8 @@ export function AdminSettingsAudit() {
     ['Support Center', '✓', '✓', '✓'],
   ];
   const gateways = [
-    { name: 'bKash', note: `Advance / payout · ${mask(settings?.payment_numbers?.bkash?.number)}`, active: !!settings?.payment_numbers?.bkash?.number },
-    { name: 'Rocket', note: `Advance / payout · ${mask(settings?.payment_numbers?.rocket?.number)}`, active: !!settings?.payment_numbers?.rocket?.number },
+    { name: 'bKash', note: `Customer advance · ${mask(settings?.payment_numbers?.bkash?.number)}`, active: !!settings?.payment_numbers?.bkash?.number },
+    { name: 'Rocket', note: 'Payout / withdrawal only — no customer advance', active: true },
     { name: 'Cash on Delivery', note: `Delivery ${money(settings?.delivery_dhaka ?? 60)} Dhaka · ${money(settings?.delivery_outside ?? 120)} outside`, active: true },
     { name: 'Customer Cashback', note: 'OFF — no new cashback credited', active: false },
   ];
@@ -714,8 +714,9 @@ export function AdminSettingsAudit() {
             ))}
           </div>
           <p className={`mt-3 text-[11.5px] leading-relaxed ${MUTED}`}>
-            bKash and Rocket are manual channels — customers send the advance and enter a
-            transaction ID, an admin verifies it. No PIN or OTP is ever asked for.
+            Customer advance is bKash only — the buyer sends it with the order code
+            as Reference and a matching SMS auto-verifies it. Rocket is kept for
+            reseller payout / wallet withdrawal. No PIN or OTP is ever asked for.
             Nagad and bank transfer are not used.
           </p>
 

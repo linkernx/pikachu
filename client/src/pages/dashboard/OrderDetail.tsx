@@ -220,10 +220,10 @@ export default function OrderDetail() {
                 </span>
               </div>
               <p className="mt-2 text-[#5f7269]">
-                bKash / Rocket: <span className="font-mono font-bold text-[#0b3436]">01871016476</span>
+                bKash: <span className="font-mono font-bold text-[#0b3436]">{site?.settings.payment_numbers?.bkash?.number || ''}</span>
                 <button
                   type="button"
-                  onClick={() => navigator.clipboard?.writeText('01871016476')}
+                  onClick={() => navigator.clipboard?.writeText(site?.settings.payment_numbers?.bkash?.number || '')}
                   className="ml-2 rounded bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#087f72] ring-1 ring-[#dce8df] hover:bg-[#e8f4f1]"
                 >
                   {lang === 'bn' ? 'কপি' : 'Copy'}

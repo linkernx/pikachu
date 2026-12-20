@@ -39,7 +39,7 @@ export default function Checkout() {
     }).catch(() => { /* checkout still works with the form */ });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [payMethod, setPayMethod] = useState<'bkash' | 'rocket' | 'cod'>('cod');
+  const [payMethod, setPayMethod] = useState<'bkash' | 'cod'>('cod');
   const [trxId, setTrxId] = useState('');
   const [payNumber, setPayNumber] = useState(user?.pay_number || '');
   const [voucher, setVoucher] = useState('');
@@ -101,7 +101,7 @@ export default function Checkout() {
   const discount = voucherApplied?.discount || 0;
   const total = Math.max(0, cart.subtotal - discount) + delivery;
   const advance = payMethod === 'cod' ? 0 : delivery;
-  const payNum = (payMethod === 'bkash' || payMethod === 'rocket') ? (site?.settings.payment_numbers?.[payMethod]?.number || '') : '';
+  const payNum = payMethod === 'bkash' ? (site?.settings.payment_numbers?.bkash?.number || '') : '';
 
   const applyVoucher = async () => {
     setVoucherErr('');
@@ -131,8 +131,8 @@ export default function Checkout() {
   const placeOrder = async () => {
     setErr('');
     if (!ship.name.trim() || !ship.phone.trim() || !ship.address.trim()) { setErr(lang === 'bn' ? 'ডেলিভারি তথ্য পূরণ করুন' : 'Please fill in delivery information'); return; }
-    if ((payMethod === 'bkash' || payMethod === 'rocket') && payNum && !smsAuto && !trxId.trim()) { setErr(lang === 'bn' ? 'ট্রানজেকশন আইডি দিন' : 'Enter the transaction ID'); return; }
-    if ((payMethod === 'bkash' || payMethod === 'rocket') && smsAuto && !payNumber.trim()) { setErr(lang === 'bn' ? 'যে নম্বর থেকে টাকা পাঠাবেন সেটা দিন' : 'Enter the number you will pay from'); return; }
+    if (payMethod === 'bkash' && payNum && !smsAuto && !trxId.trim()) { setErr(lang === 'bn' ? 'ট্রানজেকশন আইডি দিন' : 'Enter the transaction ID'); return; }
+    if (payMethod === 'bkash' && smsAuto && !payNumber.trim()) { setErr(lang === 'bn' ? 'যে নম্বর থেকে টাকা পাঠাবেন সেটা দিন' : 'Enter the number you will pay from'); return; }
     setBusy(true);
     try {
       const r = await api.post<{ order_code: string; status: string; advance?: number }>('/api/checkout', {
@@ -164,7 +164,7 @@ export default function Checkout() {
           <div className="mt-4 w-full max-w-md rounded-2xl border border-[#d9e3df] bg-white p-4 text-left shadow-card">
             <p className="text-[14px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'এখন অ্যাডভান্স পাঠান — অটোমেটিক যাচাই হবে' : 'Send the advance now — auto-verified'}</p>
             <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[12.5px] leading-relaxed text-[#52666a]">
-              <li>{lang === 'bn' ? 'নিজের' : 'Open your'} {done.method === 'bkash' ? 'bKash' : 'Rocket'} {lang === 'bn' ? 'অ্যাপে Send Money করুন:' : 'app and Send Money:'} <b className="font-mono text-[#0b3436]">{done.number}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(done.number || '')} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
+              <li>{lang === 'bn' ? 'নিজের' : 'Open your'} bKash {lang === 'bn' ? 'অ্যাপে Send Money করুন:' : 'app and Send Money:'} <b className="font-mono text-[#0b3436]">{done.number}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(done.number || '')} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
               <li>{lang === 'bn' ? 'পরিমাণ ঠিক' : 'Amount exactly'} <b className="text-[#0b3436]">{fmt(done.advance || 0)}</b></li>
               <li>{lang === 'bn' ? 'Reference-এ লিখুন:' : 'Reference:'} <b className="font-mono text-[#0b3436]">{done.code}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(done.code)} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
               <li>{lang === 'bn' ? 'টাকা পৌঁছালেই এই পেজ নিজে নিজে নিশ্চিত দেখাবে। PIN শুধু নিজের অ্যাপে দেবেন — আমরা কখনো PIN/OTP চাইবো না।' : 'This page confirms itself when the money arrives. Enter your PIN only in your own app — we never ask for PIN/OTP.'}</li>
@@ -198,7 +198,6 @@ export default function Checkout() {
   const payRows = [
     { v: 'cod' as const, label: t('co.cod'), sub: lang === 'bn' ? 'পণ্য হাতে পেয়ে টাকা দিন' : 'Pay when you receive', badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e8f6f3] text-[#087f72]"><Banknote size={20} /></span> },
     { v: 'bkash' as const, label: t('co.bkash'), sub: (lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`) + (smsAuto ? (lang === 'bn' ? ' • অটোমেটিক যাচাই' : ' • auto-verified') : ''), badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e2136e] text-[10px] font-extrabold text-white">bKash</span> },
-    { v: 'rocket' as const, label: t('co.rocket'), sub: (lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`) + (smsAuto ? (lang === 'bn' ? ' • অটোমেটিক যাচাই' : ' • auto-verified') : ''), badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#8c3494] text-[9px] font-extrabold text-white">Rocket</span> },
   ].filter(r => delivery > 0 || r.v === 'cod');
 
   const goPayment = () => {
@@ -438,12 +437,12 @@ export default function Checkout() {
                 <div className="rounded-xl bg-[#e8f6f3] p-3 text-[12px] leading-relaxed text-[#087f72]">
                   <p className="mb-1.5 flex flex-wrap items-baseline gap-1.5">
                     <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-[#087f72]">
-                      {payMethod === 'bkash' ? t('co.bkash') : t('co.rocket')} {lang === 'bn' ? 'নম্বর' : 'number'}
+                      {t('co.bkash')} {lang === 'bn' ? 'নম্বর' : 'number'}
                     </span>
                     <span className="font-mono text-[15px] font-extrabold tracking-wide text-[#087f72]">{payNum}</span>
                   </p>
                   <p className="flex items-start gap-1.5"><Info size={14} className="mt-0.5 shrink-0" />
-                    {t('co.payInstruction', { n: advance, num: payNum, method: payMethod === 'bkash' ? t('co.bkash') : t('co.rocket') })}
+                    {t('co.payInstruction', { n: advance, num: payNum, method: t('co.bkash') })}
                   </p>
                 </div>
               ) : (

@@ -156,7 +156,7 @@ export default function Orders() {
             {['payment_verification', 'pending_payment'].includes(detail.status) && detail.payments?.some((p: any) => p.status === 'pending') && (
               <div className="rounded-xl border border-[#d9e3df] bg-[#eef4f3] p-3">
                 <p className="text-[12px] font-bold text-[#087f72]">{t('a.verifyPayment')}</p>
-                <p className="mt-0.5 text-[11px] text-[#087f72]">{lang === 'bn' ? 'ম্যানুয়ালি বিকাশ/রকেটে TrxID মিলিয়ে যাচাই করুন। কোনো অটো গেটওয়ে নেই।' : 'Manually confirm the TrxID in bKash/Rocket. No automated gateway is connected.'}</p>
+                <p className="mt-0.5 text-[11px] text-[#087f72]">{lang === 'bn' ? `ম্যানুয়ালি ${detail.payments?.find((p: any) => p.status === 'pending')?.method === 'rocket' ? 'রকেটে' : 'বিকাশে'} TrxID মিলিয়ে যাচাই করুন। কোনো অটো গেটওয়ে নেই।` : `Manually confirm the TrxID in ${detail.payments?.find((p: any) => p.status === 'pending')?.method === 'rocket' ? 'Rocket' : 'bKash'}. No automated gateway is connected.`}</p>
                 {detail.payments.filter((p: any) => p.status === 'pending').map((p: any) => (
                   <p key={p.id} className="mt-1 font-mono text-[11.5px] font-bold text-[#087f72]">TrxID: {p.trx_id} · {fmt(p.amount)}</p>
                 ))}

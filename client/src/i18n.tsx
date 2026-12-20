@@ -114,7 +114,7 @@ export const dict: Record<string, Entry> = {
   'home.trust1.t': { en: 'Verified Products', bn: 'যাচাইকৃত পণ্য' },
   'home.trust1.d': { en: 'Own products and deals from verified merchants', bn: 'নিজের পণ্য ও যাচাইকৃত মার্চেন্টের ডিল' },
   'home.trust2.t': { en: 'Secure Payments', bn: 'নিরাপদ পেমেন্ট' },
-  'home.trust2.d': { en: 'bKash, Rocket & Cash on Delivery', bn: 'বিকাশ, রকেট ও ক্যাশ অন ডেলিভারি' },
+  'home.trust2.d': { en: 'bKash & Cash on Delivery', bn: 'বিকাশ ও ক্যাশ অন ডেলিভারি' },
   'home.trust3.t': { en: 'Tracked Cashback', bn: 'ট্র্যাকড ক্যাশব্যাক' },
   'home.trust3.d': { en: 'Every taka is auditable in your wallet', bn: 'প্রতিটি টাকা ওয়ালেটে যাচাইযোগ্য' },
   'home.trust4.t': { en: 'Nationwide Delivery', bn: 'সারা দেশে ডেলিভারি' },

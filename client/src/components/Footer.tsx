@@ -31,7 +31,7 @@ export default function Footer() {
           </a>
         </div>
         <p className="text-[12px] font-semibold text-[#6b7f83]">
-          {`© RibhLife ${new Date().getFullYear()} · ${bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery'} · bKash · Rocket`}
+          {`© RibhLife ${new Date().getFullYear()} · ${bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery'} · bKash`}
         </p>
         <nav className="flex items-center gap-4 text-[12px] font-semibold text-[#6b7f83] sm:ml-auto" aria-label="Legal">
           <Link to="/legal/terms" className="transition hover:text-white">{t('ft.terms')}</Link>

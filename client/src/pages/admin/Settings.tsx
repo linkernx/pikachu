@@ -76,22 +76,20 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
         </section>
 
         <section className="min-w-0 max-w-full rounded-2xl border border-[#d9e3df] bg-white p-3 shadow-card sm:p-4">
-          <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'পেমেন্ট নম্বর (ম্যানুয়াল যাচাই)' : 'Payment numbers (manual verification)'}</h2>
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="bKash"><input className="input" value={s.payment_numbers?.bkash?.number || ''} onChange={e => setS({ ...s, payment_numbers: { ...s.payment_numbers, bkash: { ...s.payment_numbers.bkash, number: e.target.value } } })} /></Field>
-            <Field label="Rocket"><input className="input" value={s.payment_numbers?.rocket?.number || ''} onChange={e => setS({ ...s, payment_numbers: { ...s.payment_numbers, rocket: { ...s.payment_numbers.rocket, number: e.target.value } } })} /></Field>
+          <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'অ্যাডভান্স পেমেন্ট নম্বর (শুধু বিকাশ)' : 'Advance payment number (bKash only)'}</h2>
+          <div className="grid grid-cols-1 gap-3">
+            <Field label="bKash"><input className="input" value={s.payment_numbers?.bkash?.number || ''} onChange={e => setS({ ...s, payment_numbers: { bkash: { ...s.payment_numbers?.bkash, number: e.target.value } } })} /></Field>
           </div>
           {/* Status-driven copy: says what is actually true right now, never "demo". */}
           {(() => {
             const bk = String(s.payment_numbers?.bkash?.number || '').trim();
-            const ng = String(s.payment_numbers?.rocket?.number || '').trim();
-            const missing = [!bk && 'bKash', !ng && 'Rocket'].filter(Boolean) as string[];
+            const missing = [!bk && 'bKash'].filter(Boolean) as string[];
             if (missing.length === 0) {
               return (
                 <p className="mt-2 text-[10.5px] leading-relaxed text-[#087f72]">
                   ✓ {lang === 'bn'
-                    ? 'উভয় নম্বর সেট করা আছে। চেকআউটে গ্রাহক এই নম্বরেই পেমেন্ট পাঠাবেন এবং ট্রানজেকশন আইডি দেবেন — প্রতিটি পেমেন্ট অ্যাডমিন ম্যানুয়ালি যাচাই করবেন।'
-                    : 'Both numbers are set. At checkout customers send payment to these numbers and enter a transaction ID — every payment is verified manually by an admin.'}
+                    ? 'বিকাশ নম্বর সেট করা আছে। চেকআউটে গ্রাহক এই নম্বরেই অ্যাডভান্স পাঠাবেন, Reference-এ অর্ডার কোড দেবেন — SMS মিললে অটোমেটিক যাচাই হবে।'
+                    : 'bKash number is set. At checkout customers send the advance to this number with the order code as Reference — a matching SMS auto-verifies it.'}
                 </p>
               );
             }
@@ -106,7 +104,7 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
         </section>
 
         <section id="sms-verify" className="order-first min-w-0 max-w-full scroll-mt-24 rounded-2xl border-2 border-[#087f72]/50 bg-white p-3 shadow-card sm:p-4 lg:order-none">
-          <h2 className="mb-2 text-[14px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'SMS অটো-যাচাই (bKash/Rocket অ্যাডভান্স)' : 'SMS auto-verify (bKash/Rocket advance)'}</h2>
+          <h2 className="mb-2 text-[14px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'SMS অটো-যাচাই (বিকাশ অ্যাডভান্স)' : 'SMS auto-verify (bKash advance)'}</h2>
           {sms ? (<>
             <p className="text-[11.5px] leading-relaxed text-[#52666a]">
               {sms.enabled
@@ -143,7 +141,7 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
               onClick={async () => { try { const r = await api.post<any>('/api/admin/sms-verify/rotate', {}); setSmsSecret(r.secret); setSmsCopied(false); setSms({ ...sms, enabled: true }); } catch (e: any) { push(e instanceof ApiError ? e.data?.error : t('c.error'), 'error'); } }}>
               {sms.enabled ? (lang === 'bn' ? 'নতুন গোপন কোড বানাও' : 'Rotate secret') : (lang === 'bn' ? 'গোপন কোড বানিয়ে চালু করো' : 'Generate secret & enable')}
             </button>
-            <p className="mt-2 text-[10.5px] leading-relaxed text-[#52666a]">{lang === 'bn' ? 'ফোন সেটআপ: MacroDroid (বা যেকোনো SMS ফরওয়ার্ডার) → SMS Received (bKash / 16216) → HTTP Request POST উপরের ঠিকানায়। ফোন বন্ধ থাকলে যাচাই আটকে থাকবে, তখন অ্যাডমিন ম্যানুয়ালি যাচাই করবে।' : 'Phone setup: MacroDroid (or any SMS forwarder) → SMS Received (bKash / 16216) → HTTP Request POST to the address above. If the phone is off, verification waits and admin can verify manually.'}</p>
+            <p className="mt-2 text-[10.5px] leading-relaxed text-[#52666a]">{lang === 'bn' ? 'ফোন সেটআপ: MacroDroid (বা যেকোনো SMS ফরওয়ার্ডার) → SMS Received (bKash) → HTTP Request POST উপরের ঠিকানায়। এই বিকাশ SIM যে ফোনে আছে, MacroDroid সেই ফোনেই থাকতে হবে। ফোন বন্ধ থাকলে যাচাই আটকে থাকবে, তখন অ্যাডমিন ম্যানুয়ালি যাচাই করবে।' : 'Phone setup: MacroDroid (or any SMS forwarder) → SMS Received (bKash) → HTTP Request POST to the address above, on the phone holding this bKash SIM. If the phone is off, verification waits and admin can verify manually.'}</p>
           </>) : <p className="text-[11.5px] text-[#52666a]">{lang === 'bn' ? 'শুধু মালিক অ্যাডমিন এই অংশ দেখতে পাবেন।' : 'Only the owner admin can see this section.'}</p>}
         </section>
 

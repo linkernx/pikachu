@@ -18,7 +18,7 @@ export default function BookRequests() {
   /* place-order modal state (same fields as checkout) */
   const [ordering, setOrdering] = useState<any | null>(null);
   const [ship, setShip] = useState({ name: '', phone: '', address: '', area: 'dhaka' });
-  const [payMethod, setPayMethod] = useState<'bkash' | 'rocket' | 'cod'>('cod');
+  const [payMethod, setPayMethod] = useState<'bkash' | 'cod'>('cod');
   const [trxId, setTrxId] = useState('');
   const [payNumber, setPayNumber] = useState('');
   const [orderErr, setOrderErr] = useState('');
@@ -53,7 +53,7 @@ export default function BookRequests() {
 
   const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 0) : (site?.settings.delivery_outside ?? 0);
   const includedDelivery = delivery === 0 ? 80 : 0;
-  const payNum = site?.settings.payment_numbers?.[payMethod === 'cod' ? 'bkash' : payMethod]?.number || '';
+  const payNum = site?.settings.payment_numbers?.bkash?.number || '';
   const placeOrder = async () => {
     if (!ordering) return;
     setOrderErr('');
@@ -186,8 +186,8 @@ export default function BookRequests() {
             </div>
             <div>
               <p className="label">{t('co.payment')}</p>
-              <div className="grid gap-2 sm:grid-cols-3">
-                {(([['bkash', '🟪 ' + t('co.bkash')], ['rocket', '🟣 ' + t('co.rocket')], ['cod', '💵 ' + t('co.cod')]] as const).filter(([v]) => delivery > 0 || v === 'cod')).map(([v, l]) => (
+              <div className="grid gap-2 sm:grid-cols-2">
+                {(([['bkash', '🟪 ' + t('co.bkash')], ['cod', '💵 ' + t('co.cod')]] as const).filter(([v]) => delivery > 0 || v === 'cod')).map(([v, l]) => (
                   <button key={v} onClick={() => setPayMethod(v)}
                     className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${payMethod === v ? 'border-[#087f72] bg-[#e8f4f1] text-[#0b3436]' : 'border-[#dce8df] text-[#5f7269]'}`}>{l}</button>
                 ))}
@@ -198,7 +198,7 @@ export default function BookRequests() {
                 {payNum ? (
                   <div className="rounded-xl bg-[#eef6f1] p-3 text-[12px] leading-relaxed text-[#087f72]">
                     <p className="flex items-start gap-1.5"><Info size={14} className="mt-0.5 shrink-0" />
-                      {t('co.payInstruction', { n: delivery, num: payNum, method: payMethod === 'bkash' ? t('co.bkash') : t('co.rocket') })}
+                      {t('co.payInstruction', { n: delivery, num: payNum, method: t('co.bkash') })}
                     </p>
                   </div>
                 ) : (

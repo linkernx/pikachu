@@ -978,9 +978,10 @@ app.get('/api/public/bootstrap', (_req, res) => {
   pub.customer_cashback_enabled = CUSTOMER_CASHBACK_ENABLED;
   pub.sms_auto_enabled = smsAutoEnabled();
   if (!CUSTOMER_CASHBACK_ENABLED) { pub.affiliate_cashback_pct = 0; pub.direct_cashback_note_en = ''; pub.direct_cashback_note_bn = ''; }
-  /* Nagad removed (Huzaif): never expose it publicly even if an old
-     settings row still contains it. bKash/Rocket only. */
-  if (pub.payment_numbers) pub.payment_numbers = { bkash: pub.payment_numbers.bkash || { number: '', label: 'bKash' }, rocket: pub.payment_numbers.rocket || { number: '', label: 'Rocket' } };
+  /* Customer advance is bKash-only (Huzaif 2026-12-20): never expose a
+     Rocket/Nagad advance number publicly, even from an old settings row.
+     Rocket remains a payout/withdrawal channel only. */
+  if (pub.payment_numbers) pub.payment_numbers = { bkash: pub.payment_numbers.bkash || { number: '', label: 'bKash' } };
   // Only categories that are visible AND actually contain products reach the storefront.
   const categories = db.prepare(`SELECT slug,name_en,name_bn,icon,banner,featured,is_offer,sort_order,
       (SELECT p.images FROM products p WHERE p.category_id = c.id AND p.images IS NOT NULL AND p.images != '' ORDER BY p.sold DESC, p.id DESC LIMIT 1) AS _imgs
@@ -1538,9 +1539,9 @@ app.post('/api/checkout', requireUser, async (req, res) => {
   if (!ship || !ship.name || !ship.phone || !ship.address) return res.status(400).json({ error: 'Delivery information is required' });
   if (!validPhone(ship.phone)) return res.status(400).json({ error: 'Invalid delivery phone number' });
   if (!['dhaka', 'outside'].includes(ship.area)) return res.status(400).json({ error: 'Select delivery area' });
-  if (!['bkash', 'rocket', 'cod'].includes(pay_method)) return res.status(400).json({ error: 'Select a payment method' });
+  if (!['bkash', 'cod'].includes(pay_method)) return res.status(400).json({ error: 'Select a payment method' });
   const advanceDue = num(getSetting(ship.area === 'dhaka' ? 'delivery_dhaka' : 'delivery_outside', 0), 0);
-  if ((pay_method === 'bkash' || pay_method === 'rocket') && advanceDue > 0 && !trx_id && !smsAutoEnabled()) return res.status(400).json({ error: 'Enter the advance payment transaction ID' });
+  if (pay_method === 'bkash' && advanceDue > 0 && !trx_id && !smsAutoEnabled()) return res.status(400).json({ error: 'Enter the advance payment transaction ID' });
 
   const resolved = [];
   for (const it of items) {
@@ -1854,7 +1855,7 @@ function publicBookRequest(r) {
 
 /* Create a normal direct order from a CONFIRMED book request.
    Mirrors /api/checkout exactly: delivery charge from settings by area,
-   advance delivery charge for bkash/rocket, COD confirmed immediately.
+   advance delivery charge for bKash, COD confirmed immediately.
    The book is not a catalogue product, so a hidden direct product is
    created for it. Its cashback is the amount computed at quote time:
    40% of (quoted price − buy cost), rounded to whole taka — so the order
@@ -1867,8 +1868,8 @@ function createOrderFromBookRequest(r, actorUser, ship, pay_method, trx_id, pay_
   if (!ship || !ship.name || !ship.phone || !ship.address) throw Object.assign(new Error('Delivery information is required'), { http: 400 });
   if (!validPhone(ship.phone)) throw Object.assign(new Error('Invalid delivery phone number'), { http: 400 });
   if (!['dhaka', 'outside'].includes(ship.area)) throw Object.assign(new Error('Select delivery area'), { http: 400 });
-  if (!['bkash', 'rocket', 'cod'].includes(pay_method)) throw Object.assign(new Error('Select a payment method'), { http: 400 });
-  if ((pay_method === 'bkash' || pay_method === 'rocket') && !trx_id) throw Object.assign(new Error('Enter the advance payment transaction ID'), { http: 400 });
+  if (!['bkash', 'cod'].includes(pay_method)) throw Object.assign(new Error('Select a payment method'), { http: 400 });
+  if (pay_method === 'bkash' && !trx_id) throw Object.assign(new Error('Enter the advance payment transaction ID'), { http: 400 });
   const price = num(r.quoted_price, 0);
   if (!(price > 0)) throw Object.assign(new Error('This request has no quoted price yet'), { http: 400 });
 
@@ -3043,7 +3044,7 @@ app.get('/api/admin/settings', requireAdmin, (_req, res) => {
   const rows = db.prepare('SELECT key,value FROM settings').all();
   const out = {};
   for (const r of rows) { try { out[r.key] = JSON.parse(r.value); } catch { out[r.key] = r.value; } }
-  if (out.payment_numbers) out.payment_numbers = { bkash: out.payment_numbers.bkash || { number: '', label: 'bKash' }, rocket: out.payment_numbers.rocket || { number: '', label: 'Rocket' } };
+  if (out.payment_numbers) out.payment_numbers = { bkash: out.payment_numbers.bkash || { number: '', label: 'bKash' } };
   delete out.sms_webhook_secret_hash;
   res.json(out);
 });
@@ -3065,7 +3066,7 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
       if (k === 'return_period_days' && v > 60) return res.status(400).json({ error: 'Return period সর্বোচ্চ 60 দিন' });
       applied[k] = v;
     } else if (k === 'payment_numbers' && b[k] && typeof b[k] === 'object') {
-      applied[k] = { bkash: b[k].bkash || { number: '', label: 'bKash' }, rocket: b[k].rocket || { number: '', label: 'Rocket' } };
+      applied[k] = { bkash: b[k].bkash || { number: '', label: 'bKash' }, rocket: { number: '', label: 'Rocket' } }; // advance bKash-only; Rocket payout unaffected
     } else applied[k] = b[k];
   }
   for (const [k, v] of Object.entries(applied)) setSetting(k, v);

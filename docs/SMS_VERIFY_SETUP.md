@@ -1,6 +1,6 @@
 # Own SMS auto-verify — phone setup (free, no panel)
 
-Buyer flow: checkout bKash/Rocket → order created → waiting screen shows
+Buyer flow: checkout bKash (only) → order created → waiting screen shows
 number, exact advance (৳60/৳120) and Reference = order code (e.g.
 `LNX-000123`) → buyer Send Money from their own app (PIN only there) →
 payment SMS arrives on Huzaif's phone → forwarder app POSTs it to
@@ -13,10 +13,10 @@ Huzaif's own number. No PipraPay, no second server, no fee.
 1. On ribhlife.com/admin → Settings → "SMS অটো-যাচাই" → tap
    **গোপন কোড বানিয়ে চালু করো**. Copy the secret (shown once).
 2. Install **MacroDroid** (Play Store, free) on the phone that receives
-   the bKash/Rocket SMS. Allow SMS permission.
+   the bKash SMS (advance number 01942172123). Allow SMS permission.
 3. Add Macro → name `RibhLife payment SMS`.
-   - Trigger: **SMS Received** → Select Number(s): `bKash` and `16216`
-     (Rocket). (Add `16247` too if bKash SMS come from that shortcode.)
+   - Trigger: **SMS Received** → Select Number(s): `bKash`.
+     (Add `16247` too if bKash SMS come from that shortcode.)
    - Action: **HTTP Request**:
      - Method: `POST`
      - URL: `https://ribhlife.com/api/webhooks/sms-payment`

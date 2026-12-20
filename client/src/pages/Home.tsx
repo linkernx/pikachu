@@ -172,7 +172,7 @@ export default function Home() {
 
       {/* ---------- Featured Shops ---------- */}
       <section className="container-app pb-9 sm:pb-12">
-        <SectionHead title={bn ? 'আমাদের শপসমূহ' : 'Featured Shops'} to="/reseller" linkLabel={bn ? 'শপ দেখুন' : 'Explore Shops'} />
+        <SectionHead title={bn ? 'আমাদের শপসমূহ' : 'Featured Shops'} to="/shops" linkLabel={bn ? 'শপ দেখুন' : 'Explore Shops'} />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {shops.map(sh => (
             <Link key={sh.id} to={`/shop/${sh.slug}`}

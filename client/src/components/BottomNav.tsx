@@ -10,7 +10,7 @@ export default function BottomNav() {
   const { pathname } = useLocation();
   const tabs = [
     { to: '/', label: 'Home', icon: Home, active: pathname === '/', badge: 0 },
-    { to: '/reseller', label: 'Shops', icon: LayoutGrid, active: pathname.startsWith('/reseller'), badge: 0 },
+    { to: '/shops', label: 'Shops', icon: LayoutGrid, active: pathname === '/shops' || pathname.startsWith('/shop/'), badge: 0 },
     { to: '/cart', label: 'Cart', icon: ShoppingCart, active: pathname === '/cart' || pathname === '/checkout', badge: cart.count },
     { to: user ? '/dashboard/orders' : '/login', label: 'Orders', icon: ClipboardList, active: pathname.startsWith('/dashboard/orders'), badge: 0 },
     {

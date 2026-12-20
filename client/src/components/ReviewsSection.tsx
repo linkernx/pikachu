@@ -43,7 +43,7 @@ export default function ReviewsSection({ reviews = [] }: { reviews?: CustomerRev
                 : 'We never publish fake reviews or invented names. Verified reviews from real delivered orders will appear here.'}
             </p>
             <Link
-              to="/reseller"
+              to="/shops"
               className="mt-4 inline-block rounded-[14px] bg-[#0b3436] px-5 py-3 text-[12.5px] font-bold text-white transition hover:bg-[#087f72]"
             >
               {lang === 'bn' ? 'Shop Directory দেখুন' : 'Browse Shop Directory'}

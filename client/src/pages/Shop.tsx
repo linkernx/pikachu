@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { ChevronDown, SlidersHorizontal, X } from 'lucide-react';
 import { api, qs } from '../lib/api';
 import { useLang } from '../i18n';
@@ -14,6 +14,7 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
   const { t, pick } = useLang();
   const site = useSite();
   const params = useParams();
+  const navigate = useNavigate();
   const [sp, setSp] = useSearchParams();
   const q = sp.get('q') || '';
 
@@ -51,14 +52,33 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
     offset
   });
 
+  const reqSeq = React.useRef(0);
   useEffect(() => {
+    const seq = ++reqSeq.current;
     setProducts(null);
     setPage(0);
     setHasMore(true);
     api.get<Product[]>(`/api/products${qs(buildQuery(0))}`)
-      .then(list => { setProducts(list); setHasMore(list.length === PAGE); })
-      .catch(() => setProducts([]));
-  }, [q, filters]);
+      .then(list => { if (reqSeq.current === seq) { setProducts(list); setHasMore(list.length === PAGE); } })
+      .catch(() => { if (reqSeq.current === seq) setProducts([]); });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [q, filters.category, filters.min, filters.max, filters.avail, filters.cashback, filters.sort]);
+
+  /* Keep the URL in sync with the filters (shareable / reload-safe).
+     On /category/:slug the category lives in the path instead. */
+  useEffect(() => {
+    if (categoryFromRoute) return;
+    const next = new URLSearchParams();
+    if (q) next.set('q', q);
+    if (filters.category) next.set('category', filters.category);
+    if (filters.min) next.set('min', filters.min);
+    if (filters.max) next.set('max', filters.max);
+    if (filters.avail) next.set('avail', filters.avail);
+    if (filters.cashback) next.set('cashback', filters.cashback);
+    if (filters.sort && filters.sort !== 'popular') next.set('sort', filters.sort);
+    if (next.toString() !== sp.toString()) setSp(next, { replace: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [filters, q, categoryFromRoute]);
 
   const loadMore = async () => {
     if (!products || loadingMore || !hasMore) return;
@@ -72,18 +92,25 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
     finally { setLoadingMore(false); }
   };
 
+  const selectedCategory = (site?.categories || []).find(c => c.slug === filters.category);
   const title = searchMode ? t('shop.searchResults', { q }) :
-    categoryFromRoute ? pick((site?.categories || []).find(c => c.slug === params.slug) || {}, 'name') || t('shop.title.all') : t('shop.title.all');
+    selectedCategory ? pick(selectedCategory, 'name') : t('shop.title.all');
+  useEffect(() => {
+    document.title = searchMode
+      ? `${t('shop.searchResults', { q })} | RibhLife`
+      : `${title} | RibhLife`;
+  }, [title, searchMode, q, t]);
   const sub = searchMode ? '' : t('shop.sub.all');
 
-  const set = (k: string, v: string) => setFilters(f => ({ ...f, [k]: v }));
+  const set = (k: string, v: string) => {
+    if (k === 'category' && categoryFromRoute && v !== (params.slug || '')) {
+      navigate(v ? `/category/${v}` : '/products');
+      return;
+    }
+    setFilters(f => ({ ...f, [k]: v }));
+  };
   const activeCount = [filters.category, filters.min, filters.max, filters.avail, filters.cashback].filter(Boolean).length;
   const reset = () => setFilters({ category: categoryFromRoute ? params.slug || '' : '', min: '', max: '', avail: '', cashback: '', sort: 'popular' });
-
-  const categoryName = useMemo(() => {
-    const c = (site?.categories || []).find(c => c.slug === filters.category);
-    return c ? pick(c, 'name') : null;
-  }, [site, filters.category, pick]);
 
   const FilterPanel = (
     <div className="space-y-5">
@@ -141,7 +168,6 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
           <div>
             <h1 className="text-2xl font-extrabold tracking-tight text-white sm:text-3xl">{title}</h1>
             {sub && <p className="mt-1.5 max-w-2xl text-[12px] leading-relaxed text-white/75 sm:text-[13px]">{sub}</p>}
-            {categoryName && <p className="mt-1.5 text-[12px] font-semibold text-[#fbd8b4]">{categoryName}</p>}
           </div>
         </div>
       </div>
@@ -160,7 +186,7 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
         <div className="min-w-0 flex-1">
           <div className="mb-3 flex items-center justify-between gap-2">
             <p className="text-[13px] font-semibold text-[#52666a]">
-              {products ? `${products.length} ${t('shop.products')}` : t('c.loading')}
+              {products ? `${products.length}${hasMore ? '+' : ''} ${t('shop.products')}` : t('c.loading')}
             </p>
             <div className="flex items-center gap-2">
               <button onClick={() => setFilterOpen(true)} className="flex items-center gap-1.5 rounded-xl border border-[#d9e3df] bg-white px-3 py-2 text-[12px] font-bold text-[#52666a] lg:hidden">

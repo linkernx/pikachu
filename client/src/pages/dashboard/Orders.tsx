@@ -66,7 +66,7 @@ export default function Orders() {
 
       {orders === null ? <Spinner /> : list.length === 0 ? (
         <EmptyState icon={<Package size={22} />} title={t('dash.noOrders')}
-          action={<Link to="/reseller" className="rounded-xl bg-[#087f72] px-4 py-2 text-[12px] font-bold text-white">{t('nav.store')}</Link>} />
+          action={<Link to="/shops" className="rounded-xl bg-[#087f72] px-4 py-2 text-[12px] font-bold text-white">{t('nav.store')}</Link>} />
       ) : (
         <div className="space-y-2.5">
           {list.map(o => (

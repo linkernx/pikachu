@@ -43,7 +43,7 @@ export default function About() {
         <Link to="/cashback" className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">
           {t('ft.howItWorks')}
         </Link>
-        <Link to="/reseller" className="rounded-xl border border-[#d9e3df] px-5 py-2.5 text-sm font-bold text-[#52666a]">
+        <Link to="/shops" className="rounded-xl border border-[#d9e3df] px-5 py-2.5 text-sm font-bold text-[#52666a]">
           {t('nav.store')}
         </Link>
       </div>

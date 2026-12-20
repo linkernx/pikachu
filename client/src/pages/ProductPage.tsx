@@ -86,6 +86,7 @@ export default function ProductPage() {
     setReviews([]); setReviewMsg(null); setReviewComment(''); setReviewRating(5);
     api.get<ProductDetail>(`/api/products/${slug}`).then(d => {
       setP(d); pushRecent(d.slug);
+      document.title = `${d.name_en}${d.price > 0 ? ` — ৳${Number(d.price).toLocaleString('en-US')}` : ''} | RibhLife`;
       // Size must be chosen explicitly — never silently default it.
       // Other variants (e.g. Color) keep the old first-option default.
       setVariants(Object.fromEntries((d.variants || []).map(v => [v.name, v.name.toLowerCase() === 'size' ? '' : v.options[0]])));
@@ -102,7 +103,7 @@ export default function ProductPage() {
   if (p.product_type === 'affiliate') return (
     <div className="container-app py-24 text-center">
       <p className="text-lg font-bold text-[#52666a]">{t('c.notFound')}</p>
-      <Link to="/reseller" className="link mt-3 inline-block">{t('nav.store')}</Link>
+      <Link to="/shops" className="link mt-3 inline-block">{t('nav.store')}</Link>
     </div>
   );
 
@@ -258,9 +259,9 @@ export default function ProductPage() {
             <div className="mb-3 flex items-center justify-between gap-3">
               <p className="flex min-w-0 items-center gap-2 text-[12.5px] font-semibold text-[#5f7269]">
                 <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#eef8f4] text-[#087f72]"><Store size={16} /></span>
-                <span className="truncate">{bn ? 'বিক্রেতা:' : 'Sold by:'} <b className="text-[#0b3436]">{isDirect ? 'RibhLife Shops' : (p.merchant || 'Partner Store')}</b></span>
+                <span className="truncate">{bn ? 'বিক্রেতা:' : 'Sold by:'} <b className="text-[#0b3436]">{isDirect ? (p.shop?.name || 'RibhLife Shops') : (p.merchant || 'Partner Store')}</b></span>
               </p>
-              <Link to="/reseller" className="shrink-0 rounded-lg border border-[#087f72]/50 px-3 py-1.5 text-[11.5px] font-extrabold text-[#087f72] transition hover:bg-[#e8f4f1]">
+              <Link to={p.shop?.slug ? `/shop/${p.shop.slug}` : '/shops'} className="shrink-0 rounded-lg border border-[#087f72]/50 px-3 py-1.5 text-[11.5px] font-extrabold text-[#087f72] transition hover:bg-[#e8f4f1]">
                 {bn ? 'শপ দেখুন' : 'View Shop'}
               </Link>
             </div>
@@ -663,7 +664,7 @@ export default function ProductPage() {
         </div>
       ) : (
         <div className="fixed inset-x-0 z-40 flex items-stretch gap-2 border-t border-[#d9e3df] bg-white px-2.5 py-2 shadow-[0_-6px_18px_-10px_rgba(33,17,51,.4)] sm:hidden" style={{ bottom: 'calc(62px + env(safe-area-inset-bottom))' }}>
-          <Link to="/reseller" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-[#52666a]">
+          <Link to="/shops" className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-[#52666a]">
             <Store size={19} /> {bn ? 'Shop' : 'Shops'}
           </Link>
           <button onClick={goPartner} disabled={redirecting} className="flex min-w-0 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg bg-gradient-to-r from-[#087f72] to-[#0b3436] px-2 py-2.5 text-[12.5px] font-extrabold text-white shadow-md shadow-[#0b3436]/30 disabled:opacity-60">

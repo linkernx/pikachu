@@ -1,5 +1,5 @@
 import React, { lazy, Suspense } from 'react';
-import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { Navigate, Route, Routes, useLocation, useParams } from 'react-router-dom';
 import { ConfirmProvider } from './components/ConfirmDialog';
 import Header from './components/Header';
 import Footer from './components/Footer';
@@ -14,6 +14,7 @@ import { useLang } from './i18n';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ShopDetails from './pages/ShopDetails';
+import Shops from './pages/Shops';
 import ProductPage from './pages/ProductPage';
 import CartPage from './pages/CartPage';
 import Checkout from './pages/Checkout';
@@ -137,6 +138,83 @@ function AdminDenied() {
   );
 }
 
+
+/* Old /stores/<slug> links now land on that shop's real storefront. */
+function StoreSlugRedirect() {
+  const { slug } = useParams();
+  return <Navigate to={slug ? `/shop/${slug}` : '/shops'} replace />;
+}
+
+/* SPA navigation must update the tab title too — the server shell only
+   titles the first page load, so without this every in-app page kept
+   the generic "RibhLife — Profit in Every Step" title. Product, shop
+   and category pages refine their own title once their data loads. */
+function PageTitle() {
+  const { pathname } = useLocation();
+  const { lang } = useLang();
+  React.useEffect(() => {
+    const bn = lang === 'bn';
+    const seg = pathname.split('/').filter(Boolean);
+    const exact: Record<string, [string, string]> = {
+      '/': ['RibhLife — Profit in Every Step', 'RibhLife — Profit in Every Step'],
+      '/shops': ['Shop Directory | RibhLife', 'শপ ডিরেক্টরি | RibhLife'],
+      '/products': ['All products | RibhLife', 'সব পণ্য | RibhLife'],
+      '/search': ['Search products | RibhLife', 'পণ্য খুঁজুন | RibhLife'],
+      '/cart': ['Cart | RibhLife', 'কার্ট | RibhLife'],
+      '/checkout': ['Checkout | RibhLife', 'চেকআউট | RibhLife'],
+      '/wishlist': ['Wishlist | RibhLife', 'উইশলিস্ট | RibhLife'],
+      '/login': ['Login | RibhLife', 'লগইন | RibhLife'],
+      '/register': ['Create account | RibhLife', 'অ্যাকাউন্ট খুলুন | RibhLife'],
+      '/signup': ['Create account | RibhLife', 'অ্যাকাউন্ট খুলুন | RibhLife'],
+      '/reset-password': ['Reset password | RibhLife', 'পাসওয়ার্ড রিসেট | RibhLife'],
+      '/help': ['Help & Support | RibhLife', 'সাহায্য ও সাপোর্ট | RibhLife'],
+      '/about': ['About RibhLife — Profit in Every Step', 'RibhLife সম্পর্কে — Profit in Every Step'],
+      '/collections': ['Collections | RibhLife', 'কালেকশন | RibhLife'],
+      '/books': ['Books | RibhLife', 'বই | RibhLife'],
+      '/vouchers': ['Vouchers & offers | RibhLife', 'ভাউচার ও অফার | RibhLife'],
+      '/referral': ['Refer & Earn | RibhLife', 'রেফার করে আয় | RibhLife'],
+      '/reseller': ['Reseller Panel | RibhLife', 'রিসেলার প্যানেল | RibhLife'],
+    };
+    let title = exact[pathname]?.[bn ? 1 : 0];
+    if (!title && seg[0] === 'legal') {
+      const docs: Record<string, [string, string]> = {
+        terms: ['Terms of Service | RibhLife', 'সেবার শর্তাবলি | RibhLife'],
+        privacy: ['Privacy Policy | RibhLife', 'গোপনীয়তা নীতি | RibhLife'],
+        returns: ['Return & Refund Policy | RibhLife', 'রিটার্ন ও রিফান্ড নীতি | RibhLife'],
+        affiliate: ['Affiliate Disclosure | RibhLife', 'অ্যাফিলিয়েট তথ্য | RibhLife'],
+        cashback: ['Cashback Policy | RibhLife', 'ক্যাশব্যাক নীতি | RibhLife'],
+      };
+      title = docs[seg[1]]?.[bn ? 1 : 0];
+    }
+    if (!title && seg[0] === 'dashboard') {
+      const dash: Record<string, [string, string]> = {
+        orders: ['My Orders | RibhLife', 'আমার অর্ডার | RibhLife'],
+        wallet: ['Wallet | RibhLife', 'ওয়ালেট | RibhLife'],
+        referral: ['Referral | RibhLife', 'রেফারেল | RibhLife'],
+        notifications: ['Notifications | RibhLife', 'নোটিফিকেশন | RibhLife'],
+        profile: ['My Profile | RibhLife', 'আমার প্রোফাইল | RibhLife'],
+        security: ['Security | RibhLife', 'নিরাপত্তা | RibhLife'],
+        addresses: ['Saved Addresses | RibhLife', 'সংরক্ষিত ঠিকানা | RibhLife'],
+        wishlist: ['Wishlist | RibhLife', 'উইশলিস্ট | RibhLife'],
+        coupons: ['Coupons | RibhLife', 'কুপন | RibhLife'],
+        settings: ['Account Settings | RibhLife', 'অ্যাকাউন্ট সেটিংস | RibhLife'],
+        support: ['Support | RibhLife', 'সাপোর্ট | RibhLife'],
+        refunds: ['Refund History | RibhLife', 'রিফান্ড ইতিহাস | RibhLife'],
+        'book-requests': ['Book Requests | RibhLife', 'বইয়ের অনুরোধ | RibhLife'],
+      };
+      title = (seg[1] ? dash[seg[1]] : undefined)?.[bn ? 1 : 0]
+        || (bn ? 'আমার অ্যাকাউন্ট | RibhLife' : 'My account | RibhLife');
+    }
+    if (!title && seg[0] === 'admin') title = 'Admin | RibhLife';
+    if (!title && seg[0] === 'reseller') title = bn ? 'রিসেলার প্যানেল | RibhLife' : 'Reseller Panel | RibhLife';
+    if (!title && seg[0] === 'collections') title = bn ? 'কালেকশন | RibhLife' : 'Collections | RibhLife';
+    if (!title && (seg[0] === 'usa' || seg[0] === 'amazon-finds')) return; // AmazonFinds titles itself
+    if (!title && (seg[0] === 'product' || seg[0] === 'shop' || seg[0] === 'category')) return; // page titles itself from data
+    document.title = title || 'RibhLife — Profit in Every Step';
+  }, [pathname, lang]);
+  return null;
+}
+
 export default function App() {
   const { pathname } = useLocation();
   const isAdmin = pathname.startsWith('/admin');
@@ -157,6 +235,7 @@ export default function App() {
     <ConfirmProvider>
     <div className="flex min-h-screen flex-col">
       <ScrollTop />
+      <PageTitle />
       <PageViewTracker />
       <AutoReveal />
       {!isAdmin && !isReseller && <ScrollProgress />}
@@ -170,15 +249,16 @@ export default function App() {
         transition={{ duration: 0.45, ease: APPLE_EASE }}>
         <Routes>
           <Route path="/" element={<Home />} />
-          <Route path="/store" element={<Navigate to="/reseller" replace />} />
-          <Route path="/stores" element={<Navigate to="/reseller" replace />} />
-          <Route path="/stores/:slug" element={<Navigate to="/reseller" replace />} />
+          <Route path="/shops" element={<Shops />} />
+          <Route path="/store" element={<Navigate to="/shops" replace />} />
+          <Route path="/stores" element={<Navigate to="/shops" replace />} />
+          <Route path="/stores/:slug" element={<StoreSlugRedirect />} />
           <Route path="/help" element={<Help />} />
           <Route path="/about" element={<About />} />
           <Route path="/collections" element={<Collections />} />
           <Route path="/collections/:slug" element={<Collections />} />
           <Route path="/books" element={<Books />} />
-          <Route path="/partner-deals" element={<Navigate to="/reseller" replace />} />
+          <Route path="/partner-deals" element={<Navigate to="/shops" replace />} />
           <Route path="/amazon-finds" element={<AmazonFinds />} />
           <Route path="/usa" element={<AmazonFinds />} />
           {/* Direct product link for Pinterest pins: /usa/p/<slug>
@@ -201,7 +281,7 @@ export default function App() {
           <Route path="/privacy" element={<Navigate to="/legal/privacy" replace />} />
           <Route path="/return-policy" element={<Navigate to="/legal/returns" replace />} />
           <Route path="/orders" element={<Navigate to="/dashboard/orders" replace />} />
-          <Route path="/shop" element={<Navigate to="/reseller" replace />} />
+          <Route path="/shop" element={<Navigate to="/shops" replace />} />
           <Route path="/partners" element={<Navigate to="/reseller" replace />} />
           <Route path="/refer" element={<Navigate to="/referral" replace />} />
           <Route path="/support" element={<Navigate to="/dashboard/support" replace />} />

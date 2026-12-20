@@ -29,7 +29,8 @@ export default function ShopDetails() {
   useEffect(() => {
     setProducts(null); setPage(0);
     api.get(`/api/reseller/shops/${slug}/products`)
-      .then(r => { setShop(r.shop); setProducts(r.products || []); })
+      .then(r => { setShop(r.shop); setProducts(r.products || []);
+        if (r.shop?.name) document.title = `${r.shop.name} | RibhLife`; })
       .catch(() => { setShop(null); setProducts([]); });
   }, [slug]);
 
@@ -65,7 +66,7 @@ export default function ShopDetails() {
   if (products !== null && !shop) {
     return <div className="container-app py-16 text-center">
       <p className="text-lg font-extrabold text-[#0b3436]">{bn ? 'শপ পাওয়া যায়নি' : 'Shop not found'}</p>
-      <Link to="/reseller" className="mt-3 inline-block font-bold text-[#087f72] hover:underline">{bn ? 'সব শপ দেখুন' : 'View all shops'} →</Link>
+      <Link to="/shops" className="mt-3 inline-block font-bold text-[#087f72] hover:underline">{bn ? 'সব শপ দেখুন' : 'View all shops'} →</Link>
     </div>;
   }
 
@@ -73,7 +74,7 @@ export default function ShopDetails() {
     <div className="container-app py-4 sm:py-6" style={{ maxWidth: 1180 }}>
       <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold text-[#5b7377]">
         <Link to="/" className="hover:text-[#087f72]">{bn ? 'হোম' : 'Home'}</Link><ChevronRight size={12} />
-        <Link to="/reseller" className="hover:text-[#087f72]">{bn ? 'শপসমূহ' : 'Shops'}</Link><ChevronRight size={12} />
+        <Link to="/shops" className="hover:text-[#087f72]">{bn ? 'শপসমূহ' : 'Shops'}</Link><ChevronRight size={12} />
         <span className="truncate font-bold text-[#0b3436]">{shop?.name || '…'}</span>
       </nav>
 

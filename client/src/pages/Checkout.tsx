@@ -147,7 +147,7 @@ export default function Checkout() {
         </p>
         <div className="mt-6 flex gap-2">
           <Link to={`/dashboard/orders/${done.code}`} className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">{t('dash.orders')}</Link>
-          <Link to="/reseller" className="rounded-xl border border-[#d9e3df] px-5 py-2.5 text-sm font-bold text-[#52666a]">{t('cart.continue')}</Link>
+          <Link to="/products" className="rounded-xl border border-[#d9e3df] px-5 py-2.5 text-sm font-bold text-[#52666a]">{t('cart.continue')}</Link>
         </div>
       </div>
     );
@@ -156,7 +156,7 @@ export default function Checkout() {
   if (!cart.items.length) {
     return <div className="container-app py-16 text-center">
       <p className="text-lg font-bold text-[#52666a]">{t('cart.empty')}</p>
-      <Link to="/reseller" className="link mt-3 inline-block">{t('cart.continue')}</Link>
+      <Link to="/products" className="link mt-3 inline-block">{t('cart.continue')}</Link>
     </div>;
   }
 

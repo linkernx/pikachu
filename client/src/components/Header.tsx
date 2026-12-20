@@ -114,7 +114,7 @@ export default function Header() {
 
   const navLinks = [
     { to: '/', label: bn ? 'হোম' : 'Home' },
-    { to: '/reseller', label: bn ? 'শপসমূহ' : 'Shops' },
+    { to: '/shops', label: bn ? 'শপসমূহ' : 'Shops' },
     { to: '/products', label: bn ? 'সব পণ্য' : 'All Products' },
     { to: '/register', label: bn ? 'রিসেলার হোন' : 'Reseller Program' },
     { to: '/help', label: bn ? 'সাহায্য' : 'Help' },
@@ -250,7 +250,7 @@ export default function Header() {
                 {
                   id: 'directory', title: bn ? 'ডিরেক্টরি' : 'Directory',
                   links: [
-                    { to: '/reseller', label: bn ? 'শপ ডিরেক্টরি' : 'Shop directory' },
+                    { to: '/shops', label: bn ? 'শপ ডিরেক্টরি' : 'Shop directory' },
                     { to: '/products', label: bn ? 'সব পণ্য' : 'All products' },
                     { to: '/register', label: bn ? 'রিসেলার হোন' : 'Reseller Program' },
     { to: '/help', label: bn ? 'সাহায্য' : 'Help' },

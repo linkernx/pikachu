@@ -14,6 +14,7 @@ export interface Product {
   images: string[]; price: number; old_price?: number | null;
   stock?: number; cashback?: number; merchant?: string; rating: number; sold: number;
   category?: { slug: string; name_en: string; name_bn: string } | null;
+  shop?: { slug: string; name: string } | null;
   variants?: { name: string; options: string[] }[];
   affiliate_cashback_pct?: number;
   cashback_eligible?: string;

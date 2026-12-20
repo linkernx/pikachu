@@ -461,6 +461,26 @@ async function fillMissingTranslation(value, otherValue, from, to) {
   catch { return ''; }
 }
 
+/* Category slug -> shop, so a product can name/link its real shop
+   (View Shop used to dump customers on the reseller panel).
+   Cached 60s: shops change rarely, list endpoints stay 1 query. */
+let _shopByCat = { at: 0, map: new Map() };
+function shopForCategory(catSlug) {
+  if (!catSlug) return null;
+  if (Date.now() - _shopByCat.at > 60000) {
+    const map = new Map();
+    try {
+      for (const sh of db.prepare('SELECT slug, name, category_slugs FROM reseller_shops WHERE active=1 ORDER BY sort_order').all()) {
+        for (const c of JSON.parse(sh.category_slugs || '[]')) {
+          if (!map.has(c)) map.set(c, { slug: sh.slug, name: sh.name });
+        }
+      }
+    } catch { /* reseller tables absent on very old DBs */ }
+    _shopByCat = { at: Date.now(), map };
+  }
+  return _shopByCat.map.get(catSlug) || null;
+}
+
 function publicProduct(p, opts = {}) {
   /* opts.category lets list endpoints JOIN the category once instead of
      one remote-DB query per product (the N+1 that made the reseller
@@ -472,6 +492,7 @@ function publicProduct(p, opts = {}) {
     name_en: p.name_en, name_bn: p.name_bn,
     desc_en: p.desc_en, desc_bn: p.desc_bn,
     category: cat ? { slug: cat.slug, name_en: cat.name_en, name_bn: cat.name_bn } : null,
+    shop: p.product_type === 'direct' ? shopForCategory(cat?.slug) : null,
     images: parseImages(p).map(im => (im.startsWith('/uploads/') ? im : im)),
     price: p.price, old_price: p.old_price,
     rating: p.rating, sold: p.sold, featured: !!p.featured,
@@ -3017,8 +3038,8 @@ app.delete('/api/admin/media/:id', requireAdmin, (req, res) => {
    static middleware so these win over client/public copies.        */
 /* ================================================================== */
 const SEO_STATIC_PAGES = [
-  ['/', '1.0'], ['/reseller', '0.9'], ['/products', '0.9'], ['/amazon-finds', '0.8'], ['/usa', '0.8'],
-  ['/collections', '0.8'], ['/books', '0.8'], ['/cashback', '0.7'],
+  ['/', '1.0'], ['/shops', '0.9'], ['/reseller', '0.9'], ['/products', '0.9'], ['/amazon-finds', '0.8'], ['/usa', '0.8'],
+  ['/collections', '0.8'], ['/books', '0.8'],
   ['/vouchers', '0.7'], ['/referral', '0.7'], ['/help', '0.6'], ['/about', '0.6'],
   ['/legal/terms', '0.3'], ['/legal/privacy', '0.3'], ['/legal/returns', '0.3']
 ];
@@ -3056,9 +3077,11 @@ app.get('/sitemap.xml', (_req, res) => {
     for (const slug of ['free-delivery','under-299','under-499','winter-essentials-under-999','winter-gifts-under-500','best-value','under-200','best-deals','books']) {
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/collections/${slug}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
     }
-    for (const s of Object.keys(PARTNER_STORE_URLS)) {
-      urls.push(`  <url><loc>${escXml(`${SITE_URL}/stores/${s}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
-    }
+    try {
+      for (const sh of db.prepare('SELECT slug FROM reseller_shops WHERE active=1 ORDER BY sort_order').all()) {
+        urls.push(`  <url><loc>${escXml(`${SITE_URL}/shop/${sh.slug}`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
+      }
+    } catch { /* reseller tables absent on very old DBs */ }
     try {
       for (const u of db.prepare('SELECT name FROM usa_affiliate_products WHERE active = 1 ORDER BY section, sort_order, id').all()) {
         urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/p/${slugifyUsa(u.name)}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
@@ -3265,10 +3288,11 @@ if (fs.existsSync(CLIENT_DIST)) {
     /* Old/guessed URLs: real 301s instead of SPA 200s (Soft 404 fix,
        Search Console 2026-12-17). */
     const REDIRECTS = {
-      '/how-it-works': '/cashback', '/account': '/dashboard',
+      '/how-it-works': '/reseller', '/cashback': '/reseller', '/account': '/dashboard',
       '/terms': '/legal/terms', '/privacy': '/legal/privacy',
       '/return-policy': '/legal/returns', '/orders': '/dashboard/orders',
-      '/shop': '/reseller', '/store': '/reseller', '/partners': '/stores', '/refer': '/referral',
+      '/shop': '/shops', '/store': '/shops', '/stores': '/shops',
+      '/partner-deals': '/shops', '/partners': '/reseller', '/refer': '/referral',
       '/support': '/dashboard/support', '/profile': '/dashboard/profile'
     };
     if (REDIRECTS[path_]) return res.redirect(301, REDIRECTS[path_]);
@@ -3325,12 +3349,12 @@ if (fs.existsSync(CLIENT_DIST)) {
       '/amazon-finds': 'Amazon Finds — home & kitchen picks | Ribhly',
       '/usa': 'Ribhly — Amazon, AliExpress & Etsy finds',
       '/vouchers': 'Vouchers & offers | RibhLife',
+      '/shops': 'Shop Directory | RibhLife',
       '/products': 'All products | RibhLife',
       '/books': 'Books — order books online in Bangladesh | RibhLife',
-      '/cashback': 'How cashback works | RibhLife',
       '/collections': 'Collections | RibhLife',
       '/referral': 'Refer & Earn | RibhLife',
-      '/reseller': 'Shop Directory — Reseller Network | RibhLife',
+      '/reseller': 'Reseller Panel | RibhLife',
       '/help': 'Help & Support | RibhLife',
       '/about': 'About RibhLife — Profit in Every Step',
       '/search': 'Search products | RibhLife',
@@ -3358,18 +3382,28 @@ if (fs.existsSync(CLIENT_DIST)) {
     if (path_ === '/usa' || path_ === '/amazon-finds') return renderShell(req, res, { ...base, title: exact[path_], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });
     if (seg[0] === 'reseller' && seg.length <= 3) {
-      return renderShell(req, res, { ...base, title: 'Shop Directory — Reseller Network | RibhLife',
+      return renderShell(req, res, { ...base, title: 'Reseller Panel | RibhLife',
         description: 'RibhLife Reseller Network: 10 separate shops, tracking link and coupon for resellers, commission on every delivered order.' });
     }
+    /* Shop storefront: real shop name in the title (was falling through
+       to the 404 shell); unknown slug is a real 404. */
+    if (seg[0] === 'shop' && seg.length === 2) {
+      let shop = null;
+      try { shop = db.prepare('SELECT name, niche_bn FROM reseller_shops WHERE slug=? AND active=1').get(seg[1]); } catch { /* ignore */ }
+      if (!shop) return renderNotFound(req, res);
+      return renderShell(req, res, { ...base, title: `${shop.name} | RibhLife`,
+        description: `${shop.name} on RibhLife — cash on delivery all over Bangladesh. Delivery charge ৳60 inside Dhaka, ৳120 outside Dhaka.` });
+    }
     if (seg[0] === 'stores' && seg.length === 2) {
-      const storeName = (PARTNER_STORE_URLS[seg[1]] || [])[0];
-      if (!storeName) return renderNotFound(req, res);
-      return renderShell(req, res, { ...base, title: `${storeName} — Partner Store | RibhLife` });
+      let shop = null;
+      try { shop = db.prepare('SELECT slug FROM reseller_shops WHERE slug=? AND active=1').get(seg[1]); } catch { /* ignore */ }
+      return res.redirect(301, shop ? `/shop/${shop.slug}` : '/shops');
     }
     if (seg[0] === 'collections' && seg.length === 2) {
       const COLLECTIONS = ['free-delivery','under-299','under-499','winter-essentials-under-999','winter-gifts-under-500','best-value','under-200','best-deals','books'];
       if (!COLLECTIONS.includes(seg[1])) return renderNotFound(req, res);
-      return renderShell(req, res, { ...base, title: 'Collections | RibhLife' });
+      const colName = seg[1].replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      return renderShell(req, res, { ...base, title: `${colName} Collection | RibhLife` });
     }
     if (seg[0] === 'category' && seg.length === 2) {
       let catName = '';
@@ -3378,14 +3412,30 @@ if (fs.existsSync(CLIENT_DIST)) {
       return renderShell(req, res, { ...base, title: `${catName} — cash on delivery in Bangladesh | RibhLife` });
     }
     if (seg[0] === 'legal' && seg.length === 2) {
-      if (!['terms','privacy','returns'].includes(seg[1])) return renderNotFound(req, res);
-      return renderShell(req, res, { ...base, title: 'Legal | RibhLife' });
+      const LEGAL_TITLES = {
+        terms: 'Terms of Service | RibhLife', privacy: 'Privacy Policy | RibhLife',
+        returns: 'Return & Refund Policy | RibhLife', affiliate: 'Affiliate Disclosure | RibhLife',
+        cashback: 'Cashback Policy | RibhLife'
+      };
+      if (!LEGAL_TITLES[seg[1]]) return renderNotFound(req, res);
+      return renderShell(req, res, { ...base, title: LEGAL_TITLES[seg[1]] });
     }
     if (seg[0] === 'dashboard') {
-      const dash = ['orders','book-requests','wallet','referral','withdrawals','notifications','profile','security','addresses','support'];
-      if (seg.length === 1 || (seg.length === 2 && dash.includes(seg[1])) ||
-          (seg.length === 3 && seg[1] === 'orders')) {
-        return renderShell(req, res, { ...base, title: 'My account | RibhLife' });
+      const DASH_TITLES = {
+        orders: 'My Orders | RibhLife', 'book-requests': 'Book Requests | RibhLife',
+        wallet: 'Wallet | RibhLife', referral: 'Referral | RibhLife',
+        notifications: 'Notifications | RibhLife', profile: 'My Profile | RibhLife',
+        security: 'Security | RibhLife', addresses: 'Saved Addresses | RibhLife',
+        wishlist: 'Wishlist | RibhLife', coupons: 'Coupons | RibhLife',
+        settings: 'Account Settings | RibhLife', support: 'Support | RibhLife',
+        refunds: 'Refund History | RibhLife'
+      };
+      if (seg.length === 1) return renderShell(req, res, { ...base, title: 'My account | RibhLife' });
+      if (seg.length === 2 && DASH_TITLES[seg[1]]) {
+        return renderShell(req, res, { ...base, title: DASH_TITLES[seg[1]] });
+      }
+      if (seg.length === 3 && seg[1] === 'orders') {
+        return renderShell(req, res, { ...base, title: 'Order details | RibhLife' });
       }
       return renderNotFound(req, res);
     }

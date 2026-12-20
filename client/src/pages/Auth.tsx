@@ -13,7 +13,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   const { user, login, refresh, setUser } = useAuth();
   const nav = useNavigate();
   const [sp] = useSearchParams();
-  const next = sp.get('next') || '/';
+  const rawNext = sp.get('next') || '/'; const next = rawNext.startsWith('/') && !rawNext.startsWith('//') ? rawNext : '/';
   const reason = sp.get('reason');
 
   const [form, setForm] = useState({

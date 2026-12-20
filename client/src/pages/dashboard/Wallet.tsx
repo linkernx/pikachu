@@ -97,9 +97,9 @@ export default function Wallet() {
 
       <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#dce8df] bg-[#eef6f1]/60 p-3.5">
         <p className="flex items-start gap-1.5 text-[11.5px] leading-relaxed text-[#087f72]"><Info size={14} className="mt-0.5 shrink-0" /> {t('dash.ledgerNote')}</p>
-        <Link to="/dashboard/withdrawals" className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-2 text-[12px] font-bold text-white hover:bg-[#087f72]">
+        <button type="button" onClick={() => setTab('withdrawals')} className="flex shrink-0 items-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-2 text-[12px] font-bold text-white hover:bg-[#087f72]">
           <ArrowRightLeft size={13} /> {t('w.withdraw')}
-        </Link>
+        </button>
       </div>
 
       <section className="rounded-2xl border border-[#dce8df] bg-white shadow-card">

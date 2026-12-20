@@ -1,4 +1,5 @@
 import React from 'react';
+import { CUSTOMER_CASHBACK_ENABLED } from '../lib/features';
 import { Link } from 'react-router-dom';
 import { ExternalLink, Heart, ShoppingCart, Store, Tag, X } from 'lucide-react';
 import { useLang } from '../i18n';
@@ -37,7 +38,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   const img = p.images?.[0] || '';
   const off = p.old_price && p.old_price > p.price ? Math.round((1 - p.price / p.old_price) * 100) : 0;
   const c = CARD_COLORS[Math.abs(p.id) % CARD_COLORS.length];
-  const cashPct = p.cashback && p.price > 0 ? Math.round((p.cashback / p.price) * 100) : 0;
+  const cashPct = CUSTOMER_CASHBACK_ENABLED && p.cashback && p.price > 0 ? Math.round((p.cashback / p.price) * 100) : 0;
   const save = p.old_price && p.old_price > p.price ? p.old_price - p.price : 0;
   const [zoom, setZoom] = React.useState(false);
 

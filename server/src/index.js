@@ -3550,7 +3550,7 @@ app.get('/sitemap.xml', (_req, res) => {
     for (const c of db.prepare('SELECT slug FROM categories WHERE visible=1 ORDER BY sort_order, id').all()) {
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/category/${c.slug}`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
     }
-    for (const slug of ['free-delivery','under-299','under-499','winter-essentials-under-999','winter-gifts-under-500','best-value','under-200','best-deals','books']) {
+    for (const slug of ['all-products','under-299','under-499','winter-essentials-under-999','winter-gifts-under-500','best-value','under-200','best-deals','books']) {
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/collections/${slug}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
     }
     try {
@@ -3564,7 +3564,7 @@ app.get('/sitemap.xml', (_req, res) => {
       }
     } catch { /* usa table absent on very old DBs — sitemap still works */ }
     const products = db.prepare(
-      "SELECT slug, created_at FROM products WHERE status='active' ORDER BY id").all();
+      "SELECT slug, created_at FROM products WHERE status='active' AND product_type='direct' ORDER BY id").all();
     for (const p of products) {
       const lastmod = String(p.created_at || today).slice(0, 10);
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/product/${p.slug}`)}</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>`);
@@ -3699,7 +3699,7 @@ if (fs.existsSync(CLIENT_DIST)) {
 
   const renderNotFound = (req, res) => renderShell(req, res, {
     title: 'Page not found | RibhLife',
-    description: 'This page does not exist on RibhLife. Browse the store for cash-on-delivery shopping with cashback.',
+    description: 'This page does not exist on RibhLife. Browse the store for cash-on-delivery shopping.',
     image: '/og-ribhlife-logo-v3.png', type: 'website', noindex: true
   }, 404);
 
@@ -3741,7 +3741,7 @@ if (fs.existsSync(CLIENT_DIST)) {
         type: 'product',
         title: `${p.name_en} — ${money(p.price)} | RibhLife`,
         description: p.product_type === 'affiliate'
-          ? `${desc} Partner deal via ${p.merchant || 'FabriLife'} — cashback is a share of the commission the merchant confirms, not a discount on the price.`
+          ? `${desc} Partner deal via ${p.merchant || 'FabriLife'}.`
           : `${desc} Cash on delivery all over Bangladesh. Delivery charge ৳60 inside Dhaka, ৳120 outside Dhaka.`,
         image: first,
         schema
@@ -3888,7 +3888,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       return res.redirect(301, shop ? `/shop/${shop.slug}` : '/shops');
     }
     if (seg[0] === 'collections' && seg.length === 2) {
-      const COLLECTIONS = ['free-delivery','under-299','under-499','winter-essentials-under-999','winter-gifts-under-500','best-value','under-200','best-deals','books'];
+      const COLLECTIONS = ['all-products','under-299','under-499','winter-essentials-under-999','winter-gifts-under-500','best-value','under-200','best-deals','books'];
       if (!COLLECTIONS.includes(seg[1])) return renderNotFound(req, res);
       const colName = seg[1].replace(/-/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
       return renderShell(req, res, { ...base, title: `${colName} Collection | RibhLife` });

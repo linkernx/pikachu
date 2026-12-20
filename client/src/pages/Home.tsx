@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import {
   ArrowRight, Crown, Headset, Leaf, PackageSearch, RotateCcw,
-  ShieldCheck, ShoppingBag, TrendingUp, Truck, Users
-} from 'lucide-react';
+  ShieldCheck, ShoppingBag, Truck, } from 'lucide-react';
 import { useLang } from '../i18n';
 import { api } from '../lib/api';
 import { useSite } from '../lib/site';
@@ -91,15 +90,15 @@ export default function Home() {
             <motion.h1 initial={{ opacity: 0, y: 26 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.75, delay: 0.08, ease: APPLE_EASE }}
               className="mt-3 text-[40px] font-black leading-[1.05] tracking-[-.03em] text-[#0b3436] sm:text-[56px]">
-              {bn ? <>কিনুন। শেয়ার করুন।<br /><span className="text-[#e8890c]">আয় করুন।</span></>
-                  : <>Shop. Share. <span className="text-[#e8890c]">Earn.</span></>}
+              {bn ? <>পছন্দের পণ্য<br /><span className="text-[#e8890c]">নিশ্চিন্তে কিনুন।</span></>
+                  : <>Shop your favourites, <span className="text-[#e8890c]">with confidence.</span></>}
             </motion.h1>
             <motion.p initial={{ opacity: 0, y: 22 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.18, ease: APPLE_EASE }}
               className="mt-4 max-w-md text-[15px] font-medium leading-relaxed text-[#33565a] sm:text-[17px]">
               {bn
-                ? '১০টি আলাদা শপের পণ্য কিনুন, বন্ধুদের সঙ্গে শেয়ার করুন আর ডেলিভারি হওয়া অর্ডারে কমিশন আয় করুন।'
-                : 'Discover products from 10 separate shops, share with friends and earn commission on delivered orders.'}
+                ? '১০টি আলাদা শপ থেকে পছন্দের পণ্য কিনুন — সারাদেশে ক্যাশ অন ডেলিভারি।'
+                : 'Discover products from 10 separate shops, with cash on delivery across Bangladesh.'}
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.28, ease: APPLE_EASE }}
@@ -108,14 +107,14 @@ export default function Home() {
                 className="inline-flex items-center gap-2 rounded-full bg-[#087f72] px-7 py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#087f72]/30 transition hover:bg-[#075e59] active:scale-[.97]">
                 {bn ? 'কেনাকাটা করুন' : 'Shop Now'} <ArrowRight size={17} />
               </Link>
-              <Link to="/reseller-portal"
+              <Link to="/shops"
                 className="inline-flex items-center gap-2 rounded-full border-2 border-[#087f72]/40 bg-white/70 px-7 py-3.5 text-[15px] font-extrabold text-[#075e59] transition hover:border-[#087f72] active:scale-[.97]">
-                {bn ? 'রিসেলার হোন' : 'Become a Reseller'}
+                {bn ? 'শপ দেখুন' : 'Explore Shops'}
               </Link>
             </motion.div>
             <div className="mt-7 flex flex-wrap gap-x-6 gap-y-2 text-[13px] font-bold text-[#33565a]">
               <span className="flex items-center gap-1.5"><Truck size={16} className="text-[#087f72]" />{bn ? 'সারাদেশে ক্যাশ অন ডেলিভারি' : 'Cash on Delivery nationwide'}</span>
-              <span className="flex items-center gap-1.5"><ShieldCheck size={16} className="text-[#087f72]" />{bn ? 'ডেলিভারিতেই কমিশন' : 'Commission only on delivery'}</span>
+              <span className="flex items-center gap-1.5"><ShieldCheck size={16} className="text-[#087f72]" />{bn ? 'সহজ রিটার্ন' : 'Easy returns'}</span>
             </div>
           </div>
 
@@ -207,35 +206,6 @@ export default function Home() {
             : <p className="rounded-3xl border border-[#dce8e6] bg-white p-10 text-center font-bold text-[#5b7377]">
                 {bn ? 'পণ্য লোড হচ্ছে…' : 'Products are loading…'}
               </p>}
-      </section>
-
-      {/* ---------- Reseller banner ---------- */}
-      <section className="container-app pb-9 sm:pb-12">
-        <div className="relative overflow-hidden rounded-[28px] bg-gradient-to-r from-[#075e59] via-[#087f72] to-[#0b3436] px-6 py-8 text-white shadow-xl shadow-[#075e59]/25 sm:px-10 sm:py-10">
-          <TrendingUp aria-hidden className="absolute -right-4 -top-6 h-44 w-44 text-white/10" />
-          <div className="relative flex flex-wrap items-center gap-6">
-            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-3xl bg-white/15 ring-1 ring-white/25">
-              <Users size={30} className="text-[#f4c542]" />
-            </span>
-            <div className="min-w-[220px] flex-1">
-              <p className="flex items-center gap-1.5 text-[12px] font-extrabold uppercase tracking-[.18em] text-[#f4c542]">
-                <Crown size={14} /> RibhLife Reseller Program
-              </p>
-              <h2 className="mt-1.5 text-[24px] font-black leading-tight tracking-tight sm:text-[30px]">
-                {bn ? 'পণ্য শেয়ার করুন। সফল বিক্রিতে আয় করুন।' : 'Share products. Earn from successful sales.'}
-              </h2>
-              <p className="mt-1.5 text-[14px] font-medium text-white/75">
-                {bn
-                  ? 'আলাদা রিসেলার ওয়েবসাইটে লগইন করে নিজের লিংক দিয়ে বিক্রি করুন।'
-                  : 'Log in on the separate reseller website and sell with your own link.'}
-              </p>
-            </div>
-            <Link to="/reseller-portal"
-              className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#f4c542] px-7 py-3.5 text-[15px] font-black text-[#0b3436] shadow-lg transition hover:bg-[#ffd166] active:scale-[.97]">
-              {bn ? 'যোগ দিন' : 'Join Now'} <ArrowRight size={17} />
-            </Link>
-          </div>
-        </div>
       </section>
 
       {/* ---------- trust row ---------- */}

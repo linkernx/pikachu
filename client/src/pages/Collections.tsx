@@ -63,7 +63,7 @@ export default function Collections() {
         </h1>
         <p className="mt-1 text-[13px] text-[#52666a]">
           {lang === 'bn'
-            ? 'দাম, ডেলিভারি চার্জ ও ক্যাশব্যাক আলাদাভাবে দেখুন।'
+            ? 'দাম ও ডেলিভারি চার্জ পরিষ্কারভাবে দেখুন।'
             : 'Curated picks with price and delivery charge (Dhaka ৳60, outside ৳120) shown clearly.'}
         </p>
       </div>

@@ -20,7 +20,7 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
   return (
     <div className="rounded-2xl border border-[#d9e3df] bg-[#eef4f3] p-5 sm:p-6">
       <div className="flex items-center gap-2 text-[14px] font-extrabold text-forest-900">
-        <ThermometerSnowflake size={17} className="text-orange-700" />
+        <ThermometerSnowflake size={17} className="text-[#087f72]" />
         {lang === 'bn' ? 'উইন্টার ওয়ার্মথ ও ফিট গাইড (বাংলাদেশ)' : 'Winter Warmth & Fit Guide (Bangladesh)'}
       </div>
 
@@ -75,7 +75,7 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
         )}
         <div>
           <p className="text-[11px] font-bold text-lilac-400">{lang === 'bn' ? 'উষ্ণতার ধরন' : 'Recommended Warmth'}</p>
-          <p className="text-[12.5px] font-bold text-orange-700">{warmth}</p>
+          <p className="text-[12.5px] font-bold text-[#087f72]">{warmth}</p>
         </div>
       </div>
 

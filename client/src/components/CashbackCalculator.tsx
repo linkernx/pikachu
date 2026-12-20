@@ -47,7 +47,7 @@ export default function CashbackCalculator({
     return (
       <div className="rounded-2xl border border-[#d9e3df] bg-[#eef4f3] p-4">
         <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-lilac-900">
-          <Wallet size={14} className="text-orange-700" />
+          <Wallet size={14} className="text-[#087f72]" />
           {bn ? 'ক্যাশব্যাক এস্টিমেটর' : 'Cashback Estimator'}
         </p>
         <p className="mt-2 text-[12px] leading-relaxed text-lilac-600">
@@ -68,7 +68,7 @@ export default function CashbackCalculator({
   return (
     <div className="rounded-2xl border border-[#d9e3df] bg-[#eef4f3] p-4">
       <p className="flex items-center gap-1.5 text-[12.5px] font-extrabold text-lilac-900">
-        <Wallet size={14} className="text-orange-700" />
+        <Wallet size={14} className="text-[#087f72]" />
         {bn ? 'ক্যাশব্যাক ও নেট খরচ এস্টিমেটর' : 'Cashback & Net Cost Estimator'}
       </p>
       <div className="mt-2.5 flex flex-wrap items-center gap-1.5 text-[11.5px]">
@@ -83,12 +83,12 @@ export default function CashbackCalculator({
       <p className="mt-2.5 flex flex-wrap gap-x-2 gap-y-0.5 text-[11.5px] text-lilac-600">
         <span>{bn ? 'দাম' : 'Price'}: <b className="text-lilac-800">{fmt(itemPrice)}</b></span>
         <span className="text-lilac-300">|</span>
-        <span>{bn ? 'ডেলিভারি' : 'Delivery'}: <b className="text-orange-700">{charge === 0 ? (bn ? 'ফ্রি' : 'Free') : '+' + fmt(charge)}</b></span>
-        {pct > 0 && (<><span className="text-lilac-300">|</span><span>{bn ? 'আনুমানিক ক্যাশব্যাক' : 'Estimated Cashback'}: <b className="text-orange-700">{pct}%</b></span></>)}
+        <span>{bn ? 'ডেলিভারি' : 'Delivery'}: <b className="text-[#087f72]">{charge === 0 ? (bn ? 'ফ্রি' : 'Free') : '+' + fmt(charge)}</b></span>
+        {pct > 0 && (<><span className="text-lilac-300">|</span><span>{bn ? 'আনুমানিক ক্যাশব্যাক' : 'Estimated Cashback'}: <b className="text-[#087f72]">{pct}%</b></span></>)}
       </p>
       <p className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-lilac-200/70 pt-2.5">
         <span className="text-[13px] font-extrabold text-lilac-900">{bn ? 'মোট দিতে হবে' : 'Total to pay'}: {fmt(itemPrice + charge)}</span>
-        {pct > 0 && <span className="text-[11.5px] font-extrabold text-orange-700">{bn ? `ওয়ালেটে ${pct}% ক্যাশব্যাক` : `${pct}% cashback in Wallet`}</span>}
+        {pct > 0 && <span className="text-[11.5px] font-extrabold text-[#087f72]">{bn ? `ওয়ালেটে ${pct}% ক্যাশব্যাক` : `${pct}% cashback in Wallet`}</span>}
       </p>
       <p className="mt-1.5 text-[10.5px] leading-relaxed text-lilac-500">
         {bn

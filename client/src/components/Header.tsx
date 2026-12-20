@@ -149,7 +149,7 @@ export default function Header() {
                       <Link to="/dashboard/wallet" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#eef4f3]">{t('dash.wallet')}</Link>
                       <Link to="/reseller-portal" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#eef4f3]">{bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website'}</Link>
                       {['admin', 'support'].includes(user.role) && (
-                        <Link to="/admin" onClick={() => setAccountOpen(false)} className="block bg-orange-50 px-4 py-2 text-[13px] font-bold text-[#087f72] hover:bg-orange-100">{t('nav.admin')} →</Link>
+                        <Link to="/admin" onClick={() => setAccountOpen(false)} className="block bg-[#e6f4f1] px-4 py-2 text-[13px] font-bold text-[#087f72] hover:bg-[#d7ece7]">{t('nav.admin')} →</Link>
                       )}
                       <button onClick={() => { logout(); setAccountOpen(false); }}
                         className="flex w-full items-center gap-2 border-t border-[#f4f7f7] px-4 py-2 text-left text-[13px] font-medium text-red-600 hover:bg-red-50">

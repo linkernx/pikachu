@@ -3161,9 +3161,11 @@ export default function Reseller() {
                   <div>
                     <p className="text-[12px] font-bold text-[#334155]">Store Banner</p>
                     <div className="relative mt-1.5 h-[86px] overflow-hidden rounded-lg border border-dashed border-[#cbd5e1]">{banner}
-                      <button onClick={() => setTab('account')} className="absolute bottom-2 right-2 rounded-md border border-[#e2e8f0] bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#334155]">Change</button>
+                      <button onClick={() => coverInput.current?.click()} className="absolute bottom-2 right-2 rounded-md border border-[#e2e8f0] bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#334155]">Change</button>
                     </div>
-                    <p className="mt-1 text-[10.5px] font-semibold text-[#94a3b8]">Profile-এর cover photo-ই banner হিসেবে দেখায়</p>
+                    <p className="mt-1 text-[10.5px] font-semibold text-[#94a3b8]">এই banner-ই তোমার store page-এ দেখায়</p>
+                    <input ref={coverInput} type="file" accept="image/*" className="hidden" onChange={e => uploadProfileImage('cover', e.target.files?.[0])} />
+                    <input ref={avatarInput} type="file" accept="image/*" className="hidden" onChange={e => uploadProfileImage('avatar', e.target.files?.[0])} />
                   </div>
                   <div className="hidden sm:block">
                     <p className="text-[12px] font-bold text-[#334155]">Store Logo / Avatar</p>
@@ -3172,7 +3174,7 @@ export default function Reseller() {
                         ? <img src={me.profile.avatar_url} alt="" className="h-12 w-12 rounded-full object-cover" />
                         : <span className="grid h-12 w-12 place-items-center rounded-full bg-[#065f57] text-[19px] font-extrabold text-white">{(f.name || 'R').slice(0, 1).toUpperCase()}</span>}
                     </div>
-                    <button onClick={() => setTab('account')} className="mt-1 text-[11px] font-extrabold text-[#059669]">Change Logo</button>
+                    <button onClick={() => avatarInput.current?.click()} className="mt-1 text-[11px] font-extrabold text-[#059669]">Change Logo</button>
                   </div>
                 </div>
                 <h3 className="mt-4 hidden text-[13.5px] font-extrabold text-[#0f172a] lg:block">Store Identity</h3>

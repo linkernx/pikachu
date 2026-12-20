@@ -13,7 +13,6 @@ import { Logo } from '../../components/ui';
 import Overview from './Overview';
 import AdminBell from './AdminBell';
 import Products from './Products';
-import Categories from './Categories';
 import Orders from './Orders';
 import BookRequests from './BookRequests';
 import Cashback from './Cashback';
@@ -174,18 +173,18 @@ export default function AdminApp() {
             {/* Products and Categories & Suppliers are two tabs of one screen */}
             <Route path="products" element={<Products />} />
             <Route path="usa" element={<UsaAffiliate />} />
-            <Route path="categories" element={<Categories />} />
+            <Route path="categories" element={<Navigate to="/admin/products" replace />} />
             <Route path="content" element={<Content />} />
             {/* Deep links into the Homepage Sections / Banners / Vouchers tabs */}
             <Route path="homepage" element={<Content initialTab="sections" />} />
             <Route path="banners" element={<Content initialTab="banners" />} />
-            <Route path="vouchers" element={<Content initialTab="vouchers" />} />
+            <Route path="vouchers" element={<Navigate to="/admin/promotions" replace />} />
             <Route path="settings" element={<AdminSettingsAudit />} />
 
             {/* Sections that were merged into tabs still work as URLs, so old
                 bookmarks and links land on the right tab instead of an error. */}
-            <Route path="withdrawals" element={<Navigate to="/admin/cashback" replace />} />
-            <Route path="reports" element={<Navigate to="/admin/cashback" replace />} />
+            <Route path="withdrawals" element={<Navigate to="/admin/payouts" replace />} />
+            <Route path="reports" element={<Navigate to="/admin/payouts" replace />} />
             <Route path="logs" element={<Navigate to="/admin/settings" replace />} />
             <Route path="*" element={<AdminNotFound />} />
           </Routes>

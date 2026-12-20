@@ -2988,8 +2988,16 @@ app.get(`/${INDEXNOW_KEY}.txt`, (_req, res) => {
 });
 
 app.use('/api', (_req, res) => res.status(404).json({ error: 'Not found' }));
-app.use('/uploads', express.static(UPLOAD_DIR));
+/* redirect:false on every static mount — serve-static otherwise 301s a
+   directory request to add a trailing slash (/products -> /products/),
+   and the SPA handler below strips trailing slashes back off
+   (/products/ -> /products): an infinite redirect loop on any route
+   that shares a name with a folder in client/public (products,
+   partners, banners, ...). With redirect:false the bare directory
+   path falls through to the SPA shell; files inside still serve. */
+app.use('/uploads', express.static(UPLOAD_DIR, { redirect: false }));
 app.use('/banners', express.static(path.join(CLIENT_DIST, 'banners'), {
+  redirect: false,
   setHeaders: (res) => res.setHeader('Cache-Control', 'no-cache, must-revalidate')
 }));
 if (fs.existsSync(CLIENT_DIST)) {
@@ -3000,6 +3008,7 @@ if (fs.existsSync(CLIENT_DIST)) {
      everything else (logos, banners, favicon) revalidates. */
   app.use(express.static(CLIENT_DIST, {
     index: false,
+    redirect: false,
     setHeaders: (res, filePath) => {
       if (filePath.endsWith('index.html')) {
         res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');

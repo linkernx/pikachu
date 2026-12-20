@@ -181,8 +181,12 @@ export default function ShopDetails() {
           <h2 className="text-[16px] font-black text-[#0b3436]">{shop?.name}</h2>
           <p className="mt-2">
             {bn
-              ? `${shop?.niche_bn} — RibhLife-এর ১০টি শপের একটি। সব অর্ডার ক্যাশ অন ডেলিভারিতে, RibhLife নিজে অর্ডার পরিচালনা করে।`
-              : 'One of the 10 shops inside RibhLife. Every order is Cash on Delivery and managed centrally by RibhLife.'}
+              ? (shop?.type === 'external'
+                  ? `${shop?.niche_bn} — Facebook/TikTok seller-এর shop, RibhLife-এ আছে। Packing ও delivery shop owner নিজেই করেন। সব অর্ডার ক্যাশ অন ডেলিভারিতে।`
+                  : `${shop?.niche_bn} — RibhLife-এর শপ। সব অর্ডার ক্যাশ অন ডেলিভারিতে, RibhLife নিজে অর্ডার পরিচালনা করে।`)
+              : (shop?.type === 'external'
+                  ? 'A Facebook/TikTok seller shop on RibhLife. The shop owner packs and delivers. Cash on Delivery.'
+                  : 'A shop inside RibhLife. Every order is Cash on Delivery and managed centrally by RibhLife.')}
           </p>
           {shop && <p className="mt-2 font-semibold">
             {bn ? `ডেলিভারি: ঢাকায় ${fmt(shop.delivery_charge_dhaka)}, ঢাকার বাইরে ${fmt(shop.delivery_charge_outside)} · সময় ${shop.delivery_days} দিন।`

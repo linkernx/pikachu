@@ -3895,9 +3895,9 @@ export default function Reseller() {
                   <span className="flex items-start gap-2.5">
                     {b.logo_url && <img src={b.logo_url} alt="" className="h-9 w-9 shrink-0 rounded-lg object-contain bg-[#f4f7f7]" />}
                     <span><b>{b.brand_name}</b> · {b.full_name} · {b.category || '—'} · {b.commission_offer || '—'}
-                      <span className="block text-[#52666a]">{b.website_url || ''}{b.phone_whatsapp ? ` · WhatsApp ${b.phone_whatsapp}` : ''}</span>
+                      <span className="block text-[#52666a]">{b.facebook_url || b.tiktok_url || b.website_url || ''}{b.phone_whatsapp ? ` · WhatsApp ${b.phone_whatsapp}` : ''}</span>
                       <span className="block font-semibold text-[#52666a]">
-                        Checklist: নাম ✓ · Phone/WhatsApp {String(b.phone_whatsapp || '').replace(/\D/g, '').length >= 11 ? '✓' : '✗'} · FB/Website {b.website_url ? '✓' : '✗'} · Logo {b.logo_url ? '✓' : '✗'} · Approval {b.status === 'approved' ? '✓' : 'বাকি'}
+                        Checklist: নাম ✓ · Phone/WhatsApp {String(b.phone_whatsapp || '').replace(/\D/g, '').length >= 11 ? '✓' : '✗'} · FB/TikTok {(b.facebook_url || b.tiktok_url || b.website_url) ? '✓' : '✗'} · Logo {b.logo_url ? '✓' : '✗'} · Approval {b.status === 'approved' ? '✓' : 'বাকি'}
                       </span>
                     </span>
                   </span>

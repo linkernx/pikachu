@@ -93,4 +93,11 @@ function approvalEmail({ siteUrl, name, loginUrl }) {
   });
 }
 
-export { offerEmail, approvalEmail };
+function noticeEmail({ siteUrl, name, title, body, ctaUrl, ctaLabel, badge }) {
+  return shell({ siteUrl, title, badge: badge || 'RibhLife Shop', preheader: title,
+    heroTitle: title, heroSub: 'Profit in Every Step',
+    bodyHtml: greet(name) + para(esc(body)),
+    ctaUrl, ctaLabel,
+    footerNote: 'এটি স্বয়ংক্রিয় email। সাহায্য লাগলে: ribhlife@gmail.com' });
+}
+export { offerEmail, approvalEmail, noticeEmail };

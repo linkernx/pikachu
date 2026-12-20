@@ -35,7 +35,7 @@ export default function ResellerPortal() {
     set(v);
   };
   const selectAll = (e: React.FocusEvent<HTMLInputElement>) => e.currentTarget.select();
-  const [brand, setBrand] = useState({ brand_name: '', phone_whatsapp: '', website_url: '', logo_url: '', category: '', commission_offer: '', contact_note: '' });
+  const [brand, setBrand] = useState({ brand_name: '', phone_whatsapp: '', website_url: '', facebook_url: '', tiktok_url: '', logo_url: '', category: '', commission_offer: '', contact_note: '' });
   const [brandMsg, setBrandMsg] = useState('');
   const [brandBusy, setBrandBusy] = useState(false);
   const [myBrand, setMyBrand] = useState<any>(null);
@@ -50,7 +50,7 @@ export default function ResellerPortal() {
   const brandChecks = [
     { ok: brand.brand_name.trim().length >= 2, t: bn ? 'শপ / ব্র্যান্ডের নাম' : 'Shop / brand name' },
     { ok: brand.phone_whatsapp.replace(/\D/g, '').length >= 11, t: bn ? 'Phone / WhatsApp নম্বর' : 'Phone / WhatsApp number' },
-    { ok: !!brand.website_url.trim(), t: bn ? 'Facebook page বা website link' : 'Facebook page or website link' },
+    { ok: !!(brand.facebook_url.trim() || brand.tiktok_url.trim() || brand.website_url.trim()), t: bn ? 'Facebook page বা TikTok link' : 'Facebook page or TikTok link' },
     { ok: !!brand.logo_url, t: bn ? 'Logo' : 'Logo' },
     { ok: myBrand?.status === 'approved', t: bn ? 'RibhLife-এর যাচাই ও approval' : 'RibhLife review & approval' },
   ];
@@ -76,7 +76,7 @@ export default function ResellerPortal() {
       const r = await api.post('/api/brand-applications', brand);
       setMyBrand({ ...brand, id: r.id, status: 'pending', checklist: r.checklist });
       setBrandMsg(bn ? 'আবেদন পাঠানো হয়েছে। Approval-এর আগে shop publish হবে না — RibhLife যাচাই করে জানাবে।' : 'Application sent. Nothing publishes before approval — RibhLife will review and reply.');
-      setBrand({ brand_name: '', phone_whatsapp: '', website_url: '', logo_url: '', category: '', commission_offer: '', contact_note: '' });
+      setBrand({ brand_name: '', phone_whatsapp: '', website_url: '', facebook_url: '', tiktok_url: '', logo_url: '', category: '', commission_offer: '', contact_note: '' });
     } catch (err: any) {
       setBrandMsg(err?.message || (bn ? 'আবেদন পাঠানো যায়নি, আবার চেষ্টা করুন।' : 'Could not send, please retry.'));
     } finally { setBrandBusy(false); }
@@ -196,7 +196,7 @@ export default function ResellerPortal() {
           <div className="rounded-3xl border border-[#dce8e6] bg-white p-6 shadow-lg shadow-[#075e59]/10">
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#fff4e0] text-[#b45309]"><Megaphone size={22} /></span>
             <h3 className="mt-3 text-[18px] font-black">{bn ? 'আমার ব্র্যান্ড / শপ আছে' : 'I have a Brand / Shop'}</h3>
-            <p className="mt-1 text-[14px] leading-relaxed text-[#47665a]">{bn ? 'আপনার পণ্য RibhLife রিসেলাররা বিক্রি করুক — আবেদন করুন, যাচাইয়ের পর শপ যোগ হবে।' : 'Let RibhLife resellers sell your products — apply, and your shop is added after review.'}</p>
+            <p className="mt-1 text-[14px] leading-relaxed text-[#47665a]">{bn ? 'Website না থাকলেও চলবে — Facebook/TikTok page থাকলেই RibhLife-এ আপনার shop হবে, reseller-রা বিক্রি করবে। Join fee নেই।' : 'No website needed — with a Facebook/TikTok page you get a RibhLife shop resellers sell from. No join fee.'}</p>
             <a href="#brand-apply"
               className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-[#087f72]/40 bg-white px-6 py-3 text-[14px] font-extrabold text-[#075e59] hover:border-[#087f72] active:scale-[.97]">
               {bn ? 'ব্র্যান্ড হিসেবে আবেদন করুন' : 'Apply as Brand'} <ArrowRight size={16} />
@@ -248,8 +248,8 @@ export default function ResellerPortal() {
             {user ? (
               <form onSubmit={submitBrand} className="mt-4 space-y-3">
                 <p className="text-[13.5px] font-semibold leading-relaxed text-[#47665a]">
-                  {bn ? 'শুরুতে শুধু নামটাই লাগবে। বাকিগুলো এখন বা পরে দিলেও চলবে — তবে যাচাই শেষ না হলে shop publish হবে না।'
-                      : 'Only the name is needed to start. The rest can come now or later — but the shop publishes only after review.'}
+                  {bn ? 'Website লাগবে না। Shop-এর নাম, phone/WhatsApp আর Facebook বা TikTok link দিলেই আবেদন হবে। কোনো join fee নেই। Order এলে packing ও delivery আপনাকেই করতে হবে, RibhLife করবে না। Commission আপনি ঠিক করবেন — reseller 70%, RibhLife 30%, শুধু delivered order-এ।'
+                      : 'No website needed. Shop name, phone/WhatsApp and a Facebook or TikTok link is enough. No join fee. You pack and deliver orders yourself. You set commission — reseller 70%, RibhLife 30%, delivered orders only.'}
                 </p>
                 <input required value={brand.brand_name} onChange={e => setBrand({ ...brand, brand_name: e.target.value })}
                   placeholder={bn ? 'ব্র্যান্ড / শপের নাম *' : 'Brand / shop name *'}
@@ -257,8 +257,14 @@ export default function ResellerPortal() {
                 <input value={brand.phone_whatsapp} onChange={e => setBrand({ ...brand, phone_whatsapp: e.target.value })}
                   inputMode="tel" placeholder={bn ? 'Phone / WhatsApp নম্বর' : 'Phone / WhatsApp number'}
                   className="w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[15px] font-semibold outline-none focus:border-[#087f72]" />
+                <input value={brand.facebook_url} onChange={e => setBrand({ ...brand, facebook_url: e.target.value })}
+                  placeholder={bn ? 'Facebook page link (https://…)' : 'Facebook page link (https://…)'}
+                  className="w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[15px] font-semibold outline-none focus:border-[#087f72]" />
+                <input value={brand.tiktok_url} onChange={e => setBrand({ ...brand, tiktok_url: e.target.value })}
+                  placeholder={bn ? 'TikTok link (https://…) — FB না থাকলে এটা দিন' : 'TikTok link (https://…)'}
+                  className="w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[15px] font-semibold outline-none focus:border-[#087f72]" />
                 <input value={brand.website_url} onChange={e => setBrand({ ...brand, website_url: e.target.value })}
-                  placeholder={bn ? 'Facebook page / Website link' : 'Facebook page / Website link'}
+                  placeholder={bn ? 'Website link (থাকলে, না থাকলে খালি রাখুন)' : 'Website link (optional)'}
                   className="w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[15px] font-semibold outline-none focus:border-[#087f72]" />
                 <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-[#9fc6bf] bg-[#f4f7f7] px-4 py-3">
                   {brand.logo_url
@@ -295,7 +301,7 @@ export default function ResellerPortal() {
                   {myBrand && (
                     <p className="mt-2.5 border-t border-[#dce8e6] pt-2.5 text-[13px] font-bold leading-relaxed text-[#33565a]">
                       {bn ? 'আপনার আবেদন' : 'Your application'}: <b>{myBrand.brand_name}</b> —{' '}
-                      {myBrand.status === 'approved' ? (bn ? 'approved, shop তৈরি হয়েছে।' : 'approved, shop created.')
+                      {myBrand.status === 'approved' ? (bn ? 'approved, shop তৈরি হয়েছে — panel থেকে product যোগ করুন।' : 'approved, shop created.')
                         : myBrand.status === 'rejected' ? (bn ? 'approved হয়নি। তথ্য ঠিক করে আবার আবেদন করুন।' : 'not approved. Fix the details and apply again.')
                         : (bn ? 'যাচাই চলছে। Approval-এর আগে publish হবে না।' : 'under review. Nothing publishes before approval.')}
                     </p>

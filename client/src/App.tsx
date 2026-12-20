@@ -14,6 +14,7 @@ import { useLang } from './i18n';
 import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ShopDetails from './pages/ShopDetails';
+import ShopOwner from './pages/ShopOwner';
 import Shops from './pages/Shops';
 import Storefront from './pages/Storefront';
 import ProductPage from './pages/ProductPage';
@@ -297,6 +298,7 @@ export default function App() {
           <Route path="/usa/amazon-finds" element={<Navigate to="/amazon-finds" replace />} />
           <Route path="/products" element={<Shop />} />
           <Route path="/shop/:slug" element={<ShopDetails />} />
+          <Route path="/shop-owner" element={<ShopOwner />} />
           <Route path="/category/:slug" element={<Shop categoryFromRoute />} />
           <Route path="/search" element={<Shop searchMode />} />
           <Route path="/product/:slug" element={<ProductPage />} />

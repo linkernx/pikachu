@@ -7,7 +7,7 @@ import { useLang } from '../i18n';
 import { useAuth, useCart } from '../lib/store';
 import { useSite } from '../lib/site';
 import { Field, ImageWithFallback, LogoMark, Price, Spinner } from '../components/ui';
-import AddressForm, { SavedAddress, addressLine, areaFromRegion, emptyAddress } from '../components/AddressForm';
+import { SavedAddress, addressLine, areaFromRegion } from '../components/AddressForm';
 
 export default function Checkout() {
   const { t, fmt, lang } = useLang();
@@ -19,8 +19,6 @@ export default function Checkout() {
   const [ship, setShip] = useState({ name: user?.full_name || '', phone: user?.mobile || '', address: '', area: 'dhaka', region: '', landmark: '', category: 'home' as 'home' | 'office' });
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [selectedAddrId, setSelectedAddrId] = useState<number | null>(null);
-  const [editingAddrId, setEditingAddrId] = useState<number | null>(null);
-  const [addrFormKey, setAddrFormKey] = useState(0);
   const [editAddr, setEditAddr] = useState(true);
 
   const applyAddress = (a: SavedAddress) => {
@@ -70,8 +68,9 @@ export default function Checkout() {
   const [step, setStep] = useState<'checkout' | 'payment'>('checkout');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ code: string; status: string; advance?: number; method?: string; number?: string } | null>(null);
+  const [done, setDone] = useState<{ code: string; status: string; advance?: number; method?: string; number?: string; phone?: string } | null>(null);
   const [waitTrx, setWaitTrx] = useState('');
+  const [copiedNum, setCopiedNum] = useState(false);
   const smsAuto = !!site?.settings.sms_auto_enabled;
   // All gallery photos per checkout product, so the customer can see
   // exactly what they are ordering (Huzaif: checkout sob chobi gallery).
@@ -92,7 +91,7 @@ export default function Checkout() {
   useEffect(() => {
     if (!done || done.status !== 'payment_verification') return;
     const iv = setInterval(async () => {
-      try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, {}); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* keep waiting */ }
+      try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, { phone: done.phone }); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* keep waiting */ }
     }, 5000);
     return () => clearInterval(iv);
   }, [done?.code, done?.status]);
@@ -130,20 +129,20 @@ export default function Checkout() {
 
   const placeOrder = async () => {
     setErr('');
-    if (!ship.name.trim() || !ship.phone.trim() || !ship.address.trim()) { setErr(lang === 'bn' ? 'ডেলিভারি তথ্য পূরণ করুন' : 'Please fill in delivery information'); return; }
-    if (payMethod === 'bkash' && payNum && !smsAuto && !trxId.trim()) { setErr(lang === 'bn' ? 'ট্রানজেকশন আইডি দিন' : 'Enter the transaction ID'); return; }
-    if (payMethod === 'bkash' && smsAuto && !payNumber.trim()) { setErr(lang === 'bn' ? 'যে নম্বর থেকে টাকা পাঠাবেন সেটা দিন' : 'Enter the number you will pay from'); return; }
+    if (!ship.name.trim()) { setErr('আপনার নাম দিন। / Enter your name.'); return; }
+    if (!/^01[3-9]\d{8}$/.test(ship.phone.replace(/[^\d]/g,'').slice(-11))) { setErr('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)। / Enter a valid mobile number.'); return; }
+    if (!ship.address.trim()) { setErr('আপনার ঠিকানা দিন। / Enter your address.'); return; }
     setBusy(true);
     try {
       const r = await api.post<{ order_code: string; status: string; advance?: number }>('/api/checkout', {
         items: cart.items.map(i => ({ productId: i.productId, qty: i.qty, variant: i.variant })),
         ship: { name: ship.name, phone: ship.phone, address: ship.address, area: ship.area },
-        pay_method: payMethod, trx_id: trxId || undefined, pay_number: payNumber || undefined,
+        pay_method: payMethod,
         customer_note: note || undefined, voucher_code: voucherApplied?.code
       });
       cart.clear();
       try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* ignore */ }
-      setDone({ code: r.order_code, status: r.status, advance: r.advance ?? advance, method: payMethod, number: payNum });
+      setDone({ code: r.order_code, status: r.status, advance: r.advance ?? advance, method: payMethod, number: payNum, phone: ship.phone });
     } catch (e: any) {
       setErr(e instanceof ApiError ? (e.data?.error || t('c.error')) : t('c.error'));
     } finally { setBusy(false); }
@@ -165,17 +164,20 @@ export default function Checkout() {
             <p className="text-[14px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'এখন অ্যাডভান্স পাঠান — অটোমেটিক যাচাই হবে' : 'Send the advance now — auto-verified'}</p>
             <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[12.5px] leading-relaxed text-[#52666a]">
               <li>{lang === 'bn' ? 'নিজের' : 'Open your'} bKash {lang === 'bn' ? 'অ্যাপে Send Money করুন:' : 'app and Send Money:'} <b className="font-mono text-[#0b3436]">{done.number}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(done.number || '')} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
-              <li>{lang === 'bn' ? 'পরিমাণ ঠিক' : 'Amount exactly'} <b className="text-[#0b3436]">{fmt(done.advance || 0)}</b></li>
+              <li>{lang === 'bn' ? 'পরিমাণ ঠিক' : 'Amount exactly'} <b className="text-[#0b3436]">{fmt(done.advance || 0)}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(String(done.advance || ''))} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
               <li>{lang === 'bn' ? 'Reference-এ লিখুন:' : 'Reference:'} <b className="font-mono text-[#0b3436]">{done.code}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(done.code)} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
               <li>{lang === 'bn' ? 'টাকা পৌঁছালেই এই পেজ নিজে নিজে নিশ্চিত দেখাবে। PIN শুধু নিজের অ্যাপে দেবেন — আমরা কখনো PIN/OTP চাইবো না।' : 'This page confirms itself when the money arrives. Enter your PIN only in your own app — we never ask for PIN/OTP.'}</li>
             </ol>
             <p className="mt-3 flex items-center gap-2 text-[12px] font-bold text-[#087f72]"><Spinner /> {lang === 'bn' ? 'পেমেন্টের অপেক্ষায়…' : 'Waiting for payment…'}</p>
-            <div className="mt-3 flex gap-2">
-              <input className="input font-mono" value={waitTrx} onChange={e => setWaitTrx(e.target.value)} placeholder={lang === 'bn' ? 'TrxID (ঐচ্ছিক, দ্রুত যাচাই)' : 'TrxID (optional, faster)'} />
-              <button type="button" className="shrink-0 rounded-xl bg-[#087f72] px-3 text-[12px] font-bold text-white"
-                onClick={async () => { try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, { trx_id: waitTrx }); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* ignore */ } }}>
-                {lang === 'bn' ? 'যাচাই' : 'Check'}</button>
-            </div>
+            <details className="mt-3 rounded-xl border border-[#d9e3df] px-3 py-2">
+              <summary className="cursor-pointer text-[11.5px] font-bold text-[#52666a]">{lang === 'bn' ? 'অটোমেটিক যাচাই না হলে Transaction ID দিন (backup)' : 'If auto-verify does not happen, enter Transaction ID (backup)'}</summary>
+              <div className="mt-2 flex gap-2">
+                <input className="input font-mono text-[12.5px]" value={waitTrx} onChange={e => setWaitTrx(e.target.value)} placeholder="TrxID" />
+                <button type="button" className="shrink-0 rounded-xl bg-[#087f72] px-3 text-[12px] font-bold text-white"
+                  onClick={async () => { try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, { trx_id: waitTrx, phone: done.phone }); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* ignore */ } }}>
+                  {lang === 'bn' ? 'যাচাই' : 'Check'}</button>
+              </div>
+            </details>
           </div>
         )}
         <div className="mt-6 flex gap-2">
@@ -202,7 +204,7 @@ export default function Checkout() {
 
   const goPayment = () => {
     if (!ship.name.trim() || !ship.phone.trim() || !ship.address.trim()) {
-      setErr(lang === 'bn' ? 'ডেলিভারি তথ্য পূরণ করুন' : 'Please fill in delivery information');
+      setErr(!ship.name.trim() ? 'আপনার নাম দিন। / Enter your name.' : !ship.phone.trim() ? 'মোবাইল নম্বর দিন। / Enter your mobile number.' : 'আপনার ঠিকানা দিন। / Enter your address.');
       window.scrollTo({ top: 0, behavior: 'smooth' });
       return;
     }
@@ -273,29 +275,22 @@ export default function Checkout() {
                           {addressLine(a)}
                         </span>
                       </button>
-                      <button onClick={() => { setEditingAddrId(a.id); setAddrFormKey(k => k + 1); }}
-                        className="shrink-0 text-[11.5px] font-extrabold uppercase text-[#087f72]">{lang === 'bn' ? 'বদলান' : 'Edit'}</button>
                     </div>
                   ))}
-                  <button onClick={() => { setEditingAddrId(null); setAddrFormKey(k => k + 1); }}
-                    className="text-[12.5px] font-extrabold text-[#0b3436]">
-                    + {lang === 'bn' ? 'নতুন ঠিকানা যোগ করুন' : 'Add Shipping Address'}
-                  </button>
                 </div>
               )}
-              <p className="mb-3 text-[14px] font-extrabold text-[#0b3436]">
-                {editingAddrId ? (lang === 'bn' ? 'ঠিকানা বদলান' : 'Edit Shipping Address') : (lang === 'bn' ? 'শিপিং ঠিকানা যোগ করুন' : 'Add Shipping Address')}
-              </p>
-              <AddressForm
-                key={addrFormKey + '-' + (editingAddrId || 'new')}
-                editingId={editingAddrId}
-                initial={(() => {
-                  const a = addresses.find(x => x.id === editingAddrId);
-                  if (a) return { recipient_name: a.recipient_name, phone: a.phone, region: a.region, address: a.address, landmark: a.landmark || '', category: a.category, is_default_shipping: !!a.is_default_shipping, is_default_billing: !!a.is_default_billing };
-                  return { ...emptyAddress(ship.name, ship.phone), region: ship.region, landmark: ship.landmark, category: ship.category };
-                })()}
-                onSaved={(list, saved) => { setAddresses(list); setEditingAddrId(null); if (saved) applyAddress(saved); }}
-              />
+              <div className="space-y-3">
+                <Field label={lang === 'bn' ? 'আপনার নাম *' : 'Your name *'}>
+                  <input className="input" autoComplete="name" value={ship.name} onChange={e => setShip(x => ({ ...x, name: e.target.value }))} placeholder={lang === 'bn' ? 'নাম লিখুন' : 'Enter your name'} />
+                </Field>
+                <Field label={lang === 'bn' ? 'মোবাইল নম্বর *' : 'Mobile number *'}>
+                  <input className="input" inputMode="tel" autoComplete="tel" value={ship.phone} onChange={e => setShip(x => ({ ...x, phone: e.target.value }))} placeholder="01XXXXXXXXX" />
+                </Field>
+                <Field label={lang === 'bn' ? 'ঠিকানা *' : 'Address *'}>
+                  <textarea className="input" rows={2} autoComplete="street-address" value={ship.address} onChange={e => setShip(x => ({ ...x, address: e.target.value }))} placeholder={lang === 'bn' ? 'বাসা/হোল্ডিং, রাস্তা, এলাকা, জেলা' : 'House, road, area, district'} />
+                </Field>
+                <p className="text-[11px] font-semibold text-[#52666a]">{lang === 'bn' ? 'শুধু এই ৩টা তথ্যই লাগবে। অ্যাকাউন্ট ছাড়াও অর্ডার করা যাবে।' : 'Only these 3 details are needed. You can order without an account.'}</p>
+              </div>
             </div>
           )}
         </section>
@@ -434,16 +429,24 @@ export default function Checkout() {
           {payMethod !== 'cod' ? (
             <div className="mt-2 space-y-3">
               {payNum ? (
-                <div className="rounded-xl bg-[#e8f6f3] p-3 text-[12px] leading-relaxed text-[#087f72]">
-                  <p className="mb-1.5 flex flex-wrap items-baseline gap-1.5">
-                    <span className="text-[10.5px] font-extrabold uppercase tracking-wide text-[#087f72]">
-                      {t('co.bkash')} {lang === 'bn' ? 'নম্বর' : 'number'}
-                    </span>
-                    <span className="font-mono text-[15px] font-extrabold tracking-wide text-[#087f72]">{payNum}</span>
+                <div className="overflow-visible rounded-xl bg-[#e8f6f3] p-4 text-[12.5px] leading-relaxed text-[#075e59]">
+                  <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#087f72]">bKash {lang === 'bn' ? 'নম্বর' : 'number'} / বিকাশ নম্বর</p>
+                  <p className="mt-1 flex flex-wrap items-center gap-2">
+                    <span className="break-all font-mono text-[20px] font-extrabold leading-normal tracking-normal text-[#0b3436]">{payNum}</span>
+                    <button type="button" onClick={async () => { try { await navigator.clipboard.writeText(payNum); setCopiedNum(true); setTimeout(() => setCopiedNum(false), 2000); } catch { /* clipboard unavailable */ } }}
+                      className="shrink-0 rounded-lg bg-[#087f72] px-3 py-1.5 text-[11.5px] font-extrabold text-white">
+                      {copiedNum ? (lang === 'bn' ? 'কপি হয়েছে ✓' : 'Copied ✓') : (lang === 'bn' ? 'নম্বর কপি করুন' : 'Copy number')}
+                    </button>
                   </p>
-                  <p className="flex items-start gap-1.5"><Info size={14} className="mt-0.5 shrink-0" />
-                    {t('co.payInstruction', { n: advance, num: payNum, method: t('co.bkash') })}
-                  </p>
+                  <p className="mt-2 font-bold text-[#0b3436]">{lang === 'bn' ? 'অ্যাডভান্স (ডেলিভারি চার্জ):' : 'Advance (delivery charge):'} {fmt(advance)} <span className="font-semibold text-[#52666a]">({ship.area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে' : 'inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'outside Dhaka')})</span></p>
+                  <ol className="mt-2 list-decimal space-y-1 pl-5">
+                    <li>{lang === 'bn' ? 'প্রথমে অর্ডার করুন। অর্ডারের পর আপনার Order Code দেখানো হবে।' : 'Place the order first. Your Order Code will be shown after ordering.'}</li>
+                    <li>{lang === 'bn' ? `তারপর নিজের bKash অ্যাপ থেকে এই নম্বরে ${fmt(advance)} Send Money করুন।` : `Then Send Money ${fmt(advance)} to this number from your own bKash app.`}</li>
+                    <li>{lang === 'bn' ? 'Reference-এ আপনার Order Code লিখুন।' : 'Write your Order Code in the Reference.'} <b>Reference = Order Code</b></li>
+                    <li>{smsAuto
+                      ? (lang === 'bn' ? 'টাকা পৌঁছালেই পেমেন্ট অটোমেটিক যাচাই হয়ে অর্ডার নিশ্চিত হবে।' : 'When the money arrives, payment auto-verifies and the order is confirmed.')
+                      : (lang === 'bn' ? 'টাকা পাঠানোর পর পরের পেজে প্রয়োজনে Transaction ID দেওয়া যাবে।' : 'After sending, you can enter the Transaction ID on the next screen if needed.')}</li>
+                  </ol>
                 </div>
               ) : (
                 <div className="rounded-xl bg-[#e8f6f3] p-3 text-[12px] leading-relaxed text-[#087f72]">
@@ -454,23 +457,22 @@ export default function Checkout() {
                   </p>
                 </div>
               )}
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={t('co.trxId') + (smsAuto ? ' (' + t('c.optional') + ')' : '')}><input className="input font-mono" value={trxId} onChange={e => setTrxId(e.target.value)} placeholder="e.g. 8N7A2K9XYZ" /></Field>
-                <Field label={smsAuto ? (lang === 'bn' ? 'যে নম্বর থেকে পাঠাবেন' : 'Number you will pay from') : t('auth.payName') + ' (' + t('c.optional') + ')'}><input className="input" inputMode="tel" value={payNumber} onChange={e => setPayNumber(e.target.value)} /></Field>
-              </div>
-              {smsAuto
-                ? <p className="text-[11px] font-semibold text-[#087f72]">{lang === 'bn' ? 'অর্ডার করার পর নম্বর, পরিমাণ ও Reference দেখানো হবে। টাকা পাঠালেই পেমেন্ট অটোমেটিক যাচাই হয়ে অর্ডার নিশ্চিত হবে — TrxID লেখা বাধ্যতামূলক নয়।' : 'After placing the order you will see the number, amount and Reference. Send the money and payment auto-verifies — typing a TrxID is optional.'}</p>
-                : <p className="text-[11px] text-[#087f72]">⚠ {lang === 'bn' ? 'পেমেন্ট ম্যানুয়ালি যাচাই করা হয়।' : 'Payments are verified manually.'}</p>}
+              <p className="rounded-xl bg-[#e8f6f3] px-3 py-2.5 text-[12px] font-semibold leading-relaxed text-[#075e59]">
+                {lang === 'bn'
+                  ? <>আর কিছু লিখতে হবে না। অর্ডার করুন — তারপর bKash নম্বর, পরিমাণ আর Reference দেখানো হবে। সম্ভব হলে অর্ডারের ফোন নম্বর <b className="font-mono">{ship.phone || '—'}</b> থেকেই টাকা পাঠান, তাহলে অটোমেটিক যাচাই সবচেয়ে সহজ হবে।</>
+                  : <>Nothing else to type. Place the order — then the bKash number, amount and Reference will be shown. If possible, send from your order phone number <b className="font-mono">{ship.phone || '—'}</b> for the easiest auto-verification.</>}
+              </p>
             </div>
           ) : (
             <p className="mt-2 rounded-xl bg-[#e8f6f3] p-3 text-[12px] text-[#087f72]">{t('co.codNote')}</p>
           )}
 
-          <div className="mt-3">
-            <Field label={t('co.note')}>
+          <details className="mt-3">
+            <summary className="cursor-pointer text-[12px] font-bold text-[#52666a]">{lang === 'bn' ? 'অর্ডার নোট (ঐচ্ছিক)' : 'Order note (optional)'}</summary>
+            <div className="mt-2"><Field label={t('co.note')}>
               <textarea className="input" rows={2} value={note} onChange={e => setNote(e.target.value)} />
-            </Field>
-          </div>
+            </Field></div>
+          </details>
         </section>
 
         </>)}
@@ -479,15 +481,17 @@ export default function Checkout() {
         {/* order summary */}
         <section className="rounded-2xl border-[#d9e3df] bg-white p-4 shadow-card sm:p-5">
           <h2 className="mb-3 text-[15px] font-extrabold text-[#0b3436]">{t('co.summary')}</h2>
-          <div>
-            <p className="label">{t('cart.voucher')}</p>
+          <details>
+            <summary className="cursor-pointer text-[12px] font-bold text-[#52666a]">{lang === 'bn' ? 'ভাউচার কোড আছে? (ঐচ্ছিক)' : 'Have a voucher code? (optional)'}</summary>
+            <div className="mt-2">
             <div className="flex gap-2">
               <input className="input py-1.5 text-[12.5px] uppercase" value={voucher} onChange={e => { setVoucher(e.target.value); setVoucherErr(''); }} placeholder={lang === 'bn' ? 'ভাউচার কোড লিখুন' : 'Enter voucher code'} />
               <button type="button" onClick={applyVoucher} className="shrink-0 rounded-xl border border-[#d9e3df] px-3 text-[12px] font-bold text-[#52666a] hover:bg-[#eef4f3]">{t('cart.applyVoucher')}</button>
             </div>
             {voucherErr && <p className="mt-1 text-[11px] font-semibold text-red-600">{voucherErr}</p>}
             {voucherApplied && <p className="mt-1 text-[11px] font-semibold text-[#087f72]">{t('cart.voucherApplied', { c: voucherApplied.code })} (−{fmt(voucherApplied.discount)})</p>}
-          </div>
+            </div>
+          </details>
           <dl className="mt-3 space-y-1.5 text-[13px]">
             <div className="flex justify-between"><dt className="text-[#52666a]">{lang === 'bn' ? 'পণ্যের দাম' : 'Merchandise Subtotal'}</dt><dd className="font-semibold">{fmt(cart.subtotal)}</dd></div>
             {discount > 0 && <div className="flex justify-between text-[#087f72]"><dt>{t('c.discount')}</dt><dd className="font-semibold">−{fmt(discount)}</dd></div>}

@@ -323,7 +323,7 @@ export default function App() {
           <Route path="/reseller/:shopSlug" element={<RequireResellerAuth><Reseller /></RequireResellerAuth>} />
           <Route path="/referral" element={<ReferralPublic />} />
           <Route path="/cart" element={<CartPage />} />
-          <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
+          <Route path="/checkout" element={<Checkout />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/login" element={<Auth mode="login" />} />
           <Route path="/register" element={<Auth mode="register" />} />

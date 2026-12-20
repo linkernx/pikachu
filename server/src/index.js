@@ -68,7 +68,7 @@ function matchSmsEvent(ev) {
   if (ev.reference) cand = pending.filter(o => refKey(o.code) === refKey(ev.reference));
   if (!cand?.length && ev.trx_id) cand = pending.filter(o => String(o.trx_id || '').toUpperCase() === ev.trx_id);
   if (!cand?.length && ev.sender_number) {
-    const bySender = pending.filter(o => normPhone(o.pay_number) === ev.sender_number || normPhone(o.sender_number) === ev.sender_number);
+    const bySender = pending.filter(o => normPhone(o.pay_number) === ev.sender_number || normPhone(o.sender_number) === ev.sender_number || normPhone(o.ship_phone) === ev.sender_number);
     if (bySender.length === 1) cand = bySender;
   }
   if (!cand?.length) return { ok: false, reason: 'no_match' };
@@ -78,7 +78,7 @@ function matchSmsEvent(ev) {
     db.prepare("UPDATE orders SET trx_id=?, sender_number=COALESCE(sender_number,?), payment_status='verified', status='confirmed', updated_at=datetime('now') WHERE id=?").run(ev.trx_id, ev.sender_number, o.id);
     db.prepare("UPDATE sms_events SET status='matched', order_id=? WHERE id=?").run(o.id, ev.id);
   })();
-  notify(o.user_id, 'Payment verified', 'পেমেন্ট যাচাই হয়েছে', `Advance payment for order ${o.code} is verified automatically. Your order is confirmed.`, `অর্ডার ${o.code} এর অ্যাডভান্স পেমেন্ট অটোমেটিক যাচাই হয়েছে। আপনার অর্ডার নিশ্চিত হয়েছে।`, `/dashboard/orders/${o.code}`);
+  if (o.user_id) notify(o.user_id, 'Payment verified', 'পেমেন্ট যাচাই হয়েছে', `Advance payment for order ${o.code} is verified automatically. Your order is confirmed.`, `অর্ডার ${o.code} এর অ্যাডভান্স পেমেন্ট অটোমেটিক যাচাই হয়েছে। আপনার অর্ডার নিশ্চিত হয়েছে।`, `/dashboard/orders/${o.code}`);
   emailCustomerOrder(o.id, 'confirmed');
   return { ok: true, order_code: o.code };
 }
@@ -1533,7 +1533,7 @@ app.delete('/api/addresses/:id', requireUser, (req, res) => {
   res.json({ ok: true, addresses: listAddresses(req.user.id) });
 });
 
-app.post('/api/checkout', requireUser, async (req, res) => {
+app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+address only
   const { items, ship, pay_method, trx_id, pay_number, customer_note, voucher_code } = req.body || {};
   if (!Array.isArray(items) || !items.length) return res.status(400).json({ error: 'Your cart is empty' });
   if (!ship || !ship.name || !ship.phone || !ship.address) return res.status(400).json({ error: 'Delivery information is required' });
@@ -1541,7 +1541,9 @@ app.post('/api/checkout', requireUser, async (req, res) => {
   if (!['dhaka', 'outside'].includes(ship.area)) return res.status(400).json({ error: 'Select delivery area' });
   if (!['bkash', 'cod'].includes(pay_method)) return res.status(400).json({ error: 'Select a payment method' });
   const advanceDue = num(getSetting(ship.area === 'dhaka' ? 'delivery_dhaka' : 'delivery_outside', 0), 0);
-  if (pay_method === 'bkash' && advanceDue > 0 && !trx_id && !smsAutoEnabled()) return res.status(400).json({ error: 'Enter the advance payment transaction ID' });
+  // Daraz-like: no TrxID/pay-from typed at checkout. Buyer orders first,
+  // then pays with Reference=order code; SMS auto-match confirms, and the
+  // waiting screen keeps a small TrxID backup for manual fallback.
 
   const resolved = [];
   for (const it of items) {
@@ -1576,8 +1578,8 @@ app.post('/api/checkout', requireUser, async (req, res) => {
   const place = db.transaction(() => {
     const code = makeOrderCode();
     const o = db.prepare(`INSERT INTO orders(code,user_id,status,subtotal,delivery_charge,total,advance_amount,pay_method,trx_id,pay_number,ship_name,ship_phone,ship_address,ship_area,customer_note)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, req.user.id, status, subtotal, delivery, total, advance, pay_method,
-      trx_id ? String(trx_id).trim() : null, pay_number || req.user.pay_number, ship.name, ship.phone, ship.address, ship.area,
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, req.user?.id ?? null, status, subtotal, delivery, total, advance, pay_method,
+      trx_id ? String(trx_id).trim() : null, pay_method === 'bkash' ? ship.phone : (pay_number || req.user?.pay_number || ship.phone), ship.name, ship.phone, ship.address, ship.area,
       customer_note ? String(customer_note).slice(0, 500) : null);
     for (const r of resolved) {
       db.prepare('INSERT INTO order_items(order_id,product_id,name_en,name_bn,price,qty,cashback_each,variant) VALUES(?,?,?,?,?,?,?,?)')
@@ -1591,7 +1593,7 @@ app.post('/api/checkout', requireUser, async (req, res) => {
       db.prepare("INSERT INTO payments(order_id,method,amount,trx_id,status) VALUES(?,?,?,?, 'verified')")
         .run(o.lastInsertRowid, 'cod', 0, null);
     }
-    notify(req.user.id, 'Order received', 'অর্ডার গৃহীত',
+    if (req.user) notify(req.user.id, 'Order received', 'অর্ডার গৃহীত',
       `Order ${code} has been created${pay_method !== 'cod' ? ' and is awaiting payment verification' : ''}.`,
       `অর্ডার ${code} তৈরি হয়েছে${pay_method !== 'cod' ? ' এবং পেমেন্ট যাচাইয়ের অপেক্ষায় আছে' : ''}।`, `/dashboard/orders/${code}`);
     notifyAdmins(`New order ${code}`, `নতুন অর্ডার ${code}`,
@@ -1645,8 +1647,10 @@ app.post('/api/webhooks/sms-payment', express.text({ type: '*/*', limit: '64kb' 
 });
 /* Buyer waiting screen: poll status; optional TrxID lets us match a
    stored SMS immediately. Owner-only. */
-app.post('/api/orders/:code/verify-sms', requireUser, (req, res) => {
-  const o = db.prepare('SELECT * FROM orders WHERE code=? AND user_id=?').get(req.params.code, req.user.id);
+app.post('/api/orders/:code/verify-sms', (req, res) => {
+  const row = db.prepare('SELECT * FROM orders WHERE code=?').get(req.params.code);
+  const phoneOk = row && normPhone(req.body?.phone) && normPhone(req.body?.phone) === normPhone(row.ship_phone);
+  const o = row && ((req.user && row.user_id === req.user.id) || phoneOk) ? row : null;
   if (!o) return res.status(404).json({ error: 'Order not found' });
   if (o.status === 'payment_verification' || o.status === 'pending_payment') {
     const trx = String(req.body?.trx_id || '').trim().toUpperCase();
@@ -2501,7 +2505,7 @@ app.post('/api/admin/orders/:id/verify-payment', requireAdmin, (req, res) => {
       .run(approve ? 'verified' : 'rejected', req.user.id, o.id);
     if (approve) {
       db.prepare("UPDATE orders SET status='confirmed', updated_at=datetime('now') WHERE id=?").run(o.id);
-      notify(o.user_id, 'Payment verified', 'পেমেন্ট যাচাই হয়েছে', `Advance payment for order ${o.code} is verified. Your order is confirmed.`, `অর্ডার ${o.code} এর অ্যাডভান্স পেমেন্ট যাচাই হয়েছে। আপনার অর্ডার নিশ্চিত হয়েছে।`, `/dashboard/orders/${o.code}`);
+      if (o.user_id) notify(o.user_id, 'Payment verified', 'পেমেন্ট যাচাই হয়েছে', `Advance payment for order ${o.code} is verified. Your order is confirmed.`, `অর্ডার ${o.code} এর অ্যাডভান্স পেমেন্ট যাচাই হয়েছে। আপনার অর্ডার নিশ্চিত হয়েছে।`, `/dashboard/orders/${o.code}`);
     } else {
       notify(o.user_id, 'Payment rejected', 'পেমেন্ট বাতিল', `The transaction ID for order ${o.code} could not be verified. Please contact support from your dashboard.`, `অর্ডার ${o.code} এর ট্রানজেকশন আইডি যাচাই করা যায়নি। ড্যাশবোর্ড থেকে সাপোর্টে যোগাযোগ করুন।`, `/dashboard/orders/${o.code}`);
     }

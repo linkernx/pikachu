@@ -227,7 +227,7 @@ CREATE TABLE IF NOT EXISTS subscribers (
 CREATE TABLE IF NOT EXISTS orders (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   code TEXT NOT NULL UNIQUE,
-  user_id INTEGER NOT NULL REFERENCES users(id),
+  user_id INTEGER REFERENCES users(id),
   status TEXT NOT NULL DEFAULT 'pending_payment',
   subtotal REAL NOT NULL,
   delivery_charge REAL NOT NULL,
@@ -1142,7 +1142,7 @@ export function migrateProductDataFixes() {
     }
   } catch(e) { console.error('migrateProductDataFixes error', e.message); }
 }
-export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateDelivery60120(); migratePriceMinus80(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); migrateProductDataFixes(); migrateBkashOnlyAdvance(); };
+export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateDelivery60120(); migratePriceMinus80(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); migrateProductDataFixes(); migrateBkashOnlyAdvance(); migrateGuestOrders(); };
 
 /* ------------------------------------------------------------------ */
 /* RENAME SUPPLIER (2026-12-08, Huzaif) — the seed supplier was named */
@@ -1571,4 +1571,31 @@ export function migrateBkashOnlyAdvance() {
     setSetting('bkash_only_advance_v1', true);
     console.log('migrateBkashOnlyAdvance: customer advance bKash 01942172123 only');
   } catch (e) { console.error('migrateBkashOnlyAdvance error', e.message); }
+}
+
+/* Guest checkout (2026-12-20, Huzaif: customer should not give so much):
+   orders.user_id becomes nullable so name+phone+address is enough.
+   Idempotent rebuild from stored SQL, preserving every column/row. */
+export function migrateGuestOrders() {
+  try {
+    const sql = db.prepare("SELECT sql FROM sqlite_master WHERE type='table' AND name='orders'").get()?.sql || '';
+    if (!/user_id\s+INTEGER\s+NOT\s+NULL/i.test(sql)) return;
+    const cols = db.pragma('table_info(orders)').map(c => c.name);
+    const newSql = sql.replace(/CREATE TABLE\s+(IF NOT EXISTS\s+)?"?orders"?/i, 'CREATE TABLE orders_guest_new')
+      .replace(/user_id\s+INTEGER\s+NOT\s+NULL/i, 'user_id INTEGER');
+    db.pragma('foreign_keys = OFF');
+    try {
+      db.exec('BEGIN');
+      db.exec(newSql);
+      db.exec(`INSERT INTO orders_guest_new (${cols.join(',')}) SELECT ${cols.join(',')} FROM orders`);
+      db.exec('DROP TABLE orders');
+      db.exec('ALTER TABLE orders_guest_new RENAME TO orders');
+      db.exec('CREATE INDEX IF NOT EXISTS ix_orders_user ON orders(user_id, created_at)');
+      db.exec('COMMIT');
+      const bad = db.pragma('foreign_key_check');
+      if (bad.length) console.error('migrateGuestOrders: FK violations', bad);
+      else console.log('migrateGuestOrders: guest checkout enabled (orders.user_id nullable)');
+    } catch (e) { try { db.exec('ROLLBACK'); } catch {} throw e; }
+    finally { db.pragma('foreign_keys = ON'); }
+  } catch (e) { console.error('migrateGuestOrders error', e.message); }
 }

@@ -34,8 +34,8 @@ export default {
         }
       },
       fontFamily: {
-        sans: ['Inter','Hind Siliguri','Helvetica Neue','Helvetica','ui-sans-serif','system-ui','sans-serif'],
-        bangla: ['Hind Siliguri', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
+        sans: ['Inter','Noto Sans Bengali','Helvetica Neue','Helvetica','ui-sans-serif','system-ui','sans-serif'],
+        bangla: ['Noto Sans Bengali', 'Inter', 'ui-sans-serif', 'system-ui', 'sans-serif']
       },
       borderRadius: { xl2: '1rem' },
       boxShadow: {

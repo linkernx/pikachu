@@ -32,7 +32,7 @@ The database is created and seeded automatically on first start at `server/data/
 - **Daraz workflow**: order-ID submission with optional internal Click ID + screenshot → admin verification → commission entry → `cashback = commission × 40%` (server-side) → wallet credit. Duplicates blocked.
 - **Unified cashback wallet** with separated direct / affiliate / referral ledgers, full status lifecycle, and a unique index that makes duplicate credits impossible.
 - **CSV report import** with manual column mapping (never assumes a fixed Daraz format), duplicate detection, and matched / unmatched / unable-to-verify review before commit.
-- **Bilingual** English + বাংলা across the entire site, with Hind Siliguri for Bangla.
+- **Bilingual** English + বাংলা across the entire site, with Noto Sans Bengali for Bangla.
 - **Admin panel**: dashboard analytics with private cost/profit, products, categories, suppliers, merchants, orders, clicks, submissions, report import, cashback, customers, referrals, withdrawals, homepage sections, banners, vouchers, settings, audit logs, financial reports.
 - **Security**: scrypt passwords, HTTP-only sessions, server-side role checks on every admin route, customer-scoped queries, private fields stripped from public responses, screenshot access control, audit logging.
 

@@ -188,7 +188,7 @@ function PageTitle() {
       '/vouchers': ['Vouchers & offers | RibhLife', 'ভাউচার ও অফার | RibhLife'],
       '/referral': ['Refer & Earn | RibhLife', 'রেফার করে আয় | RibhLife'],
       '/reseller': ['Reseller Panel | RibhLife', 'রিসেলার প্যানেল | RibhLife'],
-      '/reseller-portal': ['RibhLife Reseller Website — Login', 'RibhLife রিসেলার ওয়েবসাইট — লগইন'],
+      '/reseller-portal': ['RibhLife Reseller Website', 'RibhLife রিসেলার ওয়েবসাইট'],
     };
     let title = exact[pathname]?.[bn ? 1 : 0];
     if (!title && seg[0] === 'legal') {

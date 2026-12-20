@@ -116,6 +116,33 @@ export default function ResellerPortal() {
         </div>
       </header>
 
+      {/* Reseller link first shows the reseller option (Huzaif 2026-12-20):
+          role choice is the first thing on the page, before login. */}
+      <section className="container-app pt-8 sm:pt-10 pb-2" style={{ maxWidth: 1180 }}>
+        <h2 className="text-[22px] font-black tracking-tight">{bn ? 'আপনি কোনটা?' : 'Which one are you?'}</h2>
+        <div className="mt-4 grid gap-4 sm:grid-cols-2">
+          <div className="rounded-3xl border-2 border-[#087f72] bg-white p-6 shadow-lg shadow-[#075e59]/10">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#e8f6f3] text-[#087f72]"><Store size={22} /></span>
+            <h3 className="mt-3 text-[18px] font-black">{bn ? 'আমি রিসেলার' : 'I am a Reseller'}</h3>
+            <p className="mt-1 text-[14px] leading-relaxed text-[#47665a]">{bn ? 'স্টক ছাড়াই RibhLife-এর পণ্য নিজের লিংকে বিক্রি করে commission আয় করুন।' : 'Sell RibhLife products with your own link, no stock, and earn commission.'}</p>
+            <Link to={user ? '/reseller' : `/register?next=${encodeURIComponent('/reseller')}`}
+              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#087f72] px-6 py-3 text-[14px] font-extrabold text-white hover:bg-[#075e59] active:scale-[.97]">
+              {bn ? 'রিসেলার হিসেবে শুরু করুন' : 'Start as Reseller'} <ArrowRight size={16} />
+            </Link>
+          </div>
+          <div className="rounded-3xl border border-[#dce8e6] bg-white p-6 shadow-lg shadow-[#075e59]/10">
+            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#fff4e0] text-[#b45309]"><Megaphone size={22} /></span>
+            <h3 className="mt-3 text-[18px] font-black">{bn ? 'আমার ব্র্যান্ড / শপ আছে' : 'I have a Brand / Shop'}</h3>
+            <p className="mt-1 text-[14px] leading-relaxed text-[#47665a]">{bn ? 'Website না থাকলেও চলবে — Facebook/TikTok page থাকলেই RibhLife-এ আপনার shop হবে, reseller-রা বিক্রি করবে। Join fee নেই।' : 'No website needed — with a Facebook/TikTok page you get a RibhLife shop resellers sell from. No join fee.'}</p>
+            <a href="#brand-apply"
+              className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-[#087f72]/40 bg-white px-6 py-3 text-[14px] font-extrabold text-[#075e59] hover:border-[#087f72] active:scale-[.97]">
+              {bn ? 'ব্র্যান্ড হিসেবে আবেদন করুন' : 'Apply as Brand'} <ArrowRight size={16} />
+            </a>
+          </div>
+        </div>
+      </section>
+
+
       <section className="container-app py-10 sm:py-14" style={{ maxWidth: 1180 }}>
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
           <div>
@@ -177,30 +204,6 @@ export default function ResellerPortal() {
                 ? 'অর্ডার, ডেলিভারি আর কাস্টমার সাপোর্ট RibhLife-ই সামলায় — আপনি শুধু শেয়ার করুন।'
                 : 'RibhLife handles orders, delivery and customer support — you just share.'}
             </p>
-          </div>
-        </div>
-      </section>
-
-      <section className="container-app pb-4" style={{ maxWidth: 1180 }}>
-        <h2 className="text-[22px] font-black tracking-tight">{bn ? 'আপনি কোনটা?' : 'Which one are you?'}</h2>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div className="rounded-3xl border-2 border-[#087f72] bg-white p-6 shadow-lg shadow-[#075e59]/10">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#e8f6f3] text-[#087f72]"><Store size={22} /></span>
-            <h3 className="mt-3 text-[18px] font-black">{bn ? 'আমি রিসেলার' : 'I am a Reseller'}</h3>
-            <p className="mt-1 text-[14px] leading-relaxed text-[#47665a]">{bn ? 'স্টক ছাড়াই RibhLife-এর পণ্য নিজের লিংকে বিক্রি করে commission আয় করুন।' : 'Sell RibhLife products with your own link, no stock, and earn commission.'}</p>
-            <Link to={user ? '/reseller' : `/register?next=${encodeURIComponent('/reseller')}`}
-              className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#087f72] px-6 py-3 text-[14px] font-extrabold text-white hover:bg-[#075e59] active:scale-[.97]">
-              {bn ? 'রিসেলার হিসেবে শুরু করুন' : 'Start as Reseller'} <ArrowRight size={16} />
-            </Link>
-          </div>
-          <div className="rounded-3xl border border-[#dce8e6] bg-white p-6 shadow-lg shadow-[#075e59]/10">
-            <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#fff4e0] text-[#b45309]"><Megaphone size={22} /></span>
-            <h3 className="mt-3 text-[18px] font-black">{bn ? 'আমার ব্র্যান্ড / শপ আছে' : 'I have a Brand / Shop'}</h3>
-            <p className="mt-1 text-[14px] leading-relaxed text-[#47665a]">{bn ? 'Website না থাকলেও চলবে — Facebook/TikTok page থাকলেই RibhLife-এ আপনার shop হবে, reseller-রা বিক্রি করবে। Join fee নেই।' : 'No website needed — with a Facebook/TikTok page you get a RibhLife shop resellers sell from. No join fee.'}</p>
-            <a href="#brand-apply"
-              className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-[#087f72]/40 bg-white px-6 py-3 text-[14px] font-extrabold text-[#075e59] hover:border-[#087f72] active:scale-[.97]">
-              {bn ? 'ব্র্যান্ড হিসেবে আবেদন করুন' : 'Apply as Brand'} <ArrowRight size={16} />
-            </a>
           </div>
         </div>
       </section>

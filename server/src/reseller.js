@@ -48,7 +48,7 @@ const productImageById = id => {
   catch { return null; }
 };
 
-export function registerReseller(app, { requireUser, requireAdmin, publicProduct }) {
+export function registerReseller(app, { requireUser, requireAdmin, publicProduct, mailer = null, siteUrl = 'https://ribhlife.com' }) {
   db.exec(`
   CREATE TABLE IF NOT EXISTS reseller_shops (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -1334,8 +1334,12 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     audit(req.user.id, 'reseller.publisher.status', 'user', prof.user_id, { status });
     res.json({ ok: true, status });
   });
-  /* Reseller application approve / reject (manual approval). */
-  app.post('/api/admin/reseller/applications/:id/decision', requireAdmin, (req, res) => {
+  /* Reseller application approve / reject (manual approval).
+     On approval the applicant also gets a Bangla email (Huzaif
+     2026-12-20) with the reseller login link. Email failure never
+     blocks or rolls back the approval — it is logged and reported
+     in the response as email_sent:false. */
+  app.post('/api/admin/reseller/applications/:id/decision', requireAdmin, async (req, res) => {
     const prof = profileOf(num(req.params.id));
     if (!prof) return res.status(404).json({ error: 'Reseller আবেদন পাওয়া যায়নি' });
     if (prof.status !== 'pending') return res.status(400).json({ error: 'আবেদনটি pending নেই' });
@@ -1350,7 +1354,45 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       status === 'active' ? 'Your reseller account is now active.' : 'Your application was not approved. You may reapply.',
       status === 'active' ? 'আপনার reseller account এখন চালু।' : 'আবেদনটি অনুমোদিত হয়নি। আবার আবেদন করতে পারবেন।',
       '/reseller'); } catch {}
-    res.json({ ok: true, status });
+    let emailSent = false;
+    if (status === 'active') {
+      const applicant = db.prepare('SELECT full_name, email FROM users WHERE id=?').get(prof.user_id);
+      if (!mailer) console.error('reseller approval email skipped: mailer not configured');
+      else if (!applicant?.email) console.error('reseller approval email skipped: no applicant email', prof.user_id);
+      else {
+        const loginUrl = `${siteUrl}/reseller-portal?next=${encodeURIComponent('/reseller')}`;
+        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+        const text = [
+          `আসসালামু আলাইকুম ${applicant.full_name || ''},`, '',
+          'অভিনন্দন! আপনার RibhLife Reseller আবেদন অনুমোদিত হয়েছে। আপনার reseller account এখন চালু।', '',
+          `লগইন করে reseller panel-এ যান: ${loginUrl}`, '',
+          'Panel থেকে product link share করে বিক্রি শুরু করতে পারবেন। Delivered order-এর profit-এর 60% আপনার commission।', '',
+          'ধন্যবাদ,', 'RibhLife — Profit in Every Step',
+          'এটি স্বয়ংক্রিয় email, reply করার দরকার নেই। সাহায্য লাগলে: ribhlife@gmail.com',
+        ].join('\n');
+        const html = `<!doctype html><html><body style="margin:0;padding:0;background:#f2f7f4;font-family:Arial,Helvetica,sans-serif">
+  <div style="max-width:600px;margin:0 auto;padding:24px 16px">
+    <div style="background:#07402c;border-radius:16px 16px 0 0;padding:22px 28px">
+      <div style="color:#ffffff;font-size:24px;font-weight:800">Ribh<span style="color:#c9a24b">Life</span></div>
+      <div style="color:#cfe6da;font-size:12px;margin-top:2px">Profit in Every Step</div>
+    </div>
+    <div style="background:#ffffff;border-radius:0 0 16px 16px;padding:28px">
+      <h1 style="margin:0 0 10px;font-size:22px;color:#07402c">রিসেলার অনুমোদিত হয়েছে</h1>
+      <p style="margin:0 0 12px;font-size:15px;line-height:1.7;color:#17352a">আসসালামু আলাইকুম <strong>${esc(applicant.full_name)}</strong>,</p>
+      <p style="margin:0 0 12px;font-size:14px;line-height:1.7;color:#3d554a">অভিনন্দন! আপনার RibhLife Reseller আবেদন অনুমোদিত হয়েছে। আপনার reseller account এখন চালু।</p>
+      <p style="margin:0 0 20px;font-size:14px;line-height:1.7;color:#3d554a">Panel থেকে product link share করে বিক্রি শুরু করতে পারবেন। Delivered order-এর profit-এর <strong>60%</strong> আপনার commission।</p>
+      <a href="${loginUrl}" style="display:inline-block;background:#07402c;color:#ffffff;text-decoration:none;font-weight:700;font-size:14px;padding:12px 26px;border-radius:999px">লগইন করে Reseller Panel-এ যান</a>
+      <p style="margin:22px 0 0;font-size:14px;color:#17352a">ধন্যবাদ,<br><strong>RibhLife</strong></p>
+      <p style="margin:18px 0 0;font-size:11px;line-height:1.5;color:#8aa398">এটি স্বয়ংক্রিয় email, reply করার দরকার নেই। সাহায্য লাগলে: ribhlife@gmail.com</p>
+    </div>
+  </div></body></html>`;
+        try {
+          await mailer.sendMail({ to: applicant.email, subject: 'অভিনন্দন! আপনার RibhLife Reseller account চালু হয়েছে', text, html });
+          emailSent = true;
+        } catch (e) { console.error('reseller approval email failed', prof.user_id, e.message); }
+      }
+    }
+    res.json({ ok: true, status, email_sent: emailSent });
   });
   /* External shop join approve / reject. */
   app.post('/api/admin/reseller/joins/decision', requireAdmin, (req, res) => {

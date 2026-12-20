@@ -759,7 +759,7 @@ function listProducts(query) {
     ? { slug: r.cat_slug, name_en: r.cat_name_en, name_bn: r.cat_name_bn } : null }));
 }
 
-registerReseller(app, { requireUser, requireAdmin, publicProduct });
+registerReseller(app, { requireUser, requireAdmin, publicProduct, mailer, siteUrl: SITE_URL });
 
 /* ================================================================== */
 /* PUBLIC API                                                          */

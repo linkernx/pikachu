@@ -273,7 +273,8 @@ export default function Checkout() {
   const mainAction = step === 'checkout' ? goPayment : placeOrder;
   const mainLabel = step === 'checkout'
     ? (lang === 'bn' ? 'পেমেন্টে যান' : 'Continue to Payment')
-    : busy ? t('c.loading') : payMethod === 'cod' ? t('co.placeOrder') : (lang === 'bn' ? 'Payment code নিন' : 'Get payment code');
+    : busy ? t('c.loading') : payMethod === 'cod' ? t('co.placeOrder') : (lang === 'bn' ? 'পেমেন্ট কোড নিন — অগ্রিম পাঠাবেন' : 'Get payment code — advance to send');
+  const mainAmount = step === 'payment' && payMethod === 'bkash' ? advance : total;
 
   return (
     <div className="container-app min-w-0 max-w-full overflow-x-clip pb-24 pt-4 sm:pb-10 sm:pt-6" style={{ maxWidth: 1180 }}>
@@ -588,7 +589,7 @@ export default function Checkout() {
           <button onClick={mainAction} disabled={busy}
             className="mt-4 hidden w-full items-center justify-between rounded-xl bg-[#0a9d6c] px-5 py-3.5 text-[15px] font-extrabold text-white shadow-lg transition hover:bg-[#087f72] disabled:opacity-60 sm:flex">
             <span className="flex items-center gap-2"><ShieldCheck size={17} /> {mainLabel}</span>
-            <span>{fmt(total)}</span>
+            <span>{fmt(mainAmount)}</span>
           </button>
         </aside>
       </div>
@@ -598,7 +599,7 @@ export default function Checkout() {
         style={{ bottom: 'calc(62px + env(safe-area-inset-bottom))' }}>
         <button onClick={mainAction} disabled={busy}
           className="flex w-full items-center justify-between rounded-xl bg-[#0a9d6c] px-5 py-3.5 text-[15px] font-extrabold text-white shadow-lg disabled:opacity-60">
-          <span>{mainLabel}</span><span>{fmt(total)}</span>
+          <span>{mainLabel}</span><span>{fmt(mainAmount)}</span>
         </button>
       </div>
     </div>

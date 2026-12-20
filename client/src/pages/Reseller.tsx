@@ -135,6 +135,22 @@ export default function Reseller() {
   const [utmMedium, setUtmMedium] = useState('post');
   const [utmCampaign, setUtmCampaign] = useState('');
   const [previewTab, setPreviewTab] = useState<'facebook' | 'whatsapp' | 'messenger'>('facebook');
+  /* Buyer ৳50 discount: real backend rule (comes out of own commission,
+     capped at commission). Campaign defaults are the reseller's own
+     saved starting point — no sample/cap fields the backend lacks. */
+  const [campDiscount, setCampDiscount] = useState(false);
+  useEffect(() => {
+    try {
+      const d = JSON.parse(localStorage.getItem('rl-campaign-defaults') || 'null');
+      if (d) {
+        if (d.source) setUtmSource(d.source);
+        if (d.medium) setUtmMedium(d.medium);
+        if (typeof d.margin === 'number') setCampMargin(Math.min(1000, Math.max(0, d.margin)));
+        if (typeof d.lock === 'boolean') setCampLock(d.lock);
+        if (typeof d.discount === 'boolean') setCampDiscount(d.discount);
+      }
+    } catch { /* ignore */ }
+  }, []);
   /* Reseller Orders Management (reference 16974) */
   const [orderFilter, setOrderFilter] = useState('all');
   const [orderQ, setOrderQ] = useState('');
@@ -462,12 +478,29 @@ export default function Reseller() {
   const campLink = code && campProduct
     ? `${window.location.origin}/r/${code}/${campProduct.slug}?clickref=${encodeURIComponent(campSlug || 'campaign')}`
       + (campMarkup > 0 ? `&markup=${campMarkup}` : '')
+      + (campDiscount ? '&discount=50' : '')
       + `&utm_source=${encodeURIComponent(utmSource.trim() || 'facebook')}`
       + `&utm_medium=${encodeURIComponent(utmMedium.trim() || 'post')}`
       + `&utm_campaign=${encodeURIComponent(campSlug || 'campaign')}`
     : '';
-  const campPrice = Math.round(Number(campProduct?.price || 0)) + campMarkup;
-  const campCommission = Math.round(Number(campProduct?.commission_tk || 0)) + campMarkup;
+  const campBaseCommission = Math.round(Number(campProduct?.commission_tk || 0)) + campMarkup;
+  const campDiscountTk = campDiscount ? Math.min(50, Math.max(0, campBaseCommission)) : 0;
+  const campPrice = Math.round(Number(campProduct?.price || 0)) + campMarkup - campDiscountTk;
+  const campCommission = campBaseCommission - campDiscountTk;
+  const campChecks = [
+    { ok: !!campProduct, t: 'Product বেছে নেওয়া হয়েছে' },
+    { ok: !!campSlug, t: 'Campaign নাম / clickref আছে (কোন post থেকে order এলো বোঝা যাবে)' },
+    { ok: Number(campProduct?.stock || 0) > 0, t: 'Product stock-এ আছে' },
+    { ok: !!code, t: 'নিজের tracking link তৈরি' },
+    { ok: campCommission >= 0, t: campDiscount
+        ? `Buyer ৳${campDiscountTk} discount পাবে, তোমার commission থেকে কাটবে — delivered হলে তুমি পাবে ৳${campCommission}`
+        : `Delivered হলে তুমি পাবে ৳${campCommission} (return হলে commission নেই)` },
+  ];
+  const saveCampDefaults = () => {
+    try { localStorage.setItem('rl-campaign-defaults', JSON.stringify({
+      source: utmSource, medium: utmMedium, margin: campMargin, lock: campLock, discount: campDiscount })); } catch { /* ignore */ }
+    toast.push('Campaign defaults save হয়েছে — পরের বার এভাবেই শুরু হবে');
+  };
   const campRow = (reports?.by_clickref || []).find((r: any) => r.key === campSlug);
   const campStats = campRow
     ? { clicks: Number(campRow.clicks || 0), orders: Number(campRow.orders || 0),
@@ -479,7 +512,7 @@ export default function Reseller() {
   const campDrafts: any[] = (() => { try { return JSON.parse(localStorage.getItem('rl-campaign-drafts') || '[]'); } catch { return []; } })();
   const saveCampDraft = () => {
     const draft = { name: campName, productId: campProduct?.id || null, lock: campLock,
-      margin: campMargin, source: utmSource, medium: utmMedium, campaign: utmCampaign, at: Date.now() };
+      margin: campMargin, source: utmSource, medium: utmMedium, campaign: utmCampaign, discount: campDiscount, at: Date.now() };
     try { localStorage.setItem('rl-campaign-drafts', JSON.stringify([draft, ...campDrafts].slice(0, 10))); } catch { /* ignore */ }
     toast.push('Campaign draft save হয়েছে');
   };
@@ -488,7 +521,7 @@ export default function Reseller() {
     if (!d) { toast.push('কোনো draft নেই', 'error'); return; }
     setCampName(d.name || ''); if (d.productId) setCampProductId(d.productId);
     setCampLock(!!d.lock); setCampMargin(Number(d.margin) || 0);
-    setUtmSource(d.source || 'facebook'); setUtmMedium(d.medium || 'post'); setUtmCampaign(d.campaign || '');
+    setUtmSource(d.source || 'facebook'); setUtmMedium(d.medium || 'post'); setUtmCampaign(d.campaign || ''); setCampDiscount(!!d.discount);
     toast.push('Draft load হয়েছে');
   };
   const shareCamp = (where: 'facebook' | 'whatsapp' | 'messenger') => {
@@ -1941,7 +1974,7 @@ export default function Reseller() {
                 </div>
                 <p className="mt-3 text-[11.5px] font-bold text-[#334155]">Markup <span className="font-semibold text-[#64748b]">(base দামের উপর যোগ)</span></p>
                 <div className="mt-1 flex items-center gap-3">
-                  <input type="range" min={0} max={600} step={10} value={campMargin} aria-label="Campaign markup"
+                  <input type="range" min={0} max={1000} step={10} value={campMargin} aria-label="Campaign markup"
                     onChange={e => setCampMargin(Number(e.target.value))}
                     className="min-w-0 flex-1 accent-[#059669]" />
                   <span className="shrink-0 rounded-md border border-[#e2e8f0] bg-[#f8fafc] px-2.5 py-1 text-[12px] font-extrabold text-[#0f172a]">+৳{campMargin.toLocaleString('en-IN')}</span>
@@ -1951,8 +1984,19 @@ export default function Reseller() {
                     Selling Price: ৳{campPrice.toLocaleString('en-IN')}
                     <span className="mx-1">·</span> Your Commission: ৳{campCommission.toLocaleString('en-IN')}
                     {campProduct.commission_tk != null && (
-                      <span className="block text-[10.5px]">Base commission ৳{Math.round(Number(campProduct.commission_tk)).toLocaleString('en-IN')} + markup ৳{campMarkup} per delivered order।</span>)}
+                      <span className="block text-[10.5px]">Base commission ৳{Math.round(Number(campProduct.commission_tk)).toLocaleString('en-IN')} + markup ৳{campMarkup}{campDiscountTk ? ` − buyer discount ৳${campDiscountTk}` : ''} per delivered order। Markup সর্বোচ্চ ৳1,000।</span>)}
                   </p>)}
+
+                <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[#f8fafc] px-3 py-2.5">
+                  <p className="text-[11.5px] font-semibold leading-relaxed text-[#334155]">
+                    Buyer-কে ৳50 discount দাও
+                    <span className="block font-medium text-[#64748b]">Discount তোমার commission থেকে কাটবে। Preview-তে দাম কমে দেখাবে।</span>
+                  </p>
+                  <button onClick={() => setCampDiscount(v => !v)} aria-pressed={campDiscount} aria-label="Buyer discount 50 taka"
+                    className={`relative h-6 w-11 shrink-0 rounded-full transition ${campDiscount ? 'bg-[#059669]' : 'bg-[#cbd5e1]'}`}>
+                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${campDiscount ? 'left-[22px]' : 'left-0.5'}`} />
+                  </button>
+                </div>
 
                 <p className="mt-5 text-[12.5px] font-extrabold text-[#0f172a]">3. Custom URL & UTM Generator</p>
                 <label className="mt-2 block text-[11.5px] font-bold text-[#334155]">Base URL
@@ -1979,11 +2023,32 @@ export default function Reseller() {
                     <button onClick={() => campLink ? copy(campLink) : needJoin()}
                       className="flex items-center gap-1 text-[11.5px] font-extrabold text-[#059669]">Copy Link <Copy size={12} /></button>
                     <button onClick={() => campLink && campProduct
-                        ? copy(`${window.location.origin}/r/${code}/${campProduct.slug}?clickref=${encodeURIComponent(campSlug || 'campaign')}${campMarkup > 0 ? `&markup=${campMarkup}` : ''}`)
+                        ? copy(`${window.location.origin}/r/${code}/${campProduct.slug}?clickref=${encodeURIComponent(campSlug || 'campaign')}${campMarkup > 0 ? `&markup=${campMarkup}` : ''}${campDiscount ? '&discount=50' : ''}`)
                         : needJoin()}
                       className="text-[11.5px] font-extrabold text-[#059669]">Shorten Link</button>
                     <button onClick={saveCampDraft} className="text-[11.5px] font-extrabold text-[#334155]">Save Draft</button>
                   </span>
+                </div>
+
+                <div className="mt-5 rounded-lg border border-[#e2e8f0] bg-[#fbfdfc] px-3.5 py-3">
+                  <p className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] font-extrabold text-[#0f172a]">
+                    Share করার আগে checklist
+                    <button onClick={saveCampDefaults}
+                      className="rounded-full border border-[#e2e8f0] bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#334155] hover:border-[#059669]">
+                      এই setting default রাখো
+                    </button>
+                  </p>
+                  <ul className="mt-2 space-y-1.5">
+                    {campChecks.map(c => (
+                      <li key={c.t} className={`flex items-start gap-2 text-[12px] font-semibold leading-relaxed ${c.ok ? 'text-[#065f46]' : 'text-[#b45309]'}`}>
+                        {c.ok ? <Check size={14} className="mt-0.5 shrink-0" /> : <XCircle size={14} className="mt-0.5 shrink-0" />}
+                        <span>{c.t}</span>
+                      </li>
+                    ))}
+                  </ul>
+                  <p className="mt-2 text-[11px] font-medium leading-relaxed text-[#64748b]">
+                    ডানদিকের preview-তে buyer যা দেখবে তাই দেখাচ্ছে — দাম, ছবি আর caption বদলালে সাথে সাথে বদলাবে। Commission buyer কখনো দেখে না।
+                  </p>
                 </div>
 
                 <p className="mt-5 text-[12.5px] font-extrabold text-[#0f172a]">4. Click-to-Order Conversion Stats</p>
@@ -2532,6 +2597,9 @@ export default function Reseller() {
           ['commission_release', 'override_release']);
         const grossPct = prevGross > 0 ? ((grossEarned - prevGross) / prevGross) * 100 : null;
         const payable = Number(me?.earnings?.payable || 0);
+        const paidTotal = Number(me?.earnings?.paid || 0);
+        const reversedTotal = Math.abs(sumType(allEntries,
+          ['commission_reversal', 'override_reversal']));
         const balance = Number(me?.earnings?.balance ?? payable);
         const pendingAmt = Number(me?.earnings?.pending || 0);
         const holdAmt = Number(me?.earnings?.hold || 0);
@@ -2567,40 +2635,40 @@ export default function Reseller() {
             case 'commission_release':
               return { title: `Order ${orderRef}`, sub: e.product_name || 'Delivered order',
                 type: 'Order Commission', gross: amt, adj: 0, net: amt,
-                status: 'Credited', pill: 'bg-[#dcfce7] text-[#15803d]' };
+                status: 'Confirmed — তোলা যাবে', reason: 'Delivered, ৭ দিন hold শেষ — এখন payable', pill: 'bg-[#dcfce7] text-[#15803d]' };
             case 'commission_hold':
               return { title: `Order ${orderRef}`, sub: e.product_name || 'Delivered order',
                 type: 'Order Commission', gross: amt, adj: 0, net: amt,
-                status: 'On Hold', pill: 'bg-[#fef9c3] text-[#a16207]' };
+                status: 'Pending — hold-এ আছে', reason: 'Delivered হয়েছে, return-এর ৭ দিন পার হলে confirmed হবে', pill: 'bg-[#fef9c3] text-[#a16207]' };
             case 'commission_reversal':
               return { title: `Return ${orderRef}`, sub: e.product_name || 'Item Returned',
                 type: 'Return Adjustment', gross: 0, adj: amt, net: amt,
-                status: 'Adjusted', pill: 'bg-[#fee2e2] text-[#b91c1c]' };
+                status: 'Reversed — ফেরত কাটা', reason: e.note || 'Confirmed হওয়ার পর order return হয়েছে', pill: 'bg-[#fee2e2] text-[#b91c1c]' };
             case 'hold_cancel':
               return { title: `Return ${orderRef}`, sub: e.product_name || 'Item Returned',
                 type: 'Return Adjustment', gross: 0, adj: amt, net: amt,
-                status: 'Cancelled', pill: 'bg-[#fef9c3] text-[#a16207]' };
+                status: 'Reversed — বাতিল', reason: e.note || 'Hold চলার সময় order return/cancel হয়েছে, commission ছিল না', pill: 'bg-[#fef9c3] text-[#a16207]' };
             case 'override_release':
               return { title: `Team Override ${orderRef}`, sub: e.product_name || 'Team member order',
                 type: 'Team Override', gross: amt, adj: 0, net: amt,
-                status: 'Credited', pill: 'bg-[#dcfce7] text-[#15803d]' };
+                status: 'Confirmed — তোলা যাবে', reason: 'Team member-এর order delivered, hold শেষ', pill: 'bg-[#dcfce7] text-[#15803d]' };
             case 'override_hold':
               return { title: `Team Override ${orderRef}`, sub: e.product_name || 'Team member order',
                 type: 'Team Override', gross: amt, adj: 0, net: amt,
-                status: 'On Hold', pill: 'bg-[#fef9c3] text-[#a16207]' };
+                status: 'Pending — hold-এ আছে', reason: 'Team member-এর order delivered, ৭ দিন hold চলছে', pill: 'bg-[#fef9c3] text-[#a16207]' };
             case 'override_reversal':
             case 'override_hold_cancel':
               return { title: `Team Override ${orderRef}`, sub: e.product_name || 'Item Returned',
                 type: 'Return Adjustment', gross: 0, adj: amt, net: amt,
-                status: 'Adjusted', pill: 'bg-[#fee2e2] text-[#b91c1c]' };
+                status: 'Reversed — ফেরত কাটা', reason: e.note || 'Team member-এর order return হয়েছে', pill: 'bg-[#fee2e2] text-[#b91c1c]' };
             case 'payout':
               return { title: 'Payout', sub: e.note || 'bKash payout',
                 type: 'Payout', gross: 0, adj: amt, net: amt,
-                status: 'Paid', pill: 'bg-[#dbeafe] text-[#1d4ed8]' };
+                status: 'Paid — পাঠানো হয়েছে', reason: e.note || 'Payout পাঠানো হয়েছে', pill: 'bg-[#dbeafe] text-[#1d4ed8]' };
             default:
               return { title: `Order ${orderRef}`, sub: e.note || e.entry_type,
                 type: e.entry_type, gross: amt > 0 ? amt : 0, adj: amt < 0 ? amt : 0, net: amt,
-                status: 'Credited', pill: 'bg-[#dcfce7] text-[#15803d]' };
+                status: 'Confirmed', reason: e.note || '', pill: 'bg-[#dcfce7] text-[#15803d]' };
           }
         };
         const exportCsv = () => {
@@ -2631,10 +2699,10 @@ export default function Reseller() {
             <select value={ledgerType} onChange={e => { setLedgerType(e.target.value); setLedgerPage(1); }}
               aria-label="Transaction type" className="appearance-none bg-transparent font-bold outline-none">
               <option value="all">All Transactions</option>
-              <option value="commission">Order Commission</option>
-              <option value="hold">On Hold</option>
-              <option value="return">Return Adjustment</option>
-              <option value="payout">Payout</option>
+              <option value="commission">Confirmed — তোলা যাবে</option>
+              <option value="hold">Pending — hold-এ আছে</option>
+              <option value="return">Reversed — ফেরত কাটা</option>
+              <option value="payout">Paid — পাঠানো হয়েছে</option>
             </select>
             <ChevronDown size={13} className="pointer-events-none absolute right-2" />
           </label>
@@ -2748,6 +2816,22 @@ export default function Reseller() {
               </p>
             </div>
 
+            {/* টাকার ৪ অবস্থা — pending / confirmed / paid / reversed */}
+            <div className="mt-3 grid grid-cols-2 gap-2 lg:grid-cols-4">
+              {[
+                ['Pending — অপেক্ষায়', money(pendingAmt), 'Order delivered হলে ৭ দিন hold, তারপর confirmed', 'bg-[#fef9c3] text-[#a16207]'],
+                ['Confirmed — তোলা যাবে', money(payable), 'কমপক্ষে ৳500 হলে বিকাশ/Rocket payout', 'bg-[#dcfce7] text-[#15803d]'],
+                ['Paid — পাঠানো হয়েছে', money(paidTotal), 'আগে payout হয়ে গেছে', 'bg-[#dbeafe] text-[#1d4ed8]'],
+                ['Reversed — ফেরত কাটা', money(reversedTotal), 'Return হলে commission কেটে নেওয়া হয়, কারণসহ নিচে', 'bg-[#fee2e2] text-[#b91c1c]'],
+              ].map(([t, v, d, pill]) => (
+                <div key={t} className="rounded-xl border border-[#e2e8f0] bg-white px-3.5 py-3 shadow-[0_8px_24px_-20px_rgba(6,63,58,.45)]">
+                  <span className={`inline-block rounded-md px-2 py-0.5 text-[10.5px] font-extrabold ${pill}`}>{t}</span>
+                  <p className="mt-1.5 text-[17px] font-extrabold tracking-tight text-[#0f172a]">{v}</p>
+                  <p className="mt-0.5 text-[11px] font-medium leading-relaxed text-[#64748b]">{d}</p>
+                </div>
+              ))}
+            </div>
+
             {/* stat cards (desktop, reference 16975) */}
             <div className="mt-3 hidden grid-cols-3 gap-3 lg:grid">
               <div className="rounded-xl border border-[#e2e8f0] bg-white px-4 py-3.5 shadow-[0_8px_24px_-20px_rgba(6,63,58,.45)]">
@@ -2801,6 +2885,7 @@ export default function Reseller() {
                       <td className="max-w-[240px] px-3 py-3">
                         <span className="block truncate font-extrabold text-[#0f172a]">{v.title}</span>
                         <span className="block truncate text-[11px] font-semibold text-[#94a3b8]">{v.sub}</span>
+                        {(v as any).reason && <span className="block text-[11px] font-medium leading-relaxed text-[#64748b]">{(v as any).reason}</span>}
                       </td>
                       <td className="whitespace-nowrap px-3 py-3 font-semibold text-[#334155]">{v.type}</td>
                       <td className="whitespace-nowrap px-3 py-3 font-bold text-[#334155]">{money2(v.gross)}</td>
@@ -2832,6 +2917,7 @@ export default function Reseller() {
                       <p className="text-[11px] font-semibold text-[#94a3b8]">{fmtShort(e.created_at)}</p>
                       <p className="mt-0.5 truncate text-[13.5px] font-extrabold text-[#0f172a]">{v.title}</p>
                       <p className="truncate text-[11.5px] font-medium text-[#64748b]">{v.type}</p>
+                      {(v as any).reason && <p className="mt-0.5 text-[11px] font-medium leading-relaxed text-[#64748b]">{(v as any).reason}</p>}
                     </div>
                     <div className="shrink-0 text-right">
                       <span className={`inline-block rounded-md px-2 py-1 text-[11.5px] font-extrabold ${v.net < 0 ? 'bg-[#fef08a] text-[#713f12]' : 'bg-[#059669] text-white'}`}>
@@ -3065,7 +3151,20 @@ export default function Reseller() {
                 <span className="lg:hidden">Copy</span><span className="hidden lg:inline">Copy Link</span> <Copy size={13} />
               </button>
             </div>
-            <p className="mt-2 text-[11.5px] leading-relaxed text-[#64748b]">এই link দিয়ে register করে reseller join করলে সে তোমার team-এ থাকবে। Team member-এর commission-এর উপর override পাবে (Bronze 3% · Silver 5% · Gold 7%) — তাদের commission কমবে না।</p>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              <button onClick={() => inviteLink && window.open(`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(inviteLink)}`, '_blank', 'noopener,width=640,height=560')}
+                className="flex items-center gap-1.5 rounded-full bg-[#1877f2] px-3.5 py-2 text-[11.5px] font-extrabold text-white">
+                <Facebook size={13} /> Facebook-এ share
+              </button>
+              <button onClick={() => inviteLink && window.open(`https://wa.me/?text=${encodeURIComponent('RibhLife-এ reseller হয়ে আয় করো — আমার invite link: ' + inviteLink)}`, '_blank', 'noopener,width=640,height=560')}
+                className="flex items-center gap-1.5 rounded-full bg-[#25d366] px-3.5 py-2 text-[11.5px] font-extrabold text-white">
+                <MessageCircle size={13} /> WhatsApp-এ share
+              </button>
+            </div>
+            <p className="mt-2.5 text-[11.5px] leading-relaxed text-[#64748b]">
+              নিজের creator / পরিচিত reseller-কে এই link দাও। এই link দিয়ে register করলেই সে <b>স্থায়ীভাবে তোমার team-এ</b> থাকবে — পরে বদলানো যায় না।
+              Team member-এর commission-এর উপর override পাবে (Bronze 3% · Silver 5% · Gold 7%) — তাদের commission কমবে না।
+            </p>
           </section>
         );
         return panelShell('Team Network', 'Team & Sub-Reseller Network', 'Team Network', (
@@ -3814,8 +3913,15 @@ export default function Reseller() {
             <div className="mt-2 divide-y divide-[#d9e3df]">
               {(admin.brand_applications || []).map((b: any) => (
                 <div key={b.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[12.5px]">
-                  <span><b>{b.brand_name}</b> · {b.full_name} · {b.category || '—'} · {b.commission_offer || '—'}
-                    <span className="block text-[#52666a]">{b.website_url || ''}</span></span>
+                  <span className="flex items-start gap-2.5">
+                    {b.logo_url && <img src={b.logo_url} alt="" className="h-9 w-9 shrink-0 rounded-lg object-contain bg-[#f4f7f7]" />}
+                    <span><b>{b.brand_name}</b> · {b.full_name} · {b.category || '—'} · {b.commission_offer || '—'}
+                      <span className="block text-[#52666a]">{b.website_url || ''}{b.phone_whatsapp ? ` · WhatsApp ${b.phone_whatsapp}` : ''}</span>
+                      <span className="block font-semibold text-[#52666a]">
+                        Checklist: নাম ✓ · Phone/WhatsApp {String(b.phone_whatsapp || '').replace(/\D/g, '').length >= 11 ? '✓' : '✗'} · FB/Website {b.website_url ? '✓' : '✗'} · Logo {b.logo_url ? '✓' : '✗'} · Approval {b.status === 'approved' ? '✓' : 'বাকি'}
+                      </span>
+                    </span>
+                  </span>
                   {b.status === 'pending' ? (
                     <span className="flex gap-1">
                       <button onClick={() => adminPost(`/api/admin/brand-applications/${b.id}/decision`, { decision: 'approved' }, 'Brand approved — External shop তৈরি')}

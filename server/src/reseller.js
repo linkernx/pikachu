@@ -159,6 +159,12 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_profiles', 'store_whatsapp_on', 'INTEGER NOT NULL DEFAULT 1');
   addCol('reseller_profiles', 'store_badge_on', 'INTEGER NOT NULL DEFAULT 1');
   addCol('reseller_profiles', 'default_markup', 'REAL NOT NULL DEFAULT 0');
+  /* Brand verification checklist (Huzaif 2026-12-20, competitor inside):
+     name-first start, then phone/WhatsApp + FB/website + logo, human
+     approval before any shop/publishing exists. */
+  addCol('brand_applications', 'phone_whatsapp', 'TEXT');
+  addCol('brand_applications', 'logo_url', 'TEXT');
+  addCol('reseller_shops', 'logo_url', 'TEXT');
   try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS ux_reseller_store_slug ON reseller_profiles(store_slug) WHERE store_slug IS NOT NULL'); } catch {}
   db.exec(`
   CREATE TABLE IF NOT EXISTS reseller_order_events (
@@ -244,7 +250,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       : cats.length ? db.prepare(`SELECT COUNT(*) c FROM products p JOIN categories c ON c.id=p.category_id
       WHERE p.status='active' AND p.product_type='direct' AND c.slug IN (${ph})`).get(...cats).c : 0;
     const base = { id: s.id, slug: s.slug, name: s.name, niche_bn: s.niche_bn, icon: s.icon,
-      type: s.type || 'internal', website_url: s.website_url || null,
+      type: s.type || 'internal', website_url: s.website_url || null, logo_url: s.logo_url || null,
       product_count: count,
       delivery_days: '2–3', delivery_charge_dhaka: 60, delivery_charge_outside: 120,
       return_policy: 'সহজ রিটার্ন নীতি' };
@@ -651,7 +657,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const channels = db.prepare('SELECT id,channel_type,url FROM reseller_channels WHERE user_id=? ORDER BY id').all(req.user.id);
     const payout_requests = db.prepare(`SELECT id,amount,number,method,status,admin_note,created_at,decided_at
       FROM reseller_payout_requests WHERE reseller_id=? ORDER BY id DESC LIMIT 20`).all(req.user.id);
-    const brand_applications = db.prepare(`SELECT id,brand_name,website_url,category,commission_offer,status,shop_id,created_at
+    const brand_applications = db.prepare(`SELECT id,brand_name,website_url,category,commission_offer,phone_whatsapp,logo_url,status,shop_id,created_at,decided_at
       FROM brand_applications WHERE user_id=? ORDER BY id DESC LIMIT 20`).all(req.user.id);
     const referral_dates = db.prepare('SELECT created_at FROM users WHERE referred_by=? ORDER BY id DESC LIMIT 500')
       .all(req.user.id).map(r => r.created_at);
@@ -886,18 +892,64 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     res.json({ url: `/r/${prof.code}/${p.slug}${qs ? '?' + qs : ''}`, coupon: prof.code, clickref: subId });
   });
 
-  /* Brand (advertiser) account application — external brand onboarding. */
+  /* Brand (advertiser) onboarding: name first, rest can come later.
+     Verification checklist = phone/WhatsApp, Facebook/website, logo,
+     then human approval. Nothing publishes before approval: the shop
+     row is created only by the admin decision below, external-shop
+     joins stay pending, and tracking links/orders for an external
+     shop require an approved join. No fake "verified" state. */
+  const brandChecklist = ba => ({
+    name: !!ba.brand_name,
+    phone_whatsapp: String(ba.phone_whatsapp || '').replace(/\D/g, '').length >= 11,
+    website_or_facebook: !!ba.website_url,
+    logo: !!ba.logo_url,
+    human_approval: ba.status === 'approved',
+  });
+  app.post('/api/brand-applications/logo', requireUser, (req, res) => {
+    const dataUrl = String(req.body?.data_url || '');
+    const m = dataUrl.match(/^data:(image\/[a-z+]+);base64,(.+)$/);
+    if (!m || !['image/png','image/jpeg','image/webp','image/gif'].includes(m[1].toLowerCase()))
+      return res.status(400).json({ error: 'PNG, JPG, WebP বা GIF logo দাও' });
+    const buf = Buffer.from(m[2], 'base64');
+    if (!buf.length) return res.status(400).json({ error: 'Logo খালি' });
+    if (buf.length > 2 * 1024 * 1024)
+      return res.status(413).json({ error: 'Logo অনেক বড় — 2 MB-এর নিচে দাও' });
+    const clean = String(req.body?.filename || 'brand-logo.jpg').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
+    const info = db.prepare('INSERT INTO media_assets(filename,mime,bytes,data,uploaded_by) VALUES(?,?,?,?,?)')
+      .run(clean, m[1].toLowerCase(), buf.length, buf, req.user.id);
+    const url = `/media/${info.lastInsertRowid}`;
+    audit(req.user.id, 'brand.logo.upload', 'media', Number(info.lastInsertRowid), { url });
+    res.json({ ok: true, url });
+  });
+  app.get('/api/brand-applications/mine', requireUser, (req, res) => {
+    const applications = db.prepare(`SELECT id,brand_name,website_url,category,commission_offer,
+      phone_whatsapp,logo_url,status,shop_id,created_at,decided_at
+      FROM brand_applications WHERE user_id=? ORDER BY id DESC LIMIT 20`).all(req.user.id)
+      .map(ba => ({ ...ba, checklist: brandChecklist(ba),
+        can_publish: ba.status === 'approved' && !!ba.shop_id }));
+    res.json({ applications });
+  });
   app.post('/api/brand-applications', requireUser, (req, res) => {
     const b = req.body || {};
     const brand = String(b.brand_name || '').trim().slice(0, 100);
-    if (brand.length < 2) return res.status(400).json({ error: 'Brand name দাও' });
-    const info = db.prepare(`INSERT INTO brand_applications(user_id,brand_name,website_url,category,commission_offer,contact_note)
-      VALUES(?,?,?,?,?,?)`).run(req.user.id, brand,
+    if (brand.length < 2) return res.status(400).json({ error: 'Brand / shop-এর নাম দাও' });
+    const phone = String(b.phone_whatsapp || '').replace(/[^\d+]/g, '').slice(0, 15);
+    if (phone && phone.replace(/\D/g, '').length < 11)
+      return res.status(400).json({ error: 'সঠিক phone / WhatsApp number দাও' });
+    const logo = String(b.logo_url || '').trim().slice(0, 300);
+    if (logo && !(/^\/media\/\d+$/.test(logo) || /^https:\/\//.test(logo)))
+      return res.status(400).json({ error: 'Logo upload করো বা https link দাও' });
+    const info = db.prepare(`INSERT INTO brand_applications(user_id,brand_name,website_url,category,commission_offer,contact_note,phone_whatsapp,logo_url)
+      VALUES(?,?,?,?,?,?,?,?)`).run(req.user.id, brand,
       String(b.website_url || '').trim().slice(0, 300) || null,
       String(b.category || '').trim().slice(0, 80) || null,
       String(b.commission_offer || '').trim().slice(0, 120) || null,
-      String(b.contact_note || '').trim().slice(0, 400) || null);
-    res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), status: 'pending' });
+      String(b.contact_note || '').trim().slice(0, 400) || null,
+      phone || null, logo || null);
+    const ba = db.prepare('SELECT * FROM brand_applications WHERE id=?').get(Number(info.lastInsertRowid));
+    audit(req.user.id, 'brand.application.create', 'brand_application', ba.id, { brand });
+    res.status(201).json({ ok: true, id: ba.id, status: 'pending',
+      checklist: brandChecklist(ba), can_publish: false });
   });
 
   /* Reseller requests bKash payout (min 500, capped at payable). */
@@ -1259,9 +1311,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (db.prepare('SELECT 1 FROM reseller_shops WHERE slug=?').get(slug)) slug += '-' + ba.id;
     const share = Math.min(100, Math.max(0, num(req.body?.profit_share_pct, 60)));
     const info = db.prepare(`INSERT INTO reseller_shops(slug,name,niche_bn,category_slugs,icon,sort_order,
-      type,website_url,commission_note,owner_user_id,profit_share_pct) VALUES(?,?,?,?,?,99,'external',?,?,?,?)`)
+      type,website_url,commission_note,owner_user_id,profit_share_pct,logo_url) VALUES(?,?,?,?,?,99,'external',?,?,?,?,?)`)
       .run(slug, ba.brand_name, ba.category || 'External Brand', '[]', '🏬',
-        ba.website_url, ba.commission_offer, ba.user_id, share);
+        ba.website_url, ba.commission_offer, ba.user_id, share, ba.logo_url || null);
     db.prepare("UPDATE brand_applications SET status='approved',shop_id=?,decided_at=? WHERE id=?")
       .run(Number(info.lastInsertRowid), nowISO(), ba.id);
     audit(req.user.id, 'brand.application.approved', 'reseller_shop', Number(info.lastInsertRowid), { slug });

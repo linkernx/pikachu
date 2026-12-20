@@ -1,6 +1,6 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowRight, BadgeCheck, Calculator, HelpCircle, Link2, Lock, Megaphone, Package, ShieldCheck, ShoppingBag, Store, Wallet } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Calculator, Check, Circle, HelpCircle, Link2, Lock, Megaphone, Package, ShieldCheck, ShoppingBag, Store, Wallet } from 'lucide-react';
 import { Logo } from '../components/ui';
 import { useAuth } from '../lib/store';
 import { useLang } from '../i18n';
@@ -24,17 +24,48 @@ export default function ResellerPortal() {
   const [deliveredOrders, setDeliveredOrders] = useState(10);
   const perOrderEarn = Math.round(Math.max(0, profitPerOrder) * 0.6);
   const totalEarn = perOrderEarn * Math.max(0, deliveredOrders);
-  const [brand, setBrand] = useState({ brand_name: '', website_url: '', category: '', commission_offer: '', contact_note: '' });
+  const [brand, setBrand] = useState({ brand_name: '', phone_whatsapp: '', website_url: '', logo_url: '', category: '', commission_offer: '', contact_note: '' });
   const [brandMsg, setBrandMsg] = useState('');
   const [brandBusy, setBrandBusy] = useState(false);
+  const [myBrand, setMyBrand] = useState<any>(null);
+  /* Name-first brand start + verification checklist (2026-12-20):
+     only the shop name is required; phone/WhatsApp, FB/website and
+     logo complete the checklist, human approval unlocks publishing. */
+  useEffect(() => {
+    if (!user) return;
+    api.get('/api/brand-applications/mine')
+      .then(r => setMyBrand((r.applications || [])[0] || null)).catch(() => {});
+  }, [user?.id]);
+  const brandChecks = [
+    { ok: brand.brand_name.trim().length >= 2, t: bn ? 'শপ / ব্র্যান্ডের নাম' : 'Shop / brand name' },
+    { ok: brand.phone_whatsapp.replace(/\D/g, '').length >= 11, t: bn ? 'Phone / WhatsApp নম্বর' : 'Phone / WhatsApp number' },
+    { ok: !!brand.website_url.trim(), t: bn ? 'Facebook page বা website link' : 'Facebook page or website link' },
+    { ok: !!brand.logo_url, t: bn ? 'Logo' : 'Logo' },
+    { ok: myBrand?.status === 'approved', t: bn ? 'RibhLife-এর যাচাই ও approval' : 'RibhLife review & approval' },
+  ];
+  const uploadBrandLogo = async (file?: File | null) => {
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { setBrandMsg(bn ? 'Logo-র ছবি file দাও।' : 'Choose an image file for the logo.'); return; }
+    if (file.size > 2 * 1024 * 1024) { setBrandMsg(bn ? 'Logo 2 MB-এর নিচে দাও।' : 'Logo must be under 2 MB.'); return; }
+    setBrandBusy(true); setBrandMsg('');
+    try {
+      const dataUrl = await new Promise<string>((resolve, reject) => {
+        const r = new FileReader(); r.onload = () => resolve(String(r.result)); r.onerror = reject; r.readAsDataURL(file);
+      });
+      const r = await api.post('/api/brand-applications/logo', { filename: file.name, data_url: dataUrl });
+      setBrand(b => ({ ...b, logo_url: r.url }));
+    } catch (err: any) { setBrandMsg(err?.message || (bn ? 'Logo upload হয়নি।' : 'Logo upload failed.')); }
+    finally { setBrandBusy(false); }
+  };
   const submitBrand = async (e: React.FormEvent) => {
     e.preventDefault();
     if (brandBusy) return;
     setBrandBusy(true); setBrandMsg('');
     try {
-      await api.post('/api/brand-applications', brand);
-      setBrandMsg(bn ? 'আবেদন পাঠানো হয়েছে। RibhLife যাচাই করে জানাবে।' : 'Application sent. RibhLife will review and reply.');
-      setBrand({ brand_name: '', website_url: '', category: '', commission_offer: '', contact_note: '' });
+      const r = await api.post('/api/brand-applications', brand);
+      setMyBrand({ ...brand, id: r.id, status: 'pending', checklist: r.checklist });
+      setBrandMsg(bn ? 'আবেদন পাঠানো হয়েছে। Approval-এর আগে shop publish হবে না — RibhLife যাচাই করে জানাবে।' : 'Application sent. Nothing publishes before approval — RibhLife will review and reply.');
+      setBrand({ brand_name: '', phone_whatsapp: '', website_url: '', logo_url: '', category: '', commission_offer: '', contact_note: '' });
     } catch (err: any) {
       setBrandMsg(err?.message || (bn ? 'আবেদন পাঠানো যায়নি, আবার চেষ্টা করুন।' : 'Could not send, please retry.'));
     } finally { setBrandBusy(false); }
@@ -205,12 +236,29 @@ export default function ResellerPortal() {
             <h2 className="flex items-center gap-2 text-[18px] font-black"><Megaphone size={20} className="text-[#087f72]" /> {bn ? 'ব্র্যান্ড আবেদন' : 'Brand application'}</h2>
             {user ? (
               <form onSubmit={submitBrand} className="mt-4 space-y-3">
+                <p className="text-[13.5px] font-semibold leading-relaxed text-[#47665a]">
+                  {bn ? 'শুরুতে শুধু নামটাই লাগবে। বাকিগুলো এখন বা পরে দিলেও চলবে — তবে যাচাই শেষ না হলে shop publish হবে না।'
+                      : 'Only the name is needed to start. The rest can come now or later — but the shop publishes only after review.'}
+                </p>
                 <input required value={brand.brand_name} onChange={e => setBrand({ ...brand, brand_name: e.target.value })}
                   placeholder={bn ? 'ব্র্যান্ড / শপের নাম *' : 'Brand / shop name *'}
                   className="w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[15px] font-semibold outline-none focus:border-[#087f72]" />
-                <input value={brand.website_url} onChange={e => setBrand({ ...brand, website_url: e.target.value })}
-                  placeholder={bn ? 'Website / Facebook page link' : 'Website / Facebook page link'}
+                <input value={brand.phone_whatsapp} onChange={e => setBrand({ ...brand, phone_whatsapp: e.target.value })}
+                  inputMode="tel" placeholder={bn ? 'Phone / WhatsApp নম্বর' : 'Phone / WhatsApp number'}
                   className="w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[15px] font-semibold outline-none focus:border-[#087f72]" />
+                <input value={brand.website_url} onChange={e => setBrand({ ...brand, website_url: e.target.value })}
+                  placeholder={bn ? 'Facebook page / Website link' : 'Facebook page / Website link'}
+                  className="w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[15px] font-semibold outline-none focus:border-[#087f72]" />
+                <label className="flex cursor-pointer items-center gap-3 rounded-2xl border border-dashed border-[#9fc6bf] bg-[#f4f7f7] px-4 py-3">
+                  {brand.logo_url
+                    ? <img src={brand.logo_url} alt="" className="h-10 w-10 shrink-0 rounded-xl object-contain bg-white" />
+                    : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-[#087f72]"><Store size={19} /></span>}
+                  <span className="min-w-0 text-[13.5px] font-bold text-[#33565a]">
+                    {brand.logo_url ? (bn ? 'Logo দেওয়া হয়েছে — বদলাতে tap করুন' : 'Logo added — tap to change')
+                      : (bn ? 'Logo upload করুন (ছবি, 2 MB-এর নিচে)' : 'Upload logo (image, under 2 MB)')}
+                  </span>
+                  <input type="file" accept="image/*" className="hidden" onChange={e => uploadBrandLogo(e.target.files?.[0])} />
+                </label>
                 <input value={brand.category} onChange={e => setBrand({ ...brand, category: e.target.value })}
                   placeholder={bn ? 'কী ধরনের পণ্য?' : 'Product category'}
                   className="w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[15px] font-semibold outline-none focus:border-[#087f72]" />
@@ -224,6 +272,24 @@ export default function ResellerPortal() {
                   {brandBusy ? (bn ? 'পাঠানো হচ্ছে…' : 'Sending…') : (bn ? 'আবেদন পাঠান' : 'Send application')}
                 </button>
                 {brandMsg && <p className="rounded-2xl bg-[#e8f6f3] px-4 py-3 text-[13.5px] font-bold text-[#075e59]">{brandMsg}</p>}
+                <div className="rounded-2xl bg-[#f4f7f7] px-4 py-3.5">
+                  <p className="text-[13px] font-black text-[#0b3436]">{bn ? 'যাচাই checklist' : 'Verification checklist'}</p>
+                  <ul className="mt-2 space-y-1.5">
+                    {brandChecks.map(c => (
+                      <li key={c.t} className={`flex items-center gap-2 text-[13px] font-bold ${c.ok ? 'text-[#075e59]' : 'text-[#5b7377]'}`}>
+                        {c.ok ? <Check size={15} className="shrink-0" /> : <Circle size={13} className="shrink-0" />} {c.t}
+                      </li>
+                    ))}
+                  </ul>
+                  {myBrand && (
+                    <p className="mt-2.5 border-t border-[#dce8e6] pt-2.5 text-[13px] font-bold leading-relaxed text-[#33565a]">
+                      {bn ? 'আপনার আবেদন' : 'Your application'}: <b>{myBrand.brand_name}</b> —{' '}
+                      {myBrand.status === 'approved' ? (bn ? 'approved, shop তৈরি হয়েছে।' : 'approved, shop created.')
+                        : myBrand.status === 'rejected' ? (bn ? 'approved হয়নি। তথ্য ঠিক করে আবার আবেদন করুন।' : 'not approved. Fix the details and apply again.')
+                        : (bn ? 'যাচাই চলছে। Approval-এর আগে publish হবে না।' : 'under review. Nothing publishes before approval.')}
+                    </p>
+                  )}
+                </div>
               </form>
             ) : (
               <>

@@ -87,12 +87,12 @@ export default function CartPage() {
   const steps = bn ? ['শপিং কার্ট', 'চেকআউট', 'পেমেন্ট', 'অর্ডার সম্পন্ন'] : ['Shopping Cart', 'Checkout', 'Payment', 'Order Placed'];
 
   return (
-    <div className="container-app pb-32 pt-5 sm:pb-10" style={{ maxWidth: 1180 }}>
+    <div className="container-app min-w-0 max-w-full overflow-x-clip pb-32 pt-5 sm:pb-10" style={{ maxWidth: 1180 }}>
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h1 className="text-[22px] font-black tracking-tight text-[#0b3436] sm:text-[26px]">
           {bn ? 'শপিং কার্ট' : 'Shopping Cart'} <span className="text-[16px] font-bold text-[#5b7377]">({cart.count} {bn ? 'টি পণ্য' : 'Items'})</span>
         </h1>
-        <ol className="flex items-center gap-1.5 text-[11px] font-bold text-[#7d8f86] sm:gap-2 sm:text-[12px]" aria-label="Checkout steps">
+        <ol className="flex min-w-0 flex-wrap items-center gap-1.5 text-[11px] font-bold text-[#7d8f86] sm:gap-2 sm:text-[12px]" aria-label="Checkout steps">
           {steps.map((s, i) => (
             <li key={s} className="flex items-center gap-1.5 sm:gap-2">
               <span className={i === 0 ? 'text-[#087f72]' : ''}>{i + 1}. {s}</span>
@@ -102,9 +102,9 @@ export default function CartPage() {
         </ol>
       </div>
 
-      <div className="grid items-start gap-5 lg:grid-cols-[1fr_360px]">
-        <div>
-          <div className="mb-3 flex items-center justify-between rounded-2xl border border-[#dce8e6] bg-white px-4 py-3">
+      <div className="grid min-w-0 grid-cols-[minmax(0,1fr)] items-start gap-5 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <div className="min-w-0 max-w-full">
+          <div className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#dce8e6] bg-white px-4 py-3">
             <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-extrabold text-[#0b3436]">
               <input type="checkbox" checked={allSelected}
                 onChange={e => setDeselected(e.target.checked ? [] : cart.items.map(keyOf))}
@@ -113,12 +113,12 @@ export default function CartPage() {
             </label>
             <button disabled={!selected.length}
               onClick={() => selected.forEach(it => cart.remove(it.productId, Object.values(it.variant || {}).join(',')))}
-              className="rounded-lg border border-[#dce8e6] px-3 py-1.5 text-[12px] font-extrabold text-[#47665a] transition hover:border-red-300 hover:text-red-600 disabled:opacity-40">
+              className="shrink-0 rounded-lg border border-[#dce8e6] px-3 py-1.5 text-[12px] font-extrabold text-[#47665a] transition hover:border-red-300 hover:text-red-600 disabled:opacity-40">
               {bn ? 'সিলেক্ট করা মুছুন' : 'Remove Selected'}
             </button>
           </div>
 
-          <section className="overflow-hidden rounded-3xl border border-[#dce8e6] bg-white shadow-sm">
+          <section className="min-w-0 max-w-full overflow-hidden rounded-3xl border border-[#dce8e6] bg-white shadow-sm">
             <h2 className="flex items-center gap-2 border-b border-[#eef3f0] px-4 py-3.5 text-[14px] font-extrabold text-[#0b3436] sm:px-5">
               <Store size={17} className="text-[#087f72]" /> RibhLife Shops
             </h2>
@@ -128,7 +128,7 @@ export default function CartPage() {
                 const k = keyOf(it);
                 const checked = !deselected.includes(k);
                 return (
-                  <article key={k} className="flex gap-3 px-4 py-4 sm:gap-4 sm:px-5">
+                  <article key={k} className="flex min-w-0 max-w-full gap-3 px-4 py-4 sm:gap-4 sm:px-5">
                     <input type="checkbox" checked={checked} aria-label={pick(it, 'name')}
                       onChange={e => setDeselected(d => e.target.checked ? d.filter(x => x !== k) : [...d, k])}
                       className="mt-8 h-[18px] w-[18px] shrink-0 rounded accent-[#087f72]" />
@@ -160,7 +160,7 @@ export default function CartPage() {
                         <span className="rounded-md bg-[#e8f4f1] px-2 py-1 text-[10.5px] font-extrabold text-[#087f72]">
                           {bn ? 'রিসেলার কমিশন পাওয়া যাবে' : 'Reseller Commission Available'}
                         </span>
-                        <span className="ml-auto flex items-center gap-4 text-[12px] font-bold text-[#5b7377]">
+                        <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-bold text-[#5b7377]">
                           <button onClick={() => { if (!wish.has(it.productId)) wish.toggle(it.productId); cart.remove(it.productId, key); push(bn ? 'উইশলিস্টে সরানো হয়েছে' : 'Moved to wishlist'); }}
                             className="flex items-center gap-1 hover:text-red-500">
                             <Heart size={14} /> {bn ? 'উইশলিস্টে সরান' : 'Move to Wishlist'}
@@ -180,16 +180,16 @@ export default function CartPage() {
         </div>
 
         {/* Order summary */}
-        <aside className="rounded-3xl border border-[#dce8e6] bg-white p-5 shadow-sm lg:sticky lg:top-36">
+        <aside className="min-w-0 max-w-full rounded-3xl border border-[#dce8e6] bg-white p-5 shadow-sm lg:sticky lg:top-36">
           <h2 className="text-[17px] font-black tracking-tight text-[#0b3436]">{bn ? 'অর্ডার সারাংশ' : 'Order Summary'}</h2>
           <dl className="mt-4 space-y-2.5 text-[13.5px]">
             <div className="flex justify-between">
               <dt className="font-semibold text-[#5b7377]">{bn ? 'সাবটোটাল' : 'Subtotal'} ({selected.reduce((s, i) => s + i.qty, 0)} {bn ? 'টি' : 'items'})</dt>
               <dd className="font-extrabold text-[#0b3436]">{fmt(subtotal)}</dd>
             </div>
-            <div className="flex items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
               <dt className="font-semibold text-[#5b7377]">{bn ? 'ডেলিভারি চার্জ' : 'Shipping Fee'}</dt>
-              <dd className="flex items-center gap-1.5">
+              <dd className="flex flex-wrap items-center justify-end gap-1.5">
                 {(['dhaka','outside'] as const).map(v => (
                   <button key={v} onClick={() => setArea(v)} className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${area === v ? 'bg-[#087f72] text-white' : 'bg-[#e8f4f1] text-[#0b3436]'}`}>{v === 'dhaka' ? (bn ? 'ঢাকা' : 'Dhaka') : (bn ? 'ঢাকার বাইরে' : 'Outside')}</button>
                 ))}
@@ -206,12 +206,12 @@ export default function CartPage() {
 
           <div className="mt-5 border-t border-[#eef3f0] pt-4">
             <label htmlFor="cart-coupon" className="text-[13px] font-extrabold text-[#0b3436]">{bn ? 'কুপন / প্রোমো কোড' : 'Coupon / Promo Code'}</label>
-            <div className="mt-2 flex gap-2">
+            <div className="mt-2 flex min-w-0 gap-2">
               <input id="cart-coupon" value={coupon} onChange={e => setCoupon(e.target.value)}
                 placeholder={bn ? 'কুপন কোড দিন' : 'Enter coupon code'}
                 className="h-11 min-w-0 flex-1 rounded-xl border border-[#dce8e6] px-3.5 text-[13px] font-semibold text-[#0b3436] outline-none placeholder:text-[#7d8f86] focus:border-[#087f72] focus:ring-[3px] focus:ring-[#087f72]/15" />
               <button onClick={applyCoupon} disabled={couponBusy || !coupon.trim()}
-                className="shrink-0 rounded-xl border border-[#dce8e6] px-5 text-[13px] font-extrabold text-[#0b3436] transition hover:border-[#087f72] hover:text-[#087f72] disabled:opacity-40">
+                className="shrink-0 rounded-xl border border-[#dce8e6] px-4 sm:px-5 text-[13px] font-extrabold text-[#0b3436] transition hover:border-[#087f72] hover:text-[#087f72] disabled:opacity-40">
                 {couponBusy ? t('c.loading') : (bn ? 'যোগ করুন' : 'Apply')}
               </button>
             </div>

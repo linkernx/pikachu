@@ -881,6 +881,9 @@ app.get('/api/public/bootstrap', (_req, res) => {
   publicKeys.forEach(k => { if (s[k] !== undefined) pub[k] = s[k]; });
   pub.customer_cashback_enabled = CUSTOMER_CASHBACK_ENABLED;
   if (!CUSTOMER_CASHBACK_ENABLED) { pub.affiliate_cashback_pct = 0; pub.direct_cashback_note_en = ''; pub.direct_cashback_note_bn = ''; }
+  /* Nagad removed (Huzaif): never expose it publicly even if an old
+     settings row still contains it. bKash/Rocket only. */
+  if (pub.payment_numbers) pub.payment_numbers = { bkash: pub.payment_numbers.bkash || { number: '', label: 'bKash' }, rocket: pub.payment_numbers.rocket || { number: '', label: 'Rocket' } };
   // Only categories that are visible AND actually contain products reach the storefront.
   const categories = db.prepare(`SELECT slug,name_en,name_bn,icon,banner,featured,is_offer,sort_order,
       (SELECT p.images FROM products p WHERE p.category_id = c.id AND p.images IS NOT NULL AND p.images != '' ORDER BY p.sold DESC, p.id DESC LIMIT 1) AS _imgs
@@ -1681,7 +1684,7 @@ function publicBookRequest(r) {
     delivery_estimate: r.delivery_estimate, admin_note: r.admin_note,
     /* cashback_amount is customer-visible; buy_cost is admin-only and is
        NEVER included here (profit privacy). */
-    cashback_amount: r.cashback_amount ?? 0,
+    cashback_amount: CUSTOMER_CASHBACK_ENABLED ? (r.cashback_amount ?? 0) : 0,
     order_id: r.order_id, order_code: r.order_code,
     created_at: r.created_at, updated_at: r.updated_at
   };
@@ -2266,6 +2269,13 @@ app.post('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
   if (!ORDER_STATUSES.includes(status)) return res.status(400).json({ error: 'Invalid status' });
   const o = db.prepare('SELECT * FROM orders WHERE id=?').get(num(req.params.id));
   if (!o) return res.status(404).json({ error: 'Not found' });
+  /* A-Z audit: valid transitions only — no delivered->cancelled loops,
+     no repeated stock restore. */
+  const TRANSITIONS = { pending: ['confirmed','cancelled'], payment_verification: ['confirmed','cancelled'],
+    confirmed: ['processing','cancelled'], processing: ['shipped','cancelled'],
+    shipped: ['delivered','returned'], delivered: ['returned'], cancelled: [], returned: [] };
+  if (status !== o.status && !(TRANSITIONS[o.status] || []).includes(status))
+    return res.status(400).json({ error: `Order ${o.status} থেকে ${status} করা যাবে না` });
   const run = db.transaction(() => {
     const deliveredAt = status === 'delivered' ? (o.delivered_at || nowISO()) : o.delivered_at;
     db.prepare(`UPDATE orders SET status=?, admin_note=COALESCE(?,admin_note), supplier_id=COALESCE(?,supplier_id), supplier_order_ref=COALESCE(?,supplier_order_ref),
@@ -2275,16 +2285,16 @@ app.post('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
     if (status === 'delivered') {
       const fresh = db.prepare('SELECT * FROM orders WHERE id=?').get(o.id);
       releaseDirectCashback(fresh);
-      notify(o.user_id, 'Order delivered', 'অর্ডার ডেলিভার হয়েছে', `Order ${o.code} has been delivered. Eligible cashback is pending until the return period ends.`, `অর্ডার ${o.code} ডেলিভার হয়েছে। রিটার্ন সময় শেষ পর্যন্ত যোগ্য ক্যাশব্যাক পেন্ডিং থাকবে।`, `/dashboard/orders/${o.code}`);
+      notify(o.user_id, 'Order delivered', 'অর্ডার ডেলিভার হয়েছে', CUSTOMER_CASHBACK_ENABLED ? `Order ${o.code} has been delivered. Eligible cashback is pending until the return period ends.` : `Order ${o.code} has been delivered. Thank you for shopping with RibhLife.`, CUSTOMER_CASHBACK_ENABLED ? `অর্ডার ${o.code} ডেলিভার হয়েছে। রিটার্ন সময় শেষ পর্যন্ত যোগ্য ক্যাশব্যাক পেন্ডিং থাকবে।` : `অর্ডার ${o.code} ডেলিভার হয়েছে। RibhLife-এর সঙ্গে থাকার জন্য ধন্যবাদ।`, `/dashboard/orders/${o.code}`);
     }
-    if (status === 'cancelled' || status === 'returned') {
+    if ((status === 'cancelled' || status === 'returned') && o.status !== status) {
       const items = db.prepare('SELECT * FROM order_items WHERE order_id=?').all(o.id);
       for (const it of items) db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(it.qty, it.product_id);
       const pend = db.prepare("SELECT status FROM wallet_transactions WHERE source_type='direct' AND source_id=? AND user_id=?").get(o.id, o.user_id);
       if (pend) walletSetStatus('direct', o.id, o.user_id, pend.status === 'confirmed' ? 'reversed' : 'cancelled');
       notify(o.user_id, 'Order ' + status, status === 'cancelled' ? 'অর্ডার বাতিল' : 'অর্ডার রিটার্ন',
-        `Order ${o.code} has been ${status}. Cashback for this order is not payable.`,
-        status === 'cancelled' ? `অর্ডার ${o.code} বাতিল হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।` : `অর্ডার ${o.code} রিটার্ন হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।`, `/dashboard/orders/${o.code}`);
+        CUSTOMER_CASHBACK_ENABLED ? `Order ${o.code} has been ${status}. Cashback for this order is not payable.` : `Order ${o.code} has been ${status}.`,
+        CUSTOMER_CASHBACK_ENABLED ? (status === 'cancelled' ? `অর্ডার ${o.code} বাতিল হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।` : `অর্ডার ${o.code} রিটার্ন হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।`) : (status === 'cancelled' ? `অর্ডার ${o.code} বাতিল হয়েছে।` : `অর্ডার ${o.code} রিটার্ন হয়েছে।`), `/dashboard/orders/${o.code}`);
     }
     if (status === 'confirmed' || status === 'processing' || status === 'shipped')
       notify(o.user_id, 'Order updated', 'অর্ডার আপডেট', `Order ${o.code} status: ${status.replace('_', ' ')}.`, `অর্ডার ${o.code} স্ট্যাটাস আপডেট হয়েছে।`, `/dashboard/orders/${o.code}`);
@@ -2473,14 +2483,15 @@ app.post('/api/support-admin/tickets/:id/update', requireSupport, (req, res) => 
   res.json({ ok: true, ticket: supportTicketRow(t.id) });
 });
 
+/* Support role: NO payment numbers/TrxID/advance/admin notes (Huzaif rule). */
 const supportOrderSelect = `SELECT o.id,o.code,o.user_id,o.status,o.subtotal,o.delivery_charge,o.total,
-  o.advance_amount,o.pay_method,o.trx_id,o.ship_name,o.ship_phone,o.ship_address,o.ship_area,
-  o.customer_note,o.admin_note,o.supplier_order_ref,o.delivered_at,o.created_at,o.updated_at,
+  o.ship_name,o.ship_phone,o.ship_address,o.ship_area,
+  o.customer_note,o.delivered_at,o.created_at,o.updated_at,
   u.full_name,u.email,u.mobile FROM orders o JOIN users u ON u.id=o.user_id`;
 app.get('/api/support-admin/orders', requireSupport, (req, res) => {
   const where = ['1=1']; const args = [];
   if (ORDER_STATUSES.includes(req.query.status)) { where.push('o.status=?'); args.push(req.query.status); }
-  if (req.query.q) { const l = `%${cleanText(req.query.q, 80)}%`; where.push('(o.code LIKE ? OR o.ship_phone LIKE ? OR o.ship_name LIKE ? OR u.full_name LIKE ? OR u.email LIKE ? OR o.trx_id LIKE ?)'); args.push(l,l,l,l,l,l); }
+  if (req.query.q) { const l = `%${cleanText(req.query.q, 80)}%`; where.push('(o.code LIKE ? OR o.ship_phone LIKE ? OR o.ship_name LIKE ? OR u.full_name LIKE ? OR u.email LIKE ?)'); args.push(l,l,l,l,l); }
   res.json(db.prepare(`${supportOrderSelect} WHERE ${where.join(' AND ')} ORDER BY o.created_at DESC LIMIT 200`).all(...args));
 });
 app.get('/api/support-admin/orders/:id', requireSupport, (req, res) => {
@@ -2497,6 +2508,9 @@ app.post('/api/support-admin/orders/:id/status', requireSupport, (req, res) => {
   if (!allowed.includes(status)) return res.status(403).json({ error: 'Support can set Confirmed, Processing or Shipped. Delivered, Cancelled, Returned and payment verification are admin-only.' });
   const o = db.prepare('SELECT * FROM orders WHERE id=?').get(num(req.params.id));
   if (!o) return res.status(404).json({ error: 'Order not found' });
+  const SUP_TRANSITIONS = { pending: ['confirmed'], confirmed: ['processing'], processing: ['shipped'] };
+  if (req.user.role !== 'admin' && status !== o.status && !(SUP_TRANSITIONS[o.status] || []).includes(status))
+    return res.status(400).json({ error: `Support: order ${o.status} থেকে ${status} করা যাবে না` });
   const note = cleanText(req.body?.note, 500);
   const adminNote = note ? [o.admin_note, `[Support ${req.user.full_name}] ${note}`].filter(Boolean).join('\n') : o.admin_note;
   db.prepare(`UPDATE orders SET status=?,admin_note=?,supplier_order_ref=COALESCE(?,supplier_order_ref),updated_at=datetime('now') WHERE id=?`)
@@ -2749,12 +2763,12 @@ app.post('/api/admin/withdrawals/:id/action', requireAdmin, (req, res) => {
       db.prepare("UPDATE withdrawal_requests SET status='approved', admin_note=COALESCE(?,admin_note) WHERE id=?").run(note || null, w.id);
       db.prepare("UPDATE wallet_transactions SET status='approved' WHERE source_type='withdrawal' AND source_id=?").run(w.id);
     } else if (action === 'pay') {
-      if (!['pending', 'approved'].includes(w.status)) throw Object.assign(new Error('Request must be pending or approved'), { http: 400 });
+      if (w.status !== 'approved') throw Object.assign(new Error('Approve first, then mark paid'), { http: 400 });
       db.prepare("UPDATE withdrawal_requests SET status='paid', admin_note=COALESCE(?,admin_note), processed_at=datetime('now') WHERE id=?").run(note || null, w.id);
       db.prepare("UPDATE wallet_transactions SET status='paid', paid_at=datetime('now') WHERE source_type='withdrawal' AND source_id=?").run(w.id);
       notify(w.user_id, 'Withdrawal paid', 'উইথড্র পেমেন্ট সম্পন্ন', `Your withdrawal of ৳${w.amount} to ${w.method} ${w.pay_number} has been paid.`, `৳${w.amount} উইথড্র ${w.method} ${w.pay_number} এ পরিশোধ হয়েছে।`, '/dashboard/withdrawals');
     } else if (action === 'reject') {
-      if (w.status === 'paid') throw Object.assign(new Error('Paid withdrawals cannot be rejected'), { http: 400 });
+      if (!['pending','approved'].includes(w.status)) throw Object.assign(new Error('Only pending/approved withdrawals can be rejected'), { http: 400 });
       db.prepare("UPDATE withdrawal_requests SET status='rejected', admin_note=COALESCE(?,admin_note), processed_at=datetime('now') WHERE id=?").run(note || null, w.id);
       db.prepare("UPDATE wallet_transactions SET status='rejected' WHERE source_type='withdrawal' AND source_id=?").run(w.id);
       notify(w.user_id, 'Withdrawal rejected', 'উইথড্র বাতিল', `Your withdrawal request of ৳${w.amount} was rejected.${note ? ' Reason: ' + note : ''}`, `আপনার ৳${w.amount} উইথড্র অনুরোধ বাতিল হয়েছে।`, '/dashboard/withdrawals');
@@ -2818,10 +2832,19 @@ app.delete('/api/admin/banners/:id', requireAdmin, (req, res) => {
   audit(req.user.id, 'banner.delete', 'banner', req.params.id, null);
   res.json({ ok: true });
 });
+const validVoucher = b => {
+  const pct = num(b.discount_pct), amt = num(b.discount_amount), min = num(b.min_spend);
+  const max = b.max_discount == null || b.max_discount === '' ? null : num(b.max_discount);
+  if (pct < 0 || pct > 100 || amt < 0 || min < 0 || (max != null && max < 0)) return 'Discount/minimum values ঠিক নেই';
+  if (pct > 0 && amt > 0) return 'Flat অথবা % — একটা discount বেছে নাও';
+  if (b.expires_at && Number.isNaN(Date.parse(b.expires_at))) return 'Expiry date ঠিক নেই';
+  return null;
+};
 app.get('/api/admin/vouchers', requireAdmin, (_req, res) => res.json(db.prepare('SELECT * FROM vouchers ORDER BY id DESC').all()));
 app.post('/api/admin/vouchers', requireAdmin, (req, res) => {
   const b = req.body || {};
   if (!b.code || !b.title_en || !b.title_bn) return res.status(400).json({ error: 'Code and titles required' });
+  const vErr = validVoucher(b); if (vErr) return res.status(400).json({ error: vErr });
   try {
     const info = db.prepare(`INSERT INTO vouchers(code,title_en,title_bn,desc_en,desc_bn,discount_pct,discount_amount,max_discount,min_spend,active,expires_at)
         VALUES(?,?,?,?,?,?,?,?,?,?,?)`)
@@ -2836,6 +2859,7 @@ app.put('/api/admin/vouchers/:id', requireAdmin, (req, res) => {
   const b = req.body || {}; const id = num(req.params.id);
   const cur = db.prepare('SELECT * FROM vouchers WHERE id=?').get(id);
   if (!cur) return res.status(404).json({ error: 'Not found' });
+  const vErr = validVoucher({ ...cur, ...b }); if (vErr) return res.status(400).json({ error: vErr });
   db.prepare(`UPDATE vouchers SET title_en=?,title_bn=?,desc_en=?,desc_bn=?,discount_pct=?,discount_amount=?,max_discount=?,min_spend=?,active=?,expires_at=? WHERE id=?`)
     .run(b.title_en ?? cur.title_en, b.title_bn ?? cur.title_bn, b.desc_en ?? cur.desc_en, b.desc_bn ?? cur.desc_bn,
       b.discount_pct == null ? cur.discount_pct : num(b.discount_pct),
@@ -2857,6 +2881,7 @@ app.get('/api/admin/settings', requireAdmin, (_req, res) => {
   const rows = db.prepare('SELECT key,value FROM settings').all();
   const out = {};
   for (const r of rows) { try { out[r.key] = JSON.parse(r.value); } catch { out[r.key] = r.value; } }
+  if (out.payment_numbers) out.payment_numbers = { bkash: out.payment_numbers.bkash || { number: '', label: 'bKash' }, rocket: out.payment_numbers.rocket || { number: '', label: 'Rocket' } };
   res.json(out);
 });
 app.put('/api/admin/settings', requireAdmin, (req, res) => {
@@ -2866,16 +2891,22 @@ app.put('/api/admin/settings', requireAdmin, (req, res) => {
   const applied = {};
   for (const k of allowed) {
     if (b[k] === undefined) continue;
-    if (['affiliate_cashback_pct'].includes(k)) {
+    if (k === 'affiliate_cashback_pct') {
+      if (!CUSTOMER_CASHBACK_ENABLED) continue; // OFF: cannot be armed from admin
       const v = num(b[k], 40);
       if (v <= 0 || v > 100) return res.status(400).json({ error: 'Cashback percentage must be between 1 and 100' });
       applied[k] = v;
     } else if (['delivery_dhaka', 'delivery_outside', 'min_withdrawal', 'referral_bonus', 'return_period_days'].includes(k)) {
-      applied[k] = num(b[k], 0);
+      const v = num(b[k], 0);
+      if (!Number.isFinite(v) || v < 0 || v > 100000) return res.status(400).json({ error: k + ' value ঠিক নেই' });
+      if (k === 'return_period_days' && v > 60) return res.status(400).json({ error: 'Return period সর্বোচ্চ 60 দিন' });
+      applied[k] = v;
+    } else if (k === 'payment_numbers' && b[k] && typeof b[k] === 'object') {
+      applied[k] = { bkash: b[k].bkash || { number: '', label: 'bKash' }, rocket: b[k].rocket || { number: '', label: 'Rocket' } };
     } else applied[k] = b[k];
   }
   for (const [k, v] of Object.entries(applied)) setSetting(k, v);
-  audit(req.user.id, 'settings.update', 'settings', null, applied);
+  audit(req.user.id, 'settings.update', 'settings', null, { keys: Object.keys(applied) }); // never log payment numbers
   res.json({ ok: true, applied });
 });
 

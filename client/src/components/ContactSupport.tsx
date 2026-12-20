@@ -34,7 +34,7 @@ export default function ContactSupport({ className = '' }: { className?: string 
         <Link to="/dashboard/support" className="inline-flex min-h-10 items-center rounded-[14px] bg-[#0b3436] px-4 py-2.5 transition hover:bg-[#087f72] text-[12.5px] font-bold text-white">
           {lang === 'bn' ? 'সাপোর্ট টিকিট খুলুন' : 'Open Support Ticket'}
         </Link>
-        <a href={`mailto:${email}`} className="inline-flex min-h-10 items-center rounded-[14px] bg-[#eef4f3] px-4 py-2.5 text-[12.5px] font-bold text-[#17323a] ring-1 ring-[#d9e3df] transition hover:bg-[#f4f7f7]">✉ {email}</a>
+        <a href={`mailto:${email}`} className="inline-flex min-h-10 items-center rounded-[14px] bg-[#eef4f3] px-4 py-2.5 text-[12.5px] font-bold text-[#0b3436] ring-1 ring-[#d9e3df] transition hover:bg-[#f4f7f7]">✉ {email}</a>
       </div>
 
       <p className="mt-3 text-[11.5px] font-semibold text-lilac-500">

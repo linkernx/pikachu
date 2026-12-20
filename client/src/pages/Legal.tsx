@@ -26,7 +26,7 @@ const DOCS: Record<string, { en: { title: string; body: string[] }; bn: { title:
   terms: {
     en: { title: 'Terms & Conditions', body: [
       'By creating a RibhLife account you agree to provide accurate personal and payment information and to use one account per mobile number.',
-      'RibhLife Shops orders are fulfilled by RibhLife with products sourced from approved suppliers. Delivery charges apply as shown at checkout (Dhaka / outside Dhaka).',
+      'RibhLife Shops orders are fulfilled by RibhLife with products sourced from approved suppliers. Delivery charge is ৳60 inside Dhaka and ৳120 outside Dhaka, shown at checkout.',
       'Advance delivery payments made via bKash or Rocket are verified manually. Orders may be cancelled if a transaction ID cannot be verified.',
       'Partner Deal purchases are transactions between you and the merchant. RibhLife does not process those payments, deliveries, returns or warranties.',
       'RibhLife may update product prices, availability, cashback rates and platform rules. Material changes to your account or wallet are communicated through notifications.',
@@ -59,21 +59,21 @@ const DOCS: Record<string, { en: { title: string; body: string[] }; bn: { title:
     en: { title: 'Affiliate Disclosure', body: [
       'RibhLife participates in affiliate programs with approved merchants such as FabriLife. When you buy through a Partner Deal link, RibhLife may earn a commission from the merchant.',
       'This does not change the price you pay. The merchant\u2019s price is shown on the merchant website at checkout.',
-      `Customer cashback is a share of the verified eligible commission (default ${40}%) — not a discount on the product price.`,
+      'Customer cashback is currently OFF. No new cashback is earned until RibhLife announces it again; old confirmed wallet balances remain withdrawable.',
       'RibhLife is independent and is not owned by, endorsed by, or officially affiliated with any partner store beyond the affiliate relationship.',
       'RibhLife does not assume the merchant supports Sub-ID, API, webhook or postback tracking. Verification relies on merchant commission reports and manual review. Orders that cannot be verified do not earn cashback.'
     ] },
     bn: { title: 'অ্যাফিলিয়েট ডিসক্লোজার', body: [
       'রিবহলাইফ ফ্যাব্রিলাইফসহ অনুমোদিত মার্চেন্টদের অ্যাফিলিয়েট প্রোগ্রামে অংশগ্রহণ করে। পার্টনার ডিল লিংকের মাধ্যমে কিনলে রিবহলাইফ মার্চেন্টের কাছ থেকে কমিশন পেতে পারে।',
       'এতে আপনার দেওয়া দাম পরিবর্তন হয় না। মার্চেন্টের দাম চেকআউটে মার্চেন্ট ওয়েবসাইটে দেখানো হয়।',
-      'গ্রাহক ক্যাশব্যাক যাচাইকৃত যোগ্য কমিশনের একটি অংশ (ডিফল্ট ৪০%) — পণ্যের দামে ছাড় নয়।',
+      'গ্রাহক ক্যাশব্যাক বর্তমানে বন্ধ। RibhLife আবার ঘোষণা না করা পর্যন্ত নতুন ক্যাশব্যাক হবে না; পুরনো নিশ্চিত wallet balance withdraw করা যাবে।',
       'রিবহলাইফ স্বতন্ত্র; অ্যাফিলিয়েট সম্পর্কের বাইরে কোনো পার্টনার স্টোর রিবহলাইফের মালিক, অনুমোদনকারী বা অফিসিয়ালভাবে সংযুক্ত নয়।',
       'রিবহলাইফ ধরে নেয় না যে মার্চেন্ট সাব-আইডি, API, ওয়েবহুক বা পোস্টব্যাক ট্র্যাকিং সমর্থন করে। যাচাই মার্চেন্ট কমিশন রিপোর্ট ও ম্যানুয়াল পর্যালোচনার উপর নির্ভর করে। যাচাই করা যায় না এমন অর্ডারে ক্যাশব্যাক হয় না।'
     ] }
   },
   cashback: {
     en: { title: 'Cashback Policy', body: [
-      'Cashback is a reward from RibhLife. RibhLife Shops cashback is set per product based on actual profit margin; Partner cashback is a fixed share (default 40%) of the merchant-verified eligible commission.',
+      'Customer cashback is currently OFF — no new cashback is earned on new orders. This policy describes old balances and any future re-launch only.',
       'Wallet statuses: Pending (eligibility not yet met), Confirmed (verified and withdrawable), Paid (withdrawn), Rejected / Cancelled / Reversed (not payable).',
       'Direct store cashback confirms after successful delivery plus the return period. Cancelled and returned orders earn no cashback.',
       'Partner cashback confirms only after RibhLife verifies the merchant commission. An order confirmation or screenshot does not by itself prove commission was received.',
@@ -81,7 +81,7 @@ const DOCS: Record<string, { en: { title: string; body: string[] }; bn: { title:
       'Minimum withdrawal is shown in your dashboard. Only bKash and Rocket withdrawals are supported, and only confirmed cashback can be withdrawn.'
     ] },
     bn: { title: 'ক্যাশব্যাক নীতি', body: [
-      'ক্যাশব্যাক রিবহলাইফের একটি রিওয়ার্ড। RibhLife shopের ক্যাশব্যাক প্রকৃত লাভের মার্জিন অনুযায়ী প্রতি পণ্যে নির্ধারিত; পার্টনার ক্যাশব্যাক মার্চেন্ট-যাচাইকৃত যোগ্য কমিশনের নির্দিষ্ট অংশ (ডিফল্ট ৪০%)।',
+      'গ্রাহক ক্যাশব্যাক বর্তমানে বন্ধ — নতুন অর্ডারে নতুন ক্যাশব্যাক হবে না। এই নীতি পুরনো balance ও ভবিষ্যতে আবার চালু হলে তার জন্য।',
       'ওয়ালেট স্ট্যাটাস: পেন্ডিং (যোগ্যতা এখনো নয়), নিশ্চিত (যাচাইকৃত ও উইথড্রযোগ্য), পরিশোধিত (উইথড্র হয়েছে), বাতিল/ক্যান্সেলড/রিভার্সড (প্রযোজ্য নয়)।',
       'ডিরেক্ট স্টোর ক্যাশব্যাক সফল ডেলিভারি ও রিটার্ন সময়ের পরে নিশ্চিত হয়। বাতিল ও রিটার্ন অর্ডারে ক্যাশব্যাক নেই।',
       'পার্টনার ক্যাশব্যাক কেবল রিবহলাইফ মার্চেন্ট কমিশন যাচাই করার পরে নিশ্চিত হয়। অর্ডার কনফার্মেশন বা স্ক্রিনশট নিজে প্রমাণ করে না যে কমিশন পাওয়া গেছে।',
@@ -95,7 +95,8 @@ export default function Legal() {
   const { doc } = useParams();
   const { lang, fmt } = useLang();
   const site = useSite();
-  const d = DOCS[doc || 'privacy'] || DOCS.privacy;
+  const d = DOCS[doc || 'privacy'];
+  if (!d) return <div className="container-app py-24 text-center"><h1 className="text-xl font-extrabold text-[#0b3436]">{lang === 'bn' ? 'পেজ পাওয়া যায়নি' : 'Page not found'}</h1><Link to="/legal/privacy" className="mt-4 inline-block font-bold text-[#087f72]">Privacy Policy →</Link></div>;
   const content = d[lang];
   const kicker = site?.settings.affiliate_cashback_pct ?? 40;
 
@@ -110,7 +111,7 @@ export default function Legal() {
           ))}
         </nav>
         <div className="rounded-2xl border border-[#d9e3df] bg-white p-6 shadow-card sm:p-8">
-          <h1 className="text-2xl font-extrabold tracking-tight text-[#17323a]">{content.title}</h1>
+          <h1 className="text-2xl font-extrabold tracking-tight text-[#0b3436]">{content.title}</h1>
           <p className="mt-1 text-[11px] font-semibold uppercase tracking-wide text-[#6b7f83]">{lang === 'bn' ? 'সর্বশেষ আপডেট: ডিসেম্বর ২০২৬' : 'Last updated: December 2026'}</p>
           <div className="mt-5 space-y-3.5">
             {content.body.map((p, i) => (

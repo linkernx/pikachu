@@ -231,25 +231,25 @@ export default function ProductPage() {
                 );
               })()}
               {images.length > 1 && (
-                <span className="absolute bottom-3 right-3 rounded-full bg-[#17323a]/70 px-2 py-0.5 text-[10.5px] font-bold text-white">{imgIdx + 1}/{images.length}</span>
+                <span className="absolute bottom-3 right-3 rounded-full bg-[#0b3436]/70 px-2 py-0.5 text-[10.5px] font-bold text-white">{imgIdx + 1}/{images.length}</span>
               )}
             </div>
             {images.length > 1 && (
               <div className="no-scrollbar flex gap-2 overflow-x-auto px-3 pb-3">
                 {images.map((im, i) => (
-                  <button key={i} onClick={() => setImgIdx(i)} className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-white ${i === imgIdx ? 'ring-2 ring-[#0a9d58]' : 'ring-1 ring-[#d9e3df]'}`}>
-                    <ImageWithFallback src={im} alt="" className="product-thumb h-full w-full object-cover" />
+                  <button key={i} onClick={() => setImgIdx(i)} className={`h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-white ${i === imgIdx ? 'ring-2 ring-[#087f72]' : 'ring-1 ring-[#d9e3df]'}`}>
+                    <ImageWithFallback src={im} alt="" className="product-thumb h-full w-full object-contain" />
                   </button>
                 ))}
               </div>
             )}
             <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 pb-4 pt-1 text-[12px] font-bold text-[#47665a]">
-              <button onClick={shareIt} className="flex items-center gap-1.5 hover:text-[#0a7a4b]"><Share2 size={14} />{t('c.share')}</button>
+              <button onClick={shareIt} className="flex items-center gap-1.5 hover:text-[#087f72]"><Share2 size={14} />{t('c.share')}</button>
               <button onClick={() => { const added = wish.toggle(p.id); push(added ? (bn ? 'উইশলিস্টে যোগ' : 'Added to wishlist') : (bn ? 'সরানো হয়েছে' : 'Removed'), 'info'); }}
                 className={`flex items-center gap-1.5 hover:text-red-500 ${wish.has(p.id) ? 'text-red-500' : ''}`}>
                 <Heart size={14} fill={wish.has(p.id) ? 'currentColor' : 'none'} />{bn ? 'উইশলিস্টে যোগ করুন' : 'Add to Wishlist'}
               </button>
-              {isDirect && <span className="flex items-center gap-1.5 text-[#0a7a4b]"><ShieldCheck size={14} />{bn ? 'আসল পণ্য' : '100% Authentic Product'}</span>}
+              {isDirect && <span className="flex items-center gap-1.5 text-[#087f72]"><ShieldCheck size={14} />{bn ? 'আসল পণ্য' : '100% Authentic Product'}</span>}
             </div>
           </div>
 
@@ -257,18 +257,18 @@ export default function ProductPage() {
           <div className="min-w-0 p-4 sm:p-6">
             <div className="mb-3 flex items-center justify-between gap-3">
               <p className="flex min-w-0 items-center gap-2 text-[12.5px] font-semibold text-[#5f7269]">
-                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#eef8f4] text-[#0a7a4b]"><Store size={16} /></span>
-                <span className="truncate">{bn ? 'বিক্রেতা:' : 'Sold by:'} <b className="text-[#0b2e23]">{isDirect ? 'RibhLife Shops' : (p.merchant || 'Partner Store')}</b></span>
+                <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-[#eef8f4] text-[#087f72]"><Store size={16} /></span>
+                <span className="truncate">{bn ? 'বিক্রেতা:' : 'Sold by:'} <b className="text-[#0b3436]">{isDirect ? 'RibhLife Shops' : (p.merchant || 'Partner Store')}</b></span>
               </p>
-              <Link to="/reseller" className="shrink-0 rounded-lg border border-[#0a9d58]/50 px-3 py-1.5 text-[11.5px] font-extrabold text-[#0a7a4b] transition hover:bg-[#e6f4ec]">
+              <Link to="/reseller" className="shrink-0 rounded-lg border border-[#087f72]/50 px-3 py-1.5 text-[11.5px] font-extrabold text-[#087f72] transition hover:bg-[#e8f4f1]">
                 {bn ? 'শপ দেখুন' : 'View Shop'}
               </Link>
             </div>
-            <h1 className="text-[19px] font-black leading-snug tracking-tight text-[#0b2e23] sm:text-[24px]">{pick(p, 'name')}</h1>
+            <h1 className="text-[19px] font-black leading-snug tracking-tight text-[#0b3436] sm:text-[24px]">{pick(p, 'name')}</h1>
 
             {/* Price row — cashback % only, never a taka amount */}
             <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <span className="text-[26px] font-black leading-none text-[#0b2e23]">{p.price > 0 ? fmt(p.price) : (bn ? 'দাম পার্টনার সাইটে' : 'Price at partner')}</span>
+              <span className="text-[26px] font-black leading-none text-[#0b3436]">{p.price > 0 ? fmt(p.price) : (bn ? 'দাম পার্টনার সাইটে' : 'Price at partner')}</span>
               {CUSTOMER_CASHBACK_ENABLED && isDirect && !!p.cashback ? (
                 <span className="flex items-center gap-1 rounded-md bg-[#fdeeda] px-1.5 py-1 text-[11px] font-extrabold text-[#065f56]">
                   <Wallet size={12} /> {cbPct}% {bn ? 'ক্যাশব্যাক' : 'Cashback'}
@@ -279,7 +279,7 @@ export default function ProductPage() {
                 </span>
               ) : null}
               {isDirect && (
-                <Link to="/register" className="flex items-center gap-1 rounded-md bg-[#e6f4ec] px-2 py-1 text-[11px] font-extrabold text-[#0a7a4b]">
+                <Link to="/register" className="flex items-center gap-1 rounded-md bg-[#e8f4f1] px-2 py-1 text-[11px] font-extrabold text-[#087f72]">
                   <Wallet size={12} /> {bn ? 'রিসেলার হয়ে কমিশন আয় করুন' : 'Earn Reseller Commission'}
                 </Link>
               )}
@@ -297,14 +297,14 @@ export default function ProductPage() {
                 <>
                   <span className="flex items-center gap-1">
                     {[1,2,3,4,5].map(n => <Star key={n} size={13} className={n <= Math.round(avgRating) ? 'fill-amber-400 text-amber-400' : 'text-[#cfe0d8]'} />)}
-                    <b className="text-[#0b2e23]">{avgRating.toFixed(1)}</b>
+                    <b className="text-[#0b3436]">{avgRating.toFixed(1)}</b>
                   </span>
                   <span>({reviews.length} {bn ? 'রিভিউ' : 'Reviews'})</span>
                 </>
               ) : <span>{t('c.noReviewsYet')}</span>}
               {(p.sold ?? 0) > 0 && <><span className="text-[#cfe0d8]">|</span><span>{p.sold} {bn ? 'বিক্রি' : 'Sold'}</span></>}
               {isDirect && (
-                <span className={`font-extrabold ${out ? 'text-red-600' : 'text-[#0a7a4b]'}`}>{out ? t('c.outStock') : t('c.inStock')}</span>
+                <span className={`font-extrabold ${out ? 'text-red-600' : 'text-[#087f72]'}`}>{out ? t('c.outStock') : t('c.inStock')}</span>
               )}
             </div>
 
@@ -353,18 +353,18 @@ export default function ProductPage() {
 
             {/* Delivery & Services — reference list, real terms only */}
             <div className="mt-4 rounded-2xl border border-[#dce8e6] bg-[#fbfdfc] p-4">
-              <h2 className="text-[13.5px] font-extrabold text-[#0b2e23]">{bn ? 'ডেলিভারি ও সার্ভিস' : 'Delivery & Services'}</h2>
+              <h2 className="text-[13.5px] font-extrabold text-[#0b3436]">{bn ? 'ডেলিভারি ও সার্ভিস' : 'Delivery & Services'}</h2>
               {isDirect ? (
                 <div className="mt-2 space-y-2 text-[12px] text-[#52666a]">
                   <p className="flex items-center gap-2">
                     <MapPin size={14} className="shrink-0 text-[#6b7f83]" />
                     <span className="min-w-0 flex-1">{bn ? 'ডেলিভারি:' : 'Deliver to'} {area === 'dhaka' ? (bn ? 'ঢাকা - ঢাকা সিটি' : 'Dhaka - Dhaka City') : (bn ? 'ঢাকার বাইরে' : 'Outside Dhaka')}</span>
-                    <button type="button" onClick={() => setArea(a => a === 'dhaka' ? 'outside' : 'dhaka')} className="shrink-0 font-bold text-[#065f56] hover:underline text-[#0a7a4b]">{bn ? 'বদলান' : 'Change'}</button>
+                    <button type="button" onClick={() => setArea(a => a === 'dhaka' ? 'outside' : 'dhaka')} className="shrink-0 font-bold text-[#065f56] hover:underline text-[#087f72]">{bn ? 'বদলান' : 'Change'}</button>
                   </p>
                   <p className="flex items-start gap-2">
                     <Truck size={14} className="mt-0.5 shrink-0 text-[#6b7f83]" />
                     <span>
-                      {bn ? 'স্ট্যান্ডার্ড ডেলিভারি' : 'Standard Delivery'}: <b className="text-[#0a7a4b]">{deliveryCharge === 0 ? (bn ? 'ফ্রি' : 'Free') : fmt(deliveryCharge)}</b>
+                      {bn ? 'স্ট্যান্ডার্ড ডেলিভারি' : 'Standard Delivery'}: <b className="text-[#087f72]">{deliveryCharge === 0 ? (bn ? 'ফ্রি' : 'Free') : fmt(deliveryCharge)}</b>
                       <span className="block text-[11px] text-[#6b7f83]">
                         {pick(p, 'delivery_info') || (bn ? 'আনুমানিক: ঢাকায় ২–৪ কর্মদিবস, বাইরে ৩–৬ কর্মদিবস' : 'Estimated: 2–4 working days in Dhaka, 3–6 outside')}
                       </span>
@@ -425,7 +425,7 @@ export default function ProductPage() {
                     <div className={`mt-2 flex flex-wrap gap-2 rounded-xl p-1 ${sizeError ? 'ring-2 ring-red-400' : ''}`}>
                       {sizeOptions.map(o => (
                         <button key={o} onClick={() => { setVariants(x => ({ ...x, [sizeName]: o })); setSizeError(false); }}
-                          className={`min-w-[44px] rounded-lg border px-3.5 py-2 text-[12.5px] font-bold transition ${variants[sizeName] === o ? 'border-[#0a9d58] bg-[#e6f4ec] text-[#0a7a4b] ring-1 ring-[#0a9d58]' : 'border-[#dce8e6] bg-white text-[#47665a] hover:border-[#0a9d58]'}`}>
+                          className={`min-w-[44px] rounded-lg border px-3.5 py-2 text-[12.5px] font-bold transition ${variants[sizeName] === o ? 'border-[#087f72] bg-[#e8f4f1] text-[#087f72] ring-1 ring-[#087f72]' : 'border-[#dce8e6] bg-white text-[#47665a] hover:border-[#087f72]'}`}>
                           {o}
                         </button>
                       ))}
@@ -439,7 +439,7 @@ export default function ProductPage() {
                     <div className="mt-2 flex flex-wrap gap-2">
                       {v.options.map(o => (
                         <button key={o} onClick={() => setVariants(x => ({ ...x, [v.name]: o }))}
-                          className={`min-w-[44px] rounded-lg border px-3.5 py-2 text-[12.5px] font-bold transition ${variants[v.name] === o ? 'border-[#0a9d58] bg-[#e6f4ec] text-[#0a7a4b] ring-1 ring-[#0a9d58]' : 'border-[#dce8e6] bg-white text-[#47665a] hover:border-[#0a9d58]'}`}>
+                          className={`min-w-[44px] rounded-lg border px-3.5 py-2 text-[12.5px] font-bold transition ${variants[v.name] === o ? 'border-[#087f72] bg-[#e8f4f1] text-[#087f72] ring-1 ring-[#087f72]' : 'border-[#dce8e6] bg-white text-[#47665a] hover:border-[#087f72]'}`}>
                           {o}
                         </button>
                       ))}
@@ -450,22 +450,22 @@ export default function ProductPage() {
                   <p className="text-[12px] font-extrabold uppercase tracking-wide text-[#52666a]">{bn ? 'পরিমাণ' : 'Quantity'}</p>
                   <div className="flex items-center rounded-full border border-[#d9e3df] bg-white">
                     <button onClick={() => setQty(q => Math.max(1, q - 1))} className="px-3 py-1.5 text-[#52666a]" aria-label="Decrease"><Minus size={14} /></button>
-                    <span className="w-7 text-center text-[13px] font-extrabold text-[#17323a]">{qty}</span>
+                    <span className="w-7 text-center text-[13px] font-extrabold text-[#0b3436]">{qty}</span>
                     <button onClick={() => setQty(q => Math.min(p.stock || 1, q + 1))} className="px-3 py-1.5 text-[#52666a]" aria-label="Increase"><Plus size={14} /></button>
                   </div>
-                  <span className="text-[11.5px] font-semibold text-[#7d8f86]">{p.stock} {bn ? 'টি আছে' : 'items available'}</span><span className="ml-auto text-[15px] font-extrabold text-[#0b2e23]">{fmt(p.price * qty)}</span>
+                  <span className="text-[11.5px] font-semibold text-[#7d8f86]">{p.stock} {bn ? 'টি আছে' : 'items available'}</span><span className="ml-auto text-[15px] font-extrabold text-[#0b3436]">{fmt(p.price * qty)}</span>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2.5 lg:grid-cols-3">
                   <button onClick={() => addToCart(false)} disabled={out}
-                    className="flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[#0a9d58] bg-white px-2 py-3 text-[13px] font-extrabold text-[#0a7a4b] transition hover:bg-[#e6f4ec] disabled:opacity-40">
+                    className="flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl border-2 border-[#087f72] bg-white px-2 py-3 text-[13px] font-extrabold text-[#087f72] transition hover:bg-[#e8f4f1] disabled:opacity-40">
                     {t('c.addToCart')}
                   </button>
                   <button onClick={() => addToCart(true)} disabled={out}
-                    className="flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#0a9d58] px-2 py-3 text-[13px] font-extrabold text-white shadow-md shadow-[#0a9d58]/30 transition hover:bg-[#087f72] disabled:opacity-40">
+                    className="flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#087f72] px-2 py-3 text-[13px] font-extrabold text-white shadow-md shadow-[#087f72]/30 transition hover:bg-[#087f72] disabled:opacity-40">
                     {out ? t('c.outStock') : t('c.buyNow')}
                   </button>
                   <Link to="/register"
-                    className="col-span-2 flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#e6f4ec] px-2 py-3 text-[13px] font-extrabold text-[#0a7a4b] transition hover:bg-[#d3ecdd] lg:col-span-1">
+                    className="col-span-2 flex min-w-0 items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-[#e8f4f1] px-2 py-3 text-[13px] font-extrabold text-[#087f72] transition hover:bg-[#d3ecdd] lg:col-span-1">
                     <Link2 size={15} className="shrink-0" /> {bn ? 'শেয়ার ও আয় লিংক' : 'Share & Earn Link'}
                   </Link>
                 </div>
@@ -478,12 +478,12 @@ export default function ProductPage() {
       {/* Description — reference section */}
       <section className="mt-3 rounded-3xl border border-[#dce8e6] bg-white p-4 sm:p-5">
         <div className="mb-4 flex gap-5 overflow-x-auto border-b border-[#eef3f0] text-[13px] font-extrabold">
-          <span className="shrink-0 border-b-2 border-[#0a9d58] pb-2.5 text-[#0b2e23]">{bn ? 'পণ্যের বিবরণ' : 'Product Details'}</span>
+          <span className="shrink-0 border-b-2 border-[#087f72] pb-2.5 text-[#0b3436]">{bn ? 'পণ্যের বিবরণ' : 'Product Details'}</span>
           <span className="shrink-0 pb-2.5 text-[#7d8f86]">{bn ? 'স্পেসিফিকেশন' : 'Specifications'}</span>
           <span className="shrink-0 pb-2.5 text-[#7d8f86]">{bn ? 'ক্রেতাদের রিভিউ' : 'Customer Reviews'} ({reviews.length})</span>
         </div>
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[13.5px] font-extrabold text-[#0b2e23]">{bn ? 'পণ্য সম্পর্কে / বিবরণ' : 'About This Product / Description'}</h2>
+          <h2 className="text-[13.5px] font-extrabold text-[#0b3436]">{bn ? 'পণ্য সম্পর্কে / বিবরণ' : 'About This Product / Description'}</h2>
           <button type="button" onClick={() => setDescOpen(o => !o)} className="flex shrink-0 items-center gap-0.5 text-[11.5px] font-bold text-[#065f56] hover:underline">
             {descOpen ? (bn ? 'কম দেখুন' : 'Less') : (bn ? 'আরও বিবরণ' : 'More Details')} <ChevronRight size={13} className={descOpen ? 'rotate-90 transition' : 'transition'} />
           </button>
@@ -501,7 +501,7 @@ export default function ProductPage() {
       {/* size chart / dimensions */}
       {spec && (
         <section className="mt-3 rounded-[14px] border border-[#d9e3df]/80 bg-white p-4 sm:p-5">
-          <h2 className="text-[13.5px] font-extrabold text-[#17323a]">
+          <h2 className="text-[13.5px] font-extrabold text-[#0b3436]">
             {spec.kind === 'garment' ? (bn ? 'সাইজ চার্ট (ইঞ্চি)' : 'Size chart (inches)') : (bn ? 'মাপ ও বিবরণ' : 'Dimensions & details')}
           </h2>
           <p className="mb-3 mt-1 text-[11px] text-[#6b7f83]">
@@ -515,7 +515,7 @@ export default function ProductPage() {
                 <thead><tr><th>{bn ? 'সাইজ' : 'Size'}</th><th>{bn ? 'চেস্ট' : 'Chest'}</th><th>{bn ? 'লেংথ' : 'Length'}</th><th>{bn ? 'নোট' : 'Note'}</th></tr></thead>
                 <tbody>
                   {spec.sizes.map(r => (
-                    <tr key={r.size}><td className="font-extrabold text-[#17323a]">{r.size}</td><td>{r.chest}&#8243;</td><td>{r.length}&#8243;</td><td className="text-[11.5px] text-[#52666a]">{r.note || '—'}</td></tr>
+                    <tr key={r.size}><td className="font-extrabold text-[#0b3436]">{r.size}</td><td>{r.chest}&#8243;</td><td>{r.length}&#8243;</td><td className="text-[11.5px] text-[#52666a]">{r.note || '—'}</td></tr>
                   ))}
                 </tbody>
               </table>
@@ -541,7 +541,7 @@ export default function ProductPage() {
       {/* Reviews — real verified reviews only, reference layout */}
       <section className="mt-3 rounded-[14px] border border-[#d9e3df]/80 bg-white p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 className="text-[13.5px] font-extrabold text-[#17323a]">{bn ? 'ক্রেতাদের রিভিউ' : 'Customer Reviews'} ({reviews.length})</h2>
+          <h2 className="text-[13.5px] font-extrabold text-[#0b3436]">{bn ? 'ক্রেতাদের রিভিউ' : 'Customer Reviews'} ({reviews.length})</h2>
           {reviews.length > 1 && (
             <button type="button" onClick={() => setShowAllReviews(o => !o)} className="flex shrink-0 items-center gap-0.5 text-[11.5px] font-bold text-[#065f56] hover:underline">
               {showAllReviews ? (bn ? 'কম দেখুন' : 'Less') : (bn ? 'সব দেখুন' : 'See All')} <ChevronRight size={13} />
@@ -555,7 +555,7 @@ export default function ProductPage() {
         ) : (
           <div className="mt-3 flex items-stretch gap-2.5">
             <div className="flex w-[92px] shrink-0 flex-col items-center justify-center rounded-lg border border-[#d9e3df] bg-[#eef4f3]/60 px-2 py-3 text-center">
-              <span className="text-[20px] font-extrabold leading-none text-[#17323a]">{avgRating.toFixed(1)}<span className="text-[12px] font-bold text-[#6b7f83]"> /5</span></span>
+              <span className="text-[20px] font-extrabold leading-none text-[#0b3436]">{avgRating.toFixed(1)}<span className="text-[12px] font-bold text-[#6b7f83]"> /5</span></span>
               <span className="mt-1.5 flex gap-0.5">
                 {[1, 2, 3, 4, 5].map(n => <Star key={n} size={11} className={n <= Math.round(avgRating) ? 'fill-amber-400 text-amber-400' : 'text-[#b9cdc9]'} />)}
               </span>
@@ -564,7 +564,7 @@ export default function ProductPage() {
               {(showAllReviews ? reviews : reviews.slice(0, 1)).map(r => (
                 <article key={r.id} className="rounded-lg border border-[#d9e3df] px-3 py-2.5">
                   <div className="flex items-center gap-2">
-                    <p className="min-w-0 flex-1 truncate text-[12px] font-extrabold text-[#17323a]">
+                    <p className="min-w-0 flex-1 truncate text-[12px] font-extrabold text-[#0b3436]">
                       {r.author} <span className="font-bold text-[#065f56]">· {bn ? 'যাচাইকৃত ক্রেতা' : 'Verified Buyer'}</span>
                     </p>
                     <span className="flex shrink-0 gap-0.5">
@@ -580,7 +580,7 @@ export default function ProductPage() {
 
         {/* write a review */}
         <div className="mt-4 border-t border-[#d9e3df] pt-3">
-          <p className="text-[13px] font-extrabold text-[#17323a]">{bn ? 'আপনার রিভিউ দিন' : 'Write your review'}</p>
+          <p className="text-[13px] font-extrabold text-[#0b3436]">{bn ? 'আপনার রিভিউ দিন' : 'Write your review'}</p>
           {user ? (
             <>
               <p className="mt-0.5 text-[11.5px] text-[#52666a]">{bn ? 'শুধুমাত্র ডেলিভারি হওয়া অর্ডারের ক্রেতারা রিভিউ দিতে পারেন।' : 'Only customers with a delivered order for this product can review it.'}</p>
@@ -637,7 +637,7 @@ export default function ProductPage() {
 
       {related.length > 0 && (
         <section className="mt-5">
-          <h2 className="text-[15px] font-extrabold text-[#17323a]">{t('p.relatedProducts')}</h2>
+          <h2 className="text-[15px] font-extrabold text-[#0b3436]">{t('p.relatedProducts')}</h2>
           <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
             {related.map(r => <ProductCard key={r.id} p={r} />)}
           </div>
@@ -654,10 +654,10 @@ export default function ProductPage() {
           <button onClick={shareIt} aria-label={t('c.share')} className="flex w-11 shrink-0 flex-col items-center justify-center gap-0.5 text-[9.5px] font-bold text-[#47665a]">
             <Share2 size={19} /> {t('c.share')}
           </button>
-          <button onClick={() => addToCart(false)} disabled={out} className="flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-[#0a9d58] bg-white px-1 py-2.5 text-[12.5px] font-extrabold text-[#0a7a4b] disabled:opacity-40">
+          <button onClick={() => addToCart(false)} disabled={out} className="flex min-w-0 flex-1 items-center justify-center gap-1 whitespace-nowrap rounded-xl border-2 border-[#087f72] bg-white px-1 py-2.5 text-[12.5px] font-extrabold text-[#087f72] disabled:opacity-40">
             {t('c.addToCart')}
           </button>
-          <button onClick={() => addToCart(true)} disabled={out} className="min-w-0 flex-1 whitespace-nowrap rounded-xl bg-[#0a9d58] px-1 py-2.5 text-[12.5px] font-extrabold text-white shadow-md shadow-[#0a9d58]/30 disabled:opacity-40">
+          <button onClick={() => addToCart(true)} disabled={out} className="min-w-0 flex-1 whitespace-nowrap rounded-xl bg-[#087f72] px-1 py-2.5 text-[12.5px] font-extrabold text-white shadow-md shadow-[#087f72]/30 disabled:opacity-40">
             {out ? t('c.outStock') : t('c.buyNow')}
           </button>
         </div>

@@ -58,17 +58,17 @@ export default function DashboardLayout() {
   const tile = (isActive: boolean) =>
     `group flex flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-3 text-center text-[11px] font-bold leading-tight transition-all duration-200 lg:flex-row lg:items-center lg:justify-start lg:gap-3 lg:whitespace-nowrap lg:px-3 lg:py-2.5 lg:text-left lg:text-[12.5px] ${
       isActive
-        ? 'bg-[#0a9d58] text-white shadow-md shadow-[#0a9d58]/25 lg:bg-[#0a9d58] lg:text-white'
-        : 'bg-[#eef6f1] text-[#47665a] ring-1 ring-[#dce8df] hover:bg-[#e6f4ec] hover:text-[#0e5c3f] lg:bg-transparent lg:ring-0'
+        ? 'bg-[#087f72] text-white shadow-md shadow-[#087f72]/25 lg:bg-[#087f72] lg:text-white'
+        : 'bg-[#eef6f1] text-[#47665a] ring-1 ring-[#dce8df] hover:bg-[#e8f4f1] hover:text-[#0e5c3f] lg:bg-transparent lg:ring-0'
     }`;
   const CHIP: Record<string, string> = {
-    green: 'from-[#e6f4ec] to-[#e6f4ec]', gold: 'from-[#e6f4ec] to-[#e6f4ec]',
-    teal: 'from-[#e6f4ec] to-[#e6f4ec]', sky: 'from-[#e6f4ec] to-[#e6f4ec]',
-    rose: 'from-[#e6f4ec] to-[#e6f4ec]', violet: 'from-[#e6f4ec] to-[#e6f4ec]',
-    orange: 'from-[#e6f4ec] to-[#e6f4ec]',
+    green: 'from-[#e8f4f1] to-[#e8f4f1]', gold: 'from-[#e8f4f1] to-[#e8f4f1]',
+    teal: 'from-[#e8f4f1] to-[#e8f4f1]', sky: 'from-[#e8f4f1] to-[#e8f4f1]',
+    rose: 'from-[#e8f4f1] to-[#e8f4f1]', violet: 'from-[#e8f4f1] to-[#e8f4f1]',
+    orange: 'from-[#e8f4f1] to-[#e8f4f1]',
   };
   const tileIcon = (isActive: boolean, color = 'green') =>
-    `grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#0a7a4b] transition lg:h-7 lg:w-7 bg-gradient-to-br ${
+    `grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#087f72] transition lg:h-7 lg:w-7 bg-gradient-to-br ${
       isActive ? 'from-white/20 to-white/20 !text-white' : (CHIP[color] || CHIP.green)
     }`;
 
@@ -85,13 +85,13 @@ export default function DashboardLayout() {
   );
 
   return (
-    <div className={`container-app dash-ui mx-auto w-full py-5 text-[#0b2e23] sm:py-8 max-w-[1100px]`}>
+    <div className={`container-app dash-ui mx-auto w-full py-5 text-[#0b3436] sm:py-8 max-w-[1100px]`}>
       <div className={`mx-auto grid w-full min-w-0 justify-center gap-5 lg:grid-cols-[260px_minmax(0,1fr)]`}>
         <aside className="hidden min-w-0 lg:block">
           <div className="overflow-hidden rounded-[12px] bg-white shadow-[0_1px_3px_rgba(11,46,35,.07)] ring-1 ring-[#dce8df]">
             {/* Profile header — purple gradient with orange glow */}
-            <div className="relative border-b border-[#e3eee6] bg-white px-4 pb-5 pt-6 text-center text-[#0b2e23]">
-              <span className="mx-auto grid h-[72px] w-[72px] place-items-center rounded-full bg-gradient-to-br from-[#8fd0ae] to-[#0a9d58] text-[26px] font-black text-white ring-4 ring-[#e6f4ec]">
+            <div className="relative border-b border-[#e3eee6] bg-white px-4 pb-5 pt-6 text-center text-[#0b3436]">
+              <span className="mx-auto grid h-[72px] w-[72px] place-items-center rounded-full bg-gradient-to-br from-[#8fd0ae] to-[#087f72] text-[26px] font-black text-white ring-4 ring-[#e8f4f1]">
                 {user?.full_name?.charAt(0).toUpperCase()}
               </span>
               <p className="mt-3 truncate text-[16px] font-extrabold leading-tight">{user?.full_name}</p>
@@ -99,7 +99,7 @@ export default function DashboardLayout() {
                 {isAdmin ? (lang === 'bn' ? 'অ্যাডমিন' : 'Admin') : isSupport ? (lang === 'bn' ? 'সাপোর্ট' : 'Support') : `${lang === 'bn' ? 'কাস্টমার আইডি' : 'Customer ID'}: RL-${String(user?.id || 0).padStart(4, '0')}`}
               </p>
               {user?.email_verified && (
-                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] px-2.5 py-1 text-[10.5px] font-extrabold text-[#0a7a4b]">
+                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#e8f4f1] px-2.5 py-1 text-[10.5px] font-extrabold text-[#087f72]">
                   <BadgeCheck size={12} /> {lang === 'bn' ? 'ভেরিফাইড মেম্বার' : 'Verify Member'}
                 </span>
               )}
@@ -109,11 +109,11 @@ export default function DashboardLayout() {
               {links.map(navItem)}
 
               <div className="col-span-3 mt-1 flex items-center gap-2 px-1 lg:mt-3 lg:px-2">
-                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#0a7a4b]/50 to-transparent" />
-                <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#0a7a4b]">
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#087f72]/50 to-transparent" />
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#087f72]">
                   {lang === 'bn' ? 'অ্যাকাউন্ট' : 'Account'}
                 </p>
-                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#0a7a4b]/50 to-transparent" />
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#087f72]/50 to-transparent" />
               </div>
               {accountLinks.map(navItem)}
               <button onClick={async () => { await logout(); window.location.href = '/'; }}
@@ -124,7 +124,7 @@ export default function DashboardLayout() {
           </div>
           {!isAdmin && CUSTOMER_CASHBACK_ENABLED && (
             <div className="mt-3 hidden rounded-[12px] bg-white p-4 text-[11.5px] leading-relaxed text-[#5f7269] ring-1 ring-[#dce8df] lg:block">
-              <span className="mb-2 grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#0a7a4b] to-[#0e5c3f] text-white">
+              <span className="mb-2 grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#087f72] to-[#0e5c3f] text-white">
                 <HandCoins size={16} />
               </span>
               {lang === 'bn'
@@ -135,7 +135,7 @@ export default function DashboardLayout() {
         </aside>
         <div className="mx-auto w-full min-w-0 max-w-[760px] lg:max-w-none">
           {customerPanel && !panelHome && (
-            <Link to="/dashboard" className="mb-3 inline-flex items-center gap-1 text-[13px] font-bold text-[#47665a] transition hover:text-[#0b2e23]">
+            <Link to="/dashboard" className="mb-3 inline-flex items-center gap-1 text-[13px] font-bold text-[#47665a] transition hover:text-[#0b3436]">
               <ChevronLeft size={18} /> {lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile'}
             </Link>
           )}

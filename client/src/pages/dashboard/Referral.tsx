@@ -29,7 +29,7 @@ export default function Referral() {
         <p className="text-[11px] font-bold uppercase tracking-wide text-[#5f7269]">{t('r.yourCode')}</p>
         <div className="mt-1 flex flex-wrap items-center gap-2">
           <p className="font-mono text-2xl font-extrabold tracking-[.25em]">{user?.referral_code}</p>
-          <button onClick={() => copy(user?.referral_code || '')} className="rounded-lg bg-[#0a7a4b] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#0a7a4b]"><Copy size={12} className="mr-1 inline" />{t('c.copy')}</button>
+          <button onClick={() => copy(user?.referral_code || '')} className="rounded-lg bg-[#087f72] px-2.5 py-1.5 text-[11px] font-bold text-white hover:bg-[#087f72]"><Copy size={12} className="mr-1 inline" />{t('c.copy')}</button>
         </div>
         <p className="mt-2 text-[12px] text-[#5f7269]">{data ? t('r.bonus', { n: data.bonus }) : ''}</p>
         <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -56,21 +56,21 @@ export default function Referral() {
         <div className="grid grid-cols-3 gap-3">
           <div className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
             <p className="text-[11px] font-bold uppercase tracking-wide text-[#7d8f86]">{lang === 'bn' ? 'ভিজিটর' : 'Visitors'}</p>
-            <p className="mt-1 text-2xl font-extrabold text-[#0b2e23]">{data.visitors ?? data.clicks ?? 0}</p>
+            <p className="mt-1 text-2xl font-extrabold text-[#0b3436]">{data.visitors ?? data.clicks ?? 0}</p>
           </div>
           <div className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
             <p className="text-[11px] font-bold uppercase tracking-wide text-[#7d8f86]">{lang === 'bn' ? 'সাইন-আপ' : 'Sign-ups'}</p>
-            <p className="mt-1 text-2xl font-extrabold text-[#0b2e23]">{data.referred_signups?.length ?? 0}</p>
+            <p className="mt-1 text-2xl font-extrabold text-[#0b3436]">{data.referred_signups?.length ?? 0}</p>
           </div>
           <div className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
             <p className="text-[11px] font-bold uppercase tracking-wide text-[#7d8f86]">{lang === 'bn' ? 'রেফারেল আয় (৳৩০/প্রতি)' : 'Referral Earnings (৳30/ref)'}</p>
-            <p className="mt-1 text-2xl font-extrabold text-[#0a7a4b]">{fmt((data.referral_bonuses || []).reduce((sum: number, b: any) => sum + Number(b.amount || 0), 0))}</p>
+            <p className="mt-1 text-2xl font-extrabold text-[#087f72]">{fmt((data.referral_bonuses || []).reduce((sum: number, b: any) => sum + Number(b.amount || 0), 0))}</p>
           </div>
         </div>
       )}
 
       {data && (
-        <div className={`rounded-2xl p-3.5 text-[12px] font-semibold ${data.eligible_referrer ? 'bg-[#eef6f1] text-[#0a7a4b]' : 'bg-[#eef6f1] text-[#0a7a4b]'}`}>
+        <div className={`rounded-2xl p-3.5 text-[12px] font-semibold ${data.eligible_referrer ? 'bg-[#eef6f1] text-[#087f72]' : 'bg-[#eef6f1] text-[#087f72]'}`}>
           {data.eligible_referrer ? '✓ ' + t('r.eligible') : '⚠ ' + t('r.notEligible')}
           <p className="mt-1 text-[11px] font-normal opacity-80">{t('r.eligibility')}</p>
         </div>
@@ -79,10 +79,10 @@ export default function Referral() {
       {!data ? <Spinner /> : (
         <div className="grid gap-4 lg:grid-cols-2">
           <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
-            <h2 className="mb-3 text-[14px] font-extrabold text-[#0b2e23]">{t('r.signups')} ({data.referred_signups.length})</h2>
-            {data.referred_signups.length === 0 ? <p className="py-4 text-center text-[12px] text-[#7d8f86]">—</p> : (
+            <h2 className="mb-3 text-[14px] font-extrabold text-[#0b3436]">{t('r.signups')} ({(data.referred_signups || []).length})</h2>
+            {(data.referred_signups || []).length === 0 ? <p className="py-4 text-center text-[12px] text-[#7d8f86]">—</p> : (
               <ul className="divide-y divide-[#dce8df]">
-                {data.referred_signups.map((s: any, i: number) => (
+                {(data.referred_signups || []).map((s: any, i: number) => (
                   <li key={i} className="flex items-center justify-between py-2 text-[12.5px]">
                     <span className="font-semibold text-[#47665a]">{s.full_name}</span>
                     <span className="text-[11px] text-[#7d8f86]">{fmtDate(s.created_at, lang)}</span>
@@ -92,17 +92,17 @@ export default function Referral() {
             )}
           </section>
           <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
-            <h2 className="mb-3 text-[14px] font-extrabold text-[#0b2e23]">{t('r.rewards')}</h2>
-            {data.rewards.length === 0 ? <p className="py-4 text-center text-[12px] text-[#7d8f86]">{t('r.noRewards')}</p> : (
+            <h2 className="mb-3 text-[14px] font-extrabold text-[#0b3436]">{t('r.rewards')}</h2>
+            {(data.rewards || []).length === 0 ? <p className="py-4 text-center text-[12px] text-[#7d8f86]">{t('r.noRewards')}</p> : (
               <ul className="divide-y divide-[#dce8df]">
-                {data.rewards.map((r: any) => (
+                {(data.rewards || []).map((r: any) => (
                   <li key={r.id} className="flex items-center justify-between gap-2 py-2.5">
                     <div>
                       <p className="text-[12.5px] font-semibold text-[#47665a]">{r.referee_name}</p>
                       <p className="text-[10.5px] text-[#7d8f86]">{fmtDate(r.created_at, lang)}</p>
                     </div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[13px] font-extrabold text-[#0a7a4b]">+{fmt(r.amount)}</span>
+                      <span className="text-[13px] font-extrabold text-[#087f72]">+{fmt(r.amount)}</span>
                       <StatusChip status={r.status} />
                     </div>
                   </li>

@@ -86,7 +86,7 @@ export default function AddressForm({ initial, editingId, onSaved, onCancel }: {
       {bn ? bnText : en}{req && <span className="text-red-500"> *</span>}
     </span>
   );
-  const inputCls = 'w-full rounded-[14px] border border-[#d9e3df] bg-white px-4 py-3 text-[14px] text-[#17323a] placeholder:text-[#6b7f83] transition focus:border-[#087f72] focus:outline-none focus:ring-4 focus:ring-[#087f72]/15';
+  const inputCls = 'w-full rounded-[14px] border border-[#d9e3df] bg-white px-4 py-3 text-[14px] text-[#0b3436] placeholder:text-[#6b7f83] transition focus:border-[#087f72] focus:outline-none focus:ring-4 focus:ring-[#087f72]/15';
 
   return (
     <div>

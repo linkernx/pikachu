@@ -7,7 +7,7 @@ export function AdminHead({ title, sub, actions }: { title: string; sub?: string
   return (
     <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
       <div>
-        <h1 className="text-lg font-extrabold tracking-tight text-[#17323a] sm:text-xl">{title}</h1>
+        <h1 className="text-lg font-extrabold tracking-tight text-[#0b3436] sm:text-xl">{title}</h1>
         {sub && <p className="mt-0.5 text-[12px] text-[#52666a]">{sub}</p>}
       </div>
       {actions && <div className="flex flex-wrap gap-2">{actions}</div>}
@@ -17,7 +17,7 @@ export function AdminHead({ title, sub, actions }: { title: string; sub?: string
 
 export function KPI({ label, value, sub, tone = 'default', to }: { label: string; value: any; sub?: string; tone?: 'default' | 'green' | 'amber' | 'red' | 'blue'; to?: string }) {
   const tones = {
-    default: 'bg-white text-[#17323a] border-[#d9e3df]',
+    default: 'bg-white text-[#0b3436] border-[#d9e3df]',
     green: 'bg-emerald-50 text-emerald-700 border-emerald-100',
     amber: 'bg-[#fef8f2] text-[#065f56] border-[#fbd8b4]',
     red: 'bg-red-50 text-red-900 border-red-100',

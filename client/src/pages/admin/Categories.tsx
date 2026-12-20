@@ -71,7 +71,7 @@ export default function Categories() {
               {cats.map(c => (
                 <tr key={c.id}>
                   <td>
-                    <p className="text-[12.5px] font-bold text-[#17323a]">{c.icon} {c.name_en}</p>
+                    <p className="text-[12.5px] font-bold text-[#0b3436]">{c.icon} {c.name_en}</p>
                     <p className="font-bangla text-[11px] text-[#6b7f83]">{c.name_bn}</p>
                   </td>
                   <td className="font-mono text-[11px] text-[#6b7f83]">{c.slug}</td>
@@ -97,7 +97,7 @@ export default function Categories() {
             <tbody>
               {sups.map(s => (
                 <tr key={s.id}>
-                  <td className="text-[12.5px] font-bold text-[#17323a]">{s.name}</td>
+                  <td className="text-[12.5px] font-bold text-[#0b3436]">{s.name}</td>
                   <td className="text-[12px] text-[#52666a]">{s.contact || '—'}</td>
                   <td className="text-[12px] text-[#52666a]">{s.note || '—'}</td>
                   <td><button onClick={() => { setEditId(s.id); setF({ ...s }); setModal('sup'); }} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-[#52666a] hover:bg-[#e6f4f1] hover:text-[#087f72]"><Pencil size={12} /> {t('c.edit')}</button></td>
@@ -114,7 +114,7 @@ export default function Categories() {
             <tbody>
               {merchants.map(m => (
                 <tr key={m.id}>
-                  <td className="text-[12.5px] font-bold text-[#17323a]">{m.name}</td>
+                  <td className="text-[12.5px] font-bold text-[#0b3436]">{m.name}</td>
                   <td className="text-[12px] text-[#087f72]">{m.website || '—'}</td>
                   <td><span className={`chip ${m.active ? 'bg-[#eef4f3] text-[#087f72]' : 'bg-[#e6f4f1] text-[#52666a]'}`}>{m.active ? t('a.statusActive') : t('a.statusHidden')}</span></td>
                   <td className="max-w-[380px] text-[11px] leading-relaxed text-[#52666a]">{m.notes}</td>

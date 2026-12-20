@@ -42,10 +42,10 @@ export default function Notifications() {
           <p className="text-[12.5px] font-semibold text-[#5b7377]">{bn ? 'অর্ডারের অবস্থা, অফার ও আয়ের আপডেট এখানে পাবেন।' : 'Stay updated on order status, price drops, and reseller updates.'}</p>
         </div>
         <div className="flex gap-2">
-          <button onClick={readAll} className="flex items-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-3.5 py-2 text-[12px] font-extrabold text-[#0b3436] hover:border-[#0a9d58]">
-            <CheckCheck size={14} className="text-[#0a7a4b]" /> {t('dash.markAllRead')}
+          <button onClick={readAll} className="flex items-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-3.5 py-2 text-[12px] font-extrabold text-[#0b3436] hover:border-[#087f72]">
+            <CheckCheck size={14} className="text-[#087f72]" /> {t('dash.markAllRead')}
           </button>
-          <Link to="/dashboard/settings" className="flex items-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-3.5 py-2 text-[12px] font-extrabold text-[#0b3436] hover:border-[#0a9d58]">
+          <Link to="/dashboard/settings" className="flex items-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-3.5 py-2 text-[12px] font-extrabold text-[#0b3436] hover:border-[#087f72]">
             <Settings size={14} /> {bn ? 'নোটিফিকেশন সেটিংস' : 'Notification Settings'}
           </Link>
         </div>
@@ -53,7 +53,7 @@ export default function Notifications() {
 
       <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1">
         {[['all', bn ? 'সব' : 'All'], ['orders', LABEL.orders], ['offers', bn ? 'দাম কমা ও অফার' : 'Price Drops & Offers'], ['earnings', bn ? 'আয়' : 'Earnings'], ['account', bn ? 'অ্যাকাউন্ট ও নিরাপত্তা' : 'Account & Security']].map(([k, l]) => (
-          <button key={k} onClick={() => setFilter(k)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition ${filter === k ? 'bg-[#0a9d58] text-white shadow' : 'border border-[#dce8e6] bg-white text-[#47665a]'}`}>{l} ({count(k)})</button>
+          <button key={k} onClick={() => setFilter(k)} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold transition ${filter === k ? 'bg-[#087f72] text-white shadow' : 'border border-[#dce8e6] bg-white text-[#47665a]'}`}>{l} ({count(k)})</button>
         ))}
       </div>
 
@@ -69,7 +69,7 @@ export default function Notifications() {
               <div className={`flex gap-3 rounded-2xl border p-4 shadow-sm transition hover:shadow ${n.is_read ? 'border-[#dce8e6] bg-white' : 'border-[#bfe3d2] bg-[#f2faf6]'}`}>
                 <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#e8f6f3] text-[#087f72]">
                   <Icon size={18} />
-                  {!n.is_read && <span className="absolute -left-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#0a9d58] ring-2 ring-white" />}
+                  {!n.is_read && <span className="absolute -left-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#087f72] ring-2 ring-white" />}
                 </span>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start justify-between gap-2">
@@ -79,7 +79,7 @@ export default function Notifications() {
                   <p className="mt-0.5 text-[12.5px] leading-relaxed text-[#5b7377]">{pick(n, 'body')}</p>
                   <div className="mt-2 flex items-center justify-end gap-2">
                     <span className="rounded-full bg-[#eef6f1] px-2.5 py-0.5 text-[10.5px] font-extrabold text-[#47665a]">{LABEL[cat]}</span>
-                    {n.link && <span className="rounded-lg bg-[#0a9d58] px-3 py-1.5 text-[11.5px] font-extrabold text-white">{cat === 'orders' ? (bn ? 'অর্ডার ট্র্যাক করুন' : 'Track Order') : cat === 'offers' ? (bn ? 'পণ্য দেখুন' : 'View Item') : (bn ? 'দেখুন' : 'View')}</span>}
+                    {n.link && <span className="rounded-lg bg-[#087f72] px-3 py-1.5 text-[11.5px] font-extrabold text-white">{cat === 'orders' ? (bn ? 'অর্ডার ট্র্যাক করুন' : 'Track Order') : cat === 'offers' ? (bn ? 'পণ্য দেখুন' : 'View Item') : (bn ? 'দেখুন' : 'View')}</span>}
                   </div>
                 </div>
               </div>

@@ -16,7 +16,7 @@ export function Logo({ size = 'md', light = false }: { size?: 'sm' | 'md' | 'lg'
     <Link to="/" className="flex shrink-0 items-center gap-2.5" aria-label="RibhLife home">
       <img src="/ribhlife-logo-awin.png" alt="" aria-hidden="true"
         className={`${box} shrink-0 rounded-lg bg-white object-cover ring-1 ring-[#d9e3df]`} />
-      <span className={`leading-none ${text} font-extrabold tracking-tight ${light ? 'text-white' : 'text-[#17323a]'}`}>
+      <span className={`leading-none ${text} font-extrabold tracking-tight ${light ? 'text-white' : 'text-[#0b3436]'}`}>
         RibhLife
         <span className={`mt-0.5 hidden text-[9.5px] font-semibold tracking-normal normal-case min-[560px]:block ${light ? 'text-[#cccccc]' : 'text-[#52666a]'}`}>
           Profit in Every Step
@@ -38,7 +38,7 @@ const SHOP_LOGO_GRADIENT: Record<string, string> = {
   'ghursaj': 'from-[#059669] to-[#0d9488]',
   'glownext-bd': 'from-[#db2777] to-[#0b3436]',
   'deshattire': 'from-[#0b3436] to-[#db2777]',
-  'urbanthread-bd': 'from-[#17323a] to-[#0b3436]',
+  'urbanthread-bd': 'from-[#0b3436] to-[#0b3436]',
   'chotemoni': 'from-[#f59e0b] to-[#087f72]',
   'carrycraft': 'from-[#065f56] to-[#92400e]',
   'fitmove-bd': 'from-[#16a34a] to-[#65a30d]',
@@ -93,7 +93,7 @@ export function Price({ value, old, size = 'md' }: { value: number; old?: number
   const cls = size === 'lg' ? 'text-2xl' : size === 'sm' ? 'text-sm' : 'text-base';
   return (
     <span className="flex flex-wrap items-baseline gap-1.5">
-      <span className={`${cls} font-extrabold text-[#17323a]`}>{fmt(value)}</span>
+      <span className={`${cls} font-extrabold text-[#0b3436]`}>{fmt(value)}</span>
       {old && old > value ? <span className="font-baloo text-sm font-semibold text-[#52666a] line-through decoration-1">{fmt(old)}</span> : null}
     </span>
   );
@@ -198,7 +198,7 @@ export function Modal({ open, onClose, title, children, wide }: { open: boolean;
         {title && (
           <div className="mb-4 flex items-center justify-between gap-3">
             <h3 className="text-lg font-extrabold text-forest-900">{title}</h3>
-            <button onClick={onClose} className="rounded-[14px] p-1.5 text-[#52666a] hover:bg-[#eef4f3] hover:text-[#17323a]" aria-label="Close">
+            <button onClick={onClose} className="rounded-[14px] p-1.5 text-[#52666a] hover:bg-[#eef4f3] hover:text-[#0b3436]" aria-label="Close">
               <X size={18} />
             </button>
           </div>
@@ -215,7 +215,7 @@ export function EmptyState({ icon, title, sub, action }: { icon?: React.ReactNod
   return (
     <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-[#d9e3df] bg-[#eef4f3]/70 px-6 py-14 text-center">
       <div className="mb-3 grid h-12 w-12 place-items-center rounded-2xl bg-white text-[#0b3436] shadow-card">{icon || <SearchX size={22} />}</div>
-      <p className="font-bold text-[#17323a]">{title}</p>
+      <p className="font-bold text-[#0b3436]">{title}</p>
       {sub && <p className="mt-1 max-w-sm text-sm text-[#52666a]">{sub}</p>}
       {action && <div className="mt-4">{action}</div>}
     </div>
@@ -257,7 +257,7 @@ export function PasswordInput(props: React.InputHTMLAttributes<HTMLInputElement>
   return (
     <div className="relative">
       <input {...rest} className={`${className} pr-11`} type={show ? 'text' : 'password'} />
-      <button type="button" tabIndex={-1} onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-[14px] text-[#52666a] hover:bg-[#eef4f3] hover:text-[#17323a]">
+      <button type="button" tabIndex={-1} onClick={() => setShow(v => !v)} aria-label={show ? 'Hide password' : 'Show password'} className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-[14px] text-[#52666a] hover:bg-[#eef4f3] hover:text-[#0b3436]">
         {show ? <EyeOff size={18} /> : <Eye size={18} />}
       </button>
     </div>
@@ -277,7 +277,7 @@ export function Field({ label, error, children, hint }: { label: string; error?:
 
 export function TrustNote({ children }: { children: React.ReactNode }) {
   return (
-    <div className="flex items-start gap-2 rounded-2xl bg-[#eef4f3] px-4 py-3 text-[12px] leading-relaxed text-[#17323a] ring-1 ring-inset ring-[#d9e3df]">
+    <div className="flex items-start gap-2 rounded-2xl bg-[#eef4f3] px-4 py-3 text-[12px] leading-relaxed text-[#0b3436] ring-1 ring-inset ring-[#d9e3df]">
       <ShieldCheck size={16} className="mt-0.5 shrink-0" /> <div>{children}</div>
     </div>
   );

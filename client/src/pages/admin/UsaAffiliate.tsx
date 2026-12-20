@@ -58,7 +58,7 @@ export default function UsaAffiliate() {
   if (!owner) return (
     <div className="mx-auto max-w-md py-16 text-center">
       <p className="text-4xl">🔒</p>
-      <h1 className="mt-3 text-lg font-extrabold text-[#17323a]">শুধু Owner-এর জন্য</h1>
+      <h1 className="mt-3 text-lg font-extrabold text-[#0b3436]">শুধু Owner-এর জন্য</h1>
       <p className="mt-1 text-[12.5px] text-[#52666a]">USA Affiliate শুধু Abu Huzaifa-র main admin account থেকে চালানো যাবে।</p>
     </div>
   );
@@ -327,7 +327,7 @@ export default function UsaAffiliate() {
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13.5px] font-extrabold">{p.name}</p>
                       <p className="truncate text-[11px] text-[#52666a]">{p.category || '—'} · {p.affiliate_url}</p>
-                      <p className="mt-0.5 text-[11.5px] font-bold text-[#17323a]">
+                      <p className="mt-0.5 text-[11.5px] font-bold text-[#0b3436]">
                         Click: আজ {p.clicks_today} · মোট {p.clicks_total}{p.active ? '' : ' · বন্ধ আছে'}
                       </p>
                       <p className="mt-1 flex items-center gap-1.5">

@@ -47,7 +47,7 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
               max={140}
               value={weight}
               onChange={e => setWeight(Number(e.target.value) || 60)}
-              className="w-full rounded-[14px] border border-[#d9e3df] bg-white px-4 py-2.5 text-[13px] font-bold text-[#17323a] outline-none transition focus:border-[#087f72] focus:ring-4 focus:ring-[#087f72]/15"
+              className="w-full rounded-[14px] border border-[#d9e3df] bg-white px-4 py-2.5 text-[13px] font-bold text-[#0b3436] outline-none transition focus:border-[#087f72] focus:ring-4 focus:ring-[#087f72]/15"
             />
           </div>
         )}
@@ -58,7 +58,7 @@ export default function WinterFitGuide({ compact = false, kids = false }: { comp
           <select
             value={climate}
             onChange={e => setClimate(e.target.value as 'dhaka' | 'north')}
-            className="w-full rounded-[14px] border border-[#d9e3df] bg-white px-4 py-2.5 text-[13px] font-bold text-[#17323a] outline-none transition focus:border-[#087f72] focus:ring-4 focus:ring-[#087f72]/15"
+            className="w-full rounded-[14px] border border-[#d9e3df] bg-white px-4 py-2.5 text-[13px] font-bold text-[#0b3436] outline-none transition focus:border-[#087f72] focus:ring-4 focus:ring-[#087f72]/15"
           >
             <option value="dhaka">{lang === 'bn' ? 'ঢাকা / হালকা শীত (১৬–২২°C)' : 'Light Dhaka Chill (16–22°C)'}</option>
             <option value="north">{lang === 'bn' ? 'উত্তরাঞ্চল / বেশি শীত (৮–১৫°C)' : 'Colder Northern Nights (8–15°C)'}</option>

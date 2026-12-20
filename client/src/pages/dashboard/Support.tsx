@@ -44,9 +44,9 @@ export default function Support() {
 
   return <div className="space-y-4">
     <div className="flex items-center justify-between gap-3">
-      <div><h1 className="flex items-center gap-2 text-xl font-extrabold text-[#0b2e23]"><Headset size={21} /> {bn ? 'কাস্টমার সাপোর্ট' : 'Customer Support'}</h1>
+      <div><h1 className="flex items-center gap-2 text-xl font-extrabold text-[#0b3436]"><Headset size={21} /> {bn ? 'কাস্টমার সাপোর্ট' : 'Customer Support'}</h1>
       <p className="mt-1 text-[12px] text-[#5f7269]">{bn ? 'অর্ডার, ডেলিভারি, পেমেন্ট বা ক্যাশব্যাক সমস্যা এখানে জানান।' : 'Get help with orders, delivery, payment or cashback.'}</p></div>
-      <button onClick={() => { setShowForm(!showForm); setSelected(null); }} className="flex shrink-0 items-center gap-1 rounded-full bg-[#0a7a4b] px-3.5 py-2.5 text-[12px] font-extrabold text-white"><Plus size={15} /> {bn ? 'নতুন টিকিট' : 'New Ticket'}</button>
+      <button onClick={() => { setShowForm(!showForm); setSelected(null); }} className="flex shrink-0 items-center gap-1 rounded-full bg-[#087f72] px-3.5 py-2.5 text-[12px] font-extrabold text-white"><Plus size={15} /> {bn ? 'নতুন টিকিট' : 'New Ticket'}</button>
     </div>
 
     {showForm && <form onSubmit={create} className="space-y-3 rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
@@ -66,33 +66,33 @@ export default function Support() {
       </div>
       <input className="input" required placeholder={bn ? 'বিষয়' : 'Subject'} value={form.subject} onChange={e => setForm({ ...form, subject: e.target.value })} />
       <textarea className="input" required rows={5} placeholder={bn ? 'আপনার সমস্যাটা বিস্তারিত লিখুন' : 'Describe your problem'} value={form.body} onChange={e => setForm({ ...form, body: e.target.value })} />
-      <button disabled={busy} className="w-full rounded-full bg-[#0a7a4b] py-3 text-sm font-extrabold text-white disabled:opacity-60">{bn ? 'সাপোর্টে পাঠান' : 'Send to Support'}</button>
+      <button disabled={busy} className="w-full rounded-full bg-[#087f72] py-3 text-sm font-extrabold text-white disabled:opacity-60">{bn ? 'সাপোর্টে পাঠান' : 'Send to Support'}</button>
     </form>}
 
     {selected ? <section className="overflow-hidden rounded-2xl border border-[#dce8df] bg-white shadow-card">
       <div className="flex items-start justify-between gap-3 border-b border-[#dce8df] p-4">
-        <div><p className="text-[11px] font-extrabold text-[#0a7a4b]">{selected.code}{selected.order_code ? ` · ${selected.order_code}` : ''}</p>
-        <h2 className="mt-1 text-[15px] font-extrabold text-[#0b2e23]">{selected.subject}</h2>
-        <p className="mt-1 text-[11px] font-bold text-[#0a7a4b]">{statusLabel[selected.status]?.[bn ? 1 : 0] || selected.status}</p></div>
-        <button onClick={() => setSelected(null)} aria-label="Close" className="rounded-full p-2 hover:bg-[#e6f4ec]"><X size={17} /></button>
+        <div><p className="text-[11px] font-extrabold text-[#087f72]">{selected.code}{selected.order_code ? ` · ${selected.order_code}` : ''}</p>
+        <h2 className="mt-1 text-[15px] font-extrabold text-[#0b3436]">{selected.subject}</h2>
+        <p className="mt-1 text-[11px] font-bold text-[#087f72]">{statusLabel[selected.status]?.[bn ? 1 : 0] || selected.status}</p></div>
+        <button onClick={() => setSelected(null)} aria-label="Close" className="rounded-full p-2 hover:bg-[#e8f4f1]"><X size={17} /></button>
       </div>
       <div className="max-h-[55vh] space-y-3 overflow-y-auto p-4">
         {messages.map(m => <div key={m.id} className={`flex ${m.sender_role === 'customer' ? 'justify-end' : 'justify-start'}`}>
-          <div className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${m.sender_role === 'customer' ? 'bg-[#0a7a4b] text-white' : 'bg-[#e6f4ec] text-[#0b2e23]'}`}>
+          <div className={`max-w-[86%] rounded-2xl px-3.5 py-2.5 text-[13px] leading-relaxed ${m.sender_role === 'customer' ? 'bg-[#087f72] text-white' : 'bg-[#e8f4f1] text-[#0b3436]'}`}>
             <p className="mb-1 text-[10px] font-extrabold opacity-70">{m.sender_role === 'customer' ? (bn ? 'আপনি' : 'You') : 'RibhLife Support'} · {timeAgo(m.created_at, lang)}</p>
             <p className="whitespace-pre-wrap">{m.body}</p>
           </div></div>)}
       </div>
       {selected.status !== 'closed' && <div className="flex gap-2 border-t border-[#dce8df] p-3">
         <textarea className="input min-h-11 flex-1" rows={2} value={reply} onChange={e => setReply(e.target.value)} placeholder={bn ? 'উত্তর লিখুন' : 'Write a reply'} />
-        <button disabled={busy || !reply.trim()} onClick={send} className="grid w-12 shrink-0 place-items-center rounded-xl bg-[#0a7a4b] text-white disabled:opacity-50" aria-label="Send"><Send size={17} /></button>
+        <button disabled={busy || !reply.trim()} onClick={send} className="grid w-12 shrink-0 place-items-center rounded-xl bg-[#087f72] text-white disabled:opacity-50" aria-label="Send"><Send size={17} /></button>
       </div>}
     </section> : tickets === null ? <Spinner /> : tickets.length === 0 ? (
       <p className="rounded-2xl border border-dashed border-[#dce8df] bg-white py-12 text-center text-[13px] text-[#5f7269]">{bn ? 'এখনো কোনো সাপোর্ট টিকিট নেই।' : 'No support tickets yet.'}</p>
     ) : <div className="space-y-2">{tickets.map(t => <button key={t.id} onClick={() => open(t)} className="w-full rounded-2xl border border-[#dce8df] bg-white p-4 text-left shadow-card">
-      <span className="flex items-start justify-between gap-3"><span className="min-w-0"><b className="block truncate text-[13.5px] text-[#0b2e23]">{t.subject}</b>
+      <span className="flex items-start justify-between gap-3"><span className="min-w-0"><b className="block truncate text-[13.5px] text-[#0b3436]">{t.subject}</b>
       <span className="mt-1 block text-[11px] text-[#5f7269]">{t.code}{t.order_code ? ` · ${t.order_code}` : ''} · {timeAgo(t.last_message_at, lang)}</span></span>
-      <span className="shrink-0 rounded-full bg-[#eef6f1] px-2.5 py-1 text-[10px] font-extrabold text-[#0a7a4b]">{statusLabel[t.status]?.[bn ? 1 : 0] || t.status}</span></span>
+      <span className="shrink-0 rounded-full bg-[#eef6f1] px-2.5 py-1 text-[10px] font-extrabold text-[#087f72]">{statusLabel[t.status]?.[bn ? 1 : 0] || t.status}</span></span>
     </button>)}</div>}
   </div>;
 }

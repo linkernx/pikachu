@@ -40,7 +40,7 @@ export default function Settings() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
-          <h2 className="mb-3 text-[13px] font-extrabold text-[#17323a]">{lang === 'bn' ? 'ডেলিভারি চার্জ' : 'Delivery charges'}</h2>
+          <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'ডেলিভারি চার্জ' : 'Delivery charges'}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Field label={`${lang === 'bn' ? 'ঢাকা' : 'Dhaka'} (৳)`}><input className="input" type="number" value={s.delivery_dhaka} onChange={e => setS({ ...s, delivery_dhaka: e.target.value })} /></Field>
             <Field label={`${lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka'} (৳)`}><input className="input" type="number" value={s.delivery_outside} onChange={e => setS({ ...s, delivery_outside: e.target.value })} /></Field>
@@ -48,7 +48,7 @@ export default function Settings() {
         </section>
 
         <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
-          <h2 className="mb-3 text-[13px] font-extrabold text-[#17323a]">{lang === 'bn' ? 'ক্যাশব্যাক ও রেফারেল' : 'Cashback & referral'}</h2>
+          <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'ক্যাশব্যাক ও রেফারেল' : 'Cashback & referral'}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Field label={lang === 'bn' ? 'অ্যাফিলিয়েট ক্যাশব্যাক %' : 'Affiliate cashback %'} hint={lang === 'bn' ? 'ডিফল্ট ৪০' : 'Default 40'}>
               <input className="input" type="number" min={1} max={100} value={s.affiliate_cashback_pct} onChange={e => setS({ ...s, affiliate_cashback_pct: e.target.value })} />
@@ -66,7 +66,7 @@ export default function Settings() {
         </section>
 
         <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
-          <h2 className="mb-3 text-[13px] font-extrabold text-[#17323a]">{lang === 'bn' ? 'পেমেন্ট নম্বর (ম্যানুয়াল যাচাই)' : 'Payment numbers (manual verification)'}</h2>
+          <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'পেমেন্ট নম্বর (ম্যানুয়াল যাচাই)' : 'Payment numbers (manual verification)'}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Field label="bKash"><input className="input" value={s.payment_numbers?.bkash?.number || ''} onChange={e => setS({ ...s, payment_numbers: { ...s.payment_numbers, bkash: { ...s.payment_numbers.bkash, number: e.target.value } } })} /></Field>
             <Field label="Rocket"><input className="input" value={s.payment_numbers?.rocket?.number || ''} onChange={e => setS({ ...s, payment_numbers: { ...s.payment_numbers, rocket: { ...s.payment_numbers.rocket, number: e.target.value } } })} /></Field>
@@ -96,7 +96,7 @@ export default function Settings() {
         </section>
 
         <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
-          <h2 className="mb-3 text-[13px] font-extrabold text-[#17323a]">{lang === 'bn' ? 'কনটেন্ট ও ডিসক্লোজার' : 'Content & disclosure'}</h2>
+          <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'কনটেন্ট ও ডিসক্লোজার' : 'Content & disclosure'}</h2>
           <div className="space-y-2">
             <div className="rounded-xl border border-[#d9e3df] bg-[#eef4f3]/40 p-3">
               <p className="mb-2 text-[11px] font-extrabold uppercase tracking-wide text-[#087f72]">

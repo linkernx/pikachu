@@ -11,13 +11,13 @@ export default function About() {
   const { t, lang } = useLang();
   return (
     <div className="container-app py-10">
-      <h1 className="text-2xl font-extrabold tracking-tight text-[#17323a] sm:text-3xl">{t('ft.about')}</h1>
+      <h1 className="text-2xl font-extrabold tracking-tight text-[#0b3436] sm:text-3xl">{t('ft.about')}</h1>
       <p className="mt-2 max-w-2xl text-[14px] leading-relaxed text-[#52666a]">{t('ft.aboutText')}</p>
 
       <div className="mt-6 grid gap-4 sm:grid-cols-2">
         <div className="rounded-2xl border border-[#d9e3df] bg-white p-5 shadow-card">
           <Store size={20} className="text-[#087f72]" />
-          <h2 className="mt-2 text-[15px] font-extrabold text-[#17323a]">
+          <h2 className="mt-2 text-[15px] font-extrabold text-[#0b3436]">
             {lang === 'bn' ? 'RibhLife shop' : 'RibhLife Shops'}
           </h2>
           <p className="mt-1 text-[12.5px] leading-relaxed text-[#52666a]">
@@ -28,7 +28,7 @@ export default function About() {
         </div>
         <div className="rounded-2xl border border-[#d9e3df] bg-white p-5 shadow-card">
           <ShieldCheck size={20} className="text-[#065f56]" />
-          <h2 className="mt-2 text-[15px] font-extrabold text-[#17323a]">
+          <h2 className="mt-2 text-[15px] font-extrabold text-[#0b3436]">
             {lang === 'bn' ? 'স্বচ্ছ commission' : 'Transparent commission'}
           </h2>
           <p className="mt-1 text-[12.5px] leading-relaxed text-[#52666a]">

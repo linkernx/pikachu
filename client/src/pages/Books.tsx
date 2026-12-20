@@ -63,7 +63,7 @@ export default function Books() {
   return (
     <div className="container-app py-10">
       <div className="mb-6">
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#17323a] sm:text-3xl">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#0b3436] sm:text-3xl">
           <BookOpen size={22} className="text-[#087f72]" />
           {t('col.books')}
         </h1>
@@ -85,7 +85,7 @@ export default function Books() {
 
       {/* ---- Request a book that is not listed ---- */}
       <section className="mt-10 rounded-2xl border border-[#d9e3df] bg-[#fef8f2]/60 p-4 shadow-card sm:p-6">
-        <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#17323a]">
+        <h2 className="flex items-center gap-2 text-lg font-extrabold text-[#0b3436]">
           <BookOpen size={18} className="text-[#087f72]" /> {t('br.title')}
         </h2>
         <p className="mt-1 max-w-2xl text-[12.5px] leading-relaxed text-[#52666a]">{t('br.sub')}</p>
@@ -122,9 +122,9 @@ export default function Books() {
             {form.ship_address.trim() && (
               <Field label={t('br.shipArea')}>
                 <div className="grid grid-cols-2 gap-2">
-                  {([['dhaka', lang === 'bn' ? 'ঢাকার ভিতরে (ফ্রি)' : 'Inside Dhaka (Free)'], ['outside', lang === 'bn' ? 'ঢাকার বাইরে (ফ্রি)' : 'Outside Dhaka (Free)']] as const).map(([v, l]) => (
+                  {([['dhaka', lang === 'bn' ? 'ঢাকার ভিতরে (৳৬০)' : 'Inside Dhaka (৳60)'], ['outside', lang === 'bn' ? 'ঢাকার বাইরে (৳১২০)' : 'Outside Dhaka (৳120)']] as const).map(([v, l]) => (
                     <button key={v} type="button" onClick={() => set('ship_area', v)}
-                      className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${form.ship_area === v ? 'border-[#0b3436] bg-[#f4f7f7] text-[#17323a]' : 'border-[#d9e3df] bg-white text-[#52666a]'}`}>{l}</button>
+                      className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${form.ship_area === v ? 'border-[#0b3436] bg-[#f4f7f7] text-[#0b3436]' : 'border-[#d9e3df] bg-white text-[#52666a]'}`}>{l}</button>
                   ))}
                 </div>
               </Field>

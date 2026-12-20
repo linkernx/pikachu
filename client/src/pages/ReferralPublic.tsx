@@ -24,7 +24,7 @@ export default function ReferralPublic() {
     <div className="container-app py-10">
       <div className="mx-auto max-w-3xl text-center">
         <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-[#0b3436] to-[#087f72] text-white"><Gift size={26} /></span>
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#17323a] sm:text-3xl">{t('nav.referral')}</h1>
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#0b3436] sm:text-3xl">{t('nav.referral')}</h1>
         <p className="mx-auto mt-2 max-w-lg text-[13.5px] leading-relaxed text-[#52666a]">{t('r.bonus', { n: bonus })}</p>
       </div>
 
@@ -32,11 +32,11 @@ export default function ReferralPublic() {
         {[
           { icon: Share2, t: lang === 'bn' ? '১. কোড শেয়ার করুন' : '1. Share your code', d: lang === 'bn' ? 'বন্ধুকে আপনার রেফারেল কোড বা লিংক দিন।' : 'Send your friend your referral code or link.' },
           { icon: UserCheck, t: lang === 'bn' ? '২. বন্ধু সাইন আপ করে' : '2. Friend signs up', d: lang === 'bn' ? 'সাইন আপের সময় রেফারেল কোড দিন।' : 'They enter it when creating their account.' },
-          { icon: Wallet, t: lang === 'bn' ? '৩. দুজনেই জিতুন' : '3. Everyone wins', d: lang === 'bn' ? `বন্ধু তার প্রথম অর্ডারে নিজের ক্যাশব্যাক পায়; ডেলিভারি হলে আপনার ওয়ালেটে ${fmt(bonus)} বোনাস যাবে।` : `Your friend earns their own cashback on their first order; once it is delivered, ${fmt(bonus)} goes to your wallet.` }
+          { icon: Wallet, t: lang === 'bn' ? '৩. দুজনেই জিতুন' : '3. Everyone wins', d: lang === 'bn' ? `বন্ধু অর্ডার করলে, ডেলিভারি হলে আপনার ওয়ালেটে ${fmt(bonus)} বোনাস যাবে।` : `When your friend's order is delivered, ${fmt(bonus)} goes to your wallet.` }
         ].map(({ icon: Icon, t: tk, d }) => (
           <div key={tk} className="rounded-2xl border border-[#d9e3df] bg-white p-4 text-center shadow-card">
             <span className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-xl bg-[#f4f7f7] text-[#0b3436]"><Icon size={19} /></span>
-            <p className="text-[13px] font-bold text-[#17323a]">{tk}</p>
+            <p className="text-[13px] font-bold text-[#0b3436]">{tk}</p>
             <p className="mt-1 text-[11.5px] leading-relaxed text-[#52666a]">{d}</p>
           </div>
         ))}
@@ -53,7 +53,7 @@ export default function ReferralPublic() {
           <div className="mx-auto flex max-w-sm items-center justify-between gap-2 rounded-2xl border border-[#d9e3df] bg-white p-3 shadow-card">
             <div className="text-left">
               <p className="text-[10px] font-bold uppercase tracking-wide text-[#6b7f83]">{t('r.yourCode')}</p>
-              <p className="font-mono text-base font-extrabold tracking-widest text-[#17323a]">{user.referral_code}</p>
+              <p className="font-mono text-base font-extrabold tracking-widest text-[#0b3436]">{user.referral_code}</p>
             </div>
             <button onClick={copy} className="rounded-xl bg-[#0b3436] px-4 py-2.5 text-[12px] font-bold text-white">{t('c.copy')}</button>
           </div>

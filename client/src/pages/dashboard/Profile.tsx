@@ -58,7 +58,7 @@ export default function Profile() {
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card sm:p-5">
-          <h2 className="mb-3 text-[14px] font-extrabold text-[#0b2e23]">{t('dash.profile')}</h2>
+          <h2 className="mb-3 text-[14px] font-extrabold text-[#0b3436]">{t('dash.profile')}</h2>
           <form onSubmit={saveProfile} className="space-y-3">
             <Field label={t('auth.fullName')}><input className="input" value={profile.full_name} onChange={e => setProfile(p => ({ ...p, full_name: e.target.value }))} /></Field>
             <Field label={t('auth.email')} hint={user?.email_verified ? '✓ verified' : (lang === 'bn' ? 'যাচাই করা হয়নি' : 'Not verified')}>
@@ -69,14 +69,14 @@ export default function Profile() {
             </Field>
             <div className="flex items-center justify-between">
               <p className="text-[11px] text-[#7d8f86]">{t('dash.joinDate')}: {fmtDate(user?.created_at || '', lang)}</p>
-              <button className="flex items-center gap-1.5 rounded-xl bg-[#0a7a4b] px-4 py-2 text-[12px] font-bold text-white"><Save size={13} /> {t('c.save')}</button>
+              <button className="flex items-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-2 text-[12px] font-bold text-white"><Save size={13} /> {t('c.save')}</button>
             </div>
-            {msg1 && <p className="text-[11.5px] font-semibold text-[#0a7a4b]">{msg1}</p>}
+            {msg1 && <p className="text-[11.5px] font-semibold text-[#087f72]">{msg1}</p>}
           </form>
         </section>
 
         <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card sm:p-5">
-          <h2 className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0b2e23]"><Wallet size={15} className="text-[#0a7a4b]" /> {t('dash.paymentNumbers')}</h2>
+          <h2 className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0b3436]"><Wallet size={15} className="text-[#087f72]" /> {t('dash.paymentNumbers')}</h2>
           <p className="mb-3 rounded-xl bg-[#eef6f1] p-2.5 text-[11px] leading-relaxed text-[#5f7269]">
             {lang === 'bn' ? 'পেমেন্ট নম্বর পরিবর্তন লগ করা হয় এবং ক্যাশব্যাক উইথড্র এই নম্বরেই হয়।' : 'Payment-number changes are logged, and cashback withdrawals are paid to this number.'}
           </p>
@@ -86,11 +86,11 @@ export default function Profile() {
             <div className="flex gap-2">
               {(['bkash', 'rocket'] as const).map(v => (
                 <button type="button" key={v} onClick={() => setPay(p => ({ ...p, pay_type: v }))}
-                  className={`rounded-lg border px-3 py-1.5 text-[12px] font-bold capitalize ${pay.pay_type === v ? 'border-[#0a7a4b] bg-[#e6f4ec] text-[#0b2e23]' : 'border-[#dce8df] text-[#5f7269]'}`}>{v}</button>
+                  className={`rounded-lg border px-3 py-1.5 text-[12px] font-bold capitalize ${pay.pay_type === v ? 'border-[#087f72] bg-[#e8f4f1] text-[#0b3436]' : 'border-[#dce8df] text-[#5f7269]'}`}>{v}</button>
               ))}
             </div>
-            <button className="rounded-xl bg-[#0a7a4b] px-4 py-2 text-[12px] font-bold text-white">{t('c.save')}</button>
-            {msg2 && <p className="text-[11.5px] font-semibold text-[#0a7a4b]">{msg2}</p>}
+            <button className="rounded-xl bg-[#087f72] px-4 py-2 text-[12px] font-bold text-white">{t('c.save')}</button>
+            {msg2 && <p className="text-[11.5px] font-semibold text-[#087f72]">{msg2}</p>}
             {err2 && <p className="text-[11.5px] font-semibold text-red-600">{err2}</p>}
           </form>
         </section>

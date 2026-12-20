@@ -71,12 +71,12 @@ export default function SupportCenter() {
   ] as const;
 
   return <div className="space-y-4">
-    <div><h1 className="flex items-center gap-2 text-xl font-extrabold text-[#17323a]"><Headset className="text-[#087f72]" /> Support Center</h1>
+    <div><h1 className="flex items-center gap-2 text-xl font-extrabold text-[#0b3436]"><Headset className="text-[#087f72]" /> Support Center</h1>
       <p className="mt-1 text-[12px] text-[#52666a]">Order ও customer support — supplier cost/profit এখানে দেখা যাবে না। Payment verify, delivered/cancelled/returned শুধু Admin।</p></div>
 
     {overview && <div className="grid grid-cols-2 gap-2 sm:grid-cols-5">
       {[['Open tickets', overview.open_tickets], ['Waiting customer', overview.pending_customer], ['High priority', overview.urgent_tickets], ['Active orders', overview.active_orders], ['Customers', overview.customers]]
-        .map(([label, value]: any) => <div key={label} className="rounded-2xl border border-[#d9e3df] bg-white p-3.5 shadow-card"><b className="text-xl text-[#17323a]">{value}</b><p className="mt-0.5 text-[11px] font-bold text-[#52666a]">{label}</p></div>)}
+        .map(([label, value]: any) => <div key={label} className="rounded-2xl border border-[#d9e3df] bg-white p-3.5 shadow-card"><b className="text-xl text-[#0b3436]">{value}</b><p className="mt-0.5 text-[11px] font-bold text-[#52666a]">{label}</p></div>)}
     </div>}
 
     <div className="flex gap-2 overflow-x-auto pb-1">
@@ -208,10 +208,10 @@ export default function SupportCenter() {
       </section>
     </div>}
 
-    {confirmAction && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#17323a]/60 p-4" role="dialog" aria-modal="true" aria-label={confirmAction.title}
+    {confirmAction && <div className="fixed inset-0 z-[100] flex items-center justify-center bg-[#0b3436]/60 p-4" role="dialog" aria-modal="true" aria-label={confirmAction.title}
       onClick={() => { if (!confirmBusy) setConfirmAction(null); }}>
       <div className="w-full max-w-md rounded-3xl bg-white p-5 shadow-2xl" onClick={e => e.stopPropagation()}>
-        <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-[#17323a]"><ShieldCheck className="text-[#087f72]" /> {confirmAction.title}</h2>
+        <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-[#0b3436]"><ShieldCheck className="text-[#087f72]" /> {confirmAction.title}</h2>
         {(confirmAction.name || confirmAction.email) && <p className="mt-3 rounded-2xl bg-[#eef4f3] p-3 text-[13px] leading-relaxed">
           {confirmAction.name && <b className="block">{confirmAction.name}</b>}
           {confirmAction.email && <span className="block break-all font-bold text-[#52666a]">{confirmAction.email}</span>}

@@ -140,7 +140,7 @@ export default function Checkout() {
     return (
       <div className="container-app flex flex-col items-center py-16 text-center">
         <span className="grid h-16 w-16 place-items-center rounded-full bg-[#e8f6f3] text-[#087f72]"><CheckCircle2 size={32} /></span>
-        <h1 className="mt-4 text-xl font-extrabold tracking-tight text-[#17323a] sm:text-2xl">{t('co.success')}</h1>
+        <h1 className="mt-4 text-xl font-extrabold tracking-tight text-[#0b3436] sm:text-2xl">{t('co.success')}</h1>
         <p className="mt-1 text-sm text-[#52666a]">{t('co.successSub', { code: done.code })}</p>
         <p className="mt-3 max-w-md rounded-xl bg-[#e8f6f3] px-4 py-2.5 text-[12px] font-semibold text-[#087f72]">
           {done.status === 'payment_verification' ? t('co.payVerifyNote') : t('co.codNote')}
@@ -192,7 +192,7 @@ export default function Checkout() {
             <div className="min-w-0 flex-1">
               {addrFilled && !editAddr ? (
                 <>
-                  <p className="text-[14px] font-extrabold text-[#17323a]">{ship.name}{ship.phone ? `, ${ship.phone}` : ''}</p>
+                  <p className="text-[14px] font-extrabold text-[#0b3436]">{ship.name}{ship.phone ? `, ${ship.phone}` : ''}</p>
                   <p className="mt-1 text-[12.5px] leading-relaxed text-[#52666a]">
                     <span className="mr-1.5 rounded bg-[#e8f6f3] px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-[#087f72]">{ship.category === 'office' ? (lang === 'bn' ? 'অফিস' : 'Office') : (lang === 'bn' ? 'বাসা' : 'Home')}</span>
                     {ship.address} · {ship.area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে' : 'Inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka')}
@@ -204,7 +204,7 @@ export default function Checkout() {
             </div>
             {addrFilled && (
               <button onClick={() => setEditAddr(v => !v)} className="shrink-0 text-[12px] font-extrabold uppercase tracking-wide text-[#087f72]">
-                {editAddr ? (lang === 'bn' ? 'বন্ধ' : 'Close') : 'Edit'}
+                {editAddr ? (lang === 'bn' ? 'বন্ধ' : 'Close') : (lang === 'bn' ? 'বদলান' : 'Edit')}
               </button>
             )}
           </div>
@@ -213,11 +213,11 @@ export default function Checkout() {
             <div className="mt-4">
               {addresses.length > 0 && (
                 <div className="mb-4 space-y-2">
-                  <p className="text-[13px] font-extrabold text-[#17323a]">{lang === 'bn' ? 'সেভ করা ঠিকানা' : 'Saved Addresses'}</p>
+                  <p className="text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'সেভ করা ঠিকানা' : 'Saved Addresses'}</p>
                   {addresses.map(a => (
                     <div key={a.id} className={`flex items-start gap-2 rounded-xl border p-3 ${selectedAddrId === a.id ? 'border-[#087f72] bg-[#e8f6f3]' : 'border-[#d9e3df] bg-white'}`}>
                       <button onClick={() => applyAddress(a)} className="min-w-0 flex-1 text-left">
-                        <span className="block text-[13px] font-extrabold text-[#17323a]">{a.recipient_name}, {a.phone}
+                        <span className="block text-[13px] font-extrabold text-[#0b3436]">{a.recipient_name}, {a.phone}
                           {!!a.is_default_shipping && <span className="ml-2 rounded-full bg-[#e8f6f3] px-2 py-0.5 text-[10px] font-extrabold text-[#087f72]">{lang === 'bn' ? 'ডিফল্ট' : 'Default'}</span>}
                         </span>
                         <span className="mt-0.5 block text-[12px] leading-relaxed text-[#52666a]">
@@ -226,7 +226,7 @@ export default function Checkout() {
                         </span>
                       </button>
                       <button onClick={() => { setEditingAddrId(a.id); setAddrFormKey(k => k + 1); }}
-                        className="shrink-0 text-[11.5px] font-extrabold uppercase text-[#087f72]">Edit</button>
+                        className="shrink-0 text-[11.5px] font-extrabold uppercase text-[#087f72]">{lang === 'bn' ? 'বদলান' : 'Edit'}</button>
                     </div>
                   ))}
                   <button onClick={() => { setEditingAddrId(null); setAddrFormKey(k => k + 1); }}
@@ -235,7 +235,7 @@ export default function Checkout() {
                   </button>
                 </div>
               )}
-              <p className="mb-3 text-[14px] font-extrabold text-[#17323a]">
+              <p className="mb-3 text-[14px] font-extrabold text-[#0b3436]">
                 {editingAddrId ? (lang === 'bn' ? 'ঠিকানা বদলান' : 'Edit Shipping Address') : (lang === 'bn' ? 'শিপিং ঠিকানা যোগ করুন' : 'Add Shipping Address')}
               </p>
               <AddressForm
@@ -253,7 +253,7 @@ export default function Checkout() {
                 <div className="grid grid-cols-2 gap-2">
                   {([['dhaka', (lang === 'bn' ? 'ঢাকার ভিতরে' : 'Inside Dhaka') + ' — ' + ((site?.settings.delivery_dhaka ?? 0) === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(site?.settings.delivery_dhaka ?? 0))], ['outside', (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka') + ' — ' + ((site?.settings.delivery_outside ?? 0) === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(site?.settings.delivery_outside ?? 0))]] as const).map(([v, l]) => (
                     <button key={v} onClick={() => setShip(s => ({ ...s, area: v }))}
-                      className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${ship.area === v ? 'border-[#087f72] bg-[#e8f6f3] text-[#17323a]' : 'border-[#d9e3df] text-[#52666a]'}`}>{l}</button>
+                      className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${ship.area === v ? 'border-[#087f72] bg-[#e8f6f3] text-[#0b3436]' : 'border-[#d9e3df] text-[#52666a]'}`}>{l}</button>
                   ))}
                 </div>
                 <p className="mt-1.5 text-[11px] text-[#6b7f83]">{lang === 'bn' ? 'সেভ করলে ঠিকানাটা অ্যাকাউন্টে থাকবে, পরের অর্ডারে এক ট্যাপে ব্যবহার করা যাবে।' : 'Saving keeps this address in your account for one-tap use on the next order.'}</p>
@@ -264,7 +264,7 @@ export default function Checkout() {
             <div className="mt-3 grid grid-cols-2 gap-2">
               {([['dhaka', (lang === 'bn' ? 'ঢাকার ভিতরে' : 'Inside Dhaka') + ' — ' + ((site?.settings.delivery_dhaka ?? 0) === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(site?.settings.delivery_dhaka ?? 0))], ['outside', (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka') + ' — ' + ((site?.settings.delivery_outside ?? 0) === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(site?.settings.delivery_outside ?? 0))]] as const).map(([v, l]) => (
                 <button key={v} onClick={() => setShip(s => ({ ...s, area: v }))}
-                  className={`rounded-xl border px-3 py-2 text-[12px] font-semibold transition ${ship.area === v ? 'border-[#087f72] bg-[#e8f6f3] text-[#17323a]' : 'border-[#d9e3df] text-[#52666a]'}`}>{l}</button>
+                  className={`rounded-xl border px-3 py-2 text-[12px] font-semibold transition ${ship.area === v ? 'border-[#087f72] bg-[#e8f6f3] text-[#0b3436]' : 'border-[#d9e3df] text-[#52666a]'}`}>{l}</button>
               ))}
             </div>
           )}
@@ -272,7 +272,7 @@ export default function Checkout() {
 
         {/* items */}
         <section className="border-x border-b border-[#d9e3df] bg-white p-4 shadow-card sm:p-5">
-          <p className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0b3436]">4. {lang === 'bn' ? 'অর্ডারের পণ্য' : 'Order Items Summary'} <LogoMark className="h-5 w-auto" /></p>
+          <p className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0b3436]">2. {lang === 'bn' ? 'অর্ডারের পণ্য' : 'Order Items Summary'} <LogoMark className="h-5 w-auto" /></p>
           <div className="divide-y divide-[#d9e3df]">
             {cart.items.map(it => {
               const key = Object.values(it.variant || {}).join(',');
@@ -280,7 +280,7 @@ export default function Checkout() {
                 <div key={it.productId + key} className="flex gap-3 py-3 first:pt-0 last:pb-0">
                   <div className="w-[92px] shrink-0">
                     <Link to={`/product/${it.slug}`} className="block h-[92px] w-[92px] overflow-hidden rounded-lg bg-[#eef4f3]">
-                      <ImageWithFallback src={picked[it.slug] || it.image} alt={lang === 'bn' ? it.name_bn : it.name_en} className="h-full w-full object-cover" />
+                      <ImageWithFallback src={picked[it.slug] || it.image} alt={lang === 'bn' ? it.name_bn : it.name_en} className="h-full w-full object-contain" />
                     </Link>
                     {(galleries[it.slug]?.length || 0) > 1 && (
                       <div className="mt-1.5 flex gap-1 overflow-x-auto pb-0.5" aria-label={lang === 'bn' ? 'সব ছবি' : 'All photos'}>
@@ -288,7 +288,7 @@ export default function Checkout() {
                           <button key={src + gi} type="button" onClick={() => setPicked(pk => ({ ...pk, [it.slug]: src }))}
                             className={`h-9 w-9 shrink-0 overflow-hidden rounded-md border-2 ${(picked[it.slug] || it.image) === src ? 'border-[#0b3436]' : 'border-transparent'}`}
                             aria-label={`${gi + 1}/${galleries[it.slug].length}`}>
-                            <img src={src} alt="" className="h-full w-full object-cover" loading="lazy" />
+                            <img src={src} alt="" className="h-full w-full object-contain" loading="lazy" />
                           </button>
                         ))}
                       </div>
@@ -297,8 +297,8 @@ export default function Checkout() {
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-start justify-between gap-2">
-                      <Link to={`/product/${it.slug}`} className="line-2 text-[13px] font-semibold leading-snug text-[#17323a]">{lang === 'bn' ? it.name_bn : it.name_en}</Link>
-                      <span className="shrink-0 text-[13.5px] font-extrabold text-[#17323a]">{fmt(it.price * it.qty)}</span>
+                      <Link to={`/product/${it.slug}`} className="line-2 text-[13px] font-semibold leading-snug text-[#0b3436]">{lang === 'bn' ? it.name_bn : it.name_en}</Link>
+                      <span className="shrink-0 text-[13.5px] font-extrabold text-[#0b3436]">{fmt(it.price * it.qty)}</span>
                     </div>
                     {it.variant && Object.keys(it.variant).length > 0 && (
                       <p className="mt-0.5 truncate text-[11.5px] text-[#6b7f83]">{Object.entries(it.variant).map(([k, v]) => `${k}: ${v}`).join(' · ')}</p>
@@ -332,7 +332,7 @@ export default function Checkout() {
               <button key={r.v} onClick={() => setPayMethod(r.v)} className="flex w-full items-center gap-3 py-3 text-left">
                 {r.badge}
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[13.5px] font-bold text-[#17323a]">{r.label}</span>
+                  <span className="block text-[13.5px] font-bold text-[#0b3436]">{r.label}</span>
                   <span className="block text-[11.5px] text-[#6b7f83]">{r.sub}</span>
                 </span>
                 <span className={`grid h-6 w-6 shrink-0 place-items-center rounded-full border-2 ${payMethod === r.v ? 'border-[#087f72] bg-[#087f72]' : 'border-[#d9e3df] bg-white'}`}>
@@ -384,7 +384,7 @@ export default function Checkout() {
 
         {/* order summary */}
         <section className="rounded-b-2xl border-x border-b border-[#d9e3df] bg-white p-4 shadow-card sm:p-5">
-          <h2 className="mb-3 text-[15px] font-extrabold text-[#17323a]">{t('co.summary')}</h2>
+          <h2 className="mb-3 text-[15px] font-extrabold text-[#0b3436]">{t('co.summary')}</h2>
           <div>
             <p className="label">{t('cart.voucher')}</p>
             <div className="flex gap-2">
@@ -417,8 +417,8 @@ export default function Checkout() {
 
           <p className="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-[11px] text-[#52666a]">
             <span>{lang === 'bn' ? 'সমস্যা হচ্ছে?' : 'Need help with your order?'}</span>
-            <Link to="/dashboard/support" className="font-bold text-[#17323a] hover:underline">{lang === 'bn' ? 'কাস্টমার সাপোর্ট' : 'Customer Support'}</Link>
-            <a href="mailto:ribhlife@gmail.com" className="font-bold text-[#17323a] hover:underline">ribhlife@gmail.com</a>
+            <Link to="/dashboard/support" className="font-bold text-[#0b3436] hover:underline">{lang === 'bn' ? 'কাস্টমার সাপোর্ট' : 'Customer Support'}</Link>
+            <a href="mailto:ribhlife@gmail.com" className="font-bold text-[#0b3436] hover:underline">ribhlife@gmail.com</a>
           </p>
         </section>
 

@@ -145,6 +145,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_orders', 'guard_note', 'TEXT');
   addCol('reseller_payout_requests', 'admin_note', 'TEXT');
   addCol('reseller_payout_requests', 'decided_at', 'TEXT');
+  addCol('reseller_payout_requests', 'method', "TEXT NOT NULL DEFAULT 'bkash'");
+  addCol('reseller_payout_requests', 'payout_id', 'INTEGER');
   db.exec(`
   CREATE TABLE IF NOT EXISTS reseller_order_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -330,12 +332,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     res.json({ shops: shops.map(s => publicShop(s,
       JSON.parse(s.category_slugs || '[]').reduce((n, c) => n + (counts.get(c) || 0), 0))) });
   });
-  const productView = (p, shop) => ({ ...publicProduct(p, p.cat_slug !== undefined
+  /* Exact commission only for a signed-in reseller (own earnings);
+     guests see null so buy price/profit cannot be derived publicly. */
+  const productView = (p, shop, req) => ({ ...publicProduct(p, p.cat_slug !== undefined
       ? { category: { slug: p.cat_slug, name_en: p.cat_name_en, name_bn: p.cat_name_bn } } : {}),
     sku: 'RL' + p.id, shop_id: shop?.id || null, shop_slug: shop?.slug || null,
     shop_name: shop?.name || null, shop_icon: shop?.icon || null,
     profit_share_pct: shop?.profit_share_pct ?? null,
-    commission_tk: commissionFor(p, shop) });
+    commission_tk: req?.user && profileOf(req.user.id) ? commissionFor(p, shop) : null });
   /* Products tab: ready-to-post products across all 10 shops.
      Filters: shop slug, in_stock=1, q; sort: commission | best_selling | newest.
      Filter/sort/page all in SQL: this used to load every product and run
@@ -380,7 +384,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       FROM products p JOIN categories c ON c.id=p.category_id
       WHERE ${where.join(' AND ')} ORDER BY ${orderBy} LIMIT ? OFFSET ?`)
       .all(...args, ...orderArgs, limit, offset);
-    res.json({ products: rows.map(p => productView(p, byCat.get(p.cat_slug))), total });
+    res.json({ products: rows.map(p => productView(p, byCat.get(p.cat_slug), req)), total });
   });
   /* Join one shop program. Internal shops approve instantly;
      future external brands can be inserted as pending instead. */
@@ -405,7 +409,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       FROM products p JOIN categories c ON c.id=p.category_id
       WHERE p.status='active' AND p.product_type='direct' AND c.slug IN (${ph})
       ORDER BY p.sold DESC, p.id DESC LIMIT 120`).all(...cats) : [];
-    res.json({ shop: publicShop(shop), products: rows.map(p => productView(p, shop)) });
+    res.json({ shop: publicShop(shop), products: rows.map(p => productView(p, shop, req)) });
   });
 
   /* Tracking link: /r/<code>/<product-slug> -> product page, click counted. */
@@ -415,6 +419,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (prof && p) {
       const subId = cleanSub(req.query.clickref || req.query.sub_id);
       const shop = shopForProduct(p);
+    if (shop && shop.type === 'external') {
+      const join = db.prepare('SELECT status FROM reseller_shop_joins WHERE user_id=? AND shop_id=?').get(prof.user_id, shop.id);
+      if (!join || join.status !== 'approved') return res.status(400).json({ error: 'এই shop-এ reseller approved নয়' });
+    }
       const ua = String(req.headers['user-agent'] || '').slice(0, 300);
       /* Bot/preview crawlers and the reseller's own clicks never count. */
       const isBot = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|slackbot|discordbot|headless/i.test(ua);
@@ -450,8 +458,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const p = db.prepare("SELECT * FROM products WHERE id=? AND status='active' AND product_type='direct'")
       .get(num(b.product_id));
     if (!p) return res.status(400).json({ error: 'Product পাওয়া যায়নি' });
-    if (p.stock <= 0) return res.status(400).json({ error: 'Stock শেষ' });
     const qty = Math.min(10, Math.max(1, Math.floor(num(b.qty, 1))));
+    if (p.stock < qty) return res.status(400).json({ error: 'Stock শেষ / এতগুলো নেই' });
     const name = String(b.customer_name || '').trim().slice(0, 120);
     const phone = String(b.customer_phone || '').replace(/[^\d+]/g, '').slice(0, 15);
     const address = String(b.customer_address || '').trim().slice(0, 400);
@@ -459,6 +467,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (name.length < 3 || phone.replace(/\D/g, '').length < 11 || address.length < 8)
       return res.status(400).json({ error: 'নাম, সঠিক mobile number আর ঠিকানা দাও' });
     const shop = shopForProduct(p);
+    if (shop && shop.type === 'external') {
+      const join = db.prepare('SELECT status FROM reseller_shop_joins WHERE user_id=? AND shop_id=?').get(prof.user_id, shop.id);
+      if (!join || join.status !== 'approved') return res.status(400).json({ error: 'এই shop-এ reseller approved নয়' });
+    }
     /* Duplicate guard: same click already ordered, or same phone ordered
        the same product in the last 24h (still active) — likely a double
        submit / repeat tap, not a second real order. */
@@ -547,7 +559,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       FROM reseller_shop_joins j JOIN reseller_shops s ON s.id=j.shop_id WHERE j.user_id=?`)
       .all(req.user.id);
     const channels = db.prepare('SELECT id,channel_type,url FROM reseller_channels WHERE user_id=? ORDER BY id').all(req.user.id);
-    const payout_requests = db.prepare(`SELECT id,amount,number,status,admin_note,created_at,decided_at
+    const payout_requests = db.prepare(`SELECT id,amount,number,method,status,admin_note,created_at,decided_at
       FROM reseller_payout_requests WHERE reseller_id=? ORDER BY id DESC LIMIT 20`).all(req.user.id);
     const brand_applications = db.prepare(`SELECT id,brand_name,website_url,category,commission_offer,status,shop_id,created_at
       FROM brand_applications WHERE user_id=? ORDER BY id DESC LIMIT 20`).all(req.user.id);
@@ -568,6 +580,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       return res.status(400).json({ error: 'result ঠিক নেই' });
     if (['delivered', 'returned', 'cancelled'].includes(o.status))
       return res.status(400).json({ error: 'এই order শেষ হয়ে গেছে' });
+    if (['system_confirmed', 'supplier_ordered', 'shipped'].includes(o.status))
+      return res.status(400).json({ error: 'System confirm হয়ে গেছে — call result বদলানো যাবে না' });
+    if (o.call_status === 'confirmed' && result !== 'confirmed')
+      return res.status(400).json({ error: 'Call confirm হয়ে গেছে — বদলানো যাবে না' });
     if (result === 'refused') {
       db.prepare(`UPDATE reseller_orders SET call_status='refused',status='cancelled',
         commission_status='cancelled',updated_at=? WHERE id=?`).run(nowISO(), o.id);
@@ -669,7 +685,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         conversion_pct: clicks.length ? Math.round(orders.length / clicks.length * 1000) / 10 : null,
         epc: clicks.length ? money(commission / clicks.length) : null,
         reversal_pct: orders.length ? Math.round(orders.filter(o => ['returned','cancelled'].includes(o.status)).length / orders.length * 1000) / 10 : null },
-      daily_sales: Object.entries(live.reduce((m, o) => { const d = String(o.created_at).slice(0, 10); m[d] = (m[d] || 0) + o.sell_price * (o.qty || 1); return m; }, {}))
+      daily_sales: Object.entries(live.reduce((m, o) => { const d = String(o.created_at).slice(0, 10); m[d] = (m[d] || 0) + o.sell_price /* already price*qty */; return m; }, {}))
         .map(([date, total]) => ({ date, total: money(total) })).sort((a, b) => a.date.localeCompare(b.date)),
       by_day: group([...clickRows, ...orderRows], r => String(r.created_at).slice(0, 10), r => String(r.created_at).slice(0, 10))
         .sort((a, b) => a.key.localeCompare(b.key)),
@@ -796,16 +812,20 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   app.post('/api/reseller/payout-request', requireUser, (req, res) => {
     const prof = profileOf(req.user.id);
     if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    if (prof.status === 'suspended') return res.status(403).json({ error: 'Account suspended' });
     const amount = money(req.body?.amount);
-    const payable = earnings(req.user.id).payable;
+    const reserved = money(db.prepare(`SELECT COALESCE(SUM(amount),0) s FROM reseller_payout_requests
+      WHERE reseller_id=? AND status IN ('pending','approved')`).get(req.user.id).s);
+    const payable = money(Math.max(0, earnings(req.user.id).payable - reserved));
     const threshold = Math.max(500, num(prof.payout_threshold, 500));
     if (amount < threshold) return res.status(400).json({ error: `Minimum payout BDT ${threshold}` });
-    if (amount > payable) return res.status(400).json({ error: `Payable BDT ${payable} — এর বেশি request করা যাবে না` });
+    if (amount > payable) return res.status(400).json({ error: `Payable BDT ${payable} (pending request বাদে) — এর বেশি request করা যাবে না` });
+    const method = req.body?.method === 'rocket' ? 'rocket' : 'bkash';
     const number = String(req.body?.number || prof.bkash_number || '').trim().slice(0, 15);
-    if (!number) return res.status(400).json({ error: 'bKash number দাও' });
-    const info = db.prepare(`INSERT INTO reseller_payout_requests(reseller_id,amount,number)
-      VALUES(?,?,?)`).run(req.user.id, amount, number);
-    res.status(201).json({ ok: true, id: Number(info.lastInsertRowid) });
+    if (!number) return res.status(400).json({ error: (method === 'rocket' ? 'Rocket' : 'bKash') + ' number দাও' });
+    const info = db.prepare(`INSERT INTO reseller_payout_requests(reseller_id,amount,number,method)
+      VALUES(?,?,?,?)`).run(req.user.id, amount, number, method);
+    res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), method });
   });
 
   /* ---------- admin: full control, cost visible here only ---------- */
@@ -863,6 +883,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (!o) return res.status(404).json({ error: 'Order not found' });
     const status = String(req.body?.status || '');
     if (!STATUSES.includes(status)) return res.status(400).json({ error: 'status ঠিক নেই' });
+    const R_TRANSITIONS = { new: ['call_confirmed','cancelled'], call_confirmed: ['system_confirmed','cancelled'],
+      system_confirmed: ['supplier_ordered','cancelled'], supplier_ordered: ['shipped','cancelled'],
+      shipped: ['delivered','returned'], delivered: ['returned'], cancelled: [], returned: [] };
+    if (status !== o.status && !(R_TRANSITIONS[o.status] || []).includes(status))
+      return res.status(400).json({ error: `Order ${o.status} থেকে ${status} করা যাবে না` });
     /* Two-step rule (Huzaif): system confirm only after reseller call confirm. */
     if (['system_confirmed', 'supplier_ordered', 'shipped', 'delivered'].includes(status)
         && o.call_status !== 'confirmed')
@@ -924,12 +949,18 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const payable = earnings(userId).payable;
     if (amount <= 0 || amount > payable)
       return res.status(400).json({ error: `Payable ৳${payable} — এর বেশি দেওয়া যাবে না` });
+    const method = req.body?.method === 'rocket' ? 'rocket' : 'bkash';
     const info = db.prepare(`INSERT INTO reseller_payouts(reseller_id,amount,method,number,note)
-      VALUES(?,?,?,?,?)`).run(userId, amount, 'bkash',
+      VALUES(?,?,?,?,?)`).run(userId, amount, method,
       String(req.body?.number || prof.bkash_number || '').slice(0, 15) || null,
       String(req.body?.note || '').slice(0, 200) || null);
     ledgerAdd(userId, null, Number(info.lastInsertRowid), 'payout', -amount,
-      String(req.body?.note || 'bKash payout').slice(0, 200));
+      String(req.body?.note || (method === 'rocket' ? 'Rocket payout' : 'bKash payout')).slice(0, 200));
+    if (req.body?.payout_request_id) {
+      db.prepare(`UPDATE reseller_payout_requests SET status='paid',payout_id=?,decided_at=?
+        WHERE id=? AND reseller_id=? AND status IN ('pending','approved')`)
+        .run(Number(info.lastInsertRowid), nowISO(), num(req.body.payout_request_id), userId);
+    }
     audit(req.user.id, 'reseller.payout', 'user', userId, { amount });
     res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), earnings: earnings(userId) });
   });
@@ -937,6 +968,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   app.post('/api/admin/reseller/orders/:id/tracking', requireAdmin, (req, res) => {
     const o = db.prepare('SELECT * FROM reseller_orders WHERE id=?').get(num(req.params.id));
     if (!o) return res.status(404).json({ error: 'Order not found' });
+    if (o.call_status !== 'confirmed') return res.status(400).json({ error: 'আগে reseller-এর কল confirm লাগবে' });
     const courier = String(req.body?.courier_name || '').trim().slice(0, 80) || null;
     const tracking = String(req.body?.tracking_code || '').trim().slice(0, 80) || null;
     db.prepare('UPDATE reseller_orders SET courier_name=?,tracking_code=?,updated_at=? WHERE id=?')
@@ -949,9 +981,22 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   app.post('/api/admin/reseller/payout-requests/:id/decision', requireAdmin, (req, res) => {
     const pr = db.prepare('SELECT * FROM reseller_payout_requests WHERE id=?').get(num(req.params.id));
     if (!pr) return res.status(404).json({ error: 'Request not found' });
-    const decision = req.body?.decision === 'approved' ? 'approved' : 'rejected';
-    db.prepare('UPDATE reseller_payout_requests SET status=?,admin_note=?,decided_at=? WHERE id=?')
-      .run(decision, String(req.body?.note || '').slice(0, 200) || null, nowISO(), pr.id);
+    const decision = ['approved','rejected','paid'].includes(req.body?.decision) ? req.body.decision : 'rejected';
+    if (decision === 'paid') {
+      if (!['pending','approved'].includes(pr.status)) return res.status(400).json({ error: 'Request already ' + pr.status });
+      const payable = earnings(pr.reseller_id).payable;
+      if (pr.amount > payable) return res.status(400).json({ error: `Payable ৳${payable} — request-এর চেয়ে কম` });
+      const method = pr.method === 'rocket' ? 'rocket' : 'bkash';
+      const info = db.prepare(`INSERT INTO reseller_payouts(reseller_id,amount,method,number,note) VALUES(?,?,?,?,?)`)
+        .run(pr.reseller_id, pr.amount, method, pr.number, String(req.body?.note || '').slice(0,200) || null);
+      ledgerAdd(pr.reseller_id, null, Number(info.lastInsertRowid), 'payout', -pr.amount, (method === 'rocket' ? 'Rocket' : 'bKash') + ' payout (request #' + pr.id + ')');
+      db.prepare('UPDATE reseller_payout_requests SET status=?,payout_id=?,admin_note=?,decided_at=? WHERE id=?')
+        .run('paid', Number(info.lastInsertRowid), String(req.body?.note || '').slice(0, 200) || null, nowISO(), pr.id);
+    } else {
+      if (pr.status !== 'pending') return res.status(400).json({ error: 'Request already ' + pr.status });
+      db.prepare('UPDATE reseller_payout_requests SET status=?,admin_note=?,decided_at=? WHERE id=?')
+        .run(decision, String(req.body?.note || '').slice(0, 200) || null, nowISO(), pr.id);
+    }
     try { notify(pr.reseller_id, 'Payout request ' + decision, 'Payout request ' + decision,
       `BDT ${pr.amount}: ${decision}`, `BDT ${pr.amount}: ${decision}`, '/reseller'); } catch {}
     audit(req.user.id, 'reseller.payout_request.decision', 'reseller_payout_request', pr.id, { decision });
@@ -969,7 +1014,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   /* External shop join approve / reject. */
   app.post('/api/admin/reseller/joins/decision', requireAdmin, (req, res) => {
     const status = req.body?.decision === 'approved' ? 'approved' : 'rejected';
-    const info = db.prepare('UPDATE reseller_shop_joins SET status=? WHERE user_id=? AND shop_id=?')
+    const info = db.prepare("UPDATE reseller_shop_joins SET status=? WHERE user_id=? AND shop_id=? AND status='pending'")
       .run(status, num(req.body?.user_id), num(req.body?.shop_id));
     if (!info.changes) return res.status(404).json({ error: 'Join request not found' });
     audit(req.user.id, 'reseller.join.decision', 'reseller_shop', num(req.body?.shop_id), { status });

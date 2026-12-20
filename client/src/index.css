@@ -4,14 +4,14 @@
 
 /* ================================================================
    RibhLife UI — professional Awin-layout palette (2026-12-19):
-   deep-purple ink #17323a, primary purple #0b3436/#087f72,
+   deep-purple ink #0b3436, primary purple #0b3436/#087f72,
    orange CTA #087f72, lilac canvas #eef4f3, line #d9e3df,
    muted #52666a, white cards, radius 14-16, soft purple
    shadows, spacious. Class names kept where inner pages use
    them — data/logic same. Semantic green/red/amber untouched.
    ================================================================ */
 :root{
-  --ink:#17323a; --ink2:#07272a; --primary:#0b3436; --primary2:#087f72;
+  --ink:#0b3436; --ink2:#07272a; --primary:#0b3436; --primary2:#087f72;
   --cta:#087f72; --cta-dark:#065f56; --cta-tint:#fef8f2; --cta-tint2:#fdeeda;
   --canvas:#eef4f3; --line:#d9e3df; --lilac:#f4f7f7; --muted:#52666a;
 }
@@ -230,7 +230,7 @@ body{background:linear-gradient(180deg,#fff 0,var(--canvas) 420px,var(--canvas) 
 .premium-hero:before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(0,113,133,.055) 1px,transparent 1px),linear-gradient(90deg,rgba(0,113,133,.055) 1px,transparent 1px);background-size:42px 42px;mask-image:radial-gradient(70% 80% at 70% 20%,#000 0,transparent 78%);pointer-events:none}
 .premium-orb{position:absolute;border-radius:9999px;filter:blur(2px);pointer-events:none;animation:premiumFloat 7s ease-in-out infinite}
 @keyframes premiumFloat{0%,100%{transform:translate3d(0,0,0) scale(1)}50%{transform:translate3d(-16px,20px,0) scale(1.08)}}
-.premium-grad-text{background:linear-gradient(92deg,#17323a 8%,#087f72 52%,#087f72 92%,#ff9a3d 105%);background-size:180% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:premiumText 6s ease-in-out infinite alternate}
+.premium-grad-text{background:linear-gradient(92deg,#0b3436 8%,#087f72 52%,#087f72 92%,#ff9a3d 105%);background-size:180% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:premiumText 6s ease-in-out infinite alternate}
 @keyframes premiumText{from{background-position:0% 50%}to{background-position:100% 50%}}
 .premium-glass{background:rgba(255,255,255,.72);backdrop-filter:blur(22px) saturate(1.7);-webkit-backdrop-filter:blur(22px) saturate(1.7);border:1px solid rgba(255,255,255,.85);box-shadow:0 28px 60px -30px rgba(15,17,17,.55),inset 0 1px 0 #fff}
 .premium-float{animation:premiumCardFloat 6s ease-in-out infinite}
@@ -252,7 +252,7 @@ body{background:linear-gradient(180deg,#fff 0,var(--canvas) 420px,var(--canvas) 
 @media(hover:hover){.premium-step:hover{transform:translateY(-6px);background:rgba(255,255,255,.13)}}
 .premium-marquee{display:flex;width:max-content;animation:marquee 24s linear infinite}
 .premium-nav{margin:0 10px calc(10px + env(safe-area-inset-bottom));border:1px solid var(--line)!important;border-radius:16px;background:rgba(255,255,255,.86)!important;backdrop-filter:blur(24px) saturate(1.8);-webkit-backdrop-filter:blur(24px) saturate(1.8);box-shadow:0 24px 48px -24px rgba(15,17,17,.55)!important;padding-bottom:0!important}
-.premium-footer{background:radial-gradient(560px 300px at 95% -30%,rgba(240,136,4,.42),transparent 62%),linear-gradient(150deg,#07272a,#17323a 65%,#07272a)!important;color:#cccccc!important;border-top:0!important}
+.premium-footer{background:radial-gradient(560px 300px at 95% -30%,rgba(240,136,4,.42),transparent 62%),linear-gradient(150deg,#07272a,#0b3436 65%,#07272a)!important;color:#cccccc!important;border-top:0!important}
 .premium-footer h4{color:#fff!important}.premium-footer a{color:#cccccc}.premium-footer a:hover{color:#fff}
 @media(prefers-reduced-motion:reduce){.premium-orb,.premium-grad-text,.premium-float,.premium-chip-float,.premium-bar,.premium-marquee{animation:none}.reveal,.saas-reveal{opacity:1;transform:none;filter:none;transition:none}}
 
@@ -269,15 +269,15 @@ body{background:var(--canvas);color:var(--ink)}
  linear-gradient(120deg,#fff 0%,#fbf9fe 58%,#eef4f3 100%);
  box-shadow:0 24px 50px -34px rgba(15,17,17,.5)}
 .premium-hero:before{background-image:linear-gradient(rgba(15,17,17,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(15,17,17,.05) 1px,transparent 1px)}
-.premium-grad-text{background:linear-gradient(92deg,#17323a 5%,#087f72 55%,#087f72 92%,#ff9a3d 105%);background-size:180% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
+.premium-grad-text{background:linear-gradient(92deg,#0b3436 5%,#087f72 55%,#087f72 92%,#ff9a3d 105%);background-size:180% 100%;-webkit-background-clip:text;background-clip:text;color:transparent}
 .premium-glass{background:rgba(255,255,255,.92);border:1px solid var(--line);box-shadow:0 28px 56px -30px rgba(15,17,17,.55)}
-.premium-dark{border-radius:16px;background:radial-gradient(520px 320px at 92% -20%,rgba(240,136,4,.42),transparent 62%),linear-gradient(140deg,#07272a,#17323a 58%,#0b3436);box-shadow:0 32px 64px -38px rgba(15,17,17,.8)}
-.premium-footer{background:linear-gradient(160deg,#17323a,#07272a)!important;color:#cccccc!important}
+.premium-dark{border-radius:16px;background:radial-gradient(520px 320px at 92% -20%,rgba(240,136,4,.42),transparent 62%),linear-gradient(140deg,#07272a,#0b3436 58%,#0b3436);box-shadow:0 32px 64px -38px rgba(15,17,17,.8)}
+.premium-footer{background:linear-gradient(160deg,#0b3436,#07272a)!important;color:#cccccc!important}
 .premium-footer h4{color:#fff!important}.premium-footer a{color:#cccccc}.premium-footer a:hover{color:#ff9a3d}
 .premium-nav{border-radius:16px;box-shadow:0 20px 42px -22px rgba(15,17,17,.55)!important}
-.saas-hero{background:radial-gradient(520px 300px at 92% -20%,rgba(240,136,4,.35),transparent 62%),linear-gradient(120deg,#17323a,#0b3436 62%,#087f72);border:0;border-radius:16px;color:#fff}
+.saas-hero{background:radial-gradient(520px 300px at 92% -20%,rgba(240,136,4,.35),transparent 62%),linear-gradient(120deg,#0b3436,#0b3436 62%,#087f72);border:0;border-radius:16px;color:#fff}
 .saas-hero p,.saas-hero span{color:#fff!important}
-.rl-primary{background:linear-gradient(115deg,#17323a 15%,#087f72 50%,#17323a 85%);background-size:220% 100%}
+.rl-primary{background:linear-gradient(115deg,#0b3436 15%,#087f72 50%,#0b3436 85%);background-size:220% 100%}
 .awin-audience{transition:transform .35s cubic-bezier(.16,1,.3,1),box-shadow .35s ease,border-color .35s ease}
 @media(hover:hover){.awin-audience:hover{transform:translateY(-6px);border-color:#d9e3df;box-shadow:0 26px 44px -28px rgba(15,17,17,.6)}}
 .awin-audience:active{transform:scale(.985)}
@@ -287,7 +287,7 @@ body{background:var(--canvas);color:var(--ink)}
    Purple gradient + orange diagonal, spacious editorial type,
    brand strip, stats, partnerships, sectors, stories, corporate
    footer and accordion menu sheet. RibhLife branding/copy only. */
-.rl-home{background:#fff;color:#17323a}
+.rl-home{background:#fff;color:#0b3436}
 .rl-hero{position:relative;overflow:hidden;background:
  radial-gradient(760px 520px at 92% -18%,rgba(240,136,4,.42),transparent 58%),
  radial-gradient(700px 560px at -12% 112%,rgba(217,70,239,.34),transparent 60%),
@@ -313,7 +313,7 @@ body{background:var(--canvas);color:var(--ink)}
 .rl-chart>div{height:100%}
 .rl-float-chip{position:absolute;z-index:20;display:flex;align-items:center;gap:7px;border:1px solid rgba(255,255,255,.75);border-radius:999px;background:rgba(255,255,255,.94);padding:10px 15px;font-size:12px;font-weight:900;color:#07272a;box-shadow:0 20px 42px -22px rgba(12,2,32,.75);backdrop-filter:blur(16px);animation:premiumChip 5s ease-in-out infinite}
 .rl-eyebrow{font-size:12px;font-weight:900;letter-spacing:.22em;text-transform:uppercase;color:#065f56}
-.rl-h2{margin-top:14px;font-size:38px;font-weight:900;line-height:1.06;letter-spacing:-.04em;color:#17323a}
+.rl-h2{margin-top:14px;font-size:38px;font-weight:900;line-height:1.06;letter-spacing:-.04em;color:#0b3436}
 @media(min-width:640px){.rl-h2{font-size:54px}}
 .rl-lead{margin-top:18px;font-size:17px;line-height:1.65;color:#52666a}
 .rl-text-link{display:inline-flex;align-items:center;gap:6px;font-size:14px;font-weight:900;color:#065f56}
@@ -325,7 +325,7 @@ body{background:var(--canvas);color:var(--ink)}
  .rl-partner-card:hover,.rl-sector-card:hover,.rl-directory-card:hover{transform:translateY(-7px);border-color:#d9e3df;box-shadow:0 34px 64px -36px rgba(15,17,17,.65)}
 }
 .rl-partner-card:active,.rl-sector-card:active,.rl-directory-card:active{transform:scale(.985)}
-.rl-story-card{position:relative;height:100%;overflow:hidden;border:1px solid #d9e3df;border-radius:16px;background:#fff;padding:30px;color:#17323a;box-shadow:0 22px 50px -38px rgba(15,17,17,.6)}
+.rl-story-card{position:relative;height:100%;overflow:hidden;border:1px solid #d9e3df;border-radius:16px;background:#fff;padding:30px;color:#0b3436;box-shadow:0 22px 50px -38px rgba(15,17,17,.6)}
 .rl-story-featured{border:0;background:linear-gradient(145deg,#3b0f6e,#087f72 62%,#0b3436);color:#fff}
 .rl-story-number{position:absolute;right:18px;top:8px;font-size:92px;font-weight:900;letter-spacing:-.08em;opacity:.07;pointer-events:none}
 .rl-final-cta{position:relative;overflow:hidden;background:linear-gradient(122deg,#1c0738,#4c1d95 58%,#0b3436)}
@@ -359,7 +359,7 @@ body{background:var(--canvas);color:var(--ink)}
    RibhLife name/logo/copy/data unchanged — no Amazon branding.
    ================================================================ */
 :root{
-  --ink:#17323a; --ink2:#07272a; --primary:#0b3436; --primary2:#087f72;
+  --ink:#0b3436; --ink2:#07272a; --primary:#0b3436; --primary2:#087f72;
   --cta:#087f72; --cta-dark:#065f56; --cta-tint:#fef8f2; --cta-tint2:#fdeeda;
   --canvas:#eef4f3; --line:#d9e3df; --lilac:#f4f7f7; --muted:#52666a;
   --amz-navy:#07272a; --amz-navy2:#0b3436; --amz-teal:#087f72;
@@ -367,8 +367,8 @@ body{background:var(--canvas);color:var(--ink)}
   --amz-price:#cc0c39;
 }
 body{background:var(--canvas);color:var(--ink);font-size:14px}
-::selection{background:#f4c542;color:#17323a}
-:focus-visible{outline:2px solid #e77600;outline-offset:1px}
+::selection{background:#f4c542;color:#0b3436}
+:focus-visible{outline:2px solid #087f72;outline-offset:1px}
 input[type=checkbox],input[type=radio]{accent-color:var(--amz-teal)}
 .container-app{max-width:1500px;padding-inline:12px}
 @media(min-width:640px){.container-app{padding-inline:20px}}
@@ -391,23 +391,23 @@ input[type=checkbox],input[type=radio]{accent-color:var(--amz-teal)}
 .link,.rl-text-link{color:var(--amz-teal);font-weight:400}
 .link:hover,.rl-text-link:hover{color:var(--cta-dark);text-decoration:underline}
 /* buttons: Amazon pills — yellow primary, orange buy, white secondary */
-.btn-cta,.rl-btn-orange{background:var(--amz-yellow);color:#17323a;font-weight:400;
+.btn-cta,.rl-btn-orange{background:var(--amz-yellow);color:#0b3436;font-weight:400;
   border:1px solid #fcd200;border-radius:999px;box-shadow:0 2px 5px rgba(213,217,217,.5)}
-.btn-cta:hover,.rl-btn-orange:hover{background:var(--amz-yellow-h);color:#17323a}
-.btn-primary{background:var(--amz-orange);color:#17323a;font-weight:400;
+.btn-cta:hover,.rl-btn-orange:hover{background:var(--amz-yellow-h);color:#0b3436}
+.btn-primary{background:var(--amz-orange);color:#0b3436;font-weight:400;
   border:1px solid #ff8f00;border-radius:999px;box-shadow:0 2px 5px rgba(213,217,217,.5)}
 .btn-primary:hover{background:#fa8900}
-.btn-ghost,.rl-btn-glass{background:#fff;color:#17323a;font-weight:400;
+.btn-ghost,.rl-btn-glass{background:#fff;color:#0b3436;font-weight:400;
   border:1px solid #d9e3df;border-radius:999px;box-shadow:0 2px 5px rgba(213,217,217,.5)}
-.btn-ghost:hover{border-color:#b9cdc9;color:#17323a;background:#f7fafa}
-.dz-buy{background:var(--amz-orange);color:#17323a}
+.btn-ghost:hover{border-color:#b9cdc9;color:#0b3436;background:#f7fafa}
+.dz-buy{background:var(--amz-orange);color:#0b3436}
 .dz-buy:hover{background:#fa8900}
 .dz-price{color:var(--ink)}
-.dz-addcart{background:var(--amz-yellow);color:#17323a;border:1px solid #fcd200;border-radius:999px}
+.dz-addcart{background:var(--amz-yellow);color:#0b3436;border:1px solid #fcd200;border-radius:999px}
 /* inputs: Amazon form fields + orange focus glow */
 .input{border:1px solid #888c8c;border-radius:8px;padding:9px 12px;background:#fff}
 .input::placeholder{color:#6b7f83}
-.input:focus{border-color:#e77600;box-shadow:0 0 0 3px rgba(228,121,17,.5)}
+.input:focus{border-color:#087f72;box-shadow:0 0 0 3px rgba(228,121,17,.5)}
 .label{color:var(--ink);font-weight:700}
 .table th{background:#f4f7f7;color:#52666a;text-transform:none;letter-spacing:0}
 .chip{border-radius:4px}
@@ -419,7 +419,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--amz-teal)}
   box-shadow:0 2px 10px rgba(15,17,17,.18);backdrop-filter:none;animation:none;padding:20px}
 .rl-dashboard:before,.rl-dashboard:after{display:none}
 .rl-chart{background:#f7fafa;border:1px solid var(--line);border-radius:8px}
-.rl-float-chip{border-radius:8px;border:1px solid var(--line);color:#17323a;
+.rl-float-chip{border-radius:8px;border:1px solid var(--line);color:#0b3436;
   box-shadow:0 2px 8px rgba(15,17,17,.16);animation:none}
 .premium-hero,.saas-hero{border-radius:8px;border:1px solid var(--line);
   background:linear-gradient(180deg,#d7ecee,#f7fafa);box-shadow:none;color:var(--ink)}
@@ -446,12 +446,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--amz-teal)}
 
 /* Dashboard reference style (16883_0_pant): white cards, mint
    sidebar tint, emerald accent, hairline green-grey borders. */
-.dash-ui{color:#0b2e23}
+.dash-ui{color:#0b3436}
 .dash-ui .card,.dash-ui .dz-section{border:1px solid #dce8df;border-radius:12px;box-shadow:0 1px 3px rgba(11,46,35,.06)}
-.dash-ui h1,.dash-ui h2,.dash-ui h3{color:#0b2e23;letter-spacing:-.01em}
+.dash-ui h1,.dash-ui h2,.dash-ui h3{color:#0b3436;letter-spacing:-.01em}
 .dash-ui .input{border-color:#cfded4;border-radius:10px}
-.dash-ui .input:focus{border-color:#0a7a4b;box-shadow:0 0 0 3px rgba(10,122,75,.14)}
-.dash-ui .btn-cta{background:#0a7a4b;color:#fff;border-color:#0a7a4b}
+.dash-ui .input:focus{border-color:#087f72;box-shadow:0 0 0 3px rgba(10,122,75,.14)}
+.dash-ui .btn-cta{background:#087f72;color:#fff;border-color:#087f72}
 .dash-ui .btn-cta:hover{background:#0e5c3f}
 
 /* ---- ChatGPT picture design (Huzaif 2026-12-20) ----

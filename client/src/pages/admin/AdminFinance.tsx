@@ -130,7 +130,7 @@ export function AdminPayouts() {
     const a = (reseller?.payout_requests || []).map((p: any) => ({
       key: 'r' + p.id, id: p.id, kind: 'reseller', ref: `#PAY-${p.id}`,
       name: p.full_name, sub: p.code ? `Reseller ${p.code}` : 'Reseller',
-      method: 'bKash', number: p.number, amount: num(p.amount),
+      method: p.method === 'rocket' ? 'Rocket' : 'bKash', number: p.number, amount: num(p.amount),
       status: p.status, created_at: p.created_at, decided_at: p.decided_at,
     }));
     const b = (withdrawals || []).map((w: any) => ({
@@ -161,7 +161,7 @@ export function AdminPayouts() {
     try {
       if (r.kind === 'reseller') {
         await api.post(`/api/admin/reseller/payout-requests/${r.id}/decision`,
-          { decision: action === 'reject' ? 'rejected' : 'approved' });
+          { decision: action === 'reject' ? 'rejected' : action === 'pay' ? 'paid' : 'approved' });
       } else {
         await api.post(`/api/admin/withdrawals/${r.id}/action`, { action });
       }
@@ -175,7 +175,7 @@ export function AdminPayouts() {
         <button disabled={!!busy} onClick={() => act(r, 'approve')}
           className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold disabled:opacity-50 ${GREEN}`}>Approve</button>
       )}
-      {r.kind === 'customer' && ['pending', 'approved'].includes(r.status) && (
+      {['pending', 'approved'].includes(r.status) && (
         <button disabled={!!busy} onClick={() => act(r, 'pay')}
           className="rounded-lg bg-[#0f2233] px-2.5 py-1.5 text-[11px] font-bold text-white disabled:opacity-50">Mark paid</button>
       )}
@@ -183,7 +183,7 @@ export function AdminPayouts() {
         <button disabled={!!busy} onClick={() => act(r, 'reject')}
           className="rounded-lg bg-[#fee2e2] px-2.5 py-1.5 text-[11px] font-bold text-[#b91c1c] disabled:opacity-50">Reject</button>
       )}
-      {r.status === 'approved' && r.kind === 'reseller' && <Pill tone="green">Approved — pay via bKash</Pill>}
+      {r.status === 'approved' && r.kind === 'reseller' && <Pill tone="green">Approved — mark paid after sending</Pill>}
     </span>
   );
 

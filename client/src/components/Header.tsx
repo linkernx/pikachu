@@ -94,9 +94,9 @@ export default function Header() {
                   onClick={() => setSearchOpen(false)}
                   className="flex items-center gap-3 px-3 py-2 hover:bg-[#eef4f3]">
                   {s.image
-                    ? <img src={s.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-cover" loading="lazy" />
+                    ? <img src={s.image} alt="" className="h-10 w-10 shrink-0 rounded-lg object-contain" loading="lazy" />
                     : <span className="grid h-10 w-10 shrink-0 place-items-center rounded-lg bg-[#eef4f3] text-[#52666a]"><LayoutGrid size={15} /></span>}
-                  <span className="line-2 flex-1 text-[13px] font-medium text-[#17323a]">{pick(s, 'label')}</span>
+                  <span className="line-2 flex-1 text-[13px] font-medium text-[#0b3436]">{pick(s, 'label')}</span>
                   {s.price != null && <span className="shrink-0 text-[12px] font-extrabold text-[#087f72]">৳{Number(s.price).toLocaleString('en-IN')}</span>}
                 </Link>
               </li>
@@ -138,11 +138,11 @@ export default function Header() {
                 <ChevronDown size={13} className={`hidden transition sm:block ${accountOpen ? 'rotate-180' : ''}`} />
               </button>
               {accountOpen && (
-                <div className="dz-drop absolute right-0 top-[calc(100%+8px)] z-[60] w-56 overflow-hidden rounded-2xl border border-[#d9e3df] bg-white py-1.5 text-[#17323a] shadow-lift">
+                <div className="dz-drop absolute right-0 top-[calc(100%+8px)] z-[60] w-56 overflow-hidden rounded-2xl border border-[#d9e3df] bg-white py-1.5 text-[#0b3436] shadow-lift">
                   {user ? (
                     <>
                       <div className="border-b border-[#f4f7f7] px-4 py-2.5">
-                        <p className="text-[13px] font-bold text-[#17323a]">{user.full_name}</p>
+                        <p className="text-[13px] font-bold text-[#0b3436]">{user.full_name}</p>
                         <p className="truncate text-[11px] text-[#52666a]">{user.email}</p>
                       </div>
                       <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#eef4f3]">{t('nav.dashboard')}</Link>
@@ -158,7 +158,7 @@ export default function Header() {
                     </>
                   ) : (
                     <>
-                      <Link to="/login" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-bold text-[#17323a] hover:bg-[#eef4f3]">{t('nav.login')}</Link>
+                      <Link to="/login" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-bold text-[#0b3436] hover:bg-[#eef4f3]">{t('nav.login')}</Link>
                       <Link to="/register" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#eef4f3]">{t('nav.register')}</Link>
                     </>
                   )}
@@ -281,7 +281,7 @@ export default function Header() {
                   <div key={group.id} className="border-b border-[#e3e6e6]">
                     <button type="button" aria-expanded={open}
                       onClick={() => setOpenGroup(open ? null : group.id)}
-                      className="flex w-full items-center justify-between py-5 text-left text-[19px] font-black tracking-tight text-[#17323a]">
+                      className="flex w-full items-center justify-between py-5 text-left text-[19px] font-black tracking-tight text-[#0b3436]">
                       {group.title}
                       <ChevronDown size={20} className={`text-[#087f72] transition-transform duration-300 ${open ? 'rotate-180' : ''}`} />
                     </button>

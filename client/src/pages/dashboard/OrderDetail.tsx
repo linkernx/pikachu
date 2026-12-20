@@ -57,8 +57,8 @@ export default function OrderDetail() {
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
-        <Link to="/dashboard/orders" className="inline-flex items-center gap-1 text-[12px] font-bold text-[#5f7269] hover:text-[#0a7a4b]"><ArrowLeft size={14} /> {t('dash.orders')}</Link>
-        <Link to={`/dashboard/support?order=${o.code}`} className="inline-flex items-center gap-1.5 rounded-full bg-[#0a7a4b] px-3.5 py-2 text-[11.5px] font-extrabold text-white"><Headset size={14} /> {lang === 'bn' ? 'সাপোর্টে জানান' : 'Contact Support'}</Link>
+        <Link to="/dashboard/orders" className="inline-flex items-center gap-1 text-[12px] font-bold text-[#5f7269] hover:text-[#087f72]"><ArrowLeft size={14} /> {t('dash.orders')}</Link>
+        <Link to={`/dashboard/support?order=${o.code}`} className="inline-flex items-center gap-1.5 rounded-full bg-[#087f72] px-3.5 py-2 text-[11.5px] font-extrabold text-white"><Headset size={14} /> {lang === 'bn' ? 'সাপোর্টে জানান' : 'Contact Support'}</Link>
       </div>
 
       <div className="rounded-2xl border border-[#dce8df] bg-white p-5 shadow-card">
@@ -102,12 +102,12 @@ export default function OrderDetail() {
       <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
         <div className="space-y-4">
           <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
-            <h2 className="mb-3 text-[14px] font-extrabold text-[#0b2e23]">{t('o.items')}</h2>
+            <h2 className="mb-3 text-[14px] font-extrabold text-[#0b3436]">{t('o.items')}</h2>
             <div className="space-y-2.5">
               {o.items.map((it: any) => (
                 <div key={it.id} className="flex gap-3">
                   <Link to={`/product/${it.slug}`} className="h-14 w-14 shrink-0 overflow-hidden rounded-lg bg-[#eef6f1]">
-                    <ImageWithFallback src={it.images?.[0]} alt={pick(it, 'name')} className="h-full w-full object-cover" />
+                    <ImageWithFallback src={it.images?.[0]} alt={pick(it, 'name')} className="h-full w-full object-contain" />
                   </Link>
                   <div className="min-w-0 flex-1">
                     <p className="line-2 text-[12.5px] font-semibold text-[#47665a]">{pick(it, 'name')}</p>
@@ -120,7 +120,7 @@ export default function OrderDetail() {
             <dl className="mt-3 space-y-1.5 border-t border-[#dce8df] pt-3 text-[12.5px]">
               <div className="flex justify-between"><dt className="text-[#5f7269]">{t('c.subtotal')}</dt><dd>{fmt(o.subtotal)}</dd></div>
               <div className="flex justify-between"><dt className="text-[#5f7269]">{t('c.delivery')}</dt><dd>{fmt(o.delivery_charge)}</dd></div>
-              <div className="flex justify-between text-[14px] font-extrabold"><dt>{t('c.total')}</dt><dd className="text-[#0b2e23]">{fmt(o.total)}</dd></div>
+              <div className="flex justify-between text-[14px] font-extrabold"><dt>{t('c.total')}</dt><dd className="text-[#0b3436]">{fmt(o.total)}</dd></div>
             </dl>
           </section>
 
@@ -131,13 +131,13 @@ export default function OrderDetail() {
             <section className="rounded-2xl border border-[#dce8df] bg-[#eef6f1]/50 p-4">
               <div className="flex items-center justify-between gap-2">
                 <div>
-                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#0a7a4b]">{t('o.cashbackFor')}</p>
-                  <p className="text-lg font-extrabold text-[#0a7a4b]">{fmt(o.cashback.amount)}</p>
+                  <p className="text-[10px] font-bold uppercase tracking-wide text-[#087f72]">{t('o.cashbackFor')}</p>
+                  <p className="text-lg font-extrabold text-[#087f72]">{fmt(o.cashback.amount)}</p>
                 </div>
                 <StatusChip status={o.cashback.status} />
               </div>
               {o.cashback.status === 'pending' && (
-                <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-[#0a7a4b]">
+                <p className="mt-2 flex items-center gap-1.5 text-[11.5px] text-[#087f72]">
                   <Clock size={13} /> {t('o.cashbackPending')} ({t('o.returnPeriod')}: {t('o.days', { n: returnDays })})
                 </p>
               )}
@@ -147,14 +147,14 @@ export default function OrderDetail() {
 
         <div className="space-y-4">
           <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
-            <h2 className="mb-2 flex items-center gap-1.5 text-[13px] font-extrabold text-[#0b2e23]"><Truck size={15} className="text-[#0a7a4b]" /> {t('co.shipping')}</h2>
+            <h2 className="mb-2 flex items-center gap-1.5 text-[13px] font-extrabold text-[#0b3436]"><Truck size={15} className="text-[#087f72]" /> {t('co.shipping')}</h2>
             <p className="text-[12.5px] font-semibold text-[#47665a]">{o.ship_name}</p>
             <p className="text-[12px] text-[#5f7269]">{o.ship_phone}</p>
             <p className="mt-1 flex items-start gap-1 text-[12px] text-[#5f7269]"><MapPin size={13} className="mt-0.5 shrink-0" /> {o.ship_address}, {o.ship_area === 'dhaka' ? (lang === 'bn' ? 'ঢাকা' : 'Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka')}</p>
           </section>
 
           <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
-            <h2 className="mb-2 flex items-center gap-1.5 text-[13px] font-extrabold text-[#0b2e23]"><CreditCard size={15} className="text-[#0a7a4b]" /> {t('o.payMethod')}</h2>
+            <h2 className="mb-2 flex items-center gap-1.5 text-[13px] font-extrabold text-[#0b3436]"><CreditCard size={15} className="text-[#087f72]" /> {t('o.payMethod')}</h2>
             <p className="text-[12.5px] font-semibold capitalize text-[#47665a]">{o.pay_method === 'cod' ? t('co.cod') : o.pay_method}</p>
             {o.trx_id && <p className="mt-0.5 text-[11.5px] text-[#7d8f86]">{t('o.trxId')}: <span className="font-mono">{o.trx_id}</span></p>}
             <div className="mt-3 rounded-xl border border-[#dce8df] bg-[#eef6f1] p-3 text-[11.5px]">
@@ -164,10 +164,10 @@ export default function OrderDetail() {
                 </span>
                 <span className={`rounded-full px-2.5 py-0.5 text-[10.5px] font-extrabold ${
                   o.payment_status === 'verified' || o.status === 'confirmed'
-                    ? 'bg-[#e2f2e8] text-[#0a7a4b]'
+                    ? 'bg-[#e2f2e8] text-[#087f72]'
                     : o.status === 'shipped' || o.status === 'delivered'
-                    ? 'bg-[#e2f2e8] text-[#0a7a4b]'
-                    : 'bg-[#e2f2e8] text-[#0a7a4b]'
+                    ? 'bg-[#e2f2e8] text-[#087f72]'
+                    : 'bg-[#e2f2e8] text-[#087f72]'
                 }`}>
                   {o.status === 'shipped' || o.status === 'delivered'
                     ? (lang === 'bn' ? 'প্যাকড / ডিসপ্যাচড' : 'Packed/Dispatched')
@@ -177,11 +177,11 @@ export default function OrderDetail() {
                 </span>
               </div>
               <p className="mt-2 text-[#5f7269]">
-                bKash / Rocket: <span className="font-mono font-bold text-[#0b2e23]">01871016476</span>
+                bKash / Rocket: <span className="font-mono font-bold text-[#0b3436]">01871016476</span>
                 <button
                   type="button"
                   onClick={() => navigator.clipboard?.writeText('01871016476')}
-                  className="ml-2 rounded bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#0a7a4b] ring-1 ring-[#dce8df] hover:bg-[#e6f4ec]"
+                  className="ml-2 rounded bg-white px-2 py-0.5 text-[10.5px] font-bold text-[#087f72] ring-1 ring-[#dce8df] hover:bg-[#e8f4f1]"
                 >
                   {lang === 'bn' ? 'কপি' : 'Copy'}
                 </button>
@@ -202,8 +202,8 @@ export default function OrderDetail() {
 
           {cancellable && (
             <section className="rounded-2xl border border-[#dce8df] bg-gradient-to-b from-white to-[#eef6f1]/70 p-4 shadow-card">
-              <h2 className="mb-1 flex items-center gap-1.5 text-[13px] font-extrabold text-[#0b2e23]">
-                <XCircle size={15} className="text-[#0a7a4b]" /> {lang === 'bn' ? 'অর্ডার বাতিল' : 'Cancel Order'}
+              <h2 className="mb-1 flex items-center gap-1.5 text-[13px] font-extrabold text-[#0b3436]">
+                <XCircle size={15} className="text-[#087f72]" /> {lang === 'bn' ? 'অর্ডার বাতিল' : 'Cancel Order'}
               </h2>
               <p className="text-[11.5px] text-[#5f7269]">
                 {lang === 'bn' ? 'পণ্য পাঠানোর আগ পর্যন্ত বাতিল করা যাবে।' : 'You can cancel until the order is shipped.'}
@@ -211,9 +211,9 @@ export default function OrderDetail() {
               </p>
               <input value={reason} onChange={e => setReason(e.target.value)} maxLength={300}
                 placeholder={lang === 'bn' ? 'বাতিলের কারণ (ঐচ্ছিক)' : 'Reason for cancelling (optional)'}
-                className="mt-2.5 w-full rounded-lg border border-[#dce8df] bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#0a7a4b]" />
+                className="mt-2.5 w-full rounded-lg border border-[#dce8df] bg-white px-3 py-2 text-[12.5px] outline-none focus:border-[#087f72]" />
               <button type="button" onClick={cancelOrder} disabled={cancelling}
-                className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#8fd0ae] to-[#0a7a4b] py-2 text-[12.5px] font-extrabold text-[#0b2e23] shadow-md shadow-[0_1px_3px_rgba(11,46,35,.07)]/25 transition hover:brightness-110 active:scale-95 disabled:opacity-60">
+                className="mt-2.5 flex w-full items-center justify-center gap-1.5 rounded-lg bg-gradient-to-r from-[#8fd0ae] to-[#087f72] py-2 text-[12.5px] font-extrabold text-[#0b3436] shadow-md shadow-[0_1px_3px_rgba(11,46,35,.07)]/25 transition hover:brightness-110 active:scale-95 disabled:opacity-60">
                 <XCircle size={14} /> {cancelling ? (lang === 'bn' ? 'বাতিল হচ্ছে…' : 'Cancelling…') : (lang === 'bn' ? 'অর্ডার বাতিল করুন' : 'Cancel Order')}
               </button>
             </section>
@@ -278,7 +278,7 @@ export default function OrderDetail() {
           )}
 
           {o.admin_note && (
-            <section className="rounded-2xl border border-[#dce8df] bg-[#eef6f1]/60 p-4 text-[12px] text-[#0a7a4b]">
+            <section className="rounded-2xl border border-[#dce8df] bg-[#eef6f1]/60 p-4 text-[12px] text-[#087f72]">
               <b>{t('c.note')}:</b> {o.admin_note}
             </section>
           )}

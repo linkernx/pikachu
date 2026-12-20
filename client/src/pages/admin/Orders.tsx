@@ -95,7 +95,7 @@ export default function Orders() {
             <tbody>
               {list.map(o => (
                 <tr key={o.id}>
-                  <td className="text-[12px] font-bold text-[#17323a]">{o.code}</td>
+                  <td className="text-[12px] font-bold text-[#0b3436]">{o.code}</td>
                   <td>
                     <p className="text-[12px] text-[#0b3436]">{o.full_name}</p>
                     <p className="text-[10.5px] text-[#6b7f83]">{o.ship_phone}</p>
@@ -119,7 +119,7 @@ export default function Orders() {
             <div className="flex flex-wrap items-center gap-2">
               <StatusChip status={detail.status} />
               <span className="text-[11px] text-[#6b7f83]">{detail.ship_name} · {detail.ship_phone}</span>
-              <span className="ml-auto text-[12px] font-extrabold text-[#17323a]">{fmt(detail.total)}</span>
+              <span className="ml-auto text-[12px] font-extrabold text-[#0b3436]">{fmt(detail.total)}</span>
             </div>
 
             <div className="rounded-xl bg-[#eef4f3] p-3 text-[11.5px] text-[#52666a]">

@@ -121,7 +121,8 @@ export function AdminUsers() {
       money: x.earnings?.payable ?? 0, moneyLabel: 'Payable', email: x.email, phone: x.mobile,
       store: x.store_name || x.shop_name || '', raw: x,
     }));
-    const c = (customers || []).map((x: any) => ({
+    const resellerIds = new Set(resellers.map((x: any) => x.user_id));
+    const c = (customers || []).filter((x: any) => !resellerIds.has(x.id)).map((x: any) => ({
       key: 'c' + x.id, id: 'C-' + x.id, userId: x.id, name: x.full_name, role: 'Customer',
       joined: x.created_at, status: x.email_verified ? 'Verified' : 'Unverified',
       money: x.wallet?.available ?? 0, moneyLabel: 'Wallet', email: x.email, phone: x.mobile,
@@ -302,7 +303,7 @@ export function AdminCatalog() {
   const all = products || [];
   const commission = (p: any) => p.supplier_cost == null ? null : Math.max(0, Math.round((p.price - p.supplier_cost) * 0.6));
   const low = all.filter(p => p.status === 'active' && p.stock < 20);
-  const hidden = all.filter(p => p.status === 'hidden');
+  const hidden = all.filter(p => p.status === 'hidden' && p.product_type === 'direct' && !String(p.name_en||'').startsWith('Book request'));
   const archived = all.filter(p => p.status === 'archived');
   const cats = useMemo(() => [...new Set(all.map(p => p.cat_name).filter(Boolean))].sort(), [all]);
   const rows = all.filter(p =>
@@ -457,7 +458,8 @@ export function AdminCourier() {
   const orders = res?.orders || [];
 
   const bucket = (o: any) =>
-    ['pending', 'call_pending'].includes(o.status) ? 'pending'
+    ['new', 'call_confirmed'].includes(o.status) && o.call_status !== 'confirmed' ? 'pending'
+    : o.status === 'call_confirmed' ? 'dispatch'
     : ['system_confirmed', 'supplier_ordered'].includes(o.status) ? 'dispatch'
     : o.status === 'shipped' ? 'transit'
     : o.status === 'delivered' ? 'delivered' : 'exception';
@@ -654,9 +656,12 @@ export function AdminDisputes() {
     if (!sel) return;
     const amount = kind === 'partial' ? Number(partial) : null;
     if (kind === 'partial' && (!amount || amount <= 0)) { setMsg('Enter the partial refund amount first.'); return; }
+    if (['resolved','closed'].includes(sel.status)) { setMsg('Case already closed.'); return; }
+    const claimCap = Number(clawback?.total || sel.order_total || 0);
+    if (kind === 'partial' && claimCap > 0 && amount > claimCap) { setMsg(`Partial refund cannot exceed order total ৳${claimCap}.`); return; }
     const body = kind === 'reject'
-      ? `আপনার refund request (${sel.code}) যাচাই করে বন্ধ করা হয়েছে। ${note || 'আরও তথ্য লাগলে এই ticket-এ reply করুন।'}`
-      : `আপনার refund অনুমোদিত হয়েছে${amount ? ` — ৳${amount}` : ''}। টাকা bKash/Rocket-এ পাঠানো হবে। ${note}`.trim();
+      ? `আপনার refund request (${sel.code}) যাচাই করে বন্ধ করা হয়েছে। আরও তথ্য লাগলে এই ticket-এ reply করুন।`
+      : `আপনার refund অনুমোদিত হয়েছে${amount ? ` — ৳${amount}` : ''}। টাকা bKash/Rocket-এ পাঠানো হবে।`;
     try {
       await api.post(`/api/support-admin/tickets/${sel.id}/reply`, { body });
       if (note) await api.post(`/api/support-admin/tickets/${sel.id}/reply`, { body: `Admin decision (${kind}): ${note}`, is_internal: true });

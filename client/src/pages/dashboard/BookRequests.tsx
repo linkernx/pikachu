@@ -75,13 +75,13 @@ export default function BookRequests() {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-[#dce8df] bg-[#eef6f1]/60 p-4 sm:p-5">
-        <h1 className="flex items-center gap-2 text-lg font-extrabold text-[#0b2e23]"><BookOpen size={18} className="text-[#0a7a4b]" /> {t('br.myRequests')}</h1>
+        <h1 className="flex items-center gap-2 text-lg font-extrabold text-[#0b3436]"><BookOpen size={18} className="text-[#087f72]" /> {t('br.myRequests')}</h1>
         <p className="mt-1.5 max-w-2xl text-[12.5px] leading-relaxed text-[#5f7269]">{t('br.sub')}</p>
-        <Link to="/books" className="mt-3 inline-block rounded-xl bg-[#0a7a4b] px-4 py-2 text-[12.5px] font-bold text-white hover:bg-[#0a7a4b]">{t('br.requestCta')}</Link>
+        <Link to="/books" className="mt-3 inline-block rounded-xl bg-[#087f72] px-4 py-2 text-[12.5px] font-bold text-white hover:bg-[#087f72]">{t('br.requestCta')}</Link>
       </div>
 
       {msg && (
-        <p className={`rounded-xl px-3 py-2.5 text-[12px] font-semibold ${msg.type === 'ok' ? 'bg-[#eef6f1] text-[#0a7a4b]' : 'bg-red-50 text-red-600'}`}>{msg.text}</p>
+        <p className={`rounded-xl px-3 py-2.5 text-[12px] font-semibold ${msg.type === 'ok' ? 'bg-[#eef6f1] text-[#087f72]' : 'bg-red-50 text-red-600'}`}>{msg.text}</p>
       )}
 
       {requests === null ? <Spinner /> : requests.length === 0 ? (
@@ -92,7 +92,7 @@ export default function BookRequests() {
             <div key={r.id} className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div className="min-w-0">
-                  <p className="text-[14px] font-extrabold text-[#0b2e23]">{r.title}</p>
+                  <p className="text-[14px] font-extrabold text-[#0b3436]">{r.title}</p>
                   <p className="text-[12px] text-[#5f7269]">
                     {lang === 'bn' ? 'লেখক: ' : 'Author: '}{r.author}
                     {r.publisher ? ` · ${r.publisher}` : ''}{r.edition ? ` · ${r.edition}` : ''}
@@ -107,14 +107,14 @@ export default function BookRequests() {
               {r.status === 'quoted' && (
                 <div className="mt-3 rounded-xl bg-[#eef6f1] p-3">
                   <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px]">
-                    <span><b className="text-[#5f7269]">{t('br.quotedPrice')}:</b> <b className="text-[#0a7a4b]">{fmt(r.quoted_price)}</b></span>
-                    {r.cashback_amount != null && <span><b className="text-[#5f7269]">{t('c.cashback')}:</b> <b className="text-[#0a7a4b]">{fmt(r.cashback_amount)}</b></span>}
+                    <span><b className="text-[#5f7269]">{t('br.quotedPrice')}:</b> <b className="text-[#087f72]">{fmt(r.quoted_price)}</b></span>
+                    {r.cashback_amount != null && <span><b className="text-[#5f7269]">{t('c.cashback')}:</b> <b className="text-[#087f72]">{fmt(r.cashback_amount)}</b></span>}
                     {r.store_name && <span><b className="text-[#5f7269]">{t('br.foundAt')}:</b> {r.store_name}</span>}
                     {r.delivery_estimate && <span><b className="text-[#5f7269]">{t('br.deliveryEstimate')}:</b> {r.delivery_estimate}</span>}
                   </div>
-                  {r.cashback_amount > 0 && <p className="mt-1.5 text-[11.5px] font-semibold text-[#0a7a4b]">💰 {t('br.cashbackAfterDelivery', { n: fmt(r.cashback_amount) })}</p>}
+                  {r.cashback_amount > 0 && <p className="mt-1.5 text-[11.5px] font-semibold text-[#087f72]">💰 {t('br.cashbackAfterDelivery', { n: fmt(r.cashback_amount) })}</p>}
                   <button onClick={() => confirmPrice(r)} disabled={busyId === r.id}
-                    className="mt-3 rounded-xl bg-[#0a7a4b] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0a7a4b] disabled:opacity-60">
+                    className="mt-3 rounded-xl bg-[#087f72] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#087f72] disabled:opacity-60">
                     {busyId === r.id ? t('c.loading') : t('br.confirmPrice')}
                   </button>
                 </div>
@@ -122,15 +122,15 @@ export default function BookRequests() {
 
               {r.status === 'confirmed' && (
                 <div className="mt-3">
-                  <p className="rounded-xl bg-[#eef6f1] px-3 py-2 text-[12px] font-semibold text-[#0a7a4b]">{t('br.confirmedNote')}</p>
+                  <p className="rounded-xl bg-[#eef6f1] px-3 py-2 text-[12px] font-semibold text-[#087f72]">{t('br.confirmedNote')}</p>
                   <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-[#5f7269]">
                     <span><b>{t('br.quotedPrice')}:</b> {fmt(r.quoted_price)}</span>
-                    {r.cashback_amount != null && <span><b>{t('c.cashback')}:</b> <b className="text-[#0a7a4b]">{fmt(r.cashback_amount)}</b></span>}
+                    {r.cashback_amount != null && <span><b>{t('c.cashback')}:</b> <b className="text-[#087f72]">{fmt(r.cashback_amount)}</b></span>}
                     {r.store_name && <span><b>{t('br.foundAt')}:</b> {r.store_name}</span>}
                     {r.delivery_estimate && <span><b>{t('br.deliveryEstimate')}:</b> {r.delivery_estimate}</span>}
                   </div>
-                  {r.cashback_amount > 0 && <p className="mt-1.5 text-[11.5px] font-semibold text-[#0a7a4b]">💰 {t('br.cashbackAfterDelivery', { n: fmt(r.cashback_amount) })}</p>}
-                  <button onClick={() => openOrder(r)} className="mt-3 rounded-xl bg-[#0a7a4b] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#0a7a4b]">
+                  {r.cashback_amount > 0 && <p className="mt-1.5 text-[11.5px] font-semibold text-[#087f72]">💰 {t('br.cashbackAfterDelivery', { n: fmt(r.cashback_amount) })}</p>}
+                  <button onClick={() => openOrder(r)} className="mt-3 rounded-xl bg-[#087f72] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#087f72]">
                     {t('br.placeOrder')}
                   </button>
                 </div>
@@ -139,7 +139,7 @@ export default function BookRequests() {
               {(r.status === 'ordered' || r.status === 'delivered') && r.order_code && (
                 <div className="mt-3 flex flex-wrap items-center gap-2">
                   <span className="rounded-lg bg-[#eef6f1] px-2.5 py-1.5 font-mono text-[12px] font-bold text-[#47665a]">{r.order_code}</span>
-                  <Link to={`/dashboard/orders/${r.order_code}`} className="text-[12.5px] font-bold text-[#0a7a4b] hover:underline">{t('br.viewOrder')} →</Link>
+                  <Link to={`/dashboard/orders/${r.order_code}`} className="text-[12.5px] font-bold text-[#087f72] hover:underline">{t('br.viewOrder')} →</Link>
                 </div>
               )}
 
@@ -160,13 +160,13 @@ export default function BookRequests() {
           <div className="space-y-3">
             <div className="rounded-xl bg-[#eef6f1] p-3 text-[12.5px] text-[#5f7269]">
               <div className="flex justify-between"><span>{t('br.quotedPrice')}</span><b>{fmt(ordering.quoted_price + includedDelivery)}</b></div>
-              <div className="flex justify-between"><span>{t('c.delivery')}</span><b className="text-[#0a7a4b]">{delivery === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(delivery)}</b></div>
+              <div className="flex justify-between"><span>{t('c.delivery')}</span><b className="text-[#087f72]">{delivery === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(delivery)}</b></div>
               {ordering.cashback_amount > 0 && (
-                <div className="flex justify-between text-[#0a7a4b]"><span>{t('c.cashback')}</span><b>+{fmt(ordering.cashback_amount)}</b></div>
+                <div className="flex justify-between text-[#087f72]"><span>{t('c.cashback')}</span><b>+{fmt(ordering.cashback_amount)}</b></div>
               )}
-              <div className="mt-1 flex justify-between border-t border-[#dce8df] pt-1.5 text-[14px]"><span className="font-extrabold">{t('c.total')}</span><b className="font-extrabold text-[#0b2e23]">{fmt(ordering.quoted_price + includedDelivery + delivery)}</b></div>
-              {ordering.cashback_amount > 0 && <p className="mt-1 text-[11.5px] font-semibold text-[#0a7a4b]">💰 {t('br.cashbackAfterDelivery', { n: fmt(ordering.cashback_amount) })}</p>}
-              {payMethod !== 'cod' && delivery > 0 && <p className="mt-1 text-[11.5px] text-[#0a7a4b]">{t('co.advance')}: {fmt(delivery)}</p>}
+              <div className="mt-1 flex justify-between border-t border-[#dce8df] pt-1.5 text-[14px]"><span className="font-extrabold">{t('c.total')}</span><b className="font-extrabold text-[#0b3436]">{fmt(ordering.quoted_price + includedDelivery + delivery)}</b></div>
+              {ordering.cashback_amount > 0 && <p className="mt-1 text-[11.5px] font-semibold text-[#087f72]">💰 {t('br.cashbackAfterDelivery', { n: fmt(ordering.cashback_amount) })}</p>}
+              {payMethod !== 'cod' && delivery > 0 && <p className="mt-1 text-[11.5px] text-[#087f72]">{t('co.advance')}: {fmt(delivery)}</p>}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label={t('co.fullName')}><input className="input" value={ship.name} onChange={e => setShip(s => ({ ...s, name: e.target.value }))} /></Field>
@@ -180,7 +180,7 @@ export default function BookRequests() {
               <div className="grid grid-cols-2 gap-2">
                 {([['dhaka', lang === 'bn' ? 'ঢাকার ভিতরে (ফ্রি)' : 'Inside Dhaka (Free)'], ['outside', lang === 'bn' ? 'ঢাকার বাইরে (ফ্রি)' : 'Outside Dhaka (Free)']] as const).map(([v, l]) => (
                   <button key={v} onClick={() => setShip(s => ({ ...s, area: v }))}
-                    className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${ship.area === v ? 'border-[#0a7a4b] bg-[#e6f4ec] text-[#0b2e23]' : 'border-[#dce8df] text-[#5f7269]'}`}>{l}</button>
+                    className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${ship.area === v ? 'border-[#087f72] bg-[#e8f4f1] text-[#0b3436]' : 'border-[#dce8df] text-[#5f7269]'}`}>{l}</button>
                 ))}
               </div>
             </div>
@@ -189,20 +189,20 @@ export default function BookRequests() {
               <div className="grid gap-2 sm:grid-cols-3">
                 {(([['bkash', '🟪 ' + t('co.bkash')], ['rocket', '🟣 ' + t('co.rocket')], ['cod', '💵 ' + t('co.cod')]] as const).filter(([v]) => delivery > 0 || v === 'cod')).map(([v, l]) => (
                   <button key={v} onClick={() => setPayMethod(v)}
-                    className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${payMethod === v ? 'border-[#0a7a4b] bg-[#e6f4ec] text-[#0b2e23]' : 'border-[#dce8df] text-[#5f7269]'}`}>{l}</button>
+                    className={`rounded-xl border px-3 py-2.5 text-[12.5px] font-semibold transition ${payMethod === v ? 'border-[#087f72] bg-[#e8f4f1] text-[#0b3436]' : 'border-[#dce8df] text-[#5f7269]'}`}>{l}</button>
                 ))}
               </div>
             </div>
             {payMethod !== 'cod' && delivery > 0 && (
               <div className="space-y-3">
                 {payNum ? (
-                  <div className="rounded-xl bg-[#eef6f1] p-3 text-[12px] leading-relaxed text-[#0a7a4b]">
+                  <div className="rounded-xl bg-[#eef6f1] p-3 text-[12px] leading-relaxed text-[#087f72]">
                     <p className="flex items-start gap-1.5"><Info size={14} className="mt-0.5 shrink-0" />
                       {t('co.payInstruction', { n: delivery, num: payNum, method: payMethod === 'bkash' ? t('co.bkash') : t('co.rocket') })}
                     </p>
                   </div>
                 ) : (
-                  <p className="rounded-xl bg-[#eef6f1] p-3 text-[12px] leading-relaxed text-[#0a7a4b]">
+                  <p className="rounded-xl bg-[#eef6f1] p-3 text-[12px] leading-relaxed text-[#087f72]">
                     {lang === 'bn' ? 'মোবাইল ব্যাংকিং নম্বর এখনো সেট করা হয়নি। ক্যাশ অন ডেলিভারি বেছে নিন, অথবা অর্ডারের পরে ড্যাশবোর্ডে পেমেন্ট নির্দেশনা পাবেন।' : 'Mobile-banking numbers have not been published yet. Choose Cash on Delivery, or place the order and you will receive payment instructions in your dashboard.'}
                   </p>
                 )}
@@ -210,13 +210,13 @@ export default function BookRequests() {
                   <Field label={t('co.trxId')}><input className="input font-mono" value={trxId} onChange={e => setTrxId(e.target.value)} placeholder="e.g. 8N7A2K9XYZ" /></Field>
                   <Field label={t('auth.payName') + ' (' + t('c.optional') + ')'}><input className="input" inputMode="tel" value={payNumber} onChange={e => setPayNumber(e.target.value)} /></Field>
                 </div>
-                <p className="text-[11px] text-[#0a7a4b]">⚠ {lang === 'bn' ? 'পেমেন্ট ম্যানুয়ালি যাচাই করা হয়। কোনো স্বয়ংক্রিয় পেমেন্ট গেটওয়ে সংযুক্ত নেই।' : 'Payments are verified manually. No automated payment gateway is connected.'}</p>
+                <p className="text-[11px] text-[#087f72]">⚠ {lang === 'bn' ? 'পেমেন্ট ম্যানুয়ালি যাচাই করা হয়। কোনো স্বয়ংক্রিয় পেমেন্ট গেটওয়ে সংযুক্ত নেই।' : 'Payments are verified manually. No automated payment gateway is connected.'}</p>
               </div>
             )}
-            {payMethod === 'cod' && <p className="rounded-xl bg-[#eef6f1] p-3 text-[12px] text-[#0a7a4b]">{t('co.codNote')}</p>}
+            {payMethod === 'cod' && <p className="rounded-xl bg-[#eef6f1] p-3 text-[12px] text-[#087f72]">{t('co.codNote')}</p>}
             {orderErr && <p className="rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{orderErr}</p>}
             <button onClick={placeOrder} disabled={orderBusy}
-              className="w-full rounded-xl bg-[#0a7a4b] py-3 text-sm font-bold text-white transition hover:bg-[#0a7a4b] disabled:opacity-60">
+              className="w-full rounded-xl bg-[#087f72] py-3 text-sm font-bold text-white transition hover:bg-[#087f72] disabled:opacity-60">
               {orderBusy ? t('c.loading') : t('br.placeOrder')}
             </button>
           </div>
@@ -224,12 +224,12 @@ export default function BookRequests() {
         {ordering && placed && (
           <div className="py-4 text-center">
             <p className="text-4xl">✅</p>
-            <h3 className="mt-3 text-lg font-extrabold text-[#0b2e23]">{t('br.orderPlaced')}</h3>
+            <h3 className="mt-3 text-lg font-extrabold text-[#0b3436]">{t('br.orderPlaced')}</h3>
             <p className="mt-1 font-mono text-[13px] font-bold text-[#47665a]">{placed.code}</p>
-            <p className="mt-2 rounded-xl bg-[#eef6f1] px-4 py-2.5 text-[12px] font-semibold text-[#0a7a4b]">
+            <p className="mt-2 rounded-xl bg-[#eef6f1] px-4 py-2.5 text-[12px] font-semibold text-[#087f72]">
               {placed.status === 'payment_verification' ? t('co.payVerifyNote') : t('co.codNote')}
             </p>
-            <Link to={`/dashboard/orders/${placed.code}`} className="mt-5 inline-block rounded-xl bg-[#0a7a4b] px-5 py-2.5 text-sm font-bold text-white">{t('br.viewOrder')}</Link>
+            <Link to={`/dashboard/orders/${placed.code}`} className="mt-5 inline-block rounded-xl bg-[#087f72] px-5 py-2.5 text-sm font-bold text-white">{t('br.viewOrder')}</Link>
           </div>
         )}
       </Modal>

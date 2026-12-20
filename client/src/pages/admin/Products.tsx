@@ -58,7 +58,7 @@ export default function Products() {
   const load = () => reloadList();
   const [cats, setCats] = useState<any[]>([]);
   const [sups, setSups] = useState<any[]>([]);
-  const [q, setQ] = useState('');
+  const [q, setQ] = useState(() => new URLSearchParams(window.location.search).get('q') || '');
   const [typeFilter, setTypeFilter] = useState('');
   const [modal, setModal] = useState(false);
   const [editing, setEditing] = useState<P | null>(null);
@@ -244,7 +244,7 @@ export default function Products() {
                     <div className="flex items-center gap-2">
                       <img src={p.images?.[0]} alt="" className="h-9 w-9 rounded-lg object-cover" onError={e => ((e.target as HTMLImageElement).style.opacity = '0')} />
                       <div className="min-w-0">
-                        <p className="line-2 max-w-[220px] text-[12px] font-bold text-[#17323a]">{lang === 'bn' ? p.name_bn : p.name_en}</p>
+                        <p className="line-2 max-w-[220px] text-[12px] font-bold text-[#0b3436]">{lang === 'bn' ? p.name_bn : p.name_en}</p>
                         <p className="text-[10px] text-[#6b7f83]">{p.cat_name} · #{p.id}</p>
                       </div>
                     </div>

@@ -73,7 +73,7 @@ const USA_STYLE = `
 @media(hover:hover){.usa-cat:hover{transform:translateY(-4px);box-shadow:0 16px 40px -18px rgba(33,17,51,.16)}.usa-cat:hover img{transform:scale(1.06)}}
 .usa-cat:active{transform:scale(.97)}
 .usa-float{animation:usaFloat 4.5s ease-in-out infinite}
-.usa-topbar{background:linear-gradient(90deg,#17323a,#0b3436,#087f72,#0b3436,#17323a);background-size:220% 100%;animation:usaShine 9s ease-in-out infinite}
+.usa-topbar{background:linear-gradient(90deg,#0b3436,#0b3436,#087f72,#0b3436,#0b3436);background-size:220% 100%;animation:usaShine 9s ease-in-out infinite}
 .usa-view{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,filter .35s ease}
 .usa-view:hover{filter:brightness(1.12);box-shadow:0 10px 22px -8px rgba(91,33,182,.5)}
 .usa-view .usa-arrow{transition:transform .35s cubic-bezier(.22,1,.36,1)}
@@ -137,9 +137,9 @@ const findUsaProduct=(list:UsaProduct[],target:string)=>{
    section (Huzaif 2026-12-17). Then Amazon/AliExpress/Etsy/general. */
 function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBanners }: { etsyLive: boolean; heroImg1: string; heroImg2: string; heroAlt1: string; heroAlt2: string; dbBanners?: UsaBanner[] }) {
   const fallbackSlides = [
-    { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-amazon.webp', alt: 'Kitchen finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#17323a,#0b3436_55%,#087f72)]', accent: 'text-[#fbd8b4]' },
-    { line1: 'Find it here.', line2: 'Buy it on AliExpress.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-aliexpress.webp', alt: 'Budget kitchen finds', href: '#aliexpress', bg: 'bg-[linear-gradient(115deg,#17323a,#0b3436_60%,#087f72)]', accent: 'text-[#d9e3df]' },
-    { line1: 'Handmade finds.', line2: etsyLive ? 'Buy it on Etsy.' : 'Coming soon on Etsy.', img: '/amazon-finds-img/beauty-gift.webp', banner: '/amazon-finds-img/banner-gifts.webp', alt: 'Handmade and gift finds', href: '#etsy', bg: 'bg-[linear-gradient(115deg,#17323a,#0b3436_55%,#087f72)]', accent: 'text-[#d9e3df]' },
+    { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-amazon.webp', alt: 'Kitchen finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#0b3436,#0b3436_55%,#087f72)]', accent: 'text-[#fbd8b4]' },
+    { line1: 'Find it here.', line2: 'Buy it on AliExpress.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-aliexpress.webp', alt: 'Budget kitchen finds', href: '#aliexpress', bg: 'bg-[linear-gradient(115deg,#0b3436,#0b3436_60%,#087f72)]', accent: 'text-[#d9e3df]' },
+    { line1: 'Handmade finds.', line2: etsyLive ? 'Buy it on Etsy.' : 'Coming soon on Etsy.', img: '/amazon-finds-img/beauty-gift.webp', banner: '/amazon-finds-img/banner-gifts.webp', alt: 'Handmade and gift finds', href: '#etsy', bg: 'bg-[linear-gradient(115deg,#0b3436,#0b3436_55%,#087f72)]', accent: 'text-[#d9e3df]' },
     { line1: 'New finds every week.', line2: 'Shop smarter, USA.', img: '/amazon-finds-img/home.webp', banner: '/amazon-finds-img/banner-new.webp', alt: 'Home finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#0b3436,#087f72_55%,#087f72)]', accent: 'text-[#d9e3df]' },
   ];
   /* Owner banners from Admin -> USA Affiliate replace the built-in
@@ -159,7 +159,7 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBa
   useEffect(() => { if (idx > slides.length) setIdx(0); }, [slides.length, idx]);
   let touchX = 0;
   return (
-    <section className="usa-in relative mt-5 overflow-hidden rounded-[32px] bg-[#17323a] text-white shadow-[0_24px_60px_-28px_rgba(33,17,51,.35)]" aria-roledescription="carousel" aria-label="Ribhly banners"
+    <section className="usa-in relative mt-5 overflow-hidden rounded-[32px] bg-[#0b3436] text-white shadow-[0_24px_60px_-28px_rgba(33,17,51,.35)]" aria-roledescription="carousel" aria-label="Ribhly banners"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onTouchStart={e => { touchX = e.touches[0].clientX; setPaused(true); }}
       onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) setIdx(i => (i + (dx < 0 ? 1 : slides.length)) % (slides.length + 1)); setPaused(false); }}>
@@ -191,7 +191,7 @@ function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBa
       <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
         {Array.from({ length: slides.length + 1 }).map((_, i) => (
           <button key={i} onClick={() => setIdx(i)} aria-label={`Banner ${i + 1}`}
-            className={`h-1.5 rounded-full transition-all ${i === idx ? `w-6 ${idx === 0 ? 'bg-[#17323a]' : 'bg-white'}` : `w-1.5 ${idx === 0 ? 'bg-[#17323a]/30' : 'bg-white/50'}`}`} />
+            className={`h-1.5 rounded-full transition-all ${i === idx ? `w-6 ${idx === 0 ? 'bg-[#0b3436]' : 'bg-white'}` : `w-1.5 ${idx === 0 ? 'bg-[#0b3436]/30' : 'bg-white/50'}`}`} />
         ))}
       </div>
     </section>
@@ -239,22 +239,22 @@ export default function AmazonFinds() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   },[targetSlug,dbProducts]);
   return (
-    <div className="overflow-x-hidden bg-[#eef4f3] text-[#17323a] antialiased" style={{fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',Inter,'Helvetica Neue',Arial,sans-serif"}}>
+    <div className="overflow-x-hidden bg-[#eef4f3] text-[#0b3436] antialiased" style={{fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',Inter,'Helvetica Neue',Arial,sans-serif"}}>
       <style>{USA_STYLE}</style>
       {/* USA storefront chrome — standalone, no BD shop nav/products.
           BD visitors switch back explicitly; choice is remembered. */}
-      <div className="bg-[#17323a] px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[.18em] text-[#fdeeda]">
+      <div className="bg-[#0b3436] px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[.18em] text-[#fdeeda]">
         {(usaSettings.announcement || 'Ribhly Picks · USA').replace(/RibhLife/g,'Ribhly')}
       </div>
       <header className="sticky top-0 z-40 border-b border-[#d9e3df] bg-white/70 shadow-[0_8px_32px_rgba(33,17,51,.05)] backdrop-blur-xl backdrop-saturate-150">
         <div className="container-app flex h-[56px] items-center gap-1.5 sm:h-[62px] sm:gap-3">
           <a href="/usa" aria-label="Ribhly home" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
-            <span className="text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[#17323a] sm:text-[30px]">Ribh<span className="text-[#087f72]">ly</span></span>
+            <span className="text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[#0b3436] sm:text-[30px]">Ribh<span className="text-[#087f72]">ly</span></span>
           </a>
           <nav aria-label="USA finds" className="ml-auto flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-[#f4f7f7] p-1 text-[11px] font-semibold min-[430px]:text-[12px] sm:text-[13px]">
-            <button onClick={()=>setPlatform(platform==='amazon'?'all':'amazon')} className={`${platform==='amazon'?'bg-white text-[#17323a] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>Amazon</button>
-            <button onClick={()=>setPlatform(platform==='aliexpress'?'all':'aliexpress')} className={`${platform==='aliexpress'?'bg-white text-[#17323a] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>AliExpress</button>
-            <button onClick={()=>setPlatform(platform==='etsy'?'all':'etsy')} className={`${platform==='etsy'?'bg-white text-[#17323a] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>Etsy</button>
+            <button onClick={()=>setPlatform(platform==='amazon'?'all':'amazon')} className={`${platform==='amazon'?'bg-white text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>Amazon</button>
+            <button onClick={()=>setPlatform(platform==='aliexpress'?'all':'aliexpress')} className={`${platform==='aliexpress'?'bg-white text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>AliExpress</button>
+            <button onClick={()=>setPlatform(platform==='etsy'?'all':'etsy')} className={`${platform==='etsy'?'bg-white text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>Etsy</button>
           </nav>
         </div>
       </header>
@@ -263,7 +263,7 @@ export default function AmazonFinds() {
         <p className="usa-in usa-glass mt-4 rounded-[20px] px-4 py-3 text-center text-[11.5px] font-semibold leading-relaxed text-[#52666a]">Reader-supported: As an Amazon Associate I earn from qualifying purchases. Ribhly may also earn commissions from AliExpress links, at no extra cost to you. #ad</p>
         <nav aria-label="Jump to sections" className="usa-in mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           {[['#gifts','Gift Ideas'],['#top-picks','Top Picks'],['#aliexpress','Budget Finds'],['#etsy','Handmade']].map(([href,label])=>(
-            <a key={href} href={href} className="usa-glass shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold text-[#17323a] transition hover:text-[#087f72]">{label}</a>
+            <a key={href} href={href} className="usa-glass shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold text-[#0b3436] transition hover:text-[#087f72]">{label}</a>
           ))}
         </nav>
         <label className="usa-in usa-glass mt-2 flex items-center gap-3 rounded-full px-5 py-3.5 transition focus-within:ring-4 focus-within:ring-[#0b3436]/10">
@@ -293,7 +293,7 @@ export default function AmazonFinds() {
           {[['Kitchen','/amazon-finds-img/icon-kitchen.webp'],['Home','/amazon-finds-img/icon-home.webp'],['Beauty','/amazon-finds-img/icon-beauty.webp'],['Fashion','/amazon-finds-img/icon-fashion.webp']].map(([label,img],i)=>{ const catImg = usaSettings.category_images?.[label] || img; return (
             <a key={label} href="#top-picks" className="usa-cat usa-in rounded-[22px] bg-white p-1.5 pb-2.5 text-center shadow-[0_10px_30px_-10px_rgba(33,17,51,.14)] ring-1 ring-[#d9e3df] sm:rounded-[26px] sm:p-2 sm:pb-3" style={{animationDelay:`${i*90}ms`}}>
               <span className="block aspect-square w-full overflow-hidden rounded-[16px] sm:rounded-[20px]"><img src={catImg} alt={label} className="h-full w-full object-cover" loading="lazy" /></span>
-              <p className="pt-2 text-[13px] font-bold tracking-[-0.01em] text-[#17323a] sm:text-sm">{label}</p>
+              <p className="pt-2 text-[13px] font-bold tracking-[-0.01em] text-[#0b3436] sm:text-sm">{label}</p>
             </a>
           ); })}
         </div>
@@ -407,7 +407,7 @@ export default function AmazonFinds() {
         </p>
       </div>
 
-      <footer className="mt-16 rounded-t-[32px] bg-[linear-gradient(135deg,#17323a,#0b3436_60%,#17323a)] px-4 py-10 text-white">
+      <footer className="mt-16 rounded-t-[32px] bg-[linear-gradient(135deg,#0b3436,#0b3436_60%,#0b3436)] px-4 py-10 text-white">
         <div className="container-app">
           <p className="flex items-center gap-2">
             <span className="text-[28px] font-extrabold leading-none tracking-[-0.03em] text-white">Ribh<span className="text-[#f4c542]">ly</span></span>

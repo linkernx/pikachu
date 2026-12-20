@@ -72,7 +72,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
         {/* Orange discount badge top-left */}
         <div className="absolute left-2 top-2 flex flex-col gap-1">
           {off > 0 && <span className="rounded-md bg-[#087f72] px-2 py-0.5 text-[12px] font-extrabold leading-tight text-white shadow-md">-{off}%</span>}
-          {out && <span className="rounded-md bg-[#17323a] px-2 py-0.5 text-[11px] font-extrabold text-white">{t('c.outStock')}</span>}
+          {out && <span className="rounded-md bg-[#0b3436] px-2 py-0.5 text-[11px] font-extrabold text-white">{t('c.outStock')}</span>}
         </div>
         {/* FabriLife card: love icon bottom-right of the picture */}
         <button
@@ -87,14 +87,14 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
       </div>
       {zoom && (
         <div className="fixed inset-0 z-[120] grid place-items-center bg-[#07272a]/90 p-4" onClick={() => setZoom(false)} role="dialog" aria-modal="true">
-          <button aria-label="Close" className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white text-[#17323a] shadow-lg"><X size={20} /></button>
+          <button aria-label="Close" className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white text-[#0b3436] shadow-lg"><X size={20} /></button>
           <figure className="max-h-full max-w-lg" onClick={(e) => e.stopPropagation()}>
             <img src={img} alt={pick(p, 'name')} className="max-h-[78vh] w-full rounded-2xl object-contain bg-white" />
             <figcaption className="mt-3 flex items-center justify-between gap-3 text-white">
               <span className="line-2 text-sm font-bold">{pick(p, 'name')}</span>
               {p.price > 0 && <span className="shrink-0 text-base font-extrabold">{fmt(p.price)}</span>}
             </figcaption>
-            <Link to={`/product/${p.slug}`} className="mt-3 block rounded-full bg-white py-2.5 text-center text-sm font-extrabold text-[#17323a]">
+            <Link to={`/product/${p.slug}`} className="mt-3 block rounded-full bg-white py-2.5 text-center text-sm font-extrabold text-[#0b3436]">
               {lang === 'bn' ? 'প্রোডাক্ট দেখুন' : 'View Product'}
             </Link>
           </figure>
@@ -102,12 +102,12 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
       )}
       {/* Card body: name, save badge, price row, full-width button. */}
       <div className="flex flex-1 flex-col gap-1.5 p-3.5">
-        <Link to={`/product/${p.slug}`} className={`line-2 min-h-[32px] text-[13px] font-medium leading-snug text-[#17323a] ${c.name}`}>
+        <Link to={`/product/${p.slug}`} className={`line-2 min-h-[32px] text-[13px] font-medium leading-snug text-[#0b3436] ${c.name}`}>
           {pick(p, 'name')}
         </Link>
         <div className="flex flex-wrap items-center gap-1.5">
           {save > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-md bg-[#0a9d58] px-2 py-0.5 text-[11px] font-extrabold leading-tight text-white">
+            <span className="inline-flex items-center gap-1 rounded-md bg-[#087f72] px-2 py-0.5 text-[11px] font-extrabold leading-tight text-white">
               <Tag size={11} fill="currentColor" />{lang === 'bn' ? 'ছাড়' : 'Off'} {off.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}%
             </span>
           )}
@@ -117,7 +117,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           {p.price > 0 ? (
             <>
-              <span className="text-[16px] font-extrabold leading-none text-[#17323a]">{fmt(p.price)}</span>
+              <span className="text-[16px] font-extrabold leading-none text-[#0b3436]">{fmt(p.price)}</span>
               {save > 0 && <span className="text-[11.5px] font-semibold text-[#6b7f83] line-through">{fmt(p.old_price)}</span>}
               {off > 0 && <span className="text-[11.5px] font-extrabold text-[#087f72]">-{off}%</span>}
             </>

@@ -21,7 +21,8 @@ export default function CartPage() {
   const { push } = useToast();
   const nav = useNavigate();
   const site = useSite();
-  const dDhaka = site?.settings.delivery_dhaka ?? 0;
+  const [area, setArea] = useState<'dhaka'|'outside'>('dhaka');
+  const dDhaka = area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 60) : (site?.settings.delivery_outside ?? 120);
   const { data: homeData } = useFetch<{ sections: { key: string; items: any[] }[] }>('/api/home');
   const keyOf = (it: any) => it.productId + '|' + Object.values(it.variant || {}).join(',');
   const [deselected, setDeselected] = useState<string[]>([]);
@@ -72,7 +73,7 @@ export default function CartPage() {
       <div className="container-app py-10" style={{ maxWidth: 1180 }}>
         <h1 className="mb-5 text-[22px] font-black tracking-tight text-[#0b3436] sm:text-[26px]">{t('cart.title')}</h1>
         <EmptyState icon={<ShoppingBag size={22} />} title={t('cart.empty')} sub={t('cart.emptySub')}
-          action={<Link to="/products" className="rounded-xl bg-[#0a9d58] px-5 py-2.5 text-sm font-extrabold text-white">{t('cart.discover')}</Link>} />
+          action={<Link to="/products" className="rounded-xl bg-[#087f72] px-5 py-2.5 text-sm font-extrabold text-white">{t('cart.discover')}</Link>} />
         {daily.length > 0 && (
           <div className="mt-8">
             <SectionHead title={t('home.dailyDeals')} link="/products?sort=popular" />
@@ -94,7 +95,7 @@ export default function CartPage() {
         <ol className="flex items-center gap-1.5 text-[11px] font-bold text-[#7d8f86] sm:gap-2 sm:text-[12px]" aria-label="Checkout steps">
           {steps.map((s, i) => (
             <li key={s} className="flex items-center gap-1.5 sm:gap-2">
-              <span className={i === 0 ? 'text-[#0a7a4b]' : ''}>{i + 1}. {s}</span>
+              <span className={i === 0 ? 'text-[#087f72]' : ''}>{i + 1}. {s}</span>
               {i < steps.length - 1 && <ArrowRight size={12} className="text-[#b9ccc0]" />}
             </li>
           ))}
@@ -107,7 +108,7 @@ export default function CartPage() {
             <label className="flex cursor-pointer items-center gap-2.5 text-[13px] font-extrabold text-[#0b3436]">
               <input type="checkbox" checked={allSelected}
                 onChange={e => setDeselected(e.target.checked ? [] : cart.items.map(keyOf))}
-                className="h-[18px] w-[18px] rounded accent-[#0a9d58]" />
+                className="h-[18px] w-[18px] rounded accent-[#087f72]" />
               {bn ? 'সব সিলেক্ট করুন' : 'Select All'} ({cart.count} {bn ? 'টি' : 'Items'})
             </label>
             <button disabled={!selected.length}
@@ -119,7 +120,7 @@ export default function CartPage() {
 
           <section className="overflow-hidden rounded-3xl border border-[#dce8e6] bg-white shadow-sm">
             <h2 className="flex items-center gap-2 border-b border-[#eef3f0] px-4 py-3.5 text-[14px] font-extrabold text-[#0b3436] sm:px-5">
-              <Store size={17} className="text-[#0a7a4b]" /> RibhLife Shops
+              <Store size={17} className="text-[#087f72]" /> RibhLife Shops
             </h2>
             <div className="divide-y divide-[#eef3f0]">
               {cart.items.map(it => {
@@ -130,7 +131,7 @@ export default function CartPage() {
                   <article key={k} className="flex gap-3 px-4 py-4 sm:gap-4 sm:px-5">
                     <input type="checkbox" checked={checked} aria-label={pick(it, 'name')}
                       onChange={e => setDeselected(d => e.target.checked ? d.filter(x => x !== k) : [...d, k])}
-                      className="mt-8 h-[18px] w-[18px] shrink-0 rounded accent-[#0a9d58]" />
+                      className="mt-8 h-[18px] w-[18px] shrink-0 rounded accent-[#087f72]" />
                     <Link to={`/product/${it.slug}`} className="h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-[#f4f7f7] ring-1 ring-[#dce8e6] sm:h-24 sm:w-24">
                       <ImageWithFallback src={it.image} alt={pick(it, 'name')} className="h-full w-full object-contain p-1" />
                     </Link>
@@ -143,7 +144,7 @@ export default function CartPage() {
                               {Object.entries(it.variant).map(([kk, v]) => `${kk}: ${v}`).join(' · ')}
                             </p>
                           )}
-                          <p className="mt-0.5 text-[11.5px] font-bold text-[#0a7a4b]">{bn ? 'স্টকে আছে' : 'In Stock'}</p>
+                          <p className="mt-0.5 text-[11.5px] font-bold text-[#087f72]">{bn ? 'স্টকে আছে' : 'In Stock'}</p>
                         </div>
                         <div className="shrink-0 text-right">
                           <p className="text-[15px] font-black text-[#0b3436]">{fmt(it.price)}</p>
@@ -156,7 +157,7 @@ export default function CartPage() {
                           <span className="w-7 text-center text-[13px] font-extrabold text-[#0b3436]">{it.qty}</span>
                           <button onClick={() => cart.setQty(it.productId, key, it.qty + 1)} className="px-2.5 py-1.5 text-[#47665a] hover:bg-[#eef8f4]" aria-label="Increase"><Plus size={13} /></button>
                         </div>
-                        <span className="rounded-md bg-[#e6f4ec] px-2 py-1 text-[10.5px] font-extrabold text-[#0a7a4b]">
+                        <span className="rounded-md bg-[#e8f4f1] px-2 py-1 text-[10.5px] font-extrabold text-[#087f72]">
                           {bn ? 'রিসেলার কমিশন পাওয়া যাবে' : 'Reseller Commission Available'}
                         </span>
                         <span className="ml-auto flex items-center gap-4 text-[12px] font-bold text-[#5b7377]">
@@ -186,14 +187,19 @@ export default function CartPage() {
               <dt className="font-semibold text-[#5b7377]">{bn ? 'সাবটোটাল' : 'Subtotal'} ({selected.reduce((s, i) => s + i.qty, 0)} {bn ? 'টি' : 'items'})</dt>
               <dd className="font-extrabold text-[#0b3436]">{fmt(subtotal)}</dd>
             </div>
-            <div className="flex justify-between">
-              <dt className="font-semibold text-[#5b7377]">{bn ? 'ডেলিভারি চার্জ (ঢাকা)' : 'Shipping Fee (Dhaka)'}</dt>
-              <dd className="font-extrabold text-[#0b3436]">{dDhaka === 0 ? (bn ? 'ফ্রি' : 'Free') : fmt(dDhaka)}</dd>
+            <div className="flex items-center justify-between gap-2">
+              <dt className="font-semibold text-[#5b7377]">{bn ? 'ডেলিভারি চার্জ' : 'Shipping Fee'}</dt>
+              <dd className="flex items-center gap-1.5">
+                {(['dhaka','outside'] as const).map(v => (
+                  <button key={v} onClick={() => setArea(v)} className={`rounded-full px-2.5 py-1 text-[11px] font-extrabold ${area === v ? 'bg-[#087f72] text-white' : 'bg-[#e8f4f1] text-[#0b3436]'}`}>{v === 'dhaka' ? (bn ? 'ঢাকা' : 'Dhaka') : (bn ? 'ঢাকার বাইরে' : 'Outside')}</button>
+                ))}
+                <span className="font-extrabold text-[#0b3436]">{fmt(dDhaka)}</span>
+              </dd>
             </div>
             {discount > 0 && (
               <div className="flex justify-between">
-                <dt className="font-semibold text-[#0a7a4b]">{bn ? 'কুপন ছাড়' : 'Coupon Discount'} ({applied?.code})</dt>
-                <dd className="font-extrabold text-[#0a7a4b]">−{fmt(discount)}</dd>
+                <dt className="font-semibold text-[#087f72]">{bn ? 'কুপন ছাড়' : 'Coupon Discount'} ({applied?.code})</dt>
+                <dd className="font-extrabold text-[#087f72]">−{fmt(discount)}</dd>
               </div>
             )}
           </dl>
@@ -203,14 +209,14 @@ export default function CartPage() {
             <div className="mt-2 flex gap-2">
               <input id="cart-coupon" value={coupon} onChange={e => setCoupon(e.target.value)}
                 placeholder={bn ? 'কুপন কোড দিন' : 'Enter coupon code'}
-                className="h-11 min-w-0 flex-1 rounded-xl border border-[#dce8e6] px-3.5 text-[13px] font-semibold text-[#0b3436] outline-none placeholder:text-[#7d8f86] focus:border-[#0a9d58] focus:ring-[3px] focus:ring-[#0a9d58]/15" />
+                className="h-11 min-w-0 flex-1 rounded-xl border border-[#dce8e6] px-3.5 text-[13px] font-semibold text-[#0b3436] outline-none placeholder:text-[#7d8f86] focus:border-[#087f72] focus:ring-[3px] focus:ring-[#087f72]/15" />
               <button onClick={applyCoupon} disabled={couponBusy || !coupon.trim()}
-                className="shrink-0 rounded-xl border border-[#dce8e6] px-5 text-[13px] font-extrabold text-[#0b3436] transition hover:border-[#0a9d58] hover:text-[#0a7a4b] disabled:opacity-40">
+                className="shrink-0 rounded-xl border border-[#dce8e6] px-5 text-[13px] font-extrabold text-[#0b3436] transition hover:border-[#087f72] hover:text-[#087f72] disabled:opacity-40">
                 {couponBusy ? t('c.loading') : (bn ? 'যোগ করুন' : 'Apply')}
               </button>
             </div>
             {couponErr && <p className="mt-2 text-[12px] font-bold text-red-600">{couponErr}</p>}
-            {applied && <p className="mt-2 text-[12px] font-bold text-[#0a7a4b]">✓ {applied.code} — {fmt(applied.discount)} {bn ? 'ছাড়' : 'off'}</p>}
+            {applied && <p className="mt-2 text-[12px] font-bold text-[#087f72]">✓ {applied.code} — {fmt(applied.discount)} {bn ? 'ছাড়' : 'off'}</p>}
           </div>
 
           <div className="mt-5 flex items-end justify-between border-t border-[#eef3f0] pt-4">
@@ -221,7 +227,7 @@ export default function CartPage() {
             <p className="text-[22px] font-black tracking-tight text-[#0b3436]">{fmt(total)}</p>
           </div>
           <button onClick={proceed} disabled={!selected.length}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a9d58] py-3.5 text-[14.5px] font-extrabold text-white shadow-lg shadow-[#0a9d58]/25 transition hover:bg-[#087f72] active:scale-[.98] disabled:opacity-40">
+            className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-[#087f72] py-3.5 text-[14.5px] font-extrabold text-white shadow-lg shadow-[#087f72]/25 transition hover:bg-[#087f72] active:scale-[.98] disabled:opacity-40">
             {bn ? 'চেকআউট করুন' : 'Proceed to Checkout'} ({selected.reduce((s, i) => s + i.qty, 0)} {bn ? 'টি' : 'Items'}) <ArrowRight size={16} />
           </button>
           {deselected.length > 0 && (
@@ -230,9 +236,9 @@ export default function CartPage() {
             </p>
           )}
           <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[11.5px] font-semibold text-[#5b7377]">
-            <Lock size={13} className="text-[#0a7a4b]" /> {bn ? 'নিরাপদ চেকআউট' : '100% Secure Checkout'}
+            <Lock size={13} className="text-[#087f72]" /> {bn ? 'নিরাপদ চেকআউট' : '100% Secure Checkout'}
             <span className="text-[#cfe0d8]">|</span>
-            <RotateCcw size={13} className="text-[#0a7a4b]" /> {bn ? 'সহজ রিটার্ন' : 'Easy Returns'}
+            <RotateCcw size={13} className="text-[#087f72]" /> {bn ? 'সহজ রিটার্ন' : 'Easy Returns'}
           </p>
           <p className="mt-1 text-center text-[11.5px] font-semibold text-[#5b7377]">{bn ? 'ক্যাশ অন ডেলিভারি উপলব্ধ' : 'Cash on Delivery Available'}</p>
         </aside>
@@ -246,7 +252,7 @@ export default function CartPage() {
           <p className="text-[11px] font-semibold text-[#7d8f86]">{selected.reduce((s, i) => s + i.qty, 0)} {bn ? 'টি পণ্য সিলেক্ট করা' : 'items selected'}</p>
         </div>
         <button onClick={proceed} disabled={!selected.length}
-          className="shrink-0 rounded-xl bg-[#0a9d58] px-6 py-3 text-[14px] font-extrabold text-white shadow-md shadow-[#0a9d58]/25 disabled:opacity-40">
+          className="shrink-0 rounded-xl bg-[#087f72] px-6 py-3 text-[14px] font-extrabold text-white shadow-md shadow-[#087f72]/25 disabled:opacity-40">
           {bn ? 'চেকআউট' : 'Checkout'} ({selected.reduce((s, i) => s + i.qty, 0)})
         </button>
       </div>

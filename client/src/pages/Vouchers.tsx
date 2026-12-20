@@ -25,7 +25,7 @@ export default function Vouchers({ embedded = false }: { embedded?: boolean }) {
 
   return (
     <div className={embedded ? "" : "container-app py-8"}>
-      <h1 className="text-xl font-extrabold tracking-tight text-[#17323a] sm:text-2xl">{t('nav.vouchers')}</h1>
+      <h1 className="text-xl font-extrabold tracking-tight text-[#0b3436] sm:text-2xl">{t('nav.vouchers')}</h1>
       <p className="mt-1 text-[13px] text-[#52666a]">{lang === 'bn' ? 'চেকআউটে ভাউচার কোড প্রয়োগ করুন। ডিরেক্ট স্টোর অর্ডারে প্রযোজ্য।' : 'Apply a voucher code at checkout. Valid on RibhLife Shops orders.'}</p>
       <div className="mt-5">
         {list === null ? <Spinner /> : list.length === 0 ? (
@@ -37,7 +37,7 @@ export default function Vouchers({ embedded = false }: { embedded?: boolean }) {
                 <div className="flex items-start justify-between gap-2">
                   <div>
                     <p className="text-2xl font-extrabold text-[#065f56]">{voucherValue(v)} <span className="text-sm font-bold">{t('c.off')}</span></p>
-                    <p className="mt-1 text-[13px] font-bold text-[#17323a]">{pick(v, 'title')}</p>
+                    <p className="mt-1 text-[13px] font-bold text-[#0b3436]">{pick(v, 'title')}</p>
                     <p className="mt-0.5 text-[11.5px] leading-relaxed text-[#52666a]">{pick(v, 'desc')}</p>
                   </div>
                   <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-[#0b3436] text-white"><TicketPercent size={19} /></span>

@@ -82,7 +82,7 @@ export default function ShopDetails() {
         <div className="relative h-32 overflow-hidden bg-gradient-to-r from-[#075e59] via-[#087f72] to-[#0b3436] sm:h-44">
           {bannerImgs.length > 0 && (
             <div className="absolute inset-0 grid grid-cols-5">
-              {bannerImgs.map(p => <img key={p.id} src={p.images[0]} alt="" className="h-full w-full object-cover opacity-70" loading="lazy" />)}
+              {bannerImgs.map(p => <img key={p.id} src={p.images[0]} alt="" className="h-full w-full bg-white object-contain opacity-70" loading="lazy" />)}
             </div>
           )}
           <div className="absolute inset-0 bg-gradient-to-t from-[#0b3436]/70 via-transparent to-transparent" />
@@ -99,7 +99,7 @@ export default function ShopDetails() {
             </span>
             <div className="min-w-[200px] flex-1 pt-2">
               <h1 className="flex items-center gap-1.5 text-[20px] font-black tracking-tight text-[#0b3436] sm:text-[24px]">
-                {shop?.name || '…'} <BadgeCheck size={19} className="shrink-0 text-[#0a9d58]" />
+                {shop?.name || '…'} <BadgeCheck size={19} className="shrink-0 text-[#087f72]" />
               </h1>
               <p className="text-[12.5px] font-semibold text-[#5b7377]">{bn ? 'অফিসিয়াল পার্টনার শপ' : 'Official Partner Store'}</p>
               {shop && (
@@ -110,7 +110,7 @@ export default function ShopDetails() {
                 </p>
               )}
               {shop && (
-                <p className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] font-extrabold text-[#0a7a4b]">
+                <p className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] font-extrabold text-[#087f72]">
                   <span className="flex items-center gap-1"><ShieldCheck size={13} />{bn ? `নিট লাভের ${shop.profit_share_pct}% পর্যন্ত রিসেলার কমিশন` : `Up to ${shop.profit_share_pct}% of net profit for resellers`}</span>
                   <span className="flex items-center gap-1"><Truck size={13} />{bn ? `ডেলিভারি ঢাকায় ${fmt(shop.delivery_charge_dhaka)} · বাইরে ${fmt(shop.delivery_charge_outside)}` : `Delivery ${fmt(shop.delivery_charge_dhaka)} in Dhaka · ${fmt(shop.delivery_charge_outside)} outside`}</span>
                 </p>
@@ -118,13 +118,13 @@ export default function ShopDetails() {
             </div>
             <div className="grid w-full shrink-0 grid-cols-1 gap-2 pt-2 min-[420px]:grid-cols-3 sm:flex sm:w-auto sm:flex-wrap">
               <button onClick={toggleFollow}
-                className={`flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-[13px] font-extrabold transition active:scale-[.97] ${following ? 'bg-[#e6f4ec] text-[#0a7a4b] ring-1 ring-[#0a9d58]/40' : 'bg-[#0a9d58] text-white shadow-md shadow-[#0a9d58]/25 hover:bg-[#087f72]'}`}>
+                className={`flex items-center justify-center gap-1.5 rounded-xl px-5 py-2.5 text-[13px] font-extrabold transition active:scale-[.97] ${following ? 'bg-[#e8f4f1] text-[#087f72] ring-1 ring-[#087f72]/40' : 'bg-[#087f72] text-white shadow-md shadow-[#087f72]/25 hover:bg-[#087f72]'}`}>
                 {following ? <><Check size={15} />{bn ? 'ফলো করছেন' : 'Following'}</> : <>+ {bn ? 'ফলো করুন' : 'Follow'}</>}
               </button>
-              <button onClick={shareShop} className="flex items-center justify-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#0b3436] transition hover:border-[#0a9d58]">
+              <button onClick={shareShop} className="flex items-center justify-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#0b3436] transition hover:border-[#087f72]">
                 <Share2 size={15} /> {bn ? 'শপ শেয়ার করুন' : 'Share Shop'}
               </button>
-              <Link to="/dashboard/support" className="flex items-center justify-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#0b3436] transition hover:border-[#0a9d58]">
+              <Link to="/dashboard/support" className="flex items-center justify-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-4 py-2.5 text-[13px] font-extrabold text-[#0b3436] transition hover:border-[#087f72]">
                 <MessageCircle size={15} /> {bn ? 'সেলারের সঙ্গে চ্যাট' : 'Chat with Seller'}
               </Link>
             </div>
@@ -141,7 +141,7 @@ export default function ShopDetails() {
           { k: 'about', label: bn ? 'শপ সম্পর্কে' : 'About Shop' },
         ] as const).map(x => (
           <button key={x.k} onClick={() => { setTab(x.k); setPage(0); }}
-            className={`shrink-0 pb-2.5 transition ${tab === x.k ? 'border-b-2 border-[#0a9d58] text-[#0a7a4b]' : 'text-[#5b7377] hover:text-[#0b3436]'}`}>
+            className={`shrink-0 pb-2.5 transition ${tab === x.k ? 'border-b-2 border-[#087f72] text-[#087f72]' : 'text-[#5b7377] hover:text-[#0b3436]'}`}>
             {x.label}
           </button>
         ))}
@@ -159,7 +159,7 @@ export default function ShopDetails() {
             {bn ? `ডেলিভারি: ঢাকায় ${fmt(shop.delivery_charge_dhaka)}, ঢাকার বাইরে ${fmt(shop.delivery_charge_outside)} · সময় ${shop.delivery_days} দিন।`
                 : `Delivery: ${fmt(shop.delivery_charge_dhaka)} in Dhaka, ${fmt(shop.delivery_charge_outside)} outside · ${shop.delivery_days} days.`}
           </p>}
-          <Link to="/register" className="mt-4 inline-block rounded-xl bg-[#0a9d58] px-5 py-2.5 text-[13px] font-extrabold text-white shadow hover:bg-[#087f72]">
+          <Link to="/register" className="mt-4 inline-block rounded-xl bg-[#087f72] px-5 py-2.5 text-[13px] font-extrabold text-white shadow hover:bg-[#087f72]">
             {bn ? 'রিসেলার হয়ে এই শপের পণ্য শেয়ার করুন' : 'Become a reseller and share this shop'}
           </Link>
         </section>
@@ -170,7 +170,7 @@ export default function ShopDetails() {
               <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#5b7377]" />
               <input value={q} onChange={e => { setQ(e.target.value); setPage(0); }}
                 placeholder={bn ? 'এই শপে খুঁজুন…' : 'Search in this shop…'}
-                className="h-11 w-full rounded-xl border border-[#dce8e6] bg-white pl-10 pr-3 text-[13px] font-semibold text-[#0b3436] outline-none placeholder:text-[#7d8f86] focus:border-[#0a9d58] focus:ring-[3px] focus:ring-[#0a9d58]/15" />
+                className="h-11 w-full rounded-xl border border-[#dce8e6] bg-white pl-10 pr-3 text-[13px] font-semibold text-[#0b3436] outline-none placeholder:text-[#7d8f86] focus:border-[#087f72] focus:ring-[3px] focus:ring-[#087f72]/15" />
             </label>
             <div className="ml-auto flex gap-2">
               {[
@@ -179,7 +179,7 @@ export default function ShopDetails() {
                 { k: 'newest', label: bn ? 'নতুন' : 'Newest' },
               ].map(x => (
                 <button key={x.k} onClick={() => { setSort(x.k); setPage(0); }}
-                  className={`rounded-xl px-3.5 py-2.5 text-[12px] font-extrabold transition ${sort === x.k ? 'bg-[#0b3436] text-white' : 'border border-[#dce8e6] bg-white text-[#47665a] hover:border-[#0a9d58]'}`}>
+                  className={`rounded-xl px-3.5 py-2.5 text-[12px] font-extrabold transition ${sort === x.k ? 'bg-[#0b3436] text-white' : 'border border-[#dce8e6] bg-white text-[#47665a] hover:border-[#087f72]'}`}>
                   {x.label}
                 </button>
               ))}
@@ -207,7 +207,7 @@ export default function ShopDetails() {
                 const n = Math.max(0, Math.min(page - 2, pages - 5)) + i;
                 return (
                   <button key={n} onClick={() => setPage(n)} aria-current={n === page ? 'page' : undefined}
-                    className={`h-9 min-w-9 rounded-lg px-2 text-[13px] font-extrabold transition ${n === page ? 'bg-[#0a9d58] text-white shadow' : 'border border-[#dce8e6] bg-white text-[#47665a] hover:border-[#0a9d58]'}`}>
+                    className={`h-9 min-w-9 rounded-lg px-2 text-[13px] font-extrabold transition ${n === page ? 'bg-[#087f72] text-white shadow' : 'border border-[#dce8e6] bg-white text-[#47665a] hover:border-[#087f72]'}`}>
                     {n + 1}
                   </button>
                 );

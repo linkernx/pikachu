@@ -30,7 +30,7 @@ function AdminNotFound() {
   return (
     <div className="mx-auto max-w-md py-16 text-center">
       <p className="text-4xl">🧭</p>
-      <h1 className="mt-3 text-lg font-extrabold text-[#17323a]">That admin page does not exist</h1>
+      <h1 className="mt-3 text-lg font-extrabold text-[#0b3436]">That admin page does not exist</h1>
       <p className="mt-1 text-[12.5px] text-[#52666a]">
         <span className="font-mono">{loc.pathname}</span> is not a real section.
       </p>
@@ -88,7 +88,7 @@ export default function AdminApp() {
       <p className="px-3 pb-2 pt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/40">Core Operations</p>
       <nav className="space-y-1">
         {nav.map(({ to, end, icon: Icon, label, badge }: any) => (
-          <NavLink key={to} to={to} end={end} title={label}
+          <NavLink key={to} to={to} end={end} title={label} onClick={() => setOpen(false)}
             className={({ isActive }) => `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-bold transition ${
               isActive ? 'bg-[#059669] text-white shadow' : 'text-white/70 hover:bg-white/10 hover:text-white'
             }`}>

@@ -112,7 +112,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
       <div className="flex min-h-[80vh] items-center justify-center bg-[#eef4f3] px-4 py-10">
         <div className="w-full max-w-md rounded-2xl border border-[#d9e3df] bg-white p-6 shadow-lift sm:p-8">
           <div className="mb-5 flex justify-center"><Logo /></div>
-          <h1 className="text-center text-xl font-extrabold tracking-tight text-[#17323a]">{t('auth.verifyTitle')}</h1>
+          <h1 className="text-center text-xl font-extrabold tracking-tight text-[#0b3436]">{t('auth.verifyTitle')}</h1>
           <p className="mt-1 text-center text-[13px] text-[#52666a]">{t('auth.verifySub')}</p>
           {verify.demo && verify.code && (
             <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#fef8f2] p-3 text-[12px] font-medium text-[#065f56]">
@@ -144,16 +144,16 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
             <div className="mx-auto grid h-44 w-36 place-items-center rounded-[28px] border-2 border-[#0b3436]/70 bg-white shadow-lg">
               <div className="absolute -top-3 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-t-xl">
                 {Array.from({ length: 6 }).map((_, i) => (
-                  <span key={i} className={`h-6 w-7 rounded-b-full ${i % 2 ? 'bg-white ring-1 ring-[#0b3436]/20' : 'bg-[#0a9d58]'}`} />
+                  <span key={i} className={`h-6 w-7 rounded-b-full ${i % 2 ? 'bg-white ring-1 ring-[#0b3436]/20' : 'bg-[#087f72]'}`} />
                 ))}
               </div>
               <ShoppingCart size={54} className="text-[#0b3436]" strokeWidth={1.6} />
-              <span className="mt-3 h-2.5 w-16 rounded-full bg-[#0a9d58]" />
+              <span className="mt-3 h-2.5 w-16 rounded-full bg-[#087f72]" />
             </div>
             <span className="absolute -left-16 bottom-2 grid h-14 w-12 place-items-center rounded-b-xl rounded-t-md bg-[#f4c542] text-[#0b3436] shadow"><ShoppingBag size={22} /></span>
             <span className="absolute -right-14 bottom-2 grid h-14 w-12 place-items-center rounded-b-xl rounded-t-md bg-[#087f72] text-white shadow"><ShoppingBag size={22} /></span>
             <span className="absolute -right-16 top-2 grid h-9 w-9 place-items-center rounded-full bg-[#f4c542] text-[15px] font-black text-[#0b3436] shadow">৳</span>
-            <span className="absolute -left-16 top-6 grid h-9 w-11 place-items-center rounded-xl bg-white text-[#0a9d58] shadow ring-1 ring-black/5"><BadgeCheck size={20} /></span>
+            <span className="absolute -left-16 top-6 grid h-9 w-11 place-items-center rounded-xl bg-white text-[#087f72] shadow ring-1 ring-black/5"><BadgeCheck size={20} /></span>
           </div>
           <h2 className="mt-10 text-[26px] font-black tracking-tight text-[#0b3436]">
             {lang === 'bn' ? 'RibhLife-এ আবার স্বাগতম!' : 'Welcome Back to RibhLife!'}
@@ -170,7 +170,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
               { icon: Zap, text: lang === 'bn' ? 'দ্রুত ও নিরাপদ চেকআউট' : 'Fast & Secure Checkout' },
             ].map(x => (
               <li key={x.text} className="flex items-center gap-2.5">
-                <CheckCircle2 size={17} className="shrink-0 text-[#0a9d58]" />{x.text}
+                <CheckCircle2 size={17} className="shrink-0 text-[#087f72]" />{x.text}
               </li>
             ))}
           </ul>
@@ -179,12 +179,12 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
         <div className="p-6 sm:p-10">
           <div className="mb-5 md:hidden"><Logo /></div>
           {reason === 'affiliate_login' && (
-            <div className="mb-4 rounded-xl bg-[#fef8f2] p-3 text-[12px] font-medium leading-relaxed text-[#17323a]">
+            <div className="mb-4 rounded-xl bg-[#fef8f2] p-3 text-[12px] font-medium leading-relaxed text-[#0b3436]">
               🔒 {t('auth.affiliateLoginReason')}
             </div>
           )}
           {sp.get('admin') && (
-            <div className="mb-4 rounded-xl bg-[#f4f7f7] p-3 text-[12px] font-semibold text-[#17323a]">🔒 {t('a.restricted')}</div>
+            <div className="mb-4 rounded-xl bg-[#f4f7f7] p-3 text-[12px] font-semibold text-[#0b3436]">🔒 {t('a.restricted')}</div>
           )}
           <h1 className="text-center text-[24px] font-black tracking-tight text-[#0b3436]">
             {mode === 'login' ? (lang === 'bn' ? 'আপনার অ্যাকাউন্টে লগইন করুন' : 'Login to Your Account') : t('auth.registerTitle')}
@@ -201,7 +201,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
                 <button key={x.k} type="button" role="tab" aria-selected={roleTab === x.k}
                   onClick={() => setRoleTab(x.k)}
                   className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-[13.5px] font-extrabold transition ${
-                    roleTab === x.k ? 'bg-[#0a9d58] text-white shadow' : 'text-[#33565a] hover:bg-white'}`}>
+                    roleTab === x.k ? 'bg-[#087f72] text-white shadow' : 'text-[#33565a] hover:bg-white'}`}>
                   <x.icon size={16} />{x.label}
                 </button>
               ))}
@@ -211,7 +211,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
           {mode === 'login' ? (
             forgot ? (
               <div className="mt-5 space-y-2 rounded-xl border border-[#d9e3df] bg-[#eef4f3]/60 p-3">
-                <h2 className="text-[15px] font-extrabold text-[#17323a]">{t('auth.forgot')}</h2>
+                <h2 className="text-[15px] font-extrabold text-[#0b3436]">{t('auth.forgot')}</h2>
                 {forgotDone ? (
                   <p className="text-[12px] font-semibold leading-relaxed text-[#065f56]">{t('auth.resetDone')}</p>
                 ) : forgotSent ? (
@@ -257,14 +257,14 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
               <div className="flex items-center justify-between gap-3">
                 <label className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-[#33565a]">
                   <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}
-                    className="h-4 w-4 rounded accent-[#0a9d58]" />
+                    className="h-4 w-4 rounded accent-[#087f72]" />
                   {lang === 'bn' ? 'মনে রাখুন' : 'Remember me'}
                 </label>
                 <button type="button" onClick={() => { setForgotEmail(form.email); setForgotSent(false); setForgotErr(''); setForgotCode(''); setForgotNext(''); setForgotConfirm(''); setForgotDone(false); setForgotResetErr(''); setForgot(v => !v); }}
                   className="text-[13px] font-bold text-[#087f72] hover:underline">{t('auth.forgot')}</button>
               </div>
               {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
-              <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a9d58] py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#0a9d58]/25 transition hover:bg-[#087f72] active:scale-[.98] disabled:opacity-60">
+              <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#087f72] py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#087f72]/25 transition hover:bg-[#087f72] active:scale-[.98] disabled:opacity-60">
                 {busy ? t('c.loading') : <>{lang === 'bn' ? 'লগইন করুন' : 'Log In'} <ArrowRight size={17} /></>}
               </button>
             </form>
@@ -294,7 +294,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
                 <div className="mt-2 flex gap-2">
                   {(['bkash', 'rocket'] as const).map(v => (
                     <button type="button" key={v} onClick={() => set('pay_type', v)}
-                      className={`rounded-lg border px-3 py-1.5 text-[12px] font-bold capitalize ${form.pay_type === v ? 'border-[#0b3436] bg-white text-[#17323a]' : 'border-[#d9e3df] text-[#52666a]'}`}>{v}</button>
+                      className={`rounded-lg border px-3 py-1.5 text-[12px] font-bold capitalize ${form.pay_type === v ? 'border-[#0b3436] bg-white text-[#0b3436]' : 'border-[#d9e3df] text-[#52666a]'}`}>{v}</button>
                   ))}
                 </div>
               </div>
@@ -303,7 +303,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
               </Field>
               <p className="text-[11px] text-[#6b7f83]">{t('auth.onePerMobile')}</p>
               {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
-              <button disabled={busy} className="w-full rounded-xl bg-[#0a9d58] py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#0a9d58]/25 transition hover:bg-[#087f72] disabled:opacity-60">
+              <button disabled={busy} className="w-full rounded-xl bg-[#087f72] py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#087f72]/25 transition hover:bg-[#087f72] disabled:opacity-60">
                 {busy ? t('c.loading') : t('nav.register')}
               </button>
             </form>

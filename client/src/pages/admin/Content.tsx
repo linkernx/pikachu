@@ -125,7 +125,7 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
               {sections.map(s => (
                 <tr key={s.id} className={s.enabled ? '' : 'opacity-50'}>
                   <td>
-                    <p className="text-[12px] font-bold text-[#17323a]">{s.title_en}</p>
+                    <p className="text-[12px] font-bold text-[#0b3436]">{s.title_en}</p>
                     <p className="font-bangla text-[10px] text-[#6b7f83]">{s.title_bn}</p>
                   </td>
                   <td><span className="chip bg-[#e6f4f1] text-[#52666a]">{s.kind}</span></td>
@@ -170,7 +170,7 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
               {b.image && (
                 <img src={b.image} alt="" className="mb-2 h-24 w-full rounded-lg border border-[#d9e3df] object-cover" />
               )}
-              <p className="text-[12.5px] font-bold text-[#17323a]">
+              <p className="text-[12.5px] font-bold text-[#0b3436]">
                 {b.title_en}
                 {b.layout === 'image' && (
                   <span className="ml-1.5 rounded bg-[#eef4f3] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#087f72]">image only</span>

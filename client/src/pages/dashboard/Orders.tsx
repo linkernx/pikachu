@@ -52,7 +52,7 @@ export default function Orders() {
     <div className="space-y-4">
       <div className="flex flex-wrap items-end justify-between gap-2">
         <div>
-          <h1 className="text-xl font-extrabold text-[#0b2e23]">{t('dash.orders')}</h1>
+          <h1 className="text-xl font-extrabold text-[#0b3436]">{t('dash.orders')}</h1>
           <p className="text-[12px] text-[#5f7269]">{t('shop.sub.store')}</p>
         </div>
         <label className="flex min-w-[210px] items-center gap-2 rounded-xl bg-white px-3 py-2 ring-1 ring-[#dce8df]"><Search size={15} className="text-[#7d8f86]"/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder={lang==='bn'?'অর্ডার নম্বর খুঁজুন':'Search order number'} className="w-full bg-transparent text-[12.5px] outline-none"/></label>
@@ -60,38 +60,38 @@ export default function Orders() {
       <div className="-mx-1 flex gap-1.5 overflow-x-auto px-1 pb-1">
           {[['all', t('c.all')], ['to_pay', lang==='bn'?'পেমেন্ট বাকি':'To Pay'], ['to_ship', lang==='bn'?'পাঠানো হবে':'To Ship'], ['to_receive', lang==='bn'?'পাবেন':'To Receive'], ['delivered', t('c.delivered')], ['returns', lang==='bn'?'রিটার্ন ও বাতিল':'Returns & Cancellations']].map(([v, l]) => (
             <button key={v} onClick={() => setFilter(v)}
-              className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-bold ${filter === v ? 'bg-[#0a7a4b] text-white' : 'bg-white text-[#5f7269] ring-1 ring-[#dce8df] hover:bg-[#eef6f1]'}`}>{l}</button>
+              className={`shrink-0 rounded-full px-3 py-1.5 text-[11.5px] font-bold ${filter === v ? 'bg-[#087f72] text-white' : 'bg-white text-[#5f7269] ring-1 ring-[#dce8df] hover:bg-[#eef6f1]'}`}>{l}</button>
           ))}
       </div>
 
       {orders === null ? <Spinner /> : list.length === 0 ? (
         <EmptyState icon={<Package size={22} />} title={t('dash.noOrders')}
-          action={<Link to="/reseller" className="rounded-xl bg-[#0a7a4b] px-4 py-2 text-[12px] font-bold text-white">{t('nav.store')}</Link>} />
+          action={<Link to="/reseller" className="rounded-xl bg-[#087f72] px-4 py-2 text-[12px] font-bold text-white">{t('nav.store')}</Link>} />
       ) : (
         <div className="space-y-2.5">
           {list.map(o => (
             <Link key={o.id} to={`/dashboard/orders/${o.code}`} className="block rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card transition hover:shadow-lift">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
-                  <p className="text-[13.5px] font-extrabold text-[#0b2e23]">{o.code}</p>
+                  <p className="text-[13.5px] font-extrabold text-[#0b3436]">{o.code}</p>
                   <p className="text-[11px] text-[#7d8f86]">{fmtDate(o.created_at, lang)} · {o.items_count} {t('c.qty')}</p>
                 </div>
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[13px] font-extrabold text-[#0b2e23]">{fmt(o.total)}</span>
+                  <span className="text-[13px] font-extrabold text-[#0b3436]">{fmt(o.total)}</span>
                   <StatusChip status={o.status} />
                 </div>
               </div>
               {!['returned','cancelled'].includes(o.status) && <div className="mt-4 flex items-start" aria-label={lang==='bn'?'অর্ডার ট্র্যাকিং':'Order tracking'}>
                 {steps.map((label,i)=><div key={label} className="relative flex flex-1 flex-col items-center text-center">
-                  {i>0 && <span className={`absolute right-1/2 top-3 h-0.5 w-full ${i<=stepOf(o.status)?'bg-[#0a7a4b]':'bg-[#dce8df]'}`}/>}
-                  <span className={`relative z-10 grid h-6 w-6 place-items-center rounded-full text-[10px] font-extrabold ring-4 ring-white ${i<=stepOf(o.status)?'bg-[#0a7a4b] text-white':'bg-[#dce8df] text-[#7d8f86]'}`}>{i<stepOf(o.status)?<Check size={12}/>:i===2?<Truck size={12}/>:i+1}</span>
+                  {i>0 && <span className={`absolute right-1/2 top-3 h-0.5 w-full ${i<=stepOf(o.status)?'bg-[#087f72]':'bg-[#dce8df]'}`}/>}
+                  <span className={`relative z-10 grid h-6 w-6 place-items-center rounded-full text-[10px] font-extrabold ring-4 ring-white ${i<=stepOf(o.status)?'bg-[#087f72] text-white':'bg-[#dce8df] text-[#7d8f86]'}`}>{i<stepOf(o.status)?<Check size={12}/>:i===2?<Truck size={12}/>:i+1}</span>
                   <span className={`mt-1 text-[9.5px] font-bold ${i<=stepOf(o.status)?'text-[#0e5c3f]':'text-[#7d8f86]'}`}>{label}</span>
                 </div>)}
               </div>}
               {['pending_payment', 'payment_verification', 'confirmed', 'processing'].includes(o.status) && (
                 <span className="mt-2 flex justify-end border-t border-[#dce8df] pt-2">
                   <button type="button" onClick={e => cancelOrder(e, o)}
-                    className="flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#8fd0ae] to-[#0a7a4b] px-2.5 py-1 text-[11px] font-extrabold text-[#0b2e23] shadow transition hover:brightness-110 active:scale-95">
+                    className="flex items-center gap-1 rounded-lg bg-gradient-to-r from-[#8fd0ae] to-[#087f72] px-2.5 py-1 text-[11px] font-extrabold text-[#0b3436] shadow transition hover:brightness-110 active:scale-95">
                     <XCircle size={12} /> {lang === 'bn' ? 'অর্ডার বাতিল' : 'Cancel Order'}
                   </button>
                 </span>

@@ -47,7 +47,7 @@ export default function Collections() {
       }
       if (active.hasDiscount) return Number(p.old_price || 0) > Number(p.price || 0);
       if (active.maxPrice !== null && active.maxPrice !== undefined) return Number(p.price || 0) <= active.maxPrice;
-      return Number(p.cashback || 0) > 0 || Number(p.est_commission || 0) > 0;
+      return Number(p.old_price || 0) > Number(p.price || 0);
     });
     // Best deals show the biggest real discount first.
     if (active.hasDiscount) out.sort((a, b) => (1 - b.price / b.old_price) - (1 - a.price / a.old_price));
@@ -57,14 +57,14 @@ export default function Collections() {
   return (
     <div className="container-app py-10">
       <div className="mb-6">
-        <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#17323a] sm:text-3xl">
+        <h1 className="flex items-center gap-2 text-2xl font-extrabold tracking-tight text-[#0b3436] sm:text-3xl">
           <Tag size={22} className="text-[#087f72]" />
           {lang === 'bn' ? 'কালেকশন' : 'Collections'}
         </h1>
         <p className="mt-1 text-[13px] text-[#52666a]">
           {lang === 'bn'
             ? 'দাম, ডেলিভারি চার্জ ও ক্যাশব্যাক আলাদাভাবে দেখুন।'
-            : 'Curated picks with price, delivery charge, and cashback shown separately.'}
+            : 'Curated picks with price and delivery charge (Dhaka ৳60, outside ৳120) shown clearly.'}
         </p>
       </div>
 

@@ -127,7 +127,7 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
     <div className="container-app py-4 sm:py-5">
       <nav aria-label="Breadcrumb" className="mb-3 flex items-center gap-1.5 text-[12px] font-semibold text-[#52666a]">
         <Link to="/" className="hover:text-[#087f72]">{pick({name_en:'Home',name_bn:'হোম'}, 'name')}</Link><span>/</span>
-        <span className="truncate text-[#17323a]">{title}</span>
+        <span className="truncate text-[#0b3436]">{title}</span>
       </nav>
       <div className="no-scrollbar -mx-3 mb-4 flex gap-2 overflow-x-auto px-3 sm:mx-0 sm:px-0">
         <button onClick={() => set('category','')} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${!filters.category ? 'bg-[#0b3436] text-white' : 'bg-white text-[#0b3436] ring-1 ring-[#d9e3df]'}`}>{t('c.all')}</button>
@@ -135,7 +135,7 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
           <button key={c.slug} onClick={() => set('category', c.slug)} className={`shrink-0 rounded-full px-3.5 py-2 text-[12px] font-extrabold ${filters.category === c.slug ? 'bg-[#0b3436] text-white' : 'bg-white text-[#0b3436] ring-1 ring-[#d9e3df]'}`}>{pick(c,'name')}</button>
         ))}
       </div>
-      <div data-no-reveal className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#17323a] via-[#0b3436] to-[#087f72] p-5 sm:p-7">
+      <div data-no-reveal className="relative mb-6 overflow-hidden rounded-3xl bg-gradient-to-br from-[#0b3436] via-[#0b3436] to-[#087f72] p-5 sm:p-7">
         <span aria-hidden="true" className="pointer-events-none absolute -right-8 top-0 h-full w-24 rotate-12 bg-[#087f72]/25" />
         <div className="relative flex items-start justify-between gap-3">
           <div>
@@ -150,7 +150,7 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
         <aside className="hidden w-56 shrink-0 lg:block">
           <div className="sticky top-36 rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
             <div className="mb-3 flex items-center justify-between">
-              <p className="text-[13px] font-extrabold text-[#17323a]">{t('c.filter')}</p>
+              <p className="text-[13px] font-extrabold text-[#0b3436]">{t('c.filter')}</p>
               {activeCount > 0 && <span className="chip bg-[#f4f7f7] text-[#0b3436]">{activeCount}</span>}
             </div>
             {FilterPanel}
@@ -209,10 +209,10 @@ export default function Shop({ categoryFromRoute, searchMode }: { categoryFromRo
 
       {filterOpen && (
         <div className="fixed inset-0 z-[80] lg:hidden" role="dialog" aria-modal="true">
-          <div className="absolute inset-0 bg-[#17323a]/50" onClick={() => setFilterOpen(false)} />
+          <div className="absolute inset-0 bg-[#0b3436]/50" onClick={() => setFilterOpen(false)} />
           <div className="absolute inset-x-0 bottom-0 max-h-[85vh] overflow-y-auto rounded-t-3xl bg-white p-5 anim-in">
             <div className="mb-4 flex items-center justify-between">
-              <p className="text-base font-extrabold text-[#17323a]">{t('c.filter')}</p>
+              <p className="text-base font-extrabold text-[#0b3436]">{t('c.filter')}</p>
               <button onClick={() => setFilterOpen(false)} className="rounded-lg p-1.5 text-[#6b7f83] hover:bg-[#f4f7f7]" aria-label={t('c.close')}><X size={18} /></button>
             </div>
             {FilterPanel}

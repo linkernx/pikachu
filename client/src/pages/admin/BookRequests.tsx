@@ -115,7 +115,7 @@ export default function BookRequests() {
               {list.map(s => (
                 <tr key={s.id}>
                   <td>
-                    <p className="text-[12px] font-bold text-[#17323a]">{s.title}</p>
+                    <p className="text-[12px] font-bold text-[#0b3436]">{s.title}</p>
                     <p className="max-w-[200px] truncate text-[10.5px] text-[#6b7f83]">{s.author}{s.publisher ? ` · ${s.publisher}` : ''}</p>
                   </td>
                   <td>

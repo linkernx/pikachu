@@ -118,7 +118,7 @@ export default function Overview() {
   };
 
   const stats = d ? [
-    { label: 'Gross Merchandise Value (GMV)', value: fmt(d.revenue.direct_delivered_revenue ?? 0),
+    { label: 'Delivered Revenue (all time)', value: fmt(d.revenue.direct_delivered_revenue ?? 0),
       sub: d.growth.revenue_pct == null ? 'Delivered orders, last 30 days vs before: no data'
         : `${d.growth.revenue_pct >= 0 ? '+' : ''}${d.growth.revenue_pct}% vs last month`,
       cls: 'border-[#bbf7d0] bg-[#f0fdf4]', to: '/admin/orders' },
@@ -130,14 +130,14 @@ export default function Overview() {
       cls: 'border-[#fde68a] bg-[#fffbeb]', to: '/admin/customers' },
     { label: 'Pending Payouts', value: `${pendingPayouts} Requests`,
       sub: `${supportOpen} support tickets open`,
-      cls: 'border-[#ddd6fe] bg-[#f5f3ff]', to: '/admin/cashback' },
+      cls: 'border-[#ddd6fe] bg-[#f5f3ff]', to: '/admin/payouts' },
     { label: 'Return Rate', value: `${returnRate}%`,
       sub: `${returns.toLocaleString('en-IN')} returned / cancelled orders`,
       cls: 'border-[#fecdd3] bg-[#fff1f2]', to: '/admin/orders' },
   ] : [];
 
   const queue = d ? [
-    { title: 'Payout Approvals', sub: `${pendingPayouts} pending withdrawal requests`, action: 'Approve', to: '/admin/cashback' },
+    { title: 'Payout Approvals', sub: `${pendingPayouts} pending withdrawal requests`, action: 'Approve', to: '/admin/payouts' },
     { title: 'Support Tickets', sub: `${supportOpen} open customer tickets`, action: 'Resolve', to: '/admin/support' },
     { title: 'Pending Submissions', sub: `${pendingSubs} affiliate orders awaiting verification`, action: 'Review', to: '/admin/cashback' },
     { title: 'Returns & Refunds', sub: `${returns} returned / cancelled orders`, action: 'Resolve', to: '/admin/orders' },
@@ -166,7 +166,7 @@ export default function Overview() {
           <Download size={14} /> Download Report
         </button>
         {d && <span className="hidden items-center gap-1.5 rounded-lg border border-[#bbf7d0] bg-[#f0fdf4] px-3 py-2 text-[12px] font-extrabold text-[#15803d] lg:flex">
-          System Status: Healthy ✓
+          Data loaded ✓
         </span>}
         {isOwnerUser(user) && (
           <Link to="/admin/usa" className="rounded-lg bg-[#065f57] px-3 py-2 text-[12px] font-extrabold text-white">USA Affiliate</Link>

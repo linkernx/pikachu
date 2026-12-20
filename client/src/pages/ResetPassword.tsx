@@ -30,7 +30,7 @@ export default function ResetPassword() {
     <div className="flex min-h-[80vh] items-center justify-center bg-[#eef4f3] px-4 py-10">
       <div className="w-full max-w-md rounded-2xl border border-[#d9e3df] bg-white p-6 shadow-lift sm:p-8">
         <div className="mb-5 flex justify-center"><Logo /></div>
-        <h1 className="text-center text-xl font-extrabold tracking-tight text-[#17323a]">{t('auth.resetTitle')}</h1>
+        <h1 className="text-center text-xl font-extrabold tracking-tight text-[#0b3436]">{t('auth.resetTitle')}</h1>
         <p className="mt-1 text-center text-[13px] text-[#52666a]">{t('auth.resetSub')}</p>
         {done ? (
           <div className="mt-5 space-y-3 text-center">

@@ -346,7 +346,8 @@ app.disable('x-powered-by');
 /* ---------------------------------------------------------------- */
 app.use((req, res, next) => {
   const origin = req.headers.origin;
-  if (origin) {
+  const allowed = origin && (/^https:\/\/([a-z0-9-]+\.)?ribhlife\.com$/i.test(origin) || /^http:\/\/(localhost|127\.0\.0\.1)(:\d+)?$/.test(origin));
+  if (allowed) {
     res.setHeader('Access-Control-Allow-Origin', origin);
     res.setHeader('Vary', 'Origin');
     res.setHeader('Access-Control-Allow-Credentials', 'true');
@@ -359,6 +360,7 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '3mb' }));
+app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','SAMEORIGIN');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');if(req.secure||req.headers['x-forwarded-proto']==='https')res.setHeader('Strict-Transport-Security','max-age=31536000; includeSubDomains');next();});
 
 /* ================================================================== */
 /* AUTH INFRASTRUCTURE                                                 */
@@ -385,7 +387,7 @@ function createSession(userId, res, req) {
   const token = crypto.randomBytes(32).toString('hex');
   const exp = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString().replace('T', ' ').slice(0, 19);
   db.prepare('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)').run(token, userId, exp);
-  res.setHeader('Set-Cookie', `lnx_session=${token}; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=${SESSION_DAYS * 86400}${cookieDomain(req)}`);
+  res.setHeader('Set-Cookie', `lnx_session=${token}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=${SESSION_DAYS * 86400}${cookieDomain(req)}`);
   // Returned so the client can use an Authorization: Bearer token when the
   // preview iframe blocks cookies (opaque origin / third-party storage).
   return token;
@@ -716,7 +718,7 @@ function publicProduct(p, opts = {}) {
   }
   return {
     ...base,
-    merchant: p.merchant, original_url: p.original_url,
+    merchant: p.merchant,
     cashback_eligible: p.cashback_eligible,
     affiliate_cashback_pct: CUSTOMER_CASHBACK_ENABLED ? num(getSetting('affiliate_cashback_pct', 40), 40) : 0
   };
@@ -1776,7 +1778,7 @@ app.delete('/api/addresses/:id', requireUser, (req, res) => {
 
 app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+address only
   const { items, ship, pay_method, trx_id, pay_number, customer_note, voucher_code } = req.body || {};
-  if (!Array.isArray(items) || !items.length) return res.status(400).json({ error: 'Your cart is empty' });
+  if (!Array.isArray(items) || !items.length || items.length>50) return res.status(400).json({ error: 'Your cart is empty' });
   if (!ship || !ship.name || !ship.phone || !ship.address) return res.status(400).json({ error: 'Delivery information is required' });
   if (!validPhone(ship.phone)) return res.status(400).json({ error: 'Invalid delivery phone number' });
   if (!['dhaka', 'outside'].includes(ship.area)) return res.status(400).json({ error: 'Select delivery area' });
@@ -1790,10 +1792,11 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
   for (const it of items) {
     const p = db.prepare("SELECT * FROM products WHERE id = ? AND product_type='direct' AND status='active'").get(num(it.productId));
     if (!p) return res.status(400).json({ error: 'A product in your cart is no longer available' });
-    const qty = Math.max(1, Math.min(20, num(it.qty, 1)));
+    const qty = Math.max(1, Math.min(20, Math.floor(num(it.qty, 1))));
     if (p.stock < qty) return res.status(400).json({ error: `Insufficient stock for ${p.name_en}` });
     resolved.push({ p, qty, variant: it.variant ? JSON.stringify(it.variant) : null });
   }
+  { const agg={}; for(const r of resolved){agg[r.p.id]=(agg[r.p.id]||0)+r.qty; if(agg[r.p.id]>r.p.stock) return res.status(400).json({error:`Insufficient stock for ${r.p.name_en}`});} }
   const subtotal = resolved.reduce((s, r) => s + r.p.price * r.qty, 0);
   let discount = 0;
   let voucherUsed = null;
@@ -1990,7 +1993,7 @@ app.get('/api/orders', requireUser, (req, res) => {
   const wtx = db.prepare("SELECT source_id, amount, status FROM wallet_transactions WHERE user_id = ? AND source_type = 'direct'").all(req.user.id);
   const byOrder = new Map(wtx.map(w => [w.source_id, w]));
   const days = num(getSetting('return_period_days', 7), 7);
-  const direct = rows.map(o => ({ ...o, cashback_state: cashbackStateFor(o, byOrder.get(o.id), days) }));
+  const direct = rows.map(o => { const {admin_note,supplier_id,supplier_order_ref,pay_number,trx_id,sender_number,...safe}=o; return { ...safe, cashback_state: cashbackStateFor(o, byOrder.get(o.id), days) }; });
   let resellerRows = [];
   try { resellerRows = db.prepare('SELECT * FROM reseller_orders WHERE customer_user_id=? ORDER BY created_at DESC').all(req.user.id)
     .map(o => ({ id: 'r'+o.id, code: o.code, status: o.status, total: o.total, items_count: o.qty, cashback_total: o.customer_cashback, created_at: o.created_at, reseller_order: true,
@@ -2060,6 +2063,7 @@ app.get('/api/orders/:code', requireUser, (req, res) => {
   o.cashback = cb;
   o.cashback_total = o.items.reduce((s, i) => s + num(i.cashback_each, 0) * num(i.qty, 0), 0);
   o.cashback_state = cashbackStateFor(o, cb, num(getSetting('return_period_days', 7), 7));
+  delete o.admin_note; delete o.supplier_id; delete o.supplier_order_ref; delete o.pay_number; delete o.sender_number;
   res.json(o);
 });
 

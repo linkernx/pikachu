@@ -9,7 +9,7 @@ import {
   TrendingUp, List, CheckCircle2, Sparkles, MousePointerClick, Percent, ArrowUpRight, Clock3, SlidersHorizontal, X,
   Camera, Pencil, MapPin, Globe, Trash2, BadgeCheck, CalendarDays,
   Users, RefreshCw, BarChart3, Headphones, Gift, ChevronDown, Hand,
-  MousePointer2, PackageCheck, Star, Clock, XCircle, Undo2, Box, Copy as CopyIcon,
+  MousePointer2, PackageCheck, Star, Clock, XCircle, Undo2, Box, Copy as CopyIcon, Plus,
 } from 'lucide-react';
 import { AnimatedCounter } from '../components/motion';
 import { ShopLogo } from '../components/ui';
@@ -636,23 +636,52 @@ export default function Reseller() {
       {/* ---------- reseller dashboard: exact reference 16887_2_yl4a,
           RibhLife name, real data only ---------- */}
       {tab === 'dashboard' && (
-        <div key="dashboard" className="rl-tab-in mx-auto w-full max-w-[760px] bg-[#f8fbf9] pb-3">
+        <div key="dashboard" className="rl-tab-in mx-auto w-full max-w-[1440px] min-h-[100dvh] bg-[#fbfdfc] lg:grid lg:min-h-screen lg:bg-[#f4f7f7] lg:grid-cols-[196px_minmax(0,1fr)] lg:pb-0">
+          {/* desktop sidebar (reference 16967) */}
+          <aside className="hidden border-r border-[#e2e8f0] bg-white px-3 py-4 lg:row-span-2 lg:block">
+            <div className="flex items-center gap-2.5 px-1">
+              {me?.profile?.avatar_url
+                ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
+                : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
+              <span className="min-w-0 leading-tight">
+                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Reseller'}</span>
+                <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Reseller</span>}
+              </span>
+            </div>
+            <nav className="mt-5 space-y-1" aria-label="Reseller panel">
+              {[
+                { label: 'Dashboard', icon: Home, go: () => setTab('dashboard'), active: true },
+                { label: 'Product Catalog', icon: Package, go: () => setTab('products') },
+                { label: 'My Campaigns', icon: Megaphone, go: () => setTab('programs') },
+                { label: 'Reseller Orders', icon: ShoppingCart, go: () => setTab('mine') },
+                { label: 'Earnings Ledger', icon: FileText, go: () => setTab('mine') },
+                { label: 'Payout Requests', icon: Wallet, go: () => setTab('mine') },
+                { label: 'Team Network', icon: Users, go: () => setTab('account') },
+                { label: 'Store Settings', icon: Settings, go: () => setTab('account') },
+              ].map(m => (
+                <button key={m.label} onClick={m.go}
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]'}`}>
+                  <m.icon size={16} /> {m.label}
+                </button>
+              ))}
+              <Link to="/help" className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-bold text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]">
+                <Headphones size={16} /> Help & Support
+              </Link>
+            </nav>
+          </aside>
           {/* dark teal wave header */}
-          <div className="relative overflow-hidden bg-gradient-to-br from-[#053f3c] via-[#07665e] to-[#0b8577] px-3.5 pb-6 pt-2 text-white sm:px-6">
+          <div className="relative overflow-hidden bg-gradient-to-br from-[#044f47] via-[#06685c] to-[#0b8a76] px-4 pb-8 pt-3 text-white sm:px-6 lg:hidden">
             <div aria-hidden className="absolute -right-24 -top-32 h-72 w-72 rounded-full bg-[#12a594]/50" />
             <div aria-hidden className="absolute -right-40 top-10 h-72 w-72 rounded-full bg-[#04332f]/60" />
             <div aria-hidden className="absolute -left-32 bottom-[-120px] h-56 w-56 rounded-full bg-[#0e9484]/40" />
             <div className="relative flex items-center gap-2.5">
               <button onClick={() => setTab('programs')} aria-label="Programs" className="shrink-0">
-                <svg width="34" height="34" viewBox="0 0 48 48" aria-hidden>
-                  <path d="M17 15a7 7 0 0 1 14 0" fill="none" stroke="#2dd4bf" strokeWidth="4" strokeLinecap="round" />
-                  <path d="M8 15h32l-2.6 26.2a4 4 0 0 1-4 3.8H14.6a4 4 0 0 1-4-3.8L8 15Z" fill="#14b8a6" />
-                  <text x="24" y="37" textAnchor="middle" fontSize="19" fontWeight="800" fill="#053f3c">R</text>
-                </svg>
+                <img src="/ribhlife-logo-awin.png" alt="" aria-hidden="true" className="h-10 w-10 rounded-[10px] bg-white object-cover ring-1 ring-white/50" />
               </button>
               <span className="min-w-0 flex-1 leading-tight">
-                <span className="block text-[19px] font-extrabold tracking-tight">RibhLife</span>
-                <span className="block text-[10px] font-semibold text-white/85">Shop • Earn • Grow</span>
+                <span className="block text-[20px] font-extrabold tracking-tight">RibhLife</span>
+                <span className="block text-[11px] font-semibold text-white/85">Reseller</span>
               </span>
               <button onClick={() => setTab('mine')} aria-label="Notifications" className="relative shrink-0 text-white">
                 <Bell size={22} />
@@ -665,12 +694,12 @@ export default function Reseller() {
                 <span aria-hidden className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-[#065f57]" />
               </button>
             </div>
-            <div className="relative mt-2 flex items-end justify-between gap-2">
-              <div>
-                <h1 className="flex items-center gap-1.5 whitespace-nowrap text-[16px] font-extrabold tracking-tight">
-                  <Hand size={17} className="shrink-0 fill-amber-300 text-amber-400" /> Hello, {firstName}!
+            <div className="relative mt-3 flex items-end justify-between gap-2">
+              <div className="min-w-0">
+                <h1 className="flex items-center gap-1.5 truncate text-[17px] font-extrabold tracking-tight">
+                  <Hand size={19} className="shrink-0 fill-amber-300 text-amber-400" /> Hello, {me?.profile?.display_name || user?.full_name || firstName}!
                 </h1>
-                <p className="mt-0.5 whitespace-nowrap text-[10.5px] font-medium text-white/85">Welcome back to your reseller panel</p>
+                <p className="mt-0.5 whitespace-nowrap text-[11px] font-medium text-white/85">Welcome back to your reseller panel</p>
               </div>
               <label className="relative flex shrink-0 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 py-1 pl-2.5 pr-6 text-[11px] font-bold backdrop-blur">
                 <CalendarDays size={14} />
@@ -685,31 +714,74 @@ export default function Reseller() {
             </div>
           </div>
 
-          <div className="relative z-10 -mt-4 rounded-t-[16px] bg-[#f8fbf9] px-2.5 pt-2 sm:px-5">
+          <div className="relative z-10 -mt-5 flex flex-col gap-2.5 rounded-t-[22px] bg-[#fbfdfc] px-3 pb-[68px] pt-3 sm:px-5 lg:pb-5 lg:mt-0 lg:grid lg:grid-cols-3 lg:gap-3 lg:rounded-none lg:px-6 lg:py-5 lg:[grid-template-areas:'top_top_top'_'greet_greet_greet'_'stats_stats_stats'_'conv_conv_conv'_'chart_chart_grow'_'order_product_product'_'links_product_product']">
+            {/* desktop top bar + greeting (reference 16967) */}
+            <div className="hidden items-center gap-3 lg:flex lg:[grid-area:top]">
+              <p className="text-[12px] font-semibold text-[#64748b]">Reseller Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">Dashboard</b></p>
+              <span className="relative ml-auto w-[280px]">
+                <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
+                <input value={prodQ} onChange={e => setProdQ(e.target.value)}
+                  onKeyDown={e => { if (e.key === 'Enter') setTab('products'); }}
+                  placeholder="Search" aria-label="Search products"
+                  className="w-full rounded-full border border-[#e2e8f0] bg-white py-2 pl-9 pr-3 text-[12.5px] outline-none focus:border-[#059669]" />
+              </span>
+              <button onClick={() => setTab('mine')} aria-label="Notifications" className="relative text-[#334155]">
+                <Bell size={20} />
+                {callPending > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold text-white">{callPending}</span>}
+              </button>
+              <button onClick={() => setTab('account')} className="flex items-center gap-2 text-[12.5px] font-extrabold text-[#0f172a]">
+                {me?.profile?.avatar_url
+                  ? <img src={me.profile.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
+                  : <span className="grid h-8 w-8 place-items-center rounded-full bg-[#bfdbfe] text-[14px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
+                {me?.profile?.display_name || user?.full_name || 'Reseller'} <ChevronDown size={14} />
+              </button>
+            </div>
+            <div className="hidden items-end justify-between gap-3 lg:flex lg:[grid-area:greet]">
+              <div>
+                <h1 className="text-[22px] font-extrabold tracking-tight text-[#0f172a]">Hello, {firstName}!</h1>
+                <p className="text-[12.5px] font-medium text-[#64748b]">Welcome back to your reseller panel</p>
+              </div>
+              <span className="flex items-center gap-2">
+                <label className="relative flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white py-2 pl-3 pr-7 text-[12px] font-bold text-[#334155]">
+                  <CalendarDays size={14} />
+                  <select value={dashRange} onChange={e => setDashRange(Number(e.target.value))} aria-label="Date range"
+                    className="appearance-none bg-transparent font-bold outline-none">
+                    <option value={7}>Last 7 Days</option>
+                    <option value={30}>Last 30 Days</option>
+                    <option value={90}>Last 90 Days</option>
+                  </select>
+                  <ChevronDown size={13} className="pointer-events-none absolute right-2" />
+                </label>
+                <button onClick={() => setTab('products')}
+                  className="flex items-center gap-1.5 rounded-lg bg-[#059669] px-4 py-2 text-[12.5px] font-extrabold text-white shadow hover:bg-[#047857]">
+                  <Plus size={15} /> Create Campaign
+                </button>
+              </span>
+            </div>
             {!user && <p className="rounded-2xl bg-white p-4 text-[13.5px] shadow"><Link className="font-bold text-[#0a7a6b]" to="/login?next=/reseller">Login করো</Link> — তারপর তোমার dashboard দেখবে।</p>}
             {user && !code && <div className="rounded-2xl bg-white p-4 shadow">{joinBox}</div>}
             {code && me && (<>
             {/* tracking stat cards: value top, label + % below (ref 16888) */}
-            <div className="grid grid-cols-2 gap-1.5">
+            <div className="order-1 grid grid-cols-2 gap-2.5 lg:order-none lg:grid-cols-4 lg:gap-3 lg:[grid-area:stats]">
               {[
                 { icon: MousePointer2, label: 'Total Clicks', value: dClicks.toLocaleString('en-IN'), pct: pctVs(dClicks, Number(reports?.summary?.prev_clicks || 0)) as number | null,
                   card: 'bg-[#e7f8ef]', circle: 'bg-[#c9f2dc]', ink: 'text-[#16a34a]', go: () => setTab('mine') },
                 { icon: ShoppingCart, label: 'Total Orders', value: String(dOrdersCur), pct: pctVs(dOrdersCur, dOrdersPrev),
                   card: 'bg-[#eaf2fe]', circle: 'bg-[#d3e5fd]', ink: 'text-[#2563eb]', go: () => setTab('mine') },
-                { icon: PackageCheck, label: 'Delivered', value: String(dDeliveredCur), pct: pctVs(dDeliveredCur, dDeliveredPrev),
+                { icon: PackageCheck, label: 'Delivered', mobileLabel: 'Delivered Orders', value: String(dDeliveredCur), pct: pctVs(dDeliveredCur, dDeliveredPrev),
                   card: 'bg-[#fff3e2]', circle: 'bg-[#ffe3c2]', ink: 'text-[#ea7c1e]', go: () => setTab('mine') },
                 { icon: Wallet, label: 'Total Earnings', value: '৳' + Math.round(dEarnCur).toLocaleString('en-IN'), pct: pctVs(dEarnCur, dEarnPrev),
                   card: 'bg-[#f1eafd]', circle: 'bg-[#e2d4fb]', ink: 'text-[#7c3aed]', go: () => setTab('mine') },
               ].map(w => (
-                <button key={w.label} onClick={w.go} className={`relative overflow-hidden rounded-[12px] border border-white/70 ${w.card} p-1.5 text-left shadow-[0_6px_16px_-14px_rgba(6,63,58,.45)] transition hover:-translate-y-0.5`}>
+                <button key={w.label} onClick={w.go} className={`relative overflow-hidden rounded-[14px] border border-white/70 ${w.card} p-3 text-left shadow-[0_6px_16px_-14px_rgba(6,63,58,.45)] transition hover:-translate-y-0.5 lg:p-4`}>
                   <ChevronRight size={14} className={`absolute right-2 top-2.5 ${w.ink}`} />
                   <span className="flex items-center gap-2">
-                    <span className={`grid h-[30px] w-[30px] shrink-0 place-items-center rounded-full ${w.circle} ${w.ink}`}><w.icon size={17} strokeWidth={1.6} fill={w.label === 'Delivered' ? 'none' : 'currentColor'} /></span>
+                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${w.circle} ${w.ink} lg:h-[30px] lg:w-[30px]`}><w.icon size={20} strokeWidth={1.6} fill={w.label === 'Delivered' ? 'none' : 'currentColor'} /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block whitespace-nowrap text-[16px] font-extrabold leading-tight tracking-tight text-[#0f172a]">{w.value}</span>
+                      <span className="block whitespace-nowrap text-[21px] font-extrabold leading-tight tracking-tight text-[#0f172a] lg:text-[26px]">{w.value}</span>
                       <span className="flex items-baseline justify-between gap-1 whitespace-nowrap">
-                        <span className="text-[10px] font-bold text-[#334155]">{w.label}</span>
-                        {w.pct != null && <b className={`text-[9.5px] ${w.pct >= 0 ? 'text-[#16a34a]' : 'text-red-600'}`}>{w.pct >= 0 ? '↗' : '↘'} {Math.abs(w.pct)}%</b>}
+                        <span className="text-[10.5px] font-bold text-[#334155]"><span className="lg:hidden">{(w as any).mobileLabel || w.label}</span><span className="hidden lg:inline">{w.label}</span></span>
+                        {w.pct != null && <b className={`text-[10px] ${w.pct >= 0 ? 'text-[#16a34a]' : 'text-red-600'}`}>{w.pct >= 0 ? '+' : '-'}{Math.abs(w.pct)}% {w.pct >= 0 ? '↑' : '↓'}</b>}
                       </span>
                     </span>
                   </span>
@@ -718,65 +790,91 @@ export default function Reseller() {
             </div>
 
             {/* conversion bar */}
-            <div className="mt-1.5 flex items-center gap-2 rounded-[11px] bg-[#e7f8ef] px-3 py-1.5">
+            <div className="order-2 flex items-center gap-2 rounded-[12px] bg-[#e7f8ef] px-3.5 py-2.5 lg:order-none lg:px-4 lg:[grid-area:conv]">
               <Star size={16} className="shrink-0 fill-amber-400 text-amber-400" />
               <p className="whitespace-nowrap text-[11px] font-bold text-[#1e293b]">
                 Conversion Rate: <b className="text-[12.5px] text-[#15803d]">{convPct.toFixed(2)}%</b>
                 <span className="font-semibold text-[#64748b]"> (Orders ÷ Clicks)</span>
               </p>
-              <span className="h-2 min-w-[36px] flex-1 overflow-hidden rounded-full bg-[#bbf7d0]">
-                <span className="block h-full rounded-full bg-gradient-to-r from-[#059669] to-[#10b981] transition-all"
-                  style={{ width: `${Math.min(100, Math.max(convPct ? 6 : 0, convPct * 4))}%` }} />
+              <span className="relative h-[18px] min-w-[64px] flex-1 overflow-hidden rounded-full bg-[#bbf7d0]">
+                <span className="flex h-full items-center justify-end rounded-full bg-gradient-to-r from-[#059669] to-[#10b981] pr-2 text-[10px] font-extrabold text-white transition-all"
+                  style={{ width: `${Math.min(100, Math.max(convPct ? 18 : 0, convPct * 10))}%` }}>
+                  {convPct > 0 ? `${Math.min(100, Math.round(convPct * 10))}%` : ''}
+                </span>
               </span>
             </div>
 
             {/* Sales Overview chart */}
-            <div className="mt-1.5 rounded-[12px] bg-white p-[7px] shadow-[0_6px_16px_-14px_rgba(6,63,58,.35)]">
+            <div className="order-3 rounded-[14px] border border-[#e7efec] bg-white p-3.5 shadow-[0_6px_16px_-14px_rgba(6,63,58,.35)] lg:order-none lg:p-4 lg:[grid-area:chart]">
               <div className="flex items-center justify-between gap-2">
-                <p className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-tight text-[#0f172a]">
+                <p className="flex items-center gap-1.5 text-[13px] font-extrabold tracking-tight text-[#0f172a] lg:text-[15px]">
                   <BarChart3 size={15} className="text-[#0a7a6b]" /> Sales Overview
                 </p>
-                <button onClick={() => setTab('mine')} className="flex shrink-0 items-center gap-1 rounded-full bg-[#f1f5f9] px-2.5 py-1 text-[10.5px] font-extrabold text-[#334155]">
-                  View Details <ArrowUpRight size={11} />
-                </button>
+                <span className="flex shrink-0 items-center gap-2">
+                  <span className="flex items-center gap-1 text-[11px] font-bold text-[#64748b]">
+                    <span className="flex items-center gap-0.5 rounded-full border border-[#e2e8f0] bg-white px-2.5 py-1 text-[#334155]">Daily <ChevronDown size={11} /></span><span className="hidden px-1 lg:inline">Weekly</span><span className="hidden px-1 lg:inline">Monthly</span>
+                  </span>
+                  <button onClick={() => setTab('mine')} className="flex items-center gap-1 rounded-full bg-[#f1f5f9] px-2.5 py-1 text-[10.5px] font-extrabold text-[#334155]">
+                    View Details <ArrowUpRight size={11} />
+                  </button>
+                </span>
               </div>
               <DashChart orders={liveOrders} days={dashRange} series={reports?.daily_sales} />
             </div>
 
             {/* Order Status + Product Performance */}
-            <div className="mt-1.5 grid grid-cols-[minmax(0,0.96fr)_minmax(0,1.04fr)] items-start gap-1.5">
-              <div className="rounded-[12px] bg-white p-[7px] shadow-[0_6px_16px_-14px_rgba(6,63,58,.35)]">
-                <p className="flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-extrabold tracking-tight text-[#0f172a]">
+            <div className="order-4 flex flex-col gap-2.5 lg:contents">
+              <div className="rounded-[14px] border border-[#e7efec] bg-white p-3.5 shadow-[0_6px_16px_-14px_rgba(6,63,58,.35)] lg:p-4 lg:[grid-area:order]">
+                <p className="flex items-center gap-1.5 whitespace-nowrap text-[14px] font-extrabold tracking-tight text-[#0f172a] lg:text-[15px]">
                   <ClipboardList size={15} className="shrink-0 fill-[#0a7a6b]/20 text-[#0a7a6b]" /> Order Status
                 </p>
-                <div className="mt-1 grid grid-cols-4 gap-[3px]">
+                <div className="mt-2.5 grid grid-cols-4 gap-2">
                   {[
                     { icon: Clock, label: 'Pending', n: statusCount(['new', 'call_confirmed', 'system_confirmed', 'supplier_ordered', 'shipped']), bg: 'bg-[#eff6ff]', ink: 'text-[#2563eb]' },
                     { icon: CheckCircle2, label: 'Delivered', n: statusCount(['delivered']), bg: 'bg-[#f0fdf4]', ink: 'text-[#16a34a]' },
                     { icon: XCircle, label: 'Cancelled', n: statusCount(['cancelled']), bg: 'bg-[#fef2f2]', ink: 'text-[#dc2626]' },
                     { icon: Undo2, label: 'Returned', n: statusCount(['returned']), bg: 'bg-[#faf5ff]', ink: 'text-[#7c3aed]' },
                   ].map(w => (
-                    <button key={w.label} onClick={() => setTab('mine')} className={`flex flex-col items-center rounded-[9px] ${w.bg} px-0.5 py-1`}>
-                      <w.icon size={14} strokeWidth={2.4} className={w.ink} />
-                      <span className="mt-0.5 text-[13px] font-extrabold leading-none text-[#0f172a]">{w.n}</span>
-                      <span className={`mt-0.5 whitespace-nowrap w-full overflow-hidden text-center text-[6px] font-extrabold tracking-[-0.02em] ${w.ink}`}>{w.label}</span>
+                    <button key={w.label} onClick={() => setTab('mine')} className={`flex items-center gap-1 rounded-[10px] ${w.bg} px-1.5 py-2.5 text-left`}>
+                      <w.icon size={15} strokeWidth={2.4} className={`shrink-0 ${w.ink}`} />
+                      <span className="min-w-0 leading-tight">
+                        <span className="block text-[16px] font-extrabold leading-none text-[#0f172a]">{w.n}</span>
+                        <span className={`mt-0.5 block whitespace-nowrap text-[9px] font-bold ${w.ink}`}>{w.label}</span>
+                      </span>
                     </button>
                   ))}
                 </div>
               </div>
-              <div className="rounded-[12px] bg-white p-[7px] shadow-[0_6px_16px_-14px_rgba(6,63,58,.35)]">
-                <p className="flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-extrabold tracking-tight text-[#0f172a]">
-                  <Box size={15} className="shrink-0 fill-[#0a7a6b]/20 text-[#0a7a6b]" /> Product Performance
-                </p>
+              <div className="rounded-[14px] border border-[#e7efec] bg-white p-3.5 shadow-[0_6px_16px_-14px_rgba(6,63,58,.35)] lg:p-4 lg:[grid-area:product]">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 whitespace-nowrap text-[14px] font-extrabold tracking-tight text-[#0f172a] lg:text-[15px]">
+                    <Box size={15} className="shrink-0 fill-[#0a7a6b]/20 text-[#0a7a6b]" />
+                    <span className="lg:hidden">Top Performing Products</span><span className="hidden lg:inline">Product Performance</span>
+                  </p>
+                  <button onClick={() => setTab('products')} className="flex shrink-0 items-center gap-0.5 rounded-full border border-[#e2e8f0] bg-white px-2.5 py-1 text-[10.5px] font-extrabold text-[#334155] lg:hidden">
+                    View All <ArrowUpRight size={11} />
+                  </button>
+                </div>
+                <div className="mt-2 hidden grid-cols-[minmax(0,1fr)_90px_80px_110px] gap-2 border-b border-[#e2e8f0] pb-1.5 text-[11px] font-bold text-[#64748b] lg:grid">
+                  <span>Product</span><span>Quantity</span><span>Orders</span><span className="text-right">Commission</span>
+                </div>
                 <div className="mt-1">
-                  {(reports?.by_product || []).slice(0, 3).map((r: any) => (
-                    <button key={r.key} onClick={() => setTab('products')} className="flex w-full items-center gap-1.5 py-[3px] text-left">
-                      {r.product_image
-                        ? <img src={r.product_image} alt="" className="h-5 w-5 shrink-0 rounded-md object-cover" />
-                        : <span className="grid h-5 w-5 shrink-0 place-items-center rounded-md bg-[#e7f8ef] text-[#0a7a6b]"><Package size={13} /></span>}
-                      <span className="min-w-0 flex-1 truncate text-[8px] font-bold text-[#1e293b]">{r.label}</span>
-                      <span className="shrink-0 whitespace-nowrap text-[7px] font-semibold text-[#475569]">{r.clicks} Clicks {r.orders} Orders</span>
-                      <ChevronRight size={11} className="shrink-0 text-[#94a3b8]" />
+                  {(reports?.by_product || []).slice(0, 4).map((r: any, i: number) => (
+                    <button key={r.key} onClick={() => setTab('products')} className={`${i === 3 ? 'flex lg:hidden' : 'flex'} w-full items-center gap-2.5 border-b border-[#f1f5f9] py-2.5 text-left last:border-b-0 lg:grid lg:grid-cols-[minmax(0,1fr)_90px_80px_110px] lg:gap-2 lg:border-b lg:border-[#f1f5f9] lg:py-2.5`}>
+                      <span className="flex min-w-0 flex-1 items-center gap-1.5">
+                        {r.product_image
+                          ? <img src={r.product_image} alt="" className="h-9 w-9 shrink-0 rounded-lg object-cover lg:h-8 lg:w-8" />
+                          : <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e7f8ef] text-[#0a7a6b] lg:h-8 lg:w-8"><Package size={16} /></span>}
+                        <span className="min-w-0 flex-1 leading-tight">
+                          <span className="block truncate text-[12px] font-bold text-[#1e293b] lg:text-[12.5px]">{r.label}</span>
+                          <span className="mt-0.5 block text-[10.5px] font-semibold text-[#64748b] lg:hidden">{r.clicks} Clicks • {r.orders} Orders</span>
+                        </span>
+                      </span>
+                      <span className="shrink-0 whitespace-nowrap rounded-md bg-[#ecfdf5] px-1.5 py-0.5 text-[11px] font-extrabold text-[#059669] lg:hidden">+৳{Math.round(Number(r.commission || 0)).toLocaleString('en-IN')}</span>
+                      <span className="hidden text-[12px] font-semibold text-[#475569] lg:block">{r.clicks} Clicks</span>
+                      <span className="hidden text-[12px] font-semibold text-[#475569] lg:block">{r.orders} Orders</span>
+                      <span className="hidden text-right text-[12px] font-extrabold text-[#059669] lg:block">+{tk(r.commission)}</span>
+                      
                     </button>
                   ))}
                   {!(reports?.by_product || []).length && <p className="py-3 text-[11px] font-semibold text-[#64748b]">Link share করলে product performance এখানে আসবে।</p>}
@@ -785,11 +883,12 @@ export default function Reseller() {
             </div>
 
             {/* Top Links + Grow banner */}
-            <div className="mt-1.5 grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-stretch gap-1.5">
-              <div className="rounded-[12px] bg-white p-[7px] shadow-[0_6px_16px_-14px_rgba(6,63,58,.35)]">
+            <div className="contents">
+              <div className="order-5 rounded-[14px] border border-[#e7efec] bg-white p-3.5 shadow-[0_6px_16px_-14px_rgba(6,63,58,.35)] lg:order-none lg:p-4 lg:[grid-area:links]">
                 <div className="flex items-center justify-between gap-1">
-                  <p className="flex items-center gap-1.5 whitespace-nowrap text-[11.5px] font-extrabold tracking-tight text-[#0f172a]">
-                    <Link2 size={14} className="shrink-0 text-[#0a7a6b]" /> Top Links
+                  <p className="flex items-center gap-1.5 whitespace-nowrap text-[12.5px] font-extrabold tracking-tight text-[#0f172a]">
+                    <Link2 size={14} className="shrink-0 text-[#0a7a6b]" />
+                    <span className="lg:hidden">Your Share Links</span><span className="hidden lg:inline">Top Links</span>
                   </p>
                   <button onClick={() => setTab('mine')} className="flex shrink-0 items-center gap-0.5 rounded-full bg-[#f1f5f9] px-2 py-0.5 text-[9.5px] font-extrabold text-[#334155]">
                     View All <ArrowUpRight size={10} />
@@ -797,37 +896,117 @@ export default function Reseller() {
                 </div>
                 <div className="mt-1">
                   {(reports?.by_link || []).slice(0, 3).map((r: any) => (
-                    <button key={r.key} onClick={() => copy(window.location.origin + r.label)} className="flex w-full items-center gap-1 py-[4px] text-left">
-                      <Link2 size={11} className="shrink-0 text-[#0a7a6b]" />
-                      <span className="min-w-0 flex-1 truncate text-[8.5px] font-bold text-[#1e293b]">{String(r.label).replace(/^\/r\/[^/]+\//, '/r/')}</span>
-                      <span className="shrink-0 whitespace-nowrap text-[7.5px] font-semibold text-[#475569]">{r.clicks} Clicks • {r.orders} Orders</span>
-                    </button>
+                    <div key={r.key} className="flex w-full items-center gap-2 border-b border-[#f1f5f9] py-2 text-left last:border-b-0">
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <span className="block truncate text-[11.5px] font-bold text-[#1e293b]">{String(r.label).replace(/^\/r\/[^/]+\//, '/r/')}</span>
+                        <span className="mt-0.5 block text-[10px] font-semibold text-[#64748b]">{r.clicks} Clicks • {r.orders} Orders</span>
+                      </span>
+                      <button onClick={() => copy(window.location.origin + r.label)}
+                        className="flex shrink-0 items-center gap-1 rounded-md border border-[#e2e8f0] bg-white px-2 py-1 text-[10px] font-extrabold text-[#334155]">
+                        <CopyIcon size={11} /> Copy Link
+                      </button>
+                      <button onClick={() => { const u = window.location.origin + r.label; if ((navigator as any).share) (navigator as any).share({ url: u }).catch(() => {}); else copy(u); }}
+                        className="flex shrink-0 items-center gap-1 rounded-md border border-[#e2e8f0] bg-white px-2 py-1 text-[10px] font-extrabold text-[#334155] lg:hidden">
+                        <Share2 size={11} /> Share
+                      </button>
+                    </div>
                   ))}
                   {!(reports?.by_link || []).length && <p className="py-3 text-[11px] font-semibold text-[#64748b]">Link share করলে top link এখানে আসবে।</p>}
                 </div>
               </div>
-              <div className="relative overflow-hidden rounded-[12px] bg-gradient-to-br from-[#063f3a] via-[#065f57] to-[#0a7a6b] p-2 text-white shadow-[0_10px_24px_-16px_rgba(6,63,58,.7)]">
+              <div className="relative order-7 overflow-hidden rounded-[14px] bg-gradient-to-br from-[#063f3a] via-[#065f57] to-[#0a7a6b] p-3.5 text-white shadow-[0_10px_24px_-16px_rgba(6,63,58,.7)] lg:order-none lg:p-4 lg:[grid-area:grow]">
                 <div aria-hidden className="absolute -right-12 -top-16 h-36 w-36 rounded-full bg-[#12a594]/40" />
                 <div className="relative flex items-center gap-2">
-                  <span className="relative grid h-9 w-9 shrink-0 place-items-center">
-                    <Gift size={36} strokeWidth={1.4} className="fill-amber-100 text-amber-500 drop-shadow" />
+                  <span className="relative grid h-11 w-11 shrink-0 place-items-center">
+                    <Gift size={42} strokeWidth={1.4} className="fill-amber-100 text-amber-500 drop-shadow" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block whitespace-nowrap text-[12px] font-extrabold leading-tight tracking-tight">Grow Your Earnings!</span>
-                    <span className="mt-0.5 block text-[9.5px] font-medium leading-snug text-white/85">Share your link and get more orders.</span>
+                    <span className="block text-[13px] font-extrabold leading-tight tracking-tight">Grow Your Earnings!</span>
+                    <span className="mt-0.5 block text-[10px] font-medium leading-snug text-white/85">Share your link and get more orders.</span>
                   </span>
                 </div>
                 <button onClick={() => copy(code)}
-                  className="relative mt-1.5 flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#fbbf24] px-3 py-1 text-[10.5px] font-extrabold text-[#451a03] shadow transition hover:bg-[#f59e0b]">
+                  className="relative mt-2 flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#fbbf24] px-3 py-1.5 text-[11px] font-extrabold text-[#451a03] shadow transition hover:bg-[#f59e0b] lg:mt-3 lg:w-auto lg:bg-white lg:px-4 lg:py-2 lg:text-[12px] lg:text-[#065f57] lg:hover:bg-[#ecfdf5]">
                   Copy Your Link <CopyIcon size={12} />
                 </button>
+                <p className="relative mt-1.5 truncate text-center text-[10px] font-semibold text-white/75 lg:hidden">ribhlife.com/r/{code}</p>
+                <div className="relative mt-4 hidden rounded-xl bg-white p-3 text-[#0f172a] lg:block">
+                  <p className="text-[12.5px] font-extrabold">Quick Storefront Share</p>
+                  <span className="mt-2 flex items-center gap-2">
+                    <input readOnly value={`ribhlife.com/r/${code}`} aria-label="Your reseller link"
+                      className="min-w-0 flex-1 rounded-lg border border-[#e2e8f0] px-2.5 py-2 text-[11.5px] font-semibold text-[#475569]" />
+                    <button onClick={() => copy(`${window.location.origin}/r/${code}`)}
+                      className="flex shrink-0 items-center gap-1 rounded-lg border border-[#e2e8f0] px-2.5 py-2 text-[11.5px] font-extrabold text-[#334155]">
+                      <CopyIcon size={12} /> Copy
+                    </button>
+                  </span>
+                  <span className="mt-2 flex gap-2">
+                    <a href={`https://wa.me/?text=${encodeURIComponent(window.location.origin + '/r/' + code)}`} target="_blank" rel="noreferrer"
+                      className="rounded-full bg-[#ecfdf5] px-3 py-1.5 text-[11px] font-extrabold text-[#059669]">WhatsApp</a>
+                    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin + '/r/' + code)}`} target="_blank" rel="noreferrer"
+                      className="rounded-full bg-[#eff6ff] px-3 py-1.5 text-[11px] font-extrabold text-[#2563eb]">Facebook</a>
+                  </span>
+                </div>
+              </div>
+            </div>
+
+            {/* Earnings & Wallet Summary (reference 16969 screen 3, mobile) */}
+            <div className="order-6 lg:hidden">
+              <p className="mb-2 flex items-center gap-1.5 text-[14px] font-extrabold tracking-tight text-[#0f172a]">
+                <Wallet size={15} className="text-[#0a7a6b]" /> Earnings & Wallet Summary
+              </p>
+              <div className="rounded-[14px] border border-[#e7efec] bg-white p-3.5 shadow-[0_6px_16px_-14px_rgba(6,63,58,.35)]">
+                <p className="text-[11px] font-semibold text-[#64748b]">Available Balance:</p>
+                <p className="mt-0.5 text-[24px] font-extrabold leading-tight tracking-tight text-[#0f172a]">৳{Number(me?.earnings?.payable || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                <p className="text-[10.5px] font-medium text-[#64748b]">Ready for immediate withdrawal</p>
+                <div className="mt-2.5 grid grid-cols-2 gap-2">
+                  <button onClick={() => setTab('mine')} className="flex items-center justify-center gap-1.5 rounded-lg bg-[#059669] px-3 py-2 text-[12px] font-extrabold text-white">
+                    <Wallet size={14} /> Request Payout
+                  </button>
+                  <button onClick={() => setTab('mine')} className="flex items-center justify-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-[12px] font-extrabold text-[#334155]">
+                    <FileText size={14} /> Ledger
+                  </button>
+                </div>
+                <div className="mt-3 grid grid-cols-2 gap-2 border-t border-[#f1f5f9] pt-3">
+                  <div>
+                    <p className="text-[10.5px] font-semibold text-[#64748b]">Pending Commission:</p>
+                    <p className="text-[15px] font-extrabold text-[#0f172a]">৳{Number(me?.earnings?.pending || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                    <p className="text-[10px] font-medium text-[#64748b]">{statusCount(['new', 'call_confirmed', 'system_confirmed', 'supplier_ordered', 'shipped'])} orders being delivered</p>
+                  </div>
+                  <div>
+                    <p className="text-[10.5px] font-semibold text-[#64748b]">Total Disbursed:</p>
+                    <p className="text-[15px] font-extrabold text-[#0f172a]">৳{Number(me?.earnings?.paid || 0).toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</p>
+                    <p className="truncate text-[10px] font-medium text-[#64748b]">to bKash {maskedBkash}</p>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-2.5 rounded-[14px] border border-[#e7efec] bg-white p-3.5 shadow-[0_6px_16px_-14px_rgba(6,63,58,.35)]">
+                <p className="text-[13px] font-extrabold tracking-tight text-[#0f172a]">Recent Earnings Activity</p>
+                <div className="mt-1">
+                  {dashOrders.filter((o: any) => o.status === 'delivered' && Number(o.commission || 0) > 0).slice(0, 3).map((o: any) => (
+                    <div key={o.id} className="flex items-center gap-2 border-b border-[#f1f5f9] py-2 last:border-b-0">
+                      <span className="min-w-0 flex-1 leading-tight">
+                        <span className="block truncate text-[12px] font-bold text-[#1e293b]">Order #{o.order_code || o.id}</span>
+                        <span className="mt-0.5 block truncate text-[10px] font-semibold text-[#64748b]">
+                          {new Date(String(o.created_at || '').replace(' ', 'T')).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })} • {o.product_name || 'Product'} • Commission
+                        </span>
+                      </span>
+                      <span className="shrink-0 text-right leading-tight">
+                        <span className="block text-[12px] font-extrabold text-[#059669]">+৳{Math.round(Number(o.commission || 0)).toLocaleString('en-IN')}</span>
+                        <span className="mt-0.5 flex items-center justify-end gap-0.5 text-[10px] font-bold text-[#16a34a]">Delivered <CheckCircle2 size={11} /></span>
+                      </span>
+                    </div>
+                  ))}
+                  {!dashOrders.some((o: any) => o.status === 'delivered' && Number(o.commission || 0) > 0) &&
+                    <p className="py-3 text-[11px] font-semibold text-[#64748b]">Delivered order হলে commission activity এখানে আসবে।</p>}
+                </div>
               </div>
             </div>
             </>)}
           </div>
 
           {/* reference bottom nav: Dashboard / Products / Wallet / Settings */}
-          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] backdrop-blur"
+          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] backdrop-blur lg:hidden"
             aria-label="Reseller dashboard menu">
             <div className="mx-auto grid max-w-[760px] grid-cols-4 px-2 py-1">
               {[
@@ -1967,7 +2146,7 @@ function DashChart({ orders, days, series }: { orders: any[]; days: number; seri
   const step = Math.max(1, Math.ceil(rawMax / 4 / 500) * 500);
   const max = step * 4;
   const peak = per.indexOf(Math.max(...per));
-  const W = 640, H = 118, padL = 46, padR = 14, padT = 36, padB = 30;
+  const W = 640, H = 152, padL = 46, padR = 14, padT = 36, padB = 30;
   const x = (i: number) => padL + (i / Math.max(1, days - 1)) * (W - padL - padR);
   const y = (v: number) => padT + (1 - v / max) * (H - padT - padB);
   const pts = per.map((v, i) => `${x(i)},${y(v)}`).join(' ');
@@ -1987,23 +2166,23 @@ function DashChart({ orders, days, series }: { orders: any[]; days: number; seri
       {ticks.map((v, i) => (
         <g key={i}>
           <line x1={padL} x2={W - padR} y1={y(v)} y2={y(v)} stroke="#e2e8f0" strokeWidth="1" />
-          <text x={padL - 8} y={y(v) + 4} textAnchor="end" fontSize="17" fontWeight="600" fill="#334155">{fmtK(v)}</text>
+          <text x={padL - 8} y={y(v) + 4} textAnchor="end" fontSize="11" fontWeight="600" fill="#334155">{fmtK(v)}</text>
         </g>
       ))}
       <polygon points={`${padL},${H - padB} ${pts} ${W - padR},${H - padB}`} fill="url(#dashArea)" />
-      <polyline points={pts} fill="none" stroke="#059669" strokeWidth="4" strokeLinejoin="round" strokeLinecap="round" />
-      {per.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={i === peak && v > 0 ? 7 : 5} fill="#059669" stroke="#fff" strokeWidth="1.5" />)}
+      <polyline points={pts} fill="none" stroke="#059669" strokeWidth="2.5" strokeLinejoin="round" strokeLinecap="round" />
+      {per.map((v, i) => <circle key={i} cx={x(i)} cy={y(v)} r={i === peak && v > 0 ? 4.5 : 3} fill="#059669" stroke="#fff" strokeWidth="1.5" />)}
       {per[peak] > 0 && (
         <g>
-          <rect x={Math.min(W - 132, Math.max(padL + 16, x(peak) - 52))} y={Math.max(0, y(per[peak]) - 44)} width="104" height="34" rx="11" fill="#059669" />
-          <text x={Math.min(W - 132, Math.max(padL + 16, x(peak) - 52)) + 52} y={Math.max(0, y(per[peak]) - 44) + 23}
-            textAnchor="middle" fontSize="19" fontWeight="800" fill="#fff">
-            ৳{Math.round(per[peak]).toLocaleString('en-IN')}
+          <rect x={Math.min(W - 168, Math.max(padL, x(peak) - 74))} y={Math.max(0, y(per[peak]) - 40)} width="148" height="27" rx="9" fill="#059669" />
+          <text x={Math.min(W - 168, Math.max(padL, x(peak) - 74)) + 74} y={Math.max(0, y(per[peak]) - 40) + 18}
+            textAnchor="middle" fontSize="13" fontWeight="800" fill="#fff">
+            ৳{Math.round(per[peak]).toLocaleString('en-IN')} on {dateOf(peak)}
           </text>
         </g>
       )}
       {labelIdx.map(i => (
-        <text key={i} x={x(i)} y={H - 8} textAnchor={i === days - 1 ? 'end' : i === 0 ? 'start' : 'middle'} fontSize="16" fontWeight="600" fill="#334155">{dateOf(i)}</text>
+        <text key={i} x={x(i)} y={H - 8} textAnchor={i === days - 1 ? 'end' : i === 0 ? 'start' : 'middle'} fontSize="11" fontWeight="600" fill="#334155">{dateOf(i)}</text>
       ))}
     </svg>
   );

@@ -116,7 +116,9 @@ export default function Header() {
     { to: '/reseller', label: bn ? 'Shop Directory' : 'Shop Directory' },
     { to: '/products', label: bn ? 'সব পণ্য' : 'All Products' },
     { to: '/vouchers', label: bn ? 'ভাউচার' : 'Vouchers' },
-    { to: '/usa', label: 'Ribhly (USA)' },
+    /* No USA link in nav at all (Huzaif 2026-12-20: USA only in admin
+       panel, "ota to shudhu Amar jonno"). /usa page itself stays live
+       for Pinterest/USA traffic; owner reaches it via Admin → USA. */
   ];
 
   return (
@@ -235,7 +237,7 @@ export default function Header() {
                     { to: '/register', label: bn ? 'রিসেলারদের জন্য' : 'For resellers' },
                     { to: '/reseller', label: bn ? 'শপ ও ব্র্যান্ডের জন্য' : 'For shops & brands' },
                     { to: '/dashboard', label: bn ? 'ক্রেতাদের জন্য' : 'For customers' },
-                    { to: '/usa', label: 'Ribhly (USA)' },
+                    /* No USA link here either — admin panel only */
                   ],
                 },
                 {

@@ -142,6 +142,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_shops', 'commission_note', 'TEXT');
   addCol('reseller_shops', 'owner_user_id', 'INTEGER');
   addCol('reseller_clicks', 'visitor_hash', 'TEXT');
+  addCol('reseller_clicks', 'markup', 'REAL NOT NULL DEFAULT 0');
   addCol('reseller_orders', 'guard_note', 'TEXT');
   addCol('reseller_payout_requests', 'admin_note', 'TEXT');
   addCol('reseller_payout_requests', 'decided_at', 'TEXT');
@@ -233,17 +234,26 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (p.supplier_cost == null || !shop) return null;
     return money(Math.max(0, p.price - p.supplier_cost) * shop.profit_share_pct / 100);
   };
-  const publicShop = (s, preCount) => {
+  /* Commission terms are reseller-only (Huzaif 2026-12-20): customers
+     and guests never receive profit share / commission notes. */
+  const isResellerReq = req => !!(req?.user && (req.user.role === 'admin' || profileOf(req.user.id)));
+  const publicShop = (s, preCount, req) => {
     const cats = JSON.parse(s.category_slugs || '[]');
     const ph = cats.map(() => '?').join(',');
     const count = preCount !== undefined ? preCount
       : cats.length ? db.prepare(`SELECT COUNT(*) c FROM products p JOIN categories c ON c.id=p.category_id
       WHERE p.status='active' AND p.product_type='direct' AND c.slug IN (${ph})`).get(...cats).c : 0;
-    return { id: s.id, slug: s.slug, name: s.name, niche_bn: s.niche_bn, icon: s.icon,
-      type: s.type || 'internal', website_url: s.website_url || null, commission_note: s.commission_note || null,
-      profit_share_pct: s.profit_share_pct, product_count: count,
+    const base = { id: s.id, slug: s.slug, name: s.name, niche_bn: s.niche_bn, icon: s.icon,
+      type: s.type || 'internal', website_url: s.website_url || null,
+      product_count: count,
       delivery_days: '2–3', delivery_charge_dhaka: 60, delivery_charge_outside: 120,
-      return_policy: 'Return হলে commission বাদ' };
+      return_policy: 'সহজ রিটার্ন নীতি' };
+    if (isResellerReq(req)) {
+      base.commission_note = s.commission_note || null;
+      base.profit_share_pct = s.profit_share_pct;
+      base.return_policy = 'Return হলে commission বাদ';
+    }
+    return base;
   };
   const profileOf = userId => db.prepare('SELECT * FROM reseller_profiles WHERE user_id=?').get(userId);
   const profileByCode = code => db.prepare(`SELECT rp.*, u.full_name, u.mobile AS user_mobile FROM reseller_profiles rp
@@ -357,7 +367,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   });
 
   /* ---------- public: shop directory + products ---------- */
-  app.get('/api/reseller/shops', (_req, res) => {
+  app.get('/api/reseller/shops', (req, res) => {
     const shops = db.prepare('SELECT * FROM reseller_shops WHERE active=1 ORDER BY sort_order').all();
     /* One GROUP BY count for every shop instead of one query per shop
        (remote Turso: each query is a network round trip). */
@@ -366,7 +376,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       WHERE p.status='active' AND p.product_type='direct' GROUP BY c.slug`).all()
       .map(r => [r.slug, r.c]));
     res.json({ shops: shops.map(s => publicShop(s,
-      JSON.parse(s.category_slugs || '[]').reduce((n, c) => n + (counts.get(c) || 0), 0))) });
+      JSON.parse(s.category_slugs || '[]').reduce((n, c) => n + (counts.get(c) || 0), 0), req)) });
   });
   /* Exact commission only for a signed-in reseller (own earnings);
      guests see null so buy price/profit cannot be derived publicly. */
@@ -374,8 +384,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       ? { category: { slug: p.cat_slug, name_en: p.cat_name_en, name_bn: p.cat_name_bn } } : {}),
     sku: 'RL' + p.id, shop_id: shop?.id || null, shop_slug: shop?.slug || null,
     shop_name: shop?.name || null, shop_icon: shop?.icon || null,
-    profit_share_pct: shop?.profit_share_pct ?? null,
-    commission_tk: req?.user && profileOf(req.user.id) ? commissionFor(p, shop) : null });
+    ...(isResellerReq(req) ? { profit_share_pct: shop?.profit_share_pct ?? null } : {}),
+    commission_tk: isResellerReq(req) ? commissionFor(p, shop) : null });
   /* Products tab: ready-to-post products across all 10 shops.
      Filters: shop slug, in_stock=1, q; sort: commission | best_selling | newest.
      Filter/sort/page all in SQL: this used to load every product and run
@@ -407,7 +417,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const shareCase = `CASE c.slug ${cats.map(() => 'WHEN ? THEN ?').join(' ')} ELSE 60 END`;
     const shareArgs = cats.flatMap(c => [c, byCat.get(c).profit_share_pct]);
     const commExpr = `COALESCE(MAX(0, p.price - p.supplier_cost) * (${shareCase}) / 100.0, -1)`;
-    const sort = String(req.query.sort || 'best_selling');
+    const sort = isResellerReq(req) ? String(req.query.sort || 'best_selling') : 'best_selling';
     const orderBy = sort === 'commission' ? `${commExpr} DESC, p.sold DESC, p.id DESC`
       : sort === 'newest' ? 'p.id DESC'
       : `p.sold DESC, ${commExpr} DESC, p.id DESC`;
@@ -445,7 +455,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       FROM products p JOIN categories c ON c.id=p.category_id
       WHERE p.status='active' AND p.product_type='direct' AND c.slug IN (${ph})
       ORDER BY p.sold DESC, p.id DESC LIMIT 120`).all(...cats) : [];
-    res.json({ shop: publicShop(shop), products: rows.map(p => productView(p, shop, req)) });
+    res.json({ shop: publicShop(shop, undefined, req), products: rows.map(p => productView(p, shop, req)) });
   });
 
   /* Tracking link: /r/<code>/<product-slug> -> product page, click counted. */
@@ -464,11 +474,12 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       const isBot = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|slackbot|discordbot|headless/i.test(ua);
       const isSelf = req.user && req.user.id === prof.user_id;
       const disc = req.query.discount === '50' ? '&discount=50' : '';
-      const mk = cleanMarkup(req.query.markup);
-      const mkQs = mk > 0 ? `&markup=${mk}` : '';
+      const mk = req.query.markup !== undefined ? cleanMarkup(req.query.markup)
+        : req.query.store === '1' ? cleanMarkup(prof.default_markup) : 0;
+      const mkQs = ''; // markup lives in the click row, not the buyer URL
       const sub = subId ? `&clickref=${encodeURIComponent(subId)}` : '';
       if (isBot || isSelf)
-        return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}${sub}${disc}${mkQs}`);
+        return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}${sub}${disc}${mk > 0 ? `&markup=${mk}` : ''}`);
       /* Unique visitor = hashed IP + user-agent (raw IP never stored). */
       const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
       const visitorHash = crypto.createHash('sha256').update(ip + '|' + ua).digest('hex');
@@ -477,15 +488,27 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         AND product_id=? AND visitor_hash=? AND created_at >= datetime('now','-60 seconds')
         ORDER BY id DESC LIMIT 1`).get(prof.user_id, p.id, visitorHash);
       const clickId = recent?.click_id || 'CLK' + crypto.randomBytes(6).toString('hex').toUpperCase();
-      if (!recent) try { db.prepare(`INSERT INTO reseller_clicks(reseller_id,product_id,click_id,shop_id,sub_id,referrer,user_agent,visitor_hash)
-        VALUES(?,?,?,?,?,?,?,?)`).run(prof.user_id, p.id, clickId, shop?.id || null, subId,
-        String(req.headers.referer || '').slice(0, 300) || null, ua || null, visitorHash); } catch {}
+      if (!recent) try { db.prepare(`INSERT INTO reseller_clicks(reseller_id,product_id,click_id,shop_id,sub_id,referrer,user_agent,visitor_hash,markup)
+        VALUES(?,?,?,?,?,?,?,?,?)`).run(prof.user_id, p.id, clickId, shop?.id || null, subId,
+        String(req.headers.referer || '').slice(0, 300) || null, ua || null, visitorHash, mk); } catch {}
+      else if (mk > 0) try { db.prepare('UPDATE reseller_clicks SET markup=? WHERE click_id=?').run(mk, clickId); } catch {}
       /* Last-click attribution cookie, 30 days (Awin-style cookie window). */
       res.setHeader('Set-Cookie',
         `rl_attr=${encodeURIComponent([prof.code, clickId, subId || ''].join('.'))}; Max-Age=${30 * 86400}; Path=/; SameSite=Lax`);
       return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}&click=${clickId}${sub}${disc}${mkQs}`);
     }
-    return res.redirect(302, '/reseller');
+    return res.redirect(302, '/reseller-portal');
+  });
+
+  /* Buyer price quote for a tracking click: final unit price only —
+     base price / markup / commission never leave the server. */
+  app.get('/api/reseller/quote', (req, res) => {
+    const click = db.prepare('SELECT * FROM reseller_clicks WHERE click_id=?')
+      .get(String(req.query.click || '').trim());
+    const p = db.prepare("SELECT * FROM products WHERE slug=? AND status='active'")
+      .get(String(req.query.slug || ''));
+    if (!click || !p || click.product_id !== p.id) return res.status(404).json({ error: 'Quote পাওয়া যায়নি' });
+    res.json({ price: money(p.price + cleanMarkup(click.markup)) });
   });
 
   /* ---------- buyer order (guest, COD) via reseller link/coupon ---------- */
@@ -530,7 +553,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const guardNote = isSelfOrder ? 'self_order: commission 0' : null;
     /* Campaign markup: reseller adds up to ৳1000 on top of the base price
        and keeps 100% of it; base commission (60% of base profit) unchanged. */
-    const markup = isSelfOrder ? 0 : cleanMarkup(b.markup);
+    /* Markup comes from the server-side click record when present;
+       client-sent markup is only a fallback for old coupon links. */
+    const clickRow = String(b.click_id || '').trim()
+      ? db.prepare('SELECT markup FROM reseller_clicks WHERE click_id=? AND reseller_id=?')
+          .get(String(b.click_id).trim(), prof.user_id) : null;
+    const markup = isSelfOrder ? 0
+      : clickRow ? cleanMarkup(clickRow.markup) : cleanMarkup(b.markup);
     const sell = money((p.price + markup) * qty);
     const buy = p.supplier_cost == null ? null : money(p.supplier_cost * qty);
     const profit = buy == null ? money(markup * qty)
@@ -992,18 +1021,18 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         bio: row.bio || null, location: row.location || null,
         avatar_url: row.avatar_url || null, cover_url: row.cover_url || null,
         badge: row.store_badge_on !== 0, code: row.code,
-        whatsapp: row.store_whatsapp_on !== 0 ? (row.store_whatsapp || null) : null,
-        markup },
+        whatsapp: row.store_whatsapp_on !== 0 ? (row.store_whatsapp || null) : null },
       products: rows.map(p => ({ ...publicProduct(p, p.cat_slug
           ? { category: { slug: p.cat_slug, name_en: p.cat_name_en, name_bn: p.cat_name_bn } } : {}),
-        price: money(p.price + markup), base_price: p.price, markup })),
+        price: money(p.price + markup),
+        old_price: p.old_price ? money(p.old_price + markup) : p.old_price })),
     });
   });
 
   /* ---------- admin: full control, cost visible here only ---------- */
   app.get('/api/admin/reseller', requireAdmin, (_req, res) => {
     const shops = db.prepare('SELECT * FROM reseller_shops ORDER BY sort_order').all()
-      .map(s => ({ ...publicShop(s), active: !!s.active }));
+      .map(s => ({ ...publicShop(s, undefined, _req), active: !!s.active }));
     const orders = db.prepare(`SELECT o.*, u.full_name reseller_name, rp.code reseller_code,
       s.name shop_name FROM reseller_orders o
       JOIN users u ON u.id=o.reseller_id

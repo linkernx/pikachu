@@ -22,8 +22,8 @@ export default function Help() {
     {
       q: bn ? 'রিসেলার হিসেবে কমিশন কীভাবে পাবো?' : 'How do I earn commission as a RibhLife Reseller?',
       a: bn
-        ? 'আপনার নিজের লিংক বা কুপন দিয়ে অর্ডার হলে, পণ্য ডেলিভারি হওয়ার পর ও রিটার্ন সময় শেষ হলে নিট লাভের সর্বোচ্চ ৬০% কমিশন ওয়ালেটে যোগ হয়।'
-        : 'When an order comes through your link or coupon, up to 60% of net profit is credited to your wallet after delivery and the return period.',
+        ? 'আলাদা রিসেলার ওয়েবসাইটে লগইন করে নিজের লিংক বা কুপন দিয়ে বিক্রি করুন। পণ্য ডেলিভারি হওয়ার পর ও রিটার্ন সময় শেষ হলে আয় ওয়ালেটে যোগ হয়। বিস্তারিত প্যানেলের ভিতরে দেখা যায়।'
+        : 'Log in on the separate reseller website and sell with your own link or coupon. Earnings are credited to your wallet after delivery and the return period. Details are inside the reseller panel.',
     },
     {
       q: bn ? 'ডেলিভারি পেতে কতদিন লাগে?' : 'How long does delivery take across Bangladesh?',

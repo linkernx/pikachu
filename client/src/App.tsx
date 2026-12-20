@@ -32,6 +32,8 @@ import Books from './pages/Books';
 import AmazonFinds from './pages/AmazonFinds';
 import NotFound from './pages/NotFound';
 import Reseller, { ResellerOrder, ResellerTrack } from './pages/Reseller';
+import ResellerPortal from './pages/ResellerPortal';
+import { CUSTOMER_ORIGIN, isResellerHost } from './lib/host';
 
 /* customer dashboard */
 import DashboardLayout from './pages/dashboard/Layout';
@@ -118,6 +120,16 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
   return <>{children}</>;
 }
+/* Reseller panel is login-only (Huzaif 2026-12-20): guests land on the
+   separate reseller website entry, never on the panel/catalog. Buyer
+   order + tracking pages stay public (customers use those). */
+function RequireResellerAuth({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  const loc = useLocation();
+  if (loading) return <Spinner />;
+  if (!user) return <Navigate to={`/reseller-portal?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
+  return <>{children}</>;
+}
 function RequireAdmin({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
   const loc = useLocation();
@@ -175,6 +187,7 @@ function PageTitle() {
       '/vouchers': ['Vouchers & offers | RibhLife', 'ভাউচার ও অফার | RibhLife'],
       '/referral': ['Refer & Earn | RibhLife', 'রেফার করে আয় | RibhLife'],
       '/reseller': ['Reseller Panel | RibhLife', 'রিসেলার প্যানেল | RibhLife'],
+      '/reseller-portal': ['RibhLife Reseller Website — Login', 'RibhLife রিসেলার ওয়েবসাইট — লগইন'],
     };
     let title = exact[pathname]?.[bn ? 1 : 0];
     if (!title && seg[0] === 'legal') {
@@ -226,7 +239,19 @@ export default function App() {
      products, prices or cashback. BD visitors see the BD shop.
      No geo auto-redirect (SEO + wrong-country risk): clear switch
      on both sides, choice remembered in localStorage. */
-  const isReseller = pathname === '/reseller' || pathname.startsWith('/reseller/');
+  const onResellerHost = isResellerHost();
+  const isReseller = onResellerHost || pathname === '/reseller-portal'
+    || pathname === '/reseller' || pathname.startsWith('/reseller/');
+  /* On reseller.ribhlife.com only the reseller entry/panel/auth live;
+     customer shopping paths belong to ribhlife.com. */
+  React.useEffect(() => {
+    if (!onResellerHost) return;
+    const allowed = pathname === '/' || pathname === '/reseller-portal'
+      || pathname.startsWith('/reseller') || pathname === '/login'
+      || pathname === '/register' || pathname === '/signup'
+      || pathname === '/reset-password' || pathname.startsWith('/legal/');
+    if (!allowed) window.location.replace(CUSTOMER_ORIGIN + pathname + window.location.search);
+  }, [onResellerHost, pathname]);
   const isUsa = pathname === '/amazon-finds' || pathname === '/usa' || pathname.startsWith('/usa/') || pathname.startsWith('/amazon-finds/');
   React.useEffect(() => {
     try { if (isUsa) localStorage.setItem('ribhlife_region', 'usa'); } catch {}
@@ -249,7 +274,8 @@ export default function App() {
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: APPLE_EASE }}>
         <Routes>
-          <Route path="/" element={<Home />} />
+          <Route path="/" element={onResellerHost ? <ResellerPortal /> : <Home />} />
+          <Route path="/reseller-portal" element={<ResellerPortal />} />
           <Route path="/shops" element={<Shops />} />
           <Route path="/store" element={<Navigate to="/shops" replace />} />
           <Route path="/store/:slug" element={<Storefront />} />
@@ -289,10 +315,10 @@ export default function App() {
           <Route path="/support" element={<Navigate to="/dashboard/support" replace />} />
           <Route path="/profile" element={<Navigate to="/dashboard/profile" replace />} />
           <Route path="/vouchers" element={<Vouchers />} />
-          <Route path="/reseller" element={<Reseller />} />
+          <Route path="/reseller" element={<RequireResellerAuth><Reseller /></RequireResellerAuth>} />
           <Route path="/reseller/order/:slug" element={<ResellerOrder />} />
           <Route path="/reseller/track" element={<ResellerTrack />} />
-          <Route path="/reseller/:shopSlug" element={<Reseller />} />
+          <Route path="/reseller/:shopSlug" element={<RequireResellerAuth><Reseller /></RequireResellerAuth>} />
           <Route path="/referral" element={<ReferralPublic />} />
           <Route path="/cart" element={<CartPage />} />
           <Route path="/checkout" element={<RequireAuth><Checkout /></RequireAuth>} />
@@ -331,7 +357,7 @@ export default function App() {
         </Routes>
       </motion.main>
       {/* Footer homepage only (Huzaif 2026-12-19) — other pages none. */}
-      {pathname === '/' && <Footer />}
+      {pathname === '/' && !onResellerHost && <Footer />}
       {/* Mobile bottom nav (sm and below only) + spacer so it never covers
           the footer or page content on phones. */}
       {!isAdmin && !isUsa && !isReseller && <BottomNav />}

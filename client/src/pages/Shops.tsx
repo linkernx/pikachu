@@ -7,7 +7,7 @@ import { ShopLogo } from '../components/ui';
 
 interface Shop {
   id: number; slug: string; name: string; niche_bn: string; icon: string;
-  profit_share_pct: number; product_count: number;
+  product_count: number;
   delivery_charge_dhaka?: number; delivery_charge_outside?: number;
 }
 
@@ -126,10 +126,10 @@ export default function Shops() {
         <h2 className="text-[16px] font-black text-[#0b3436]">{bn ? 'এই শপের পণ্য শেয়ার করে আয় করুন' : 'Share these shops and earn'}</h2>
         <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#5b7377]">
           {bn
-            ? 'রিসেলার হলে প্রতিটি শপের পণ্যের নিজের ট্র্যাকিং লিংক পাবেন। অর্ডার ডেলিভারি হলে নিট লাভের সর্বোচ্চ ৬০% কমিশন।'
-            : 'Become a reseller to get your own tracking link for every shop product. Earn up to 60% of net profit on delivered orders.'}
+            ? 'রিসেলারদের জন্য আলাদা ওয়েবসাইট আছে — লগইন করে নিজের ট্র্যাকিং লিংক দিয়ে বিক্রি করুন।'
+            : 'Resellers have a separate website — log in there to sell with your own tracking link.'}
         </p>
-        <Link to="/register" className="mt-4 inline-block rounded-xl bg-[#087f72] px-5 py-2.5 text-[13px] font-extrabold text-white shadow hover:bg-[#075e59]">
+        <Link to="/reseller-portal" className="mt-4 inline-block rounded-xl bg-[#087f72] px-5 py-2.5 text-[13px] font-extrabold text-white shadow hover:bg-[#075e59]">
           {bn ? 'রিসেলার হোন' : 'Become a Reseller'}
         </Link>
       </section>

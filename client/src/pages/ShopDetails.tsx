@@ -112,7 +112,7 @@ export default function ShopDetails() {
               )}
               {shop && (
                 <p className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1.5 text-[11.5px] font-extrabold text-[#087f72]">
-                  <span className="flex items-center gap-1"><ShieldCheck size={13} />{bn ? `নিট লাভের ${shop.profit_share_pct}% পর্যন্ত রিসেলার কমিশন` : `Up to ${shop.profit_share_pct}% of net profit for resellers`}</span>
+                  <span className="flex items-center gap-1"><ShieldCheck size={13} />{bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery'}</span>
                   <span className="flex items-center gap-1"><Truck size={13} />{bn ? `ডেলিভারি ঢাকায় ${fmt(shop.delivery_charge_dhaka)} · বাইরে ${fmt(shop.delivery_charge_outside)}` : `Delivery ${fmt(shop.delivery_charge_dhaka)} in Dhaka · ${fmt(shop.delivery_charge_outside)} outside`}</span>
                 </p>
               )}

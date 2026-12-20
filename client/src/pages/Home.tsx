@@ -14,7 +14,7 @@ import ProductCard, { Product, ProductSkeletonGrid } from '../components/Product
 
 interface Shop {
   id: number; slug: string; name: string; niche_bn: string; icon: string;
-  profit_share_pct: number; product_count: number;
+  product_count: number;
 }
 
 /* RibhLife home — ChatGPT picture design (Huzaif 2026-12-20:
@@ -73,7 +73,6 @@ export default function Home() {
   }, [products]);
   const heroImgs = trending.slice(0, 3);
   const totalProducts = shops.reduce((a, x) => a + (x.product_count || 0), 0);
-  const share = shops[0]?.profit_share_pct ?? 60;
 
   return (
     <div className="bg-[#f4f7f7]" data-no-reveal>
@@ -109,7 +108,7 @@ export default function Home() {
                 className="inline-flex items-center gap-2 rounded-full bg-[#087f72] px-7 py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#087f72]/30 transition hover:bg-[#075e59] active:scale-[.97]">
                 {bn ? 'কেনাকাটা করুন' : 'Shop Now'} <ArrowRight size={17} />
               </Link>
-              <Link to="/register"
+              <Link to="/reseller-portal"
                 className="inline-flex items-center gap-2 rounded-full border-2 border-[#087f72]/40 bg-white/70 px-7 py-3.5 text-[15px] font-extrabold text-[#075e59] transition hover:border-[#087f72] active:scale-[.97]">
                 {bn ? 'রিসেলার হোন' : 'Become a Reseller'}
               </Link>
@@ -143,7 +142,7 @@ export default function Home() {
                 <p className="mt-0.5 text-[12px] font-semibold text-white/70">
                   {shops.length || 10} {bn ? 'শপ' : 'shops'}
                   {totalProducts > 0 && <> · {totalProducts.toLocaleString()} {bn ? 'পণ্য' : 'products'}</>}
-                  {' '}· {bn ? `নিট লাভের ${share}% পর্যন্ত` : `up to ${share}% of net profit`}
+                  {' '}· {bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery'}
                 </p>
               </div>
               <ShoppingBag size={22} className="ml-2 shrink-0 text-[#7fd1c4]" />
@@ -187,7 +186,7 @@ export default function Home() {
                 <b className="block truncate text-[15px] font-black tracking-tight text-[#0b3436] group-hover:text-[#087f72]">{sh.name}</b>
                 <span className="mt-0.5 block truncate text-[12.5px] font-semibold text-[#5b7377]">{bn ? sh.niche_bn : nicheEn(sh)}</span>
                 <span className="mt-2.5 inline-block rounded-full bg-[#e8f6f3] px-2.5 py-1 text-[11px] font-extrabold text-[#075e59]">
-                  {bn ? `নিট লাভের ${sh.profit_share_pct}% পর্যন্ত` : `Up to ${sh.profit_share_pct}% of net profit`}
+                  {bn ? 'শপ দেখুন' : 'View shop'}
                 </span>
               </div>
             </Link>
@@ -227,11 +226,11 @@ export default function Home() {
               </h2>
               <p className="mt-1.5 text-[14px] font-medium text-white/75">
                 {bn
-                  ? `ডেলিভারি হওয়া অর্ডারে নিট লাভের ${share}% পর্যন্ত কমিশন।`
-                  : `Earn up to ${share}% of net profit on every delivered order.`}
+                  ? 'আলাদা রিসেলার ওয়েবসাইটে লগইন করে নিজের লিংক দিয়ে বিক্রি করুন।'
+                  : 'Log in on the separate reseller website and sell with your own link.'}
               </p>
             </div>
-            <Link to="/register"
+            <Link to="/reseller-portal"
               className="inline-flex shrink-0 items-center gap-2 rounded-full bg-[#f4c542] px-7 py-3.5 text-[15px] font-black text-[#0b3436] shadow-lg transition hover:bg-[#ffd166] active:scale-[.97]">
               {bn ? 'যোগ দিন' : 'Join Now'} <ArrowRight size={17} />
             </Link>

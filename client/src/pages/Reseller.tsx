@@ -172,7 +172,7 @@ export default function Reseller() {
 
   const loadMe = () => { if (user) api.get('/api/reseller/me').then(setMe).catch(() => {}).finally(() => setMeLoaded(true)); };
   const loadAdmin = () => { if (user?.role === 'admin') api.get('/api/admin/reseller').then(setAdmin).catch(() => {}); };
-  useEffect(() => { api.get('/api/reseller/shops').then(r => setShops(r.shops)).catch(() => {}); }, []);
+  useEffect(() => { if (user) api.get('/api/reseller/shops').then(r => setShops(r.shops)).catch(() => {}); }, [user?.id]);
   useEffect(() => { loadMe(); loadAdmin(); }, [user?.id]);
   const dashAuto = useRef(false);
   useEffect(() => {
@@ -218,11 +218,11 @@ export default function Reseller() {
   }, [tab, me]);
   useEffect(() => {
     setOffer(null);
-    if (!shopSlug) { setShop(null); setProducts([]); return; }
+    if (!shopSlug || !user) { setShop(null); setProducts([]); return; }
     api.get(`/api/reseller/shops/${shopSlug}/products`)
       .then(r => { setShop(r.shop); setProdShop(shopSlug); setTab('products'); })
       .catch(() => toast.push('Shop পাওয়া যায়নি', 'error'));
-  }, [shopSlug]);
+  }, [shopSlug, user?.id]);
 
   /* Debounce search typing (one API call per pause, not per keystroke)
      and ignore stale responses so a slow earlier request can't overwrite
@@ -233,7 +233,7 @@ export default function Reseller() {
     return () => clearTimeout(t);
   }, [prodQ]);
   useEffect(() => {
-    if (tab !== 'products' && tab !== 'campaigns' && tab !== 'store') return;
+    if (!user || (tab !== 'products' && tab !== 'campaigns' && tab !== 'store')) return;
     let stale = false;
     setProdLoading(true);
     const qs = new URLSearchParams({ sort: prodSort, limit: '60', offset: '0' });
@@ -812,6 +812,29 @@ export default function Reseller() {
       ', ' + d.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Dhaka' });
   };
   const maskNum = (n: any) => { const d = String(n || '').replace(/\D/g, ''); return d.length > 7 ? d.slice(0, 4) + ' ' + d.slice(4, 7) + '-XXXXXX' : (d || '—'); };
+
+  /* Login-only reseller area (Huzaif 2026-12-20): a signed-in customer
+     who is not a reseller yet sees ONLY the join box — no catalog,
+     reseller prices or commission. Admin keeps full access. */
+  if (user && user.role !== 'admin' && !code) {
+    return (
+      <div className="min-h-screen bg-[#eef4f3] px-4 py-10">
+        <div className="mx-auto w-full max-w-[560px] rounded-3xl border border-[#d9e3df] bg-white p-6 shadow-sm sm:p-8">
+          <p className="text-[12px] font-extrabold uppercase tracking-[.14em] text-[#087f72]">reseller.ribhlife.com</p>
+          <h1 className="mt-2 text-[22px] font-black tracking-tight text-[#0b3436]">রিসেলার হিসেবে যোগ দিন</h1>
+          <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#52666a]">
+            {meLoaded
+              ? 'প্যানেল, পণ্যের তালিকা আর আয়ের তথ্য শুধু রিসেলারদের জন্য। যোগ দিলেই সব দেখতে পারবেন।'
+              : 'লোড হচ্ছে…'}
+          </p>
+          {meLoaded && joinBox}
+          <Link to="/" className="mt-5 inline-block text-[13px] font-extrabold text-[#087f72] hover:underline">
+            ← কেনাকাটায় ফিরুন (ribhlife.com)
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className={`min-h-screen w-full text-[#0b3436] ${['products','campaigns','orders','ledger','payout','team','store','programs','mine','account'].includes(tab) ? 'bg-[#f4f7f7] pb-[74px] lg:pb-0' : tab === 'dashboard' ? 'bg-[#eef4f3] pb-[74px]' : 'bg-[#eef4f3] pb-24 sm:pb-12'}`}>
@@ -4105,7 +4128,14 @@ export function ResellerOrder() {
   const ref = params.get('ref') || '';
   const couponDiscount = params.get('discount') === '50' ? 50 : 0;
   const markup = Math.min(1000, Math.max(0, Math.round(Number(params.get('markup') || 0) / 10) * 10));
+  const [quotePrice, setQuotePrice] = useState<number | null>(null);
   useEffect(() => { api.get(`/api/products/${slug}`).then(setProduct).catch(() => {}); }, [slug]);
+  useEffect(() => {
+    const click = params.get('click');
+    if (!click) return;
+    api.get(`/api/reseller/quote?click=${encodeURIComponent(click)}&slug=${encodeURIComponent(slug || '')}`)
+      .then(r => { if (r.price != null) setQuotePrice(Number(r.price)); }).catch(() => {});
+  }, [slug]); // eslint-disable-line
   const submit = async () => {
     try {
       const r = await api.post('/api/reseller/orders', { ...form, product_id: product.id, reseller_code: ref,
@@ -4137,8 +4167,8 @@ export function ResellerOrder() {
           </div>
           <h1 className="mt-3 text-[19px] font-extrabold text-[#0b3436]">{product.name_bn || product.name_en}</h1>
           <p className="mt-1 text-[17px] font-extrabold text-[#0b3436]">
-            {tk(Math.max(0, product.price + markup - couponDiscount))}
-            {couponDiscount > 0 && <span className="ml-2 text-[13px] font-semibold text-[#6b7f83] line-through">{tk(product.price + markup)}</span>}
+            {tk(Math.max(0, (quotePrice ?? product.price + markup) - couponDiscount))}
+            {couponDiscount > 0 && <span className="ml-2 text-[13px] font-semibold text-[#6b7f83] line-through">{tk(quotePrice ?? product.price + markup)}</span>}
           </p>
           {couponDiscount > 0 &&
             <p className="text-[12.5px] font-bold text-emerald-600">কুপন ছাড়: ৳{couponDiscount} বাদ দেওয়া হয়েছে</p>}

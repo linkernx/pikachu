@@ -116,7 +116,7 @@ export default function Header() {
     { to: '/', label: bn ? 'হোম' : 'Home' },
     { to: '/shops', label: bn ? 'শপসমূহ' : 'Shops' },
     { to: '/products', label: bn ? 'সব পণ্য' : 'All Products' },
-    { to: '/register', label: bn ? 'রিসেলার হোন' : 'Reseller Program' },
+    { to: '/reseller-portal', label: bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website' },
     { to: '/help', label: bn ? 'সাহায্য' : 'Help' },
     /* No USA link in nav at all (Huzaif 2026-12-20: USA only in admin
        panel, "ota to shudhu Amar jonno"). /usa page itself stays live
@@ -147,7 +147,7 @@ export default function Header() {
                       </div>
                       <Link to="/dashboard" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#eef4f3]">{t('nav.dashboard')}</Link>
                       <Link to="/dashboard/wallet" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#eef4f3]">{t('dash.wallet')}</Link>
-                      <Link to="/reseller" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#eef4f3]">{bn ? 'Reseller Portal' : 'Reseller Portal'}</Link>
+                      <Link to="/reseller-portal" onClick={() => setAccountOpen(false)} className="block px-4 py-2 text-[13px] font-medium hover:bg-[#eef4f3]">{bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website'}</Link>
                       {['admin', 'support'].includes(user.role) && (
                         <Link to="/admin" onClick={() => setAccountOpen(false)} className="block bg-orange-50 px-4 py-2 text-[13px] font-bold text-[#087f72] hover:bg-orange-100">{t('nav.admin')} →</Link>
                       )}
@@ -185,9 +185,11 @@ export default function Header() {
               <ShoppingCart size={21} />
               {cart.count > 0 && <span className="dz-badge absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#f4c542] px-1 text-[9px] font-black text-[#0b3436]">{cart.count}</span>}
             </Link>
-            <Link to={user ? '/reseller' : '/register'}
+            {/* Separate reseller website entry — distinct from the
+                customer shop (reseller.ribhlife.com / portal). */}
+            <Link to="/reseller-portal"
               className="ml-1 shrink-0 rounded-full bg-[#f4c542] px-3 py-2 text-[12px] font-extrabold text-[#0b3436] shadow hover:bg-[#ffd166] sm:px-4 sm:text-[13px]">
-              {user ? 'Reseller Portal' : 'Get started'}
+              {bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website'}
             </Link>
           </div>
         </div>
@@ -241,7 +243,7 @@ export default function Header() {
                 {
                   id: 'solutions', title: bn ? 'সমাধান' : 'Solutions',
                   links: [
-                    { to: '/register', label: bn ? 'রিসেলারদের জন্য' : 'For resellers' },
+                    { to: '/reseller-portal', label: bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website' },
                     { to: '/reseller', label: bn ? 'শপ ও ব্র্যান্ডের জন্য' : 'For shops & brands' },
                     { to: '/dashboard', label: bn ? 'ক্রেতাদের জন্য' : 'For customers' },
                     /* No USA link here either — admin panel only */
@@ -252,7 +254,7 @@ export default function Header() {
                   links: [
                     { to: '/shops', label: bn ? 'শপ ডিরেক্টরি' : 'Shop directory' },
                     { to: '/products', label: bn ? 'সব পণ্য' : 'All products' },
-                    { to: '/register', label: bn ? 'রিসেলার হোন' : 'Reseller Program' },
+                    { to: '/reseller-portal', label: bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website' },
     { to: '/help', label: bn ? 'সাহায্য' : 'Help' },
                     ...(site?.categories || []).slice(0, 6).map(c => ({ to: `/category/${c.slug}`, label: pick(c, 'name') })),
                   ],

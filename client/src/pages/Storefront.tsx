@@ -7,7 +7,8 @@ const tk = (v: number) => '৳' + Math.round(Number(v || 0)).toLocaleString('en-
 
 /* Public reseller storefront (/store/<slug>, Huzaif 2026-12-20).
    Prices already include the reseller's default markup; Buy Now goes
-   through their tracking link with that markup locked in. */
+   through their tracking link and the server locks that price in —
+   the markup amount itself is never shown to customers. */
 export default function Storefront() {
   const { slug } = useParams();
   const [data, setData] = useState<any>(null);
@@ -39,8 +40,7 @@ export default function Storefront() {
   if (!data) return <div className="py-16 text-center text-[13px] text-[#52666a]">Store load হচ্ছে…</div>;
 
   const st = data.store;
-  const buyLink = (p: any) =>
-    `/r/${st.code}/${p.slug}${st.markup > 0 ? `?markup=${st.markup}` : ''}`;
+  const buyLink = (p: any) => `/r/${st.code}/${p.slug}?store=1`;
   const share = async () => {
     const url = window.location.href;
     try {

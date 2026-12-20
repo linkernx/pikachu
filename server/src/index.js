@@ -263,11 +263,18 @@ function parseCookies(req) {
   });
   return out;
 }
-function createSession(userId, res) {
+/* Session cookie shared between ribhlife.com (customer) and
+   reseller.ribhlife.com (reseller website) so one login works on both
+   front doors. Other hosts (localhost/preview) keep a host-only cookie. */
+function cookieDomain(req) {
+  const host = String(req?.get?.('host') || '').split(':')[0].toLowerCase();
+  return host === 'ribhlife.com' || host.endsWith('.ribhlife.com') ? '; Domain=.ribhlife.com' : '';
+}
+function createSession(userId, res, req) {
   const token = crypto.randomBytes(32).toString('hex');
   const exp = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString().replace('T', ' ').slice(0, 19);
   db.prepare('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)').run(token, userId, exp);
-  res.setHeader('Set-Cookie', `lnx_session=${token}; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=${SESSION_DAYS * 86400}`);
+  res.setHeader('Set-Cookie', `lnx_session=${token}; Path=/; HttpOnly; SameSite=None; Secure; Max-Age=${SESSION_DAYS * 86400}${cookieDomain(req)}`);
   // Returned so the client can use an Authorization: Bearer token when the
   // preview iframe blocks cookies (opaque origin / third-party storage).
   return token;
@@ -1166,7 +1173,7 @@ app.post('/api/auth/register', (req, res) => {
   // new accounts are verified at signup (no code is generated or sent).
   const info = db.prepare(`INSERT INTO users(full_name,email,mobile,password_hash,pay_number,pay_type,referral_code,referred_by,email_verified)
     VALUES(?,?,?,?,?,?,?,?,1)`).run(String(full_name).trim(), String(email).toLowerCase(), mobile, hashPassword(password), hasPay ? pay_number : null, hasPay ? pay_type : null, code, referredBy);
-  const registerToken = createSession(info.lastInsertRowid, res);
+  const registerToken = createSession(info.lastInsertRowid, res, req);
   notify(info.lastInsertRowid, 'Welcome to RibhLife', 'রিবহলাইফে স্বাগতম', 'Your account is ready. Start shopping or explore the Shop Directory.', 'আপনার অ্যাকাউন্ট প্রস্তুত। কেনাকাটা শুরু করুন বা Shop Directory দেখুন।', '/');
   res.json({
     token: registerToken,
@@ -1180,7 +1187,7 @@ app.post('/api/auth/login', (req, res) => {
   const u = db.prepare('SELECT * FROM users WHERE email = ?').get(String(email || '').toLowerCase().trim());
   if (!u || !verifyPassword(password, u.password_hash)) return res.status(401).json({ error: 'Invalid email or password' });
   if (u.is_active === 0) return res.status(403).json({ error: 'This account access is disabled. Contact RibhLife support.' });
-  const loginToken = createSession(u.id, res);
+  const loginToken = createSession(u.id, res, req);
   res.json({ token: loginToken, user: publicUser(u) });
 });
 
@@ -1190,7 +1197,7 @@ app.post('/api/auth/logout', (req, res) => {
   if (!token && h.startsWith('Bearer ')) token = h.slice(7).trim();
   if (!token) token = String(req.headers['x-lnx-session'] || '').trim();
   if (token) db.prepare('DELETE FROM sessions WHERE token = ?').run(token);
-  res.setHeader('Set-Cookie', 'lnx_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0');
+  res.setHeader('Set-Cookie', `lnx_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${cookieDomain(req)}`);
   res.json({ ok: true });
 });
 
@@ -3123,7 +3130,7 @@ app.delete('/api/admin/media/:id', requireAdmin, (req, res) => {
    static middleware so these win over client/public copies.        */
 /* ================================================================== */
 const SEO_STATIC_PAGES = [
-  ['/', '1.0'], ['/shops', '0.9'], ['/reseller', '0.9'], ['/products', '0.9'], ['/amazon-finds', '0.8'], ['/usa', '0.8'],
+  ['/', '1.0'], ['/shops', '0.9'], ['/reseller-portal', '0.9'], ['/products', '0.9'], ['/amazon-finds', '0.8'], ['/usa', '0.8'],
   ['/collections', '0.8'], ['/books', '0.8'],
   ['/vouchers', '0.7'], ['/referral', '0.7'], ['/help', '0.6'], ['/about', '0.6'],
   ['/legal/terms', '0.3'], ['/legal/privacy', '0.3'], ['/legal/returns', '0.3']
@@ -3264,7 +3271,7 @@ if (fs.existsSync(CLIENT_DIST)) {
   function renderShell(req, res, og, status = 200) {
     if (!indexHtml) return res.status(500).send('Client build missing');
     const origin = SITE_URL;
-    const canonical = origin + (req.path === '/' ? '/' : req.path.replace(/\/$/, ''));
+    const canonical = og.canonical || origin + (req.path === '/' ? '/' : req.path.replace(/\/$/, ''));
     const image = absUrl(og.image);
     const noindex = status !== 200 || og.noindex || NOINDEX_PATHS.some(p => req.path === p || req.path.startsWith(p + '/'));
     const tags = [
@@ -3428,6 +3435,15 @@ if (fs.existsSync(CLIENT_DIST)) {
         }
       ]
     };
+    /* reseller.ribhlife.com root = reseller website entry, not the
+       customer shop (same app, separate front door). */
+    const reqHost = String(req.get('host') || '').split(':')[0].toLowerCase();
+    if (reqHost.startsWith('reseller.') && (path_ === '/' || path_ === '')) {
+      return renderShell(req, res, { ...base,
+        title: 'RibhLife Reseller Website — Login',
+        description: 'RibhLife resellers log in here: separate reseller website for your panel, products, links, orders and earnings.',
+        canonical: 'https://reseller.ribhlife.com/' });
+    }
     if (path_ === '/' || path_ === '') return renderShell(req, res, base);
     const seg = path_.split('/').filter(Boolean);
     const exact = {
@@ -3440,6 +3456,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       '/collections': 'Collections | RibhLife',
       '/referral': 'Refer & Earn | RibhLife',
       '/reseller': 'Reseller Panel | RibhLife',
+      '/reseller-portal': 'RibhLife Reseller Website — Login',
       '/help': 'Help & Support | RibhLife',
       '/about': 'About RibhLife — Profit in Every Step',
       '/search': 'Search products | RibhLife',
@@ -3465,6 +3482,8 @@ if (fs.existsSync(CLIENT_DIST)) {
       return renderShell(req, res, { ...base, title: exact['/usa'], noindex: true });
     }
     if (path_ === '/usa' || path_ === '/amazon-finds') return renderShell(req, res, { ...base, title: exact[path_], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
+    if (path_ === '/reseller-portal') return renderShell(req, res, { ...base, title: exact[path_],
+      description: 'RibhLife resellers log in here: separate reseller website for your panel, products, links, orders and earnings.' });
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });
     if (seg[0] === 'reseller' && seg.length <= 3) {
       return renderShell(req, res, { ...base, title: 'Reseller Panel | RibhLife',

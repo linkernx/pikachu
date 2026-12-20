@@ -6,6 +6,7 @@ import { useLang } from '../i18n';
 import { useAuth } from '../lib/store';
 import { setToken } from '../lib/api';
 import { Field, Logo, PasswordInput, TrustNote } from '../components/ui';
+import { isResellerHost } from '../lib/host';
 
 export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   const { t, lang } = useLang();
@@ -37,7 +38,10 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   const [forgotResetBusy, setForgotResetBusy] = useState(false);
   /* Login reference tabs (16928_0_njdp): one account, tab only picks
      where you land — Customer dashboard or Reseller portal. */
-  const [roleTab, setRoleTab] = useState<'customer' | 'reseller'>('customer');
+  /* Arriving from the reseller website entry (or reseller subdomain)
+     preselects the Reseller tab and lands in the panel after login. */
+  const [roleTab, setRoleTab] = useState<'customer' | 'reseller'>(
+    isResellerHost() || next.startsWith('/reseller') ? 'reseller' : 'customer');
   const [remember, setRemember] = useState(() => !!localStorage.getItem('lnx_remember_email'));
 
   const sendForgot = async () => {

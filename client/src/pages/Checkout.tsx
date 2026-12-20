@@ -169,7 +169,7 @@ export default function Checkout() {
   ].filter(r => delivery > 0 || r.v === 'cod');
 
   return (
-    <div className="container-app pb-36 pt-4 sm:pb-24 sm:pt-6">
+    <div className="container-app pb-4 pt-4 sm:pb-10 sm:pt-6">
       <div className="mx-auto max-w-[820px]">
         <h1 className="mb-2 text-2xl font-extrabold tracking-tight text-[#0b3436] sm:text-3xl">{t('co.title')}</h1>
         <ol className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-[#8aa5a2]">
@@ -425,7 +425,7 @@ export default function Checkout() {
         {err && <p className="mt-3 rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
 
         {/* sticky place-order bar, reference style */}
-        <div className="sticky z-30 mt-3 lg:bottom-4" style={{ bottom: 'calc(70px + env(safe-area-inset-bottom))' }}>
+        <div className="sticky bottom-[calc(62px_+_env(safe-area-inset-bottom))] z-30 mt-3 sm:bottom-4">
           <button onClick={placeOrder} disabled={busy}
             className="flex w-full items-center justify-between rounded-xl bg-[#0a9d6c] px-5 py-3.5 text-[15px] font-extrabold text-white shadow-lg transition hover:bg-[#087f72] disabled:opacity-60">
             <span className="flex items-center gap-2"><ShieldCheck size={17} className="text-[#ffd166]" /> {busy ? t('c.loading') : t('co.placeOrder')}</span>

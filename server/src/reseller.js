@@ -175,10 +175,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (p.supplier_cost == null || !shop) return null;
     return money(Math.max(0, p.price - p.supplier_cost) * shop.profit_share_pct / 100);
   };
-  const publicShop = s => {
+  const publicShop = (s, preCount) => {
     const cats = JSON.parse(s.category_slugs || '[]');
     const ph = cats.map(() => '?').join(',');
-    const count = cats.length ? db.prepare(`SELECT COUNT(*) c FROM products p JOIN categories c ON c.id=p.category_id
+    const count = preCount !== undefined ? preCount
+      : cats.length ? db.prepare(`SELECT COUNT(*) c FROM products p JOIN categories c ON c.id=p.category_id
       WHERE p.status='active' AND p.product_type='direct' AND c.slug IN (${ph})`).get(...cats).c : 0;
     return { id: s.id, slug: s.slug, name: s.name, niche_bn: s.niche_bn, icon: s.icon,
       type: s.type || 'internal', website_url: s.website_url || null, commission_note: s.commission_note || null,
@@ -216,38 +217,66 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   /* ---------- public: shop directory + products ---------- */
   app.get('/api/reseller/shops', (_req, res) => {
     const shops = db.prepare('SELECT * FROM reseller_shops WHERE active=1 ORDER BY sort_order').all();
-    res.json({ shops: shops.map(publicShop) });
+    /* One GROUP BY count for every shop instead of one query per shop
+       (remote Turso: each query is a network round trip). */
+    const counts = new Map(db.prepare(`SELECT c.slug, COUNT(*) c FROM products p
+      JOIN categories c ON c.id=p.category_id
+      WHERE p.status='active' AND p.product_type='direct' GROUP BY c.slug`).all()
+      .map(r => [r.slug, r.c]));
+    res.json({ shops: shops.map(s => publicShop(s,
+      JSON.parse(s.category_slugs || '[]').reduce((n, c) => n + (counts.get(c) || 0), 0))) });
   });
-  const productView = (p, shop) => ({ ...publicProduct(p),
+  const productView = (p, shop) => ({ ...publicProduct(p, p.cat_slug !== undefined
+      ? { category: { slug: p.cat_slug, name_en: p.cat_name_en, name_bn: p.cat_name_bn } } : {}),
     sku: 'RL' + p.id, shop_id: shop?.id || null, shop_slug: shop?.slug || null,
     shop_name: shop?.name || null, shop_icon: shop?.icon || null,
     profit_share_pct: shop?.profit_share_pct ?? null,
     commission_tk: commissionFor(p, shop) });
   /* Products tab: ready-to-post products across all 10 shops.
-     Filters: shop slug, in_stock=1, q; sort: commission | best_selling | newest. */
+     Filters: shop slug, in_stock=1, q; sort: commission | best_selling | newest.
+     Filter/sort/page all in SQL: this used to load every product and run
+     one category query per product (~1,172 remote queries, ~23s) just to
+     show the first 60. Now: shops + count + one page = 3 queries. */
   app.get('/api/reseller/products', (req, res) => {
     const shops = db.prepare('SELECT * FROM reseller_shops WHERE active=1 ORDER BY sort_order').all();
     const byCat = new Map();
     shops.forEach(sh => JSON.parse(sh.category_slugs || '[]').forEach(c => { if (!byCat.has(c)) byCat.set(c, sh); }));
-    const cats = [...byCat.keys()];
+    let cats = [...byCat.keys()];
+    if (req.query.shop) {
+      const sh = shops.find(s => s.slug === String(req.query.shop));
+      cats = sh ? JSON.parse(sh.category_slugs || '[]').filter(c => byCat.get(c) === sh) : [];
+    }
     if (!cats.length) return res.json({ products: [], total: 0 });
-    const ph = cats.map(() => '?').join(',');
-    let rows = db.prepare(`SELECT p.*, c.slug AS cat_slug FROM products p JOIN categories c ON c.id=p.category_id
-      WHERE p.status='active' AND p.product_type='direct' AND c.slug IN (${ph})`).all(...cats)
-      .map(p => productView(p, byCat.get(p.cat_slug)));
-    if (req.query.shop) rows = rows.filter(p => p.shop_slug === String(req.query.shop));
-    if (req.query.in_stock === '1') rows = rows.filter(p => (p.stock || 0) > 0);
-    const q = String(req.query.q || '').trim().toLowerCase();
-    if (q) rows = rows.filter(p => `${p.name_bn} ${p.name_en} ${p.sku} ${p.shop_name}`.toLowerCase().includes(q));
+    const where = ["p.status='active'", "p.product_type='direct'",
+      `c.slug IN (${cats.map(() => '?').join(',')})`];
+    const args = [...cats];
+    if (req.query.in_stock === '1') where.push('p.stock > 0');
+    const q = String(req.query.q || '').trim();
+    if (q) {
+      const like = `%${q}%`;
+      const qCats = cats.filter(c => byCat.get(c).name.toLowerCase().includes(q.toLowerCase()));
+      where.push(`(p.name_bn LIKE ? OR p.name_en LIKE ? OR ('RL' || p.id) LIKE ?
+        ${qCats.length ? `OR c.slug IN (${qCats.map(() => '?').join(',')})` : ''})`);
+      args.push(like, like, like, ...qCats);
+    }
+    /* Commission needs each shop's share for its categories: CASE on slug. */
+    const shareCase = `CASE c.slug ${cats.map(() => 'WHEN ? THEN ?').join(' ')} ELSE 60 END`;
+    const shareArgs = cats.flatMap(c => [c, byCat.get(c).profit_share_pct]);
+    const commExpr = `COALESCE(MAX(0, p.price - p.supplier_cost) * (${shareCase}) / 100.0, -1)`;
     const sort = String(req.query.sort || 'best_selling');
-    rows.sort((a, b) => sort === 'commission'
-      ? (b.commission_tk ?? -1) - (a.commission_tk ?? -1) || b.sold - a.sold
-      : sort === 'newest' ? b.id - a.id
-      : b.sold - a.sold || (b.commission_tk ?? -1) - (a.commission_tk ?? -1));
-    const total = rows.length;
+    const orderBy = sort === 'commission' ? `${commExpr} DESC, p.sold DESC, p.id DESC`
+      : sort === 'newest' ? 'p.id DESC'
+      : `p.sold DESC, ${commExpr} DESC, p.id DESC`;
+    const orderArgs = sort === 'newest' ? [] : shareArgs;
+    const total = db.prepare(`SELECT COUNT(*) c FROM products p JOIN categories c ON c.id=p.category_id
+      WHERE ${where.join(' AND ')}`).get(...args).c;
     const offset = Math.max(0, Math.floor(num(req.query.offset, 0)));
     const limit = Math.min(120, Math.max(1, Math.floor(num(req.query.limit, 60))));
-    res.json({ products: rows.slice(offset, offset + limit), total });
+    const rows = db.prepare(`SELECT p.*, c.slug AS cat_slug, c.name_en AS cat_name_en, c.name_bn AS cat_name_bn
+      FROM products p JOIN categories c ON c.id=p.category_id
+      WHERE ${where.join(' AND ')} ORDER BY ${orderBy} LIMIT ? OFFSET ?`)
+      .all(...args, ...orderArgs, limit, offset);
+    res.json({ products: rows.map(p => productView(p, byCat.get(p.cat_slug))), total });
   });
   /* Join one shop program. Internal shops approve instantly;
      future external brands can be inserted as pending instead. */
@@ -268,7 +297,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (!shop) return res.status(404).json({ error: 'Shop not found' });
     const cats = JSON.parse(shop.category_slugs || '[]');
     const ph = cats.map(() => '?').join(',');
-    const rows = cats.length ? db.prepare(`SELECT p.* FROM products p JOIN categories c ON c.id=p.category_id
+    const rows = cats.length ? db.prepare(`SELECT p.*, c.slug AS cat_slug, c.name_en AS cat_name_en, c.name_bn AS cat_name_bn
+      FROM products p JOIN categories c ON c.id=p.category_id
       WHERE p.status='active' AND p.product_type='direct' AND c.slug IN (${ph})
       ORDER BY p.sold DESC, p.id DESC LIMIT 120`).all(...cats) : [];
     res.json({ shop: publicShop(shop), products: rows.map(p => productView(p, shop)) });

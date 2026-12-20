@@ -110,23 +110,33 @@ export default function Reseller() {
       .catch(() => toast.push('Shop পাওয়া যায়নি', 'error'));
   }, [shopSlug]);
 
+  /* Debounce search typing (one API call per pause, not per keystroke)
+     and ignore stale responses so a slow earlier request can't overwrite
+     a newer filter's results. */
+  const [prodQDebounced, setProdQDebounced] = useState('');
+  useEffect(() => {
+    const t = setTimeout(() => setProdQDebounced(prodQ.trim()), 350);
+    return () => clearTimeout(t);
+  }, [prodQ]);
   useEffect(() => {
     if (tab !== 'products') return;
+    let stale = false;
     setProdLoading(true);
     const qs = new URLSearchParams({ sort: prodSort, limit: '60', offset: '0' });
     if (prodShop) qs.set('shop', prodShop);
     if (inStockOnly) qs.set('in_stock', '1');
-    if (prodQ.trim()) qs.set('q', prodQ.trim());
+    if (prodQDebounced) qs.set('q', prodQDebounced);
     api.get(`/api/reseller/products?${qs}`)
-      .then(r => { setProducts(r.products); setProdTotal(r.total); })
-      .catch(() => toast.push('Product load হয়নি', 'error'))
-      .finally(() => setProdLoading(false));
-  }, [tab, prodShop, prodSort, inStockOnly, prodQ]);
+      .then(r => { if (!stale) { setProducts(r.products); setProdTotal(r.total); } })
+      .catch(() => { if (!stale) toast.push('Product load হয়নি', 'error'); })
+      .finally(() => { if (!stale) setProdLoading(false); });
+    return () => { stale = true; };
+  }, [tab, prodShop, prodSort, inStockOnly, prodQDebounced]);
   const loadMoreProducts = async () => {
     const qs = new URLSearchParams({ sort: prodSort, limit: '60', offset: String(products.length) });
     if (prodShop) qs.set('shop', prodShop);
     if (inStockOnly) qs.set('in_stock', '1');
-    if (prodQ.trim()) qs.set('q', prodQ.trim());
+    if (prodQDebounced) qs.set('q', prodQDebounced);
     try { const r = await api.get(`/api/reseller/products?${qs}`);
       setProducts(prev => [...prev, ...r.products]); setProdTotal(r.total); }
     catch { toast.push('Product load হয়নি', 'error'); }

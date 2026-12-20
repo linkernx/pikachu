@@ -462,7 +462,11 @@ async function fillMissingTranslation(value, otherValue, from, to) {
 }
 
 function publicProduct(p, opts = {}) {
-  const cat = p.category_id ? db.prepare('SELECT slug, name_en, name_bn FROM categories WHERE id = ?').get(p.category_id) : null;
+  /* opts.category lets list endpoints JOIN the category once instead of
+     one remote-DB query per product (the N+1 that made the reseller
+     Products tab take ~23s for 1,172 products). */
+  const cat = opts.category !== undefined ? opts.category
+    : p.category_id ? db.prepare('SELECT slug, name_en, name_bn FROM categories WHERE id = ?').get(p.category_id) : null;
   const base = {
     id: p.id, slug: p.slug, product_type: p.product_type,
     name_en: p.name_en, name_bn: p.name_bn,
@@ -515,9 +519,11 @@ function listProducts(query) {
   // Paged browsing: `limit` caps at 120 per call, `offset` pages through the
   // full catalogue. Without an offset the homepage/shop can only ever show
   // the first 60 products, so new stock stays invisible as the catalogue grows.
-  const rows = db.prepare(`SELECT p.* FROM products p LEFT JOIN categories c ON c.id = p.category_id
+  const rows = db.prepare(`SELECT p.*, c.slug AS cat_slug, c.name_en AS cat_name_en, c.name_bn AS cat_name_bn
+    FROM products p LEFT JOIN categories c ON c.id = p.category_id
     WHERE ${where.join(' AND ')} ORDER BY ${orderBy}, p.id DESC LIMIT ? OFFSET ?`).all(...args, Math.min(num(limit, 60), 120), Math.max(0, num(offset, 0)));
-  return rows.map(r => publicProduct(r));
+  return rows.map(r => publicProduct(r, { category: r.cat_slug
+    ? { slug: r.cat_slug, name_en: r.cat_name_en, name_bn: r.cat_name_bn } : null }));
 }
 
 registerReseller(app, { requireUser, requireAdmin, publicProduct });

@@ -1664,6 +1664,14 @@ export default function Reseller() {
                   if (navigator.share) { try { await navigator.share({ title: p.name_bn || p.name_en, url }); return; } catch { /* fall through to copy */ } }
                   copy(url);
                 };
+                const shareTo = (where: 'facebook' | 'whatsapp') => {
+                  if (!code) { needJoin(); return; }
+                  const url = trackLink(p, false, margin);
+                  const caption = `${p.name_bn || p.name_en} — ৳${(Math.round(Number(p.price || 0)) + margin).toLocaleString('en-IN')}\nক্যাশ অন ডেলিভারি, সারা দেশে হোম ডেলিভারি।\nঅর্ডার করুন: ${url}`;
+                  window.open(where === 'facebook'
+                    ? `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(url)}&quote=${encodeURIComponent(caption)}`
+                    : `https://wa.me/?text=${encodeURIComponent(caption)}`, '_blank', 'noopener,width=640,height=560');
+                };
                 return (
                   <article key={p.id} className="rl-in overflow-hidden rounded-xl border border-[#e2e8f0] bg-white shadow-[0_8px_24px_-20px_rgba(6,63,58,.45)]" style={{ '--d': `${Math.min(i, 11) * 55}ms` } as React.CSSProperties}>
                     <button onClick={() => setOffer(p)} className="relative block w-full bg-[#f8fafc] text-left" aria-label={p.name_bn || p.name_en}>
@@ -1694,10 +1702,20 @@ export default function Reseller() {
                           ? <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#15803d]">Profit: +৳{estCommission.toLocaleString('en-IN')}</span>
                           : <span className="rounded-md bg-[#f1f5f9] px-2 py-0.5 text-[11px] font-bold text-[#64748b]">Profit হিসাব নেই</span>}
                       </p>
-                      <button onClick={shareLink}
-                        className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white py-2 text-[12px] font-extrabold text-[#334155] lg:hidden">
-                        <Share2 size={14} /> Share Link
-                      </button>
+                      <div className="mt-2 grid grid-cols-3 gap-1.5 lg:hidden">
+                        <button onClick={() => shareTo('facebook')}
+                          className="flex items-center justify-center gap-1 rounded-lg bg-[#1877f2] py-2 text-[11.5px] font-extrabold text-white active:scale-[.97]">
+                          <Facebook size={13} /> Facebook
+                        </button>
+                        <button onClick={() => shareTo('whatsapp')}
+                          className="flex items-center justify-center gap-1 rounded-lg bg-[#25d366] py-2 text-[11.5px] font-extrabold text-white active:scale-[.97]">
+                          <MessageCircle size={13} /> WhatsApp
+                        </button>
+                        <button onClick={shareLink}
+                          className="flex items-center justify-center gap-1 rounded-lg border border-[#e2e8f0] bg-white py-2 text-[11.5px] font-extrabold text-[#334155] active:scale-[.97]">
+                          <Share2 size={13} /> Link
+                        </button>
+                      </div>
                       {/* desktop: margin slider calculator (reference) */}
                       <div className="mt-3 hidden lg:block">
                         <p className="text-[11.5px] font-extrabold text-[#0f172a]">Your Margin (Profit)</p>
@@ -1715,6 +1733,16 @@ export default function Reseller() {
                           <button onClick={() => code ? copy(trackLink(p, false, margin)) : needJoin()}
                             className="flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5 text-[12.5px] font-extrabold text-[#334155]">
                             Copy Link <Copy size={14} />
+                          </button>
+                        </div>
+                        <div className="mt-2 flex gap-2">
+                          <button onClick={() => shareTo('facebook')}
+                            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#1877f2] py-2.5 text-[12.5px] font-extrabold text-white hover:brightness-110 active:scale-[.98]">
+                            <Facebook size={15} /> Facebook
+                          </button>
+                          <button onClick={() => shareTo('whatsapp')}
+                            className="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-[#25d366] py-2.5 text-[12.5px] font-extrabold text-white hover:brightness-105 active:scale-[.98]">
+                            <MessageCircle size={15} /> WhatsApp
                           </button>
                         </div>
                       </div>

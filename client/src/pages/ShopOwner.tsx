@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart3, Package, Plus, ShieldCheck, Store, Truck, Users, Wallet } from 'lucide-react';
 import { api } from '../lib/api';
+import Shops from './Shops';
 
 /* External shop owner panel (Huzaif 2026-12-20): FB/TikTok sellers with
    no website. Owner uploads products, sets commission per product
@@ -26,6 +27,7 @@ export default function ShopOwner() {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ name: '', price: '', commission: '', stock: '10', desc: '', images: [] as string[] });
   const [editId, setEditId] = useState<number | null>(null);
+  const [entered, setEntered] = useState(false);
   const [dep, setDep] = useState({ amount: '1000', method: 'bkash', sender_number: '', trx_id: '' });
   const load = () => api.get('/api/shop-owner/me').then(setData)
     .catch((e: any) => setErr(e?.status === 401 ? 'login' : (e?.message || 'Load হয়নি')));
@@ -57,6 +59,26 @@ export default function ShopOwner() {
   const act = async (fn: () => Promise<any>, ok: string) => {
     try { await fn(); setMsg(ok); load(); } catch (e: any) { setMsg(e?.message || 'হয়নি'); }
   };
+  /* Huzaif 2026-12-20: /shop-owner link click korle age shops directory
+     (screenshot-er শপসমূহ option) asbe, tarpor apply/panel. */
+  if (!entered) return (
+    <div>
+      <Shops hideResellerCta />
+      <section className="container-app pb-10" style={{ maxWidth: 1180 }}>
+        <div className="rounded-3xl bg-gradient-to-r from-[#075e59] to-[#0b3436] p-6 text-center text-white sm:p-8">
+          <Store className="mx-auto" size={36} />
+          <h2 className="mt-3 text-xl font-black">আপনারও এমন shop চাই?</h2>
+          <p className="mx-auto mt-2 max-w-xl text-[13.5px] font-semibold text-white/85">
+            Website না থাকলেও চলবে — Facebook/TikTok page থাকলেই RibhLife-এ Free shop খোলা যায়।
+            কোনো join fee নেই। Reseller-রা আপনার product বিক্রি করবে, packing ও delivery আপনাকেই করতে হবে।
+          </p>
+          <button onClick={() => { setEntered(true); window.scrollTo({ top: 0 }); }}
+            className="mt-5 rounded-full bg-white px-7 py-3.5 font-extrabold text-[#075e59]">
+            {data?.shop ? 'আমার Shop panel খুলুন' : 'Shop-এর আবেদন করুন'}
+          </button>
+        </div>
+      </section>
+    </div>);
   if (err === 'login') return (
     <div className="container-app py-16 text-center" style={{ maxWidth: 700 }}>
       <p className="text-lg font-extrabold text-[#0b3436]">Shop panel-এ যেতে login করুন</p>

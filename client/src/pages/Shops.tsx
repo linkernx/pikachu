@@ -22,7 +22,7 @@ const NICHE_EN: Record<string, string> = {
 /* Customer shop directory (/shops) — the 10 real RibhLife shops.
    "Shops" links used to land on the reseller panel; customers now get
    this directory and each card opens that shop's storefront. */
-export default function Shops() {
+export default function Shops({ hideResellerCta = false }: { hideResellerCta?: boolean } = {}) {
   const { lang } = useLang();
   const bn = lang === 'bn';
   const [shops, setShops] = useState<Shop[] | null>(null);
@@ -122,7 +122,7 @@ export default function Shops() {
         </div>
       )}
 
-      <section className="mt-6 rounded-3xl border border-[#dce8e6] bg-white p-5 sm:p-6">
+      {!hideResellerCta && <section className="mt-6 rounded-3xl border border-[#dce8e6] bg-white p-5 sm:p-6">
         <h2 className="text-[16px] font-black text-[#0b3436]">{bn ? 'এই শপের পণ্য শেয়ার করে আয় করুন' : 'Share these shops and earn'}</h2>
         <p className="mt-1.5 max-w-2xl text-[13px] leading-relaxed text-[#5b7377]">
           {bn
@@ -132,7 +132,7 @@ export default function Shops() {
         <Link to="/reseller-portal" className="mt-4 inline-block rounded-xl bg-[#087f72] px-5 py-2.5 text-[13px] font-extrabold text-white shadow hover:bg-[#075e59]">
           {bn ? 'রিসেলার হোন' : 'Become a Reseller'}
         </Link>
-      </section>
+      </section>}
     </div>
   );
 }

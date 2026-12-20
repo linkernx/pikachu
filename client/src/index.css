@@ -168,7 +168,7 @@ details[open]>*:not(summary){animation:fadeUp .35s ease both}
 @keyframes rlRise{from{opacity:0;transform:translateY(26px) scale(.97);filter:blur(5px)}to{opacity:1;transform:none;filter:blur(0)}}
 .rl-in{animation:rlRise .65s cubic-bezier(.16,1,.3,1) both;animation-delay:var(--d,0ms)}
 @keyframes rlTab{from{opacity:0;transform:translateX(22px)}to{opacity:1;transform:none}}
-.rl-tab-in{animation:rlTab .45s cubic-bezier(.16,1,.3,1) both}
+.rl-tab-in{animation:rlTab .45s cubic-bezier(.16,1,.3,1) backwards}
 @keyframes rlPop{0%{transform:scale(.55)}60%{transform:scale(1.22)}100%{transform:scale(1)}}
 .rl-pop{animation:rlPop .45s cubic-bezier(.16,1,.3,1) both}
 @keyframes rlBar{from{transform:scaleX(0)}to{transform:scaleX(1)}}
@@ -443,3 +443,13 @@ input[type=checkbox],input[type=radio]{accent-color:var(--amz-teal)}
 .skeleton{background:#e3e6e6}
 .reveal,.saas-reveal{transform:translate3d(0,10px,0);filter:none;transition-duration:.45s}
 @media(max-width:639px){.rl-float-chip{display:none}}
+
+/* Dashboard reference style (16883_0_pant): white cards, mint
+   sidebar tint, emerald accent, hairline green-grey borders. */
+.dash-ui{color:#0b2e23}
+.dash-ui .card,.dash-ui .dz-section{border:1px solid #dce8df;border-radius:12px;box-shadow:0 1px 3px rgba(11,46,35,.06)}
+.dash-ui h1,.dash-ui h2,.dash-ui h3{color:#0b2e23;letter-spacing:-.01em}
+.dash-ui .input{border-color:#cfded4;border-radius:10px}
+.dash-ui .input:focus{border-color:#0a7a4b;box-shadow:0 0 0 3px rgba(10,122,75,.14)}
+.dash-ui .btn-cta{background:#0a7a4b;color:#fff;border-color:#0a7a4b}
+.dash-ui .btn-cta:hover{background:#0e5c3f}

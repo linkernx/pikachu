@@ -112,6 +112,12 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_profiles', 'website_url', 'TEXT');
   addCol('reseller_profiles', 'payout_method', "TEXT NOT NULL DEFAULT 'bkash'");
   addCol('reseller_profiles', 'payout_threshold', 'REAL NOT NULL DEFAULT 500');
+  /* Facebook-style reseller profile (Huzaif 2026-12-20): cover + profile
+     picture + bio + location, all editable by the reseller themself. */
+  addCol('reseller_profiles', 'avatar_url', 'TEXT');
+  addCol('reseller_profiles', 'cover_url', 'TEXT');
+  addCol('reseller_profiles', 'bio', 'TEXT');
+  addCol('reseller_profiles', 'location', 'TEXT');
   addCol('reseller_shops', 'type', "TEXT NOT NULL DEFAULT 'internal'");
   addCol('reseller_shops', 'website_url', 'TEXT');
   addCol('reseller_shops', 'commission_note', 'TEXT');
@@ -203,6 +209,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   const resellerOrder = o => ({
     id: o.id, code: o.code, shop_id: o.shop_id, product_id: o.product_id,
     product_name: o.product_name, qty: o.qty, sell_price: o.sell_price,
+    product_image: (() => { try { return JSON.parse(o.product_images || '[]')[0] || null; } catch { return null; } })(),
     commission: o.commission, coupon_discount: o.coupon_discount || 0,
     delivery_charge: o.delivery_charge, total: o.total,
     customer_name: o.customer_name, customer_phone: o.customer_phone,
@@ -403,7 +410,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const prof = profileOf(req.user.id);
     if (!prof) return res.json({ profile: null });
     const clicks = db.prepare('SELECT COUNT(*) c FROM reseller_clicks WHERE reseller_id=?').get(req.user.id).c;
-    const orders = db.prepare('SELECT * FROM reseller_orders WHERE reseller_id=? ORDER BY id DESC LIMIT 200')
+    const orders = db.prepare(`SELECT o.*, p.images AS product_images FROM reseller_orders o
+      LEFT JOIN products p ON p.id=o.product_id WHERE o.reseller_id=? ORDER BY o.id DESC LIMIT 200`)
       .all(req.user.id).map(resellerOrder);
     const joined_shops = db.prepare(`SELECT j.shop_id, j.status, s.slug shop_slug
       FROM reseller_shop_joins j JOIN reseller_shops s ON s.id=j.shop_id WHERE j.user_id=?`)
@@ -413,8 +421,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       FROM reseller_payout_requests WHERE reseller_id=? ORDER BY id DESC LIMIT 20`).all(req.user.id);
     const brand_applications = db.prepare(`SELECT id,brand_name,website_url,category,commission_offer,status,shop_id,created_at
       FROM brand_applications WHERE user_id=? ORDER BY id DESC LIMIT 20`).all(req.user.id);
-    res.json({ profile: prof, earnings: earnings(req.user.id), clicks, orders, joined_shops,
-      channels, payout_requests, brand_applications });
+    const referral_dates = db.prepare('SELECT created_at FROM users WHERE referred_by=? ORDER BY id DESC LIMIT 500')
+      .all(req.user.id).map(r => r.created_at);
+    const call_pending = db.prepare(`SELECT COUNT(*) c FROM reseller_orders WHERE reseller_id=? AND status IN ('new','call_confirmed') AND COALESCE(call_status,'pending')<>'confirmed'`).get(req.user.id).c;
+    res.json({ profile: prof, earnings: earnings(req.user.id), clicks, orders, call_pending, joined_shops,
+      channels, payout_requests, brand_applications, referral_dates });
   });
   /* Reseller calls the customer: confirmed / no_answer / refused.
      Only own orders. Refused cancels; confirmed unlocks system confirm. */
@@ -488,6 +499,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const uid = req.user.id;
     const clicks = db.prepare(`SELECT * FROM reseller_clicks WHERE reseller_id=? AND created_at>=${since}`).all(uid);
     const orders = db.prepare(`SELECT * FROM reseller_orders WHERE reseller_id=? AND created_at>=${since}`).all(uid);
+    const prevOrders = db.prepare(`SELECT * FROM reseller_orders WHERE reseller_id=? AND created_at<${since} AND created_at>=datetime('now', '-${days * 2} days')`).all(uid);
+    const prevLive = prevOrders.filter(o => !['returned', 'cancelled'].includes(o.status));
     const live = orders.filter(o => !['returned', 'cancelled'].includes(o.status));
     const delivered = orders.filter(o => o.status === 'delivered');
     const commission = money(live.reduce((a, o) => a + o.commission, 0));
@@ -502,17 +515,29 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     };
     const shopName = id => id ? (db.prepare('SELECT name FROM reseller_shops WHERE id=?').get(id)?.name || 'Shop') : '—';
     const clickRows = clicks.map(c => ({ ...c, _c: 1 }));
-    const orderRows = live.map(o => ({ ...o, _o: 1, _d: o.status === 'delivered' ? 1 : 0, _m: o.commission }));
-    res.json({ days, summary: { clicks: clicks.length, orders: live.length,
+    const orderRows = orders.map(o => ({ ...o, _o: 1, _d: o.status === 'delivered' ? 1 : 0, _m: ['returned','cancelled'].includes(o.status) ? 0 : o.commission }));
+    res.json({ days, summary: { clicks: clicks.length, prev_clicks: db.prepare(`SELECT COUNT(*) n FROM reseller_clicks WHERE reseller_id=? AND created_at<${since} AND created_at>=datetime('now', '-${days * 2} days')`).get(uid).n, orders: orders.length,
         delivered: delivered.length, returned: orders.filter(o => o.status === 'returned').length,
-        cancelled: orders.filter(o => o.status === 'cancelled').length, commission,
-        conversion_pct: clicks.length ? Math.round(live.length / clicks.length * 1000) / 10 : null,
+        cancelled: orders.filter(o => o.status === 'cancelled').length,
+        pending: orders.filter(o => !['delivered', 'returned', 'cancelled'].includes(o.status)).length,
+        prev_orders: prevOrders.length, prev_delivered: prevOrders.filter(o => o.status === 'delivered').length,
+        prev_commission: money(prevLive.reduce((a, o) => a + o.commission, 0)), commission,
+        conversion_pct: clicks.length ? Math.round(orders.length / clicks.length * 1000) / 10 : null,
         epc: clicks.length ? money(commission / clicks.length) : null,
         reversal_pct: orders.length ? Math.round(orders.filter(o => ['returned','cancelled'].includes(o.status)).length / orders.length * 1000) / 10 : null },
+      daily_sales: Object.entries(live.reduce((m, o) => { const d = String(o.created_at).slice(0, 10); m[d] = (m[d] || 0) + o.sell_price * (o.qty || 1); return m; }, {}))
+        .map(([date, total]) => ({ date, total: money(total) })).sort((a, b) => a.date.localeCompare(b.date)),
       by_day: group([...clickRows, ...orderRows], r => String(r.created_at).slice(0, 10), r => String(r.created_at).slice(0, 10))
         .sort((a, b) => a.key.localeCompare(b.key)),
       by_shop: group([...clickRows, ...orderRows], r => r.shop_id || 0, r => shopName(r.shop_id)),
-      by_product: group(orderRows, r => r.product_id, r => r.product_name),
+      by_product: group([...clickRows.map(c => ({ ...c, product_name: c.product_id
+          ? (db.prepare('SELECT name_en FROM products WHERE id=?').get(c.product_id)?.name_en || 'Product') : 'Product',
+          product_image: (() => { try { return JSON.parse(db.prepare('SELECT images FROM products WHERE id=?').get(c.product_id)?.images || '[]')[0] || null; } catch { return null; } })() })),
+        ...orderRows.map(o => ({ ...o, product_image: (() => { try { return JSON.parse(db.prepare('SELECT images FROM products WHERE id=?').get(o.product_id)?.images || '[]')[0] || null; } catch { return null; } })() }))],
+        r => r.product_id, r => r.product_name)
+        .map(g => ({ ...g, product_image: (() => { try { return JSON.parse(db.prepare('SELECT images FROM products WHERE id=?').get(g.key)?.images || '[]')[0] || null; } catch { return null; } })() })),
+      by_link: group([...clickRows, ...orderRows].filter(r => r.product_id), r => r.product_id,
+        r => '/r/' + (profileOf(uid)?.code || '') + '/' + (db.prepare('SELECT slug FROM products WHERE id=?').get(r.product_id)?.slug || '')),
       by_clickref: group([...clickRows, ...orderRows], r => r.sub_id || '(none)', r => r.sub_id || '(none)') });
   });
 
@@ -528,10 +553,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const promo = ['social', 'website', 'video', 'messaging', 'other'].includes(b.promotional_type)
       ? b.promotional_type : (prof.promotional_type || 'social');
     db.prepare(`UPDATE reseller_profiles SET bkash_number=?,display_name=?,promotional_type=?,
-      website_url=?,payout_method='bkash',payout_threshold=? WHERE user_id=?`).run(
+      website_url=?,payout_method='bkash',payout_threshold=?,bio=?,location=? WHERE user_id=?`).run(
       bkash || null, String(b.display_name ?? prof.display_name ?? '').trim().slice(0, 80) || null,
       promo, String(b.website_url ?? prof.website_url ?? '').trim().slice(0, 300) || null,
-      threshold, req.user.id);
+      threshold,
+      String(b.bio ?? prof.bio ?? '').trim().slice(0, 160) || null,
+      String(b.location ?? prof.location ?? '').trim().slice(0, 80) || null,
+      req.user.id);
     if (Array.isArray(b.channels)) {
       db.prepare('DELETE FROM reseller_channels WHERE user_id=?').run(req.user.id);
       const ins = db.prepare('INSERT INTO reseller_channels(user_id,channel_type,url) VALUES(?,?,?)');
@@ -543,6 +571,54 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     audit(req.user.id, 'reseller.account.update', 'user', req.user.id, {});
     res.json({ ok: true, profile: profileOf(req.user.id),
       channels: db.prepare('SELECT id,channel_type,url FROM reseller_channels WHERE user_id=?').all(req.user.id) });
+  });
+
+  /* Profile / cover picture upload (Facebook-style). The client resizes
+     and centre-crops before sending (avatar 512x512, cover 1280x480 JPEG),
+     so payloads stay small; the server still validates type and size and
+     stores into the same DB media store as product photos. Only the
+     reseller themself can change their own pictures. */
+  const PROFILE_MEDIA_TYPES = { 'image/png': 1, 'image/jpeg': 1, 'image/webp': 1, 'image/gif': 1 };
+  app.post('/api/reseller/profile/media', requireUser, (req, res) => {
+    const prof = profileOf(req.user.id);
+    if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    const kind = String(req.body?.kind || '');
+    if (!['avatar', 'cover'].includes(kind))
+      return res.status(400).json({ error: 'kind ঠিক নেই' });
+    const dataUrl = String(req.body?.data_url || '');
+    const m = dataUrl.match(/^data:(image\/[a-z+]+);base64,(.+)$/);
+    if (!m || !PROFILE_MEDIA_TYPES[m[1].toLowerCase()])
+      return res.status(400).json({ error: 'PNG, JPG, WebP বা GIF ছবি দাও' });
+    const buf = Buffer.from(m[2], 'base64');
+    if (!buf.length) return res.status(400).json({ error: 'ছবি খালি' });
+    if (buf.length > 2 * 1024 * 1024)
+      return res.status(413).json({ error: 'ছবি অনেক বড় — 2 MB-এর নিচে দাও' });
+    const clean = String(req.body?.filename || `${kind}.jpg`).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
+    const info = db.prepare('INSERT INTO media_assets(filename,mime,bytes,data,uploaded_by) VALUES(?,?,?,?,?)')
+      .run(clean, m[1].toLowerCase(), buf.length, buf, req.user.id);
+    const url = `/media/${info.lastInsertRowid}`;
+    db.prepare(`UPDATE reseller_profiles SET ${kind === 'avatar' ? 'avatar_url' : 'cover_url'}=? WHERE user_id=?`)
+      .run(url, req.user.id);
+    audit(req.user.id, `reseller.profile.${kind}`, 'user', req.user.id, { url });
+    res.json({ ok: true, kind, url, profile: profileOf(req.user.id) });
+  });
+  /* Remove profile / cover picture (back to the letter/gradient default). */
+  app.delete('/api/reseller/profile/media/:kind', requireUser, (req, res) => {
+    const prof = profileOf(req.user.id);
+    if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    const kind = String(req.params.kind || '');
+    if (!['avatar', 'cover'].includes(kind))
+      return res.status(400).json({ error: 'kind ঠিক নেই' });
+    const col = kind === 'avatar' ? 'avatar_url' : 'cover_url';
+    const old = String(prof[col] || '');
+    db.prepare(`UPDATE reseller_profiles SET ${col}=NULL WHERE user_id=?`).run(req.user.id);
+    /* Drop the stored file too, but only if this reseller uploaded it. */
+    const idm = old.match(/^\/media\/(\d+)$/);
+    if (idm) {
+      try { db.prepare('DELETE FROM media_assets WHERE id=? AND uploaded_by=?').run(Number(idm[1]), req.user.id); } catch {}
+    }
+    audit(req.user.id, `reseller.profile.${kind}.remove`, 'user', req.user.id, {});
+    res.json({ ok: true, kind, profile: profileOf(req.user.id) });
   });
 
   /* Deep-link builder with clickref (sub_id) for channel-wise tracking. */

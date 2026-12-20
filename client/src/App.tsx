@@ -250,7 +250,7 @@ export default function App() {
       {/* Mobile bottom nav (sm and below only) + spacer so it never covers
           the footer or page content on phones. */}
       {!isAdmin && !isUsa && !isReseller && <BottomNav />}
-      {!isAdmin && !isUsa && <div className="h-[86px] shrink-0 sm:hidden" aria-hidden />}
+      {!isAdmin && !isUsa && !isReseller && <div className="h-[86px] shrink-0 sm:hidden" aria-hidden />}
     </div>
     </ConfirmProvider>
     </MotionConfig>

@@ -20,10 +20,21 @@ export default function ResellerPortal() {
   const [sp] = useSearchParams();
   const next = sp.get('next') || '/reseller';
   const customerHref = isResellerHost() ? CUSTOMER_ORIGIN : '/';
-  const [profitPerOrder, setProfitPerOrder] = useState(200);
-  const [deliveredOrders, setDeliveredOrders] = useState(10);
-  const perOrderEarn = Math.round(Math.max(0, profitPerOrder) * 0.6);
-  const totalEarn = perOrderEarn * Math.max(0, deliveredOrders);
+  const [profitPerOrder, setProfitPerOrder] = useState('200');
+  const [deliveredOrders, setDeliveredOrders] = useState('10');
+  const perOrderEarn = Math.round(Math.max(0, Number(profitPerOrder) || 0) * 0.6);
+  const totalEarn = perOrderEarn * Math.max(0, Number(deliveredOrders) || 0);
+  /* Calculator inputs (Huzaif 2026-12-20): focus selects all so typing
+     replaces the example value; empty is allowed while typing and
+     leading zeros are stripped (no more 0200 / 010). */
+  const calcInput = (set: (v: string) => void) => (e: React.ChangeEvent<HTMLInputElement>) => {
+    let v = e.target.value.replace(/[^\d.]/g, '');
+    const dot = v.indexOf('.');
+    if (dot !== -1) v = v.slice(0, dot + 1) + v.slice(dot + 1).replace(/\./g, '');
+    v = v.replace(/^0+(?=\d)/, '');
+    set(v);
+  };
+  const selectAll = (e: React.FocusEvent<HTMLInputElement>) => e.currentTarget.select();
   const [brand, setBrand] = useState({ brand_name: '', phone_whatsapp: '', website_url: '', logo_url: '', category: '', commission_offer: '', contact_note: '' });
   const [brandMsg, setBrandMsg] = useState('');
   const [brandBusy, setBrandBusy] = useState(false);
@@ -200,13 +211,13 @@ export default function ResellerPortal() {
             <h2 className="flex items-center gap-2 text-[18px] font-black"><Calculator size={20} className="text-[#087f72]" /> {bn ? 'আয় হিসাব করে দেখুন' : 'Earnings calculator'}</h2>
             <p className="mt-1 text-[13.5px] leading-relaxed text-[#47665a]">{bn ? 'প্রতি অর্ডারের profit-এর 60% আপনার। শুধু delivered অর্ডারেই commission — return/cancel হলে নয়।' : 'You get 60% of profit per order. Commission only on delivered orders — none on returns/cancels.'}</p>
             <label className="mt-4 block text-[13px] font-extrabold">{bn ? 'প্রতি অর্ডারে profit (৳)' : 'Profit per order (৳)'}
-              <input type="number" min={0} inputMode="numeric" value={profitPerOrder}
-                onChange={e => setProfitPerOrder(Number(e.target.value) || 0)}
+              <input type="text" inputMode="decimal" value={profitPerOrder}
+                onFocus={selectAll} onChange={calcInput(setProfitPerOrder)}
                 className="mt-1.5 w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[16px] font-extrabold outline-none focus:border-[#087f72]" />
             </label>
             <label className="mt-3 block text-[13px] font-extrabold">{bn ? 'Delivered অর্ডার কয়টা?' : 'Delivered orders'}
-              <input type="number" min={0} inputMode="numeric" value={deliveredOrders}
-                onChange={e => setDeliveredOrders(Number(e.target.value) || 0)}
+              <input type="text" inputMode="numeric" value={deliveredOrders}
+                onFocus={selectAll} onChange={calcInput(setDeliveredOrders)}
                 className="mt-1.5 w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[16px] font-extrabold outline-none focus:border-[#087f72]" />
             </label>
             <div className="mt-4 rounded-2xl bg-[#e8f6f3] px-4 py-3.5">

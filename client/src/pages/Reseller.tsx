@@ -162,7 +162,6 @@ export default function Reseller() {
   const [txnFilter, setTxnFilter] = useState('');
   const [orderDetail, setOrderDetail] = useState<Record<number, any>>({});
   const [acct, setAcct] = useState<any>(null);
-  const [brandForm, setBrandForm] = useState({ brand_name: '', website_url: '', category: '', commission_offer: '' });
   /* Facebook-style profile edit */
   const [editOpen, setEditOpen] = useState(false);
   const [dashRange, setDashRange] = useState(30);
@@ -327,12 +326,6 @@ export default function Reseller() {
       if (r.profile) setMe((m: any) => ({ ...m, profile: r.profile }));
       toast.push(kind === 'avatar' ? 'Profile ছবি সরানো হয়েছে' : 'Cover ছবি সরানো হয়েছে');
     } catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
-  };
-  const submitBrand = async () => {
-    try { await api.post('/api/brand-applications', brandForm);
-      toast.push('Brand application পাঠানো হয়েছে — approval pending');
-      setBrandForm({ brand_name: '', website_url: '', category: '', commission_offer: '' }); loadMe(); }
-    catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
   };
   const adminPost = async (url: string, body: any, msg: string) => {
     try { await api.post(url, body); loadAdmin(); toast.push(msg); }
@@ -3591,22 +3584,6 @@ export default function Reseller() {
                 </div>
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2.5">
-                {[
-                  { icon: Wallet, label: 'bKash Number', sub: maskedBkash, go: () => setTab('mine') },
-                  { icon: Tag, label: 'Payout Threshold', sub: 'Min. BDT 500', go: () => setTab('mine') },
-                  { icon: Store, label: 'Joined Stores', sub: `${joinedSlugs.size}/${shops.length} Shop-এ join করা`, go: () => setTab('programs') },
-                  { icon: Megaphone, label: 'Promoted Channels', sub: 'Tracking link / coupon share করো', go: () => setTab('products') },
-                  { icon: ShoppingCart, label: 'Total Validated Sales', sub: `${validatedSales} Orders`, go: () => setTab('mine') },
-                ].map(({ icon: Icon, label, sub, go }) => (
-                  <button key={label} onClick={go} className="saas-card rounded-3xl border border-[#d9e3df] bg-white p-4 text-left shadow-[0_12px_30px_-26px_rgba(33,17,51,.5)]">
-                    <span className="grid h-10 w-10 place-items-center rounded-2xl bg-[#e6f4f1] text-[#087f72]"><Icon size={19} /></span>
-                    <span className="mt-3 block text-[13.5px] font-extrabold leading-tight text-[#0b3436]">{label}</span>
-                    <span className="mt-1 block truncate text-[11.5px] font-semibold text-[#52666a]">{sub}</span>
-                  </button>
-                ))}
-              </div>
-
               {/* Edit profile sheet (Facebook-style): picture, cover, name,
                   bio, details — plus payout settings in the same place. */}
               {editOpen && acct && createPortal(
@@ -3717,32 +3694,6 @@ export default function Reseller() {
                     </div>
                   </div>
                 </div>, document.body)}
-              <div className="mt-4 rounded-3xl border-2 border-dashed border-[#f4c542] bg-[#fffaf6] p-5">
-                <p className="flex items-center gap-2.5 text-[16px] font-extrabold text-[#0b3436]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#e6f4f1] text-[#087f72]"><Store size={17}/></span>Brand Account — নিজের shop/brand add করো</p>
-                <p className="mt-1 text-[12px] text-[#52666a]">Application approve হলে External shop হিসেবে Programs-এ আসবে, reseller-রা join করতে পারবে।</p>
-                <div className="mt-3 space-y-2.5">
-                  <input value={brandForm.brand_name} onChange={e => setBrandForm({ ...brandForm, brand_name: e.target.value })}
-                    placeholder="Brand / shop name" className="w-full rounded-2xl border border-[#d9e3df] bg-[#eef4f3] px-4 py-3 text-[14px] outline-none transition focus:border-[#087f72] focus:bg-white" />
-                  <input value={brandForm.website_url} onChange={e => setBrandForm({ ...brandForm, website_url: e.target.value })}
-                    placeholder="Website / Facebook page link" className="w-full rounded-2xl border border-[#d9e3df] bg-[#eef4f3] px-4 py-3 text-[14px] outline-none transition focus:border-[#087f72] focus:bg-white" />
-                  <input value={brandForm.category} onChange={e => setBrandForm({ ...brandForm, category: e.target.value })}
-                    placeholder="Category (Fashion / Gadgets…)" className="w-full rounded-2xl border border-[#d9e3df] bg-[#eef4f3] px-4 py-3 text-[14px] outline-none transition focus:border-[#087f72] focus:bg-white" />
-                  <input value={brandForm.commission_offer} onChange={e => setBrandForm({ ...brandForm, commission_offer: e.target.value })}
-                    placeholder="Commission offer (যেমন: লাভের 60%)" className="w-full rounded-2xl border border-[#d9e3df] bg-[#eef4f3] px-4 py-3 text-[14px] outline-none transition focus:border-[#087f72] focus:bg-white" />
-                  <button onClick={submitBrand} className="saas-btn w-full rounded-2xl py-3.5 text-[14px] font-extrabold text-white shadow-[0_14px_28px_-16px_rgba(8,127,114,.55)]" style={{ background: ORANGE }}>
-                    Brand application পাঠাও</button>
-                  {(me.brand_applications || []).map((b: any) => (
-                    <p key={b.id} className="flex justify-between text-[12px] text-[#52666a]">
-                      <span>{b.brand_name}</span><b>{b.status}</b></p>))}
-                </div>
-              </div>
-
-              <button onClick={() => setTab('mine')}
-                className="saas-btn mt-5 flex w-full items-center justify-center gap-2 rounded-3xl py-4 text-[15px] font-extrabold text-white shadow-[0_18px_34px_-18px_rgba(8,127,114,.55)]"
-                style={{ background: ORANGE }}>
-                <Wallet size={17} /> Withdraw via bKash
-              </button>
-              <p className="mt-2 text-center text-[11.5px] text-[#52666a]">Min. BDT 500 · Available: {tk(me.earnings.payable)}</p>
             </>
           )}
         </div>

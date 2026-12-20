@@ -11,6 +11,7 @@
    ================================================================== */
 import crypto from 'node:crypto';
 import { db, num, nowISO, audit, notify } from './db.js';
+import { approvalEmail } from './emailTemplate.js';
 
 const SHOPS = [
   // slug, name, niche_bn, category slugs, icon
@@ -1364,8 +1365,6 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         /* Email header brand (Huzaif 2026-12-20): hosted logo by
            absolute URL + RibhLife name directly beside it, so the
            sender brand is clear even before images load (alt text). */
-        const logoUrl = `${siteUrl.replace(/\/$/, '')}/ribhlife-logo-awin.png`;
-        const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
         const text = [
           `আসসালামু আলাইকুম ${applicant.full_name || ''},`, '',
           'অভিনন্দন! আপনার RibhLife Reseller আবেদন অনুমোদিত হয়েছে। আপনার reseller account এখন চালু।', '',
@@ -1374,39 +1373,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
           'ধন্যবাদ,', 'RibhLife — Profit in Every Step',
           'এটি স্বয়ংক্রিয় email, reply করার দরকার নেই। সাহায্য লাগলে: ribhlife@gmail.com',
         ].join('\n');
-        const html = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>রিসেলার অনুমোদিত হয়েছে</title></head>
-<body style="margin:0;padding:0;background:#eef3f0;font-family:Arial,Helvetica,sans-serif">
-<div style="display:none;max-height:0;overflow:hidden">অভিনন্দন! আপনার RibhLife Reseller account চালু হয়েছে।</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f0;padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 4px 24px rgba(7,64,44,.10)">
-  <tr><td style="background:#07402c;padding:16px 28px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td width="58" valign="middle"><a href="${siteUrl}" style="text-decoration:none"><img src="${logoUrl}" width="48" height="48" alt="RibhLife logo" style="display:block;width:48px;height:48px;border:0;border-radius:10px;background:#ffffff"></a></td>
-      <td valign="middle">
-        <a href="${siteUrl}" style="color:#ffffff;font-size:27px;font-weight:800;letter-spacing:-.5px;line-height:1.1;text-decoration:none">RibhLife</a>
-        <div style="color:#cfe6da;font-size:12px;line-height:1.4;margin-top:2px">Profit in Every Step</div>
-      </td>
-    </tr></table>
-  </td></tr>
-  <tr><td align="center" style="background:linear-gradient(135deg,#07402c 0%,#0a7a4b 60%,#12a150 100%);padding:40px 28px 34px">
-    <div style="display:inline-block;background:#f5b942;color:#07402c;font-size:12px;font-weight:800;letter-spacing:1px;padding:6px 14px;border-radius:999px">অভিনন্দন</div>
-    <div style="color:#ffffff;font-size:30px;font-weight:800;line-height:1.35;margin-top:16px">রিসেলার অনুমোদিত হয়েছে</div>
-    <div style="color:#ffe9b0;font-size:16px;font-weight:700;margin-top:10px">Delivered order-এর profit-এর 60% আপনার</div>
-  </td></tr>
-  <tr><td style="padding:28px 28px 8px">
-    <p style="margin:0 0 10px;font-size:15px;line-height:1.7;color:#17352a">আসসালামু আলাইকুম <strong>${esc(applicant.full_name)}</strong>,</p>
-    <p style="margin:0 0 12px;font-size:14px;line-height:1.7;color:#3d554a">আপনার RibhLife Reseller আবেদন অনুমোদিত হয়েছে, account এখন চালু। Panel থেকে product link share করে বিক্রি শুরু করুন — স্টক কিনতে হবে না, packing ও delivery আমরাই করবো।</p>
-  </td></tr>
-  <tr><td align="center" style="padding:6px 28px 30px">
-    <a href="${loginUrl}" style="display:inline-block;background:#f57224;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 44px;border-radius:999px">লগইন করে Reseller Panel-এ যান &rarr;</a>
-  </td></tr>
-  <tr><td style="background:#f7faf8;border-top:1px solid #e3eee7;padding:20px 28px;text-align:center">
-    <div style="font-size:13px;color:#3d554a">ধন্যবাদ, <strong>RibhLife</strong> · <a href="${siteUrl}" style="color:#07402c;font-weight:700;text-decoration:none">ribhlife.com</a></div>
-    <div style="margin-top:8px;font-size:11px;line-height:1.6;color:#8aa398">এটি স্বয়ংক্রিয় email, reply করার দরকার নেই। সাহায্য লাগলে: ribhlife@gmail.com</div>
-  </td></tr>
-</table>
-</td></tr></table>
-</body></html>`;
+        const html = approvalEmail({ siteUrl, name: applicant.full_name, loginUrl });
         try {
           await mailer.sendMail({ to: applicant.email, subject: 'অভিনন্দন! আপনার RibhLife Reseller account চালু হয়েছে', text, html });
           emailSent = true;

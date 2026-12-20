@@ -10,6 +10,7 @@ import {
   voucherIsExpired, voucherDiscountFor, voucherLabel
 } from './db.js';
 import { registerReseller } from './reseller.js';
+import { offerEmail } from './emailTemplate.js';
 
 bootstrapDb();
 /* Temporary (Huzaif 2026-12-19): customer cashback OFF. Existing balances stay; no new customer cashback is created/confirmed. Reseller commission unchanged. */
@@ -1653,7 +1654,6 @@ function broadcastOfferEmail(kind, refId, { title_bn, desc_bn, code, discountLin
   const bannerImg = image ? (/^https?:\/\//.test(image) ? image : `${SITE_URL}${image.startsWith('/') ? image : '/' + image}`) : null;
   /* Email header brand (Huzaif 2026-12-20): hosted logo by absolute
      URL + RibhLife name directly beside it (alt text if blocked). */
-  const logoUrl = `${SITE_URL}/ribhlife-logo-awin.png`;
   const recipients = new Map();
   for (const u of db.prepare(`SELECT id, full_name, email, email_unsub_token FROM users
       WHERE is_active=1 AND role='customer' AND COALESCE(email_offers_opt_out,0)=0 AND email LIKE '%@%'`).all())
@@ -1684,49 +1684,7 @@ function broadcastOfferEmail(kind, refId, { title_bn, desc_bn, code, discountLin
         'ধন্যবাদ, RibhLife — Profit in Every Step', '',
         `এমন অফারের email আর পেতে না চাইলে unsubscribe করুন: ${r.unsub}`,
       ];
-      const html = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(title_bn)}</title></head>
-<body style="margin:0;padding:0;background:#eef3f0;font-family:Arial,Helvetica,sans-serif">
-<div style="display:none;max-height:0;overflow:hidden">${escHtml(title_bn)} — RibhLife-এ নতুন অফার, এখনই দেখুন।</div>
-<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f0;padding:24px 12px"><tr><td align="center">
-<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 4px 24px rgba(7,64,44,.10)">
-  <tr><td style="background:#07402c;padding:16px 28px">
-    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
-      <td width="58" valign="middle"><a href="${SITE_URL}" style="text-decoration:none"><img src="${logoUrl}" width="48" height="48" alt="RibhLife logo" style="display:block;width:48px;height:48px;border:0;border-radius:10px;background:#ffffff"></a></td>
-      <td valign="middle">
-        <a href="${SITE_URL}" style="color:#ffffff;font-size:27px;font-weight:800;letter-spacing:-.5px;line-height:1.1;text-decoration:none">RibhLife</a>
-        <div style="color:#cfe6da;font-size:12px;line-height:1.4;margin-top:2px">Profit in Every Step</div>
-      </td>
-    </tr></table>
-  </td></tr>
-  ${bannerImg ? `<tr><td style="padding:0"><a href="${offerUrl}"><img src="${escHtml(bannerImg)}" alt="${escHtml(title_bn)}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>`
-    : `<tr><td align="center" style="background:linear-gradient(135deg,#07402c 0%,#0a7a4b 60%,#12a150 100%);padding:40px 28px 34px">
-    <div style="display:inline-block;background:#f5b942;color:#07402c;font-size:12px;font-weight:800;letter-spacing:1px;padding:6px 14px;border-radius:999px">নতুন অফার</div>
-    <div style="color:#ffffff;font-size:30px;font-weight:800;line-height:1.35;margin-top:16px">${escHtml(title_bn)}</div>
-    ${discountLine ? `<div style="color:#ffe9b0;font-size:18px;font-weight:700;margin-top:10px">${escHtml(discountLine)}</div>` : ''}
-  </td></tr>`}
-  <tr><td style="padding:28px 28px 8px">
-    <p style="margin:0 0 10px;font-size:15px;line-height:1.7;color:#17352a">আসসালামু আলাইকুম${r.name ? ' <strong>' + escHtml(r.name) + '</strong>' : ''},</p>
-    ${bannerImg ? `<h1 style="margin:0 0 10px;font-size:24px;line-height:1.4;color:#07402c">${escHtml(title_bn)}</h1>` : ''}
-    ${desc_bn ? `<p style="margin:0 0 12px;font-size:14px;line-height:1.7;color:#3d554a">${escHtml(desc_bn)}</p>` : ''}
-    ${bannerImg && discountLine ? `<p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#0a7a4b">${escHtml(discountLine)}</p>` : ''}
-    ${code ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px"><tr>
-      <td align="center" style="border:2px dashed #0a7a4b;background:#f2fbf5;border-radius:14px;padding:16px">
-        <div style="font-size:11px;letter-spacing:1.5px;color:#6b7f76;font-weight:700">COUPON CODE</div>
-        <div style="font-size:26px;font-weight:800;letter-spacing:2px;color:#07402c;margin-top:4px">${escHtml(code)}</div>
-        ${expires_at ? `<div style="font-size:12px;color:#6b7f76;margin-top:6px">মেয়াদ: ${escHtml(String(expires_at).slice(0, 10))} পর্যন্ত</div>` : ''}
-      </td></tr></table>` : (expires_at ? `<p style="margin:0 0 16px;font-size:13px;color:#6b7f76">মেয়াদ: ${escHtml(String(expires_at).slice(0, 10))} পর্যন্ত</p>` : '')}
-  </td></tr>
-  <tr><td align="center" style="padding:6px 28px 30px">
-    <a href="${offerUrl}" style="display:inline-block;background:#f57224;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 44px;border-radius:999px">${escHtml(cta_bn || 'অফারটি দেখুন')} &rarr;</a>
-    <div style="margin-top:14px;font-size:12px;color:#8aa398">Cash on Delivery · সারা দেশে হোম ডেলিভারি</div>
-  </td></tr>
-  <tr><td style="background:#f7faf8;border-top:1px solid #e3eee7;padding:20px 28px;text-align:center">
-    <div style="font-size:13px;color:#3d554a">ধন্যবাদ, <strong>RibhLife</strong> · <a href="${SITE_URL}" style="color:#07402c;font-weight:700;text-decoration:none">ribhlife.com</a></div>
-    <div style="margin-top:8px;font-size:11px;line-height:1.6;color:#8aa398">এমন অফারের email আর পেতে না চাইলে <a href="${r.unsub}" style="color:#6b7f76">unsubscribe করুন</a>। Order-এর email আগের মতোই যাবে।</div>
-  </td></tr>
-</table>
-</td></tr></table>
-</body></html>`;
+      const html = offerEmail({ siteUrl: SITE_URL, name: r.name, title_bn, desc_bn, code, discountLine, expires_at, offerUrl, bannerImg, cta_bn, unsub: r.unsub });
       try {
         await mailer.sendMail({ to: r.email, subject: `নতুন অফার: ${title_bn} — RibhLife`, text: lines.join('\n'), html });
         sent++;

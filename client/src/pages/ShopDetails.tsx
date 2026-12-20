@@ -1,6 +1,6 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
-import { BadgeCheck, Check, ChevronLeft, ChevronRight, MessageCircle, Search, Share2, ShieldCheck, Truck } from 'lucide-react';
+import { BadgeCheck, Check, ChevronLeft, ChevronRight, MessageCircle, Search, Share2, ShieldCheck, Star, Truck } from 'lucide-react';
 import { api } from '../lib/api';
 import { useLang } from '../i18n';
 import { useToast } from '../lib/store';
@@ -17,7 +17,8 @@ export default function ShopDetails() {
   const { push } = useToast();
   const [shop, setShop] = useState<any | null>(null);
   const [products, setProducts] = useState<Product[] | null>(null);
-  const [tab, setTab] = useState<'all' | 'best' | 'picks' | 'about'>('all');
+  const [tab, setTab] = useState<'all' | 'best' | 'picks' | 'about' | 'reviews'>('all');
+  const [shopReviews, setShopReviews] = useState<any[] | null>(null);
   const [q, setQ] = useState('');
   const [sort, setSort] = useState('popular');
   const [page, setPage] = useState(0);
@@ -32,6 +33,8 @@ export default function ShopDetails() {
       .then(r => { setShop(r.shop); setProducts(r.products || []);
         if (r.shop?.name) document.title = `${r.shop.name} | RibhLife`; })
       .catch(() => { setShop(null); setProducts([]); });
+    /* Real approved reviews only, filtered to this shop's products. */
+    api.get<any>('/api/reviews?limit=12').then(r => setShopReviews(r.reviews || [])).catch(() => setShopReviews([]));
   }, [slug]);
 
   const toggleFollow = () => {
@@ -61,7 +64,7 @@ export default function ShopDetails() {
   }, [products, tab, q, sort]);
   const pages = Math.max(1, Math.ceil(visible.length / PAGE));
   const pageItems = visible.slice(page * PAGE, page * PAGE + PAGE);
-  const bannerImgs = (products || []).filter(p => p.images?.[0]).slice(0, 5);
+  const bannerImgs = (products || []).filter(p => p.images?.[0]).slice(0, 1);
 
   if (products !== null && !shop) {
     return <div className="container-app py-16 text-center">
@@ -80,15 +83,13 @@ export default function ShopDetails() {
 
       {/* banner + shop header card */}
       <section className="overflow-hidden rounded-3xl border border-[#dce8e6] bg-white shadow-sm">
-        <div className="relative h-32 overflow-hidden bg-gradient-to-r from-[#075e59] via-[#087f72] to-[#0b3436] sm:h-44">
-          {bannerImgs.length > 0 && (
-            <div className="absolute inset-0 grid grid-cols-5">
-              {bannerImgs.map(p => <img key={p.id} src={p.images[0]} alt="" className="h-full w-full bg-white object-contain opacity-70" loading="lazy" />)}
-            </div>
+        <div className="relative h-36 overflow-hidden bg-gradient-to-r from-[#075e59] via-[#087f72] to-[#0b3436] sm:h-48">
+          {bannerImgs[0] && (
+            <img src={bannerImgs[0].images[0]} alt="" className="absolute inset-0 h-full w-full bg-white object-contain" loading="lazy" />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0b3436]/70 via-transparent to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-[#0b3436]/60 via-transparent to-transparent" />
           {shop && (
-            <p className="absolute bottom-12 left-1/2 sm:bottom-3 w-[92%] max-w-[92%] -translate-x-1/2 rounded-2xl text-center leading-snug sm:w-max sm:rounded-full bg-black/45 px-4 py-1.5 text-[12px] font-bold text-white backdrop-blur sm:text-[13px]">
+            <p className="absolute bottom-12 left-1/2 w-[92%] max-w-[92%] -translate-x-1/2 rounded-2xl bg-black/45 px-4 py-1.5 text-center text-[12px] font-bold leading-snug text-white backdrop-blur sm:bottom-3 sm:w-max sm:rounded-full sm:text-[13px]">
               {shop.name} — {bn ? shop.niche_bn : 'Quality Products & Daily Essentials'}
             </p>
           )}
@@ -138,8 +139,9 @@ export default function ShopDetails() {
         {([
           { k: 'all', label: bn ? 'সব পণ্য' : 'All Products' },
           { k: 'best', label: bn ? 'বেস্ট সেলার' : 'Best Sellers' },
-          { k: 'picks', label: bn ? 'রিসেলার পছন্দ (কমিশন আয়)' : 'Reseller Picks (Earn Commission)' },
+          { k: 'picks', label: bn ? 'বাছাই করা পণ্য' : 'Featured Picks' },
           { k: 'about', label: bn ? 'শপ সম্পর্কে' : 'About Shop' },
+          { k: 'reviews', label: `${bn ? 'রিভিউ' : 'Reviews'}${shopReviews ? ` (${(shopReviews || []).filter((r:any) => (products || []).some((x:any) => x.id === r.product_id)).length})` : ''}` },
         ] as const).map(x => (
           <button key={x.k} onClick={() => { setTab(x.k); setPage(0); }}
             className={`shrink-0 pb-2.5 transition ${tab === x.k ? 'border-b-2 border-[#087f72] text-[#087f72]' : 'text-[#5b7377] hover:text-[#0b3436]'}`}>
@@ -148,7 +150,33 @@ export default function ShopDetails() {
         ))}
       </div>
 
-      {tab === 'about' ? (
+      {tab === 'reviews' ? (
+        <section className="mt-5 rounded-3xl border border-[#dce8e6] bg-white p-5 sm:p-6">
+          <h2 className="text-[16px] font-black text-[#0b3436]">{bn ? 'ক্রেতাদের রিভিউ' : 'Customer Reviews'}</h2>
+          {(() => {
+            const rows = (shopReviews || []).filter((r: any) => (products || []).some((x: any) => x.id === r.product_id));
+            if (shopReviews === null) return <p className="mt-3 text-[13px] font-semibold text-[#5b7377]">{bn ? 'লোড হচ্ছে…' : 'Loading…'}</p>;
+            if (!rows.length) return <p className="mt-3 text-[13px] font-semibold text-[#5b7377]">{bn ? 'এই শপের পণ্যে এখনো কোনো রিভিউ জমা হয়নি। শুধুমাত্র ডেলিভারি হওয়া অর্ডারের আসল রিভিউ এখানে দেখা যাবে।' : 'No reviews for this shop yet. Only real reviews from delivered orders appear here.'}</p>;
+            return (
+              <div className="mt-4 space-y-3">
+                {rows.map((r: any) => {
+                  const prod = (products || []).find((x: any) => x.id === r.product_id);
+                  return (
+                    <article key={r.id} className="rounded-2xl border border-[#dce8e6] p-4">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <p className="text-[13px] font-extrabold text-[#0b3436]">{r.author} <span className="font-bold text-[#087f72]">· {bn ? 'যাচাইকৃত ক্রেতা' : 'Verified Buyer'}</span></p>
+                        <span className="flex gap-0.5">{[1,2,3,4,5].map(n => <Star key={n} size={12} className={n <= r.rating ? 'fill-amber-400 text-amber-400' : 'text-[#cfe0d8]'} />)}</span>
+                      </div>
+                      {prod && <Link to={`/product/${prod.slug}`} className="mt-1 block text-[12px] font-bold text-[#087f72] hover:underline">{pick(prod, 'name')}</Link>}
+                      <p className="mt-1.5 text-[13px] leading-relaxed text-[#47665a]">{r.comment}</p>
+                    </article>
+                  );
+                })}
+              </div>
+            );
+          })()}
+        </section>
+      ) : tab === 'about' ? (
         <section className="mt-5 rounded-3xl border border-[#dce8e6] bg-white p-5 text-[14px] leading-relaxed text-[#47665a] sm:p-6">
           <h2 className="text-[16px] font-black text-[#0b3436]">{shop?.name}</h2>
           <p className="mt-2">

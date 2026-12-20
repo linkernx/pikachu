@@ -1,8 +1,10 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ChevronDown, Mail, Search, Ticket, Truck } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useSite } from '../lib/site';
+import { api, fmtDate } from '../lib/api';
+import { useAuth } from '../lib/store';
 
 /* Reference: help & support design (16957_15_e8bk).
    Honest channels only: support ticket + email. No fake live chat,
@@ -13,6 +15,12 @@ export default function Help() {
   const site = useSite();
   const [q, setQ] = useState('');
   const [open, setOpen] = useState(0);
+  const { user } = useAuth();
+  const [tickets, setTickets] = useState<any[] | null>(null);
+  useEffect(() => {
+    if (!user) { setTickets(null); return; }
+    api.get('/api/support/tickets').then((r: any) => setTickets(Array.isArray(r) ? r : r.tickets || [])).catch(() => setTickets([]));
+  }, [user?.id]); // eslint-disable-line
   const dDhaka = site?.settings.delivery_dhaka ?? 0;
   const dOut = site?.settings.delivery_outside ?? 0;
   const minW = site?.settings.min_withdrawal ?? 500;
@@ -118,6 +126,49 @@ export default function Help() {
             {open === i && <p className="px-4 pb-4 text-[12.5px] leading-relaxed text-[#5f7269]">{f.a}</p>}
           </div>
         ))}
+      </div>
+
+      {/* Reference: My Recent Support Tickets — real tickets only */}
+      <h2 className="mt-7 text-[16px] font-black text-[#0b3436]">{bn ? 'আমার সাম্প্রতিক সাপোর্ট টিকিট' : 'My Recent Support Tickets'}</h2>
+      <div className="mt-3 overflow-hidden rounded-2xl border border-[#dce8e6] bg-white shadow-sm">
+        {!user ? (
+          <p className="p-5 text-center text-[13px] font-semibold text-[#5f7269]">
+            {bn ? 'আপনার টিকিট দেখতে ' : 'Please '}
+            <Link to="/login?next=/help" className="font-extrabold text-[#087f72] hover:underline">{bn ? 'লগইন করুন' : 'log in'}</Link>
+            {bn ? '।' : ' to see your tickets.'}
+          </p>
+        ) : tickets === null ? (
+          <p className="p-5 text-center text-[13px] font-semibold text-[#5f7269]">{bn ? 'লোড হচ্ছে…' : 'Loading…'}</p>
+        ) : tickets.length === 0 ? (
+          <p className="p-5 text-center text-[13px] font-semibold text-[#5f7269]">{bn ? 'এখনো কোনো সাপোর্ট টিকিট নেই।' : 'No support tickets yet.'}</p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[560px] text-left text-[12.5px]">
+              <thead><tr className="border-b border-[#eef3f0] text-[11px] uppercase tracking-wide text-[#7d8f86]">
+                <th className="px-4 py-3 font-bold">{bn ? 'টিকিট' : 'Ticket'}</th>
+                <th className="px-3 py-3 font-bold">{bn ? 'বিষয়' : 'Subject'}</th>
+                <th className="px-3 py-3 font-bold">{bn ? 'তারিখ' : 'Date'}</th>
+                <th className="px-4 py-3 font-bold">{bn ? 'অবস্থা' : 'Status'}</th>
+              </tr></thead>
+              <tbody>
+                {tickets.slice(0, 5).map((tk: any) => (
+                  <tr key={tk.id} className="border-b border-[#f4f8f5] last:border-0">
+                    <td className="px-4 py-3 font-extrabold text-[#0b3436]">#{tk.code}</td>
+                    <td className="max-w-[260px] truncate px-3 py-3 font-semibold text-[#47665a]">
+                      <Link to="/dashboard/support" className="hover:text-[#087f72] hover:underline">{tk.subject}{tk.order_code ? ` · ${tk.order_code}` : ''}</Link>
+                    </td>
+                    <td className="whitespace-nowrap px-3 py-3 text-[#5f7269]">{fmtDate(tk.created_at, lang)}</td>
+                    <td className="px-4 py-3">
+                      <span className={`rounded-full px-2.5 py-1 text-[10.5px] font-extrabold ${tk.status === 'resolved' || tk.status === 'closed' ? 'bg-[#e8f6f3] text-[#087f72]' : 'bg-[#fff7e8] text-[#8a6d1a]'}`}>
+                        {({ open: bn ? 'খোলা' : 'Open', pending_customer: bn ? 'সাপোর্ট উত্তর দিয়েছে' : 'Support replied', resolved: bn ? 'সমাধান হয়েছে' : 'Resolved', closed: bn ? 'বন্ধ' : 'Closed' } as Record<string, string>)[tk.status] || tk.status}
+                      </span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
     </div>
   );

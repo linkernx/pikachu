@@ -74,6 +74,7 @@ export default function ProductPage() {
   const [redirecting, setRedirecting] = useState(false);
   const [descOpen, setDescOpen] = useState(false);
   const [showAllReviews, setShowAllReviews] = useState(false);
+  const [tab, setTab] = useState<'details'|'specs'|'reviews'|'share'>('details');
   const [area, setArea] = useState<'dhaka' | 'outside'>('dhaka');
   const spec = specForSlug(p?.slug);
   // The Winter Warmth & Fit Guide only makes sense on clothing: garments
@@ -143,7 +144,8 @@ export default function ProductPage() {
     cart.add({
       productId: p.id, slug: p.slug, name_en: p.name_en, name_bn: p.name_bn,
       price: p.price, image: images[0], stock: p.stock || 0, cashback: p.cashback || 0,
-      variant: cleanVariant, qty
+      variant: cleanVariant, qty,
+      ...({ shop_name: p.shop?.name || 'RibhLife Shops', shop_slug: p.shop?.slug || '' } as any)
     });
     if (buyNow) nav('/checkout');
     else push(lang === 'bn' ? 'কার্টে যোগ হয়েছে' : 'Added to cart');
@@ -267,31 +269,6 @@ export default function ProductPage() {
             </div>
             <h1 className="text-[19px] font-black leading-snug tracking-tight text-[#0b3436] sm:text-[24px]">{pick(p, 'name')}</h1>
 
-            {/* Price row — cashback % only, never a taka amount */}
-            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
-              <span className="text-[26px] font-black leading-none text-[#0b3436]">{p.price > 0 ? fmt(p.price) : (bn ? 'দাম পার্টনার সাইটে' : 'Price at partner')}</span>
-              {CUSTOMER_CASHBACK_ENABLED && isDirect && !!p.cashback ? (
-                <span className="flex items-center gap-1 rounded-md bg-[#fdeeda] px-1.5 py-1 text-[11px] font-extrabold text-[#065f56]">
-                  <Wallet size={12} /> {cbPct}% {bn ? 'ক্যাশব্যাক' : 'Cashback'}
-                </span>
-              ) : CUSTOMER_CASHBACK_ENABLED && !isDirect ? (
-                <span className="flex items-center gap-1 rounded-md bg-[#fdeeda] px-1.5 py-1 text-[11px] font-extrabold text-[#065f56]">
-                  <Wallet size={12} /> {bn ? `সর্বোচ্চ ${pct}% ক্যাশব্যাক` : `Up to ${pct}% Cashback`}
-                </span>
-              ) : null}
-              {isDirect && (
-                <Link to="/register" className="flex items-center gap-1 rounded-md bg-[#e8f4f1] px-2 py-1 text-[11px] font-extrabold text-[#087f72]">
-                  <Wallet size={12} /> {bn ? 'রিসেলার হয়ে কমিশন আয় করুন' : 'Earn Reseller Commission'}
-                </Link>
-              )}
-              {p.old_price && p.old_price > p.price && (
-                <>
-                  <span className="text-[13px] font-semibold text-[#6b7f83] line-through">{fmt(p.old_price)}</span>
-                  <span className="rounded-md bg-red-50 px-1.5 py-1 text-[11px] font-extrabold text-red-600">-{offPct}% {bn ? 'ছাড়' : 'Off'}</span>
-                </>
-              )}
-            </div>
-
             {/* Real reviews only — no invented rating (audit fix) */}
             <div className="mt-2.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-[12px] font-semibold text-[#5f7269]">
               {reviews.length > 0 ? (
@@ -309,30 +286,29 @@ export default function ProductPage() {
               )}
             </div>
 
-            {/* Copy / Share & Earn / voucher + referral — reference row */}
-            <div className="mt-3 grid grid-cols-2 items-stretch gap-2 sm:grid-cols-[1fr_1.15fr_1.6fr]">
-              <button onClick={copyLink} className="flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#d9e3df] bg-white px-1 py-2 text-[11px] font-bold text-[#0b3436] hover:border-[#b9cdc9] sm:text-[12px]">
-                <Link2 size={13} className="shrink-0" /> {t('c.copyLink')}
-              </button>
-              <button onClick={shareIt} className="flex min-w-0 items-center justify-center gap-1 whitespace-nowrap rounded-lg border border-[#d9e3df] bg-white px-1 py-2 text-[11px] font-bold text-[#0b3436] hover:border-[#b9cdc9] sm:text-[12px]">
-                <Share2 size={13} className="shrink-0" /> {bn ? 'শেয়ার ও আয়' : 'Share & Earn'}
-              </button>
-              <div className="col-span-2 grid min-w-0 grid-cols-2 overflow-hidden rounded-lg border border-[#d9e3df] bg-[#fef8f2] sm:col-span-1">
-                <Link to="/vouchers" className="flex min-w-0 items-center gap-1 px-1.5 py-1.5 hover:bg-[#fdeeda]/70">
-                  <Ticket size={15} className="shrink-0 text-[#065f56]" />
-                  <span className="min-w-0 leading-tight">
-                    <b className="block truncate text-[10.5px] text-[#065f56]">{bn ? 'ভাউচার' : 'Voucher'}</b>
-                    <span className="block truncate text-[9.5px] text-[#065f56]/80">{bn ? 'প্রথম অর্ডারে' : 'First Order'}</span>
-                  </span>
+            {/* Price row — cashback % only, never a taka amount */}
+            <div className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1.5">
+              <span className="text-[26px] font-black leading-none text-[#0b3436]">{p.price > 0 ? fmt(p.price) : (bn ? 'দাম পার্টনার সাইটে' : 'Price at partner')}</span>
+              {CUSTOMER_CASHBACK_ENABLED && isDirect && !!p.cashback ? (
+                <span className="flex items-center gap-1 rounded-md bg-[#fdeeda] px-1.5 py-1 text-[11px] font-extrabold text-[#065f56]">
+                  <Wallet size={12} /> {cbPct}% {bn ? 'ক্যাশব্যাক' : 'Cashback'}
+                </span>
+              ) : CUSTOMER_CASHBACK_ENABLED && !isDirect ? (
+                <span className="flex items-center gap-1 rounded-md bg-[#fdeeda] px-1.5 py-1 text-[11px] font-extrabold text-[#065f56]">
+                  <Wallet size={12} /> {bn ? `সর্বোচ্চ ${pct}% ক্যাশব্যাক` : `Up to ${pct}% Cashback`}
+                </span>
+              ) : null}
+              {isDirect && (
+                <Link to="/register" className="flex items-center gap-1 rounded-md bg-[#e8f4f1] px-2 py-1 text-[11px] font-extrabold text-[#087f72]">
+                  <Wallet size={12} /> {bn ? 'রিসেলার ওয়েবসাইটে যোগ দিন' : 'Join Reseller Website'}
                 </Link>
-                <Link to="/referral" className="flex min-w-0 items-center gap-1 border-l border-[#d9e3df] px-1.5 py-1.5 hover:bg-[#fdeeda]/70">
-                  <Users size={15} className="shrink-0 text-[#065f56]" />
-                  <span className="min-w-0 leading-tight">
-                    <b className="block truncate text-[10.5px] text-[#065f56]">{bn ? 'রেফার ও আয়' : 'Refer & Earn'}</b>
-                    <span className="block truncate text-[9.5px] text-[#065f56]/80">{bn ? 'রেফারেলে' : 'on Referral'}</span>
-                  </span>
-                </Link>
-              </div>
+              )}
+              {p.old_price && p.old_price > p.price && (
+                <>
+                  <span className="text-[13px] font-semibold text-[#6b7f83] line-through">{fmt(p.old_price)}</span>
+                  <span className="rounded-md bg-red-50 px-1.5 py-1 text-[11px] font-extrabold text-red-600">-{offPct}% {bn ? 'ছাড়' : 'Off'}</span>
+                </>
+              )}
             </div>
 
             {/* Cashback estimator — tinted box like the reference, % only */}
@@ -351,42 +327,6 @@ export default function ProductPage() {
                 onAreaChange={setArea}
               />
             </div>}
-
-            {/* Delivery & Services — reference list, real terms only */}
-            <div className="mt-4 rounded-2xl border border-[#dce8e6] bg-[#fbfdfc] p-4">
-              <h2 className="text-[13.5px] font-extrabold text-[#0b3436]">{bn ? 'ডেলিভারি ও সার্ভিস' : 'Delivery & Services'}</h2>
-              {isDirect ? (
-                <div className="mt-2 space-y-2 text-[12px] text-[#52666a]">
-                  <p className="flex items-center gap-2">
-                    <MapPin size={14} className="shrink-0 text-[#6b7f83]" />
-                    <span className="min-w-0 flex-1">{bn ? 'ডেলিভারি:' : 'Deliver to'} {area === 'dhaka' ? (bn ? 'ঢাকা - ঢাকা সিটি' : 'Dhaka - Dhaka City') : (bn ? 'ঢাকার বাইরে' : 'Outside Dhaka')}</span>
-                    <button type="button" onClick={() => setArea(a => a === 'dhaka' ? 'outside' : 'dhaka')} className="shrink-0 font-bold text-[#065f56] hover:underline text-[#087f72]">{bn ? 'বদলান' : 'Change'}</button>
-                  </p>
-                  <p className="flex items-start gap-2">
-                    <Truck size={14} className="mt-0.5 shrink-0 text-[#6b7f83]" />
-                    <span>
-                      {bn ? 'স্ট্যান্ডার্ড ডেলিভারি' : 'Standard Delivery'}: <b className="text-[#087f72]">{deliveryCharge === 0 ? (bn ? 'ফ্রি' : 'Free') : fmt(deliveryCharge)}</b>
-                      <span className="block text-[11px] text-[#6b7f83]">
-                        {pick(p, 'delivery_info') || (bn ? 'আনুমানিক: ঢাকায় ২–৪ কর্মদিবস, বাইরে ৩–৬ কর্মদিবস' : 'Estimated: 2–4 working days in Dhaka, 3–6 outside')}
-                      </span>
-                    </span>
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <Wallet size={14} className="shrink-0 text-[#6b7f83]" />
-                    {bn ? 'ক্যাশ অন ডেলিভারি উপলব্ধ — আগে কিছুই দিতে হবে না' : 'Cash on Delivery available — pay nothing in advance'}
-                  </p>
-                  <p className="flex items-center gap-2">
-                    <RotateCcw size={14} className="shrink-0 text-[#6b7f83]" />
-                    {bn ? `${returnDays} দিনের রিটার্ন — পণ্য ক্ষতিগ্রস্ত, ত্রুটিপূর্ণ বা ভুল হলে` : `${returnDays} Days Returns — if damaged, defective or wrong`}
-                  </p>
-                </div>
-              ) : (
-                <div className="mt-2 space-y-2 text-[12px] text-[#52666a]">
-                  <p className="flex items-center gap-2"><Truck size={14} className="shrink-0 text-[#6b7f83]" /> {bn ? 'ডেলিভারি ও রিটার্ন মার্চেন্ট পরিচালনা করে' : 'Delivery & returns are handled by the merchant'}</p>
-                  <p className="flex items-center gap-2"><ShieldCheck size={14} className="shrink-0 text-[#6b7f83]" /> {bn ? 'আপনার ক্লিক রিবহলাইফে রেকর্ড হয়' : 'Your click is recorded on RibhLife'}</p>
-                </div>
-              )}
-            </div>
 
             {/* Affiliate: merchant button + honest notices */}
             {!isDirect && (
@@ -422,6 +362,7 @@ export default function ProductPage() {
                     <p className="text-[12px] font-extrabold text-[#0b3436]">
                       {bn ? 'সাইজ' : 'Size'} <span className="text-red-600">*</span>
                       <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{bn ? 'সাইজ সিলেক্ট করা আবশ্যক' : 'Required — please choose'}</span>
+                      <button type="button" onClick={() => { setTab('specs'); document.getElementById('product-tabs')?.scrollIntoView({behavior:'smooth'}); }} className="ml-2 text-[11px] font-extrabold text-[#087f72] hover:underline">{bn ? 'সাইজ গাইড' : 'Size Guide'}</button>
                     </p>
                     <div className={`mt-2 flex flex-wrap gap-2 rounded-xl p-1 ${sizeError ? 'ring-2 ring-red-400' : ''}`}>
                       {sizeOptions.map(o => (
@@ -472,17 +413,64 @@ export default function ProductPage() {
                 </div>
               </div>
             )}
+            {/* Delivery & Services — reference list, real terms only */}
+            <div className="mt-4 rounded-2xl border border-[#dce8e6] bg-[#fbfdfc] p-4">
+              <h2 className="text-[13.5px] font-extrabold text-[#0b3436]">{bn ? 'ডেলিভারি ও সার্ভিস' : 'Delivery & Services'}</h2>
+              {isDirect ? (
+                <div className="mt-2 space-y-2 text-[12px] text-[#52666a]">
+                  <p className="flex items-center gap-2">
+                    <MapPin size={14} className="shrink-0 text-[#6b7f83]" />
+                    <span className="min-w-0 flex-1">{bn ? 'ডেলিভারি:' : 'Deliver to'} {area === 'dhaka' ? (bn ? 'ঢাকা - ঢাকা সিটি' : 'Dhaka - Dhaka City') : (bn ? 'ঢাকার বাইরে' : 'Outside Dhaka')}</span>
+                    <button type="button" onClick={() => setArea(a => a === 'dhaka' ? 'outside' : 'dhaka')} className="shrink-0 font-bold text-[#065f56] hover:underline text-[#087f72]">{bn ? 'বদলান' : 'Change'}</button>
+                  </p>
+                  <p className="flex items-start gap-2">
+                    <Truck size={14} className="mt-0.5 shrink-0 text-[#6b7f83]" />
+                    <span>
+                      {bn ? 'স্ট্যান্ডার্ড ডেলিভারি' : 'Standard Delivery'}: <b className="text-[#087f72]">{deliveryCharge === 0 ? (bn ? 'ফ্রি' : 'Free') : fmt(deliveryCharge)}</b>
+                      <span className="block text-[11px] text-[#6b7f83]">
+                        {pick(p, 'delivery_info') || (bn ? 'আনুমানিক: ঢাকায় ২–৪ কর্মদিবস, বাইরে ৩–৬ কর্মদিবস' : 'Estimated: 2–4 working days in Dhaka, 3–6 outside')}
+                      </span>
+                    </span>
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <Wallet size={14} className="shrink-0 text-[#6b7f83]" />
+                    {bn ? 'ক্যাশ অন ডেলিভারি উপলব্ধ — আগে কিছুই দিতে হবে না' : 'Cash on Delivery available — pay nothing in advance'}
+                  </p>
+                  <p className="flex items-center gap-2">
+                    <RotateCcw size={14} className="shrink-0 text-[#6b7f83]" />
+                    {bn ? `${returnDays} দিনের রিটার্ন — পণ্য ক্ষতিগ্রস্ত, ত্রুটিপূর্ণ বা ভুল হলে` : `${returnDays} Days Returns — if damaged, defective or wrong`}
+                  </p>
+                </div>
+              ) : (
+                <div className="mt-2 space-y-2 text-[12px] text-[#52666a]">
+                  <p className="flex items-center gap-2"><Truck size={14} className="shrink-0 text-[#6b7f83]" /> {bn ? 'ডেলিভারি ও রিটার্ন মার্চেন্ট পরিচালনা করে' : 'Delivery & returns are handled by the merchant'}</p>
+                  <p className="flex items-center gap-2"><ShieldCheck size={14} className="shrink-0 text-[#6b7f83]" /> {bn ? 'আপনার ক্লিক রিবহলাইফে রেকর্ড হয়' : 'Your click is recorded on RibhLife'}</p>
+                </div>
+              )}
+            </div>
+
           </div>
         </div>
       </div>
 
       {/* Description — reference section */}
-      <section className="mt-3 rounded-3xl border border-[#dce8e6] bg-white p-4 sm:p-5">
-        <div className="mb-4 flex gap-5 overflow-x-auto border-b border-[#eef3f0] text-[13px] font-extrabold">
-          <span className="shrink-0 border-b-2 border-[#087f72] pb-2.5 text-[#0b3436]">{bn ? 'পণ্যের বিবরণ' : 'Product Details'}</span>
-          <span className="shrink-0 pb-2.5 text-[#7d8f86]">{bn ? 'স্পেসিফিকেশন' : 'Specifications'}</span>
-          <span className="shrink-0 pb-2.5 text-[#7d8f86]">{bn ? 'ক্রেতাদের রিভিউ' : 'Customer Reviews'} ({reviews.length})</span>
+      <section id="product-tabs" className="mt-3 scroll-mt-32 rounded-3xl border border-[#dce8e6] bg-white p-4 sm:p-5">
+        {/* Reference tabs. 4th tab is 'Share & Earn' (honest rename of
+            Reseller Assets): customers never see commission amounts. */}
+        <div className="mb-4 flex gap-5 overflow-x-auto border-b border-[#eef3f0] text-[13px] font-extrabold" role="tablist">
+          {([
+            ['details', bn ? 'পণ্যের বিবরণ' : 'Product Details'],
+            ['specs', bn ? 'স্পেসিফিকেশন' : 'Specifications'],
+            ['reviews', `${bn ? 'ক্রেতাদের রিভিউ' : 'Customer Reviews'} (${reviews.length})`],
+            ['share', bn ? 'শেয়ার ও আয়' : 'Share & Earn'],
+          ] as const).map(([k, label]) => (
+            <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
+              className={`shrink-0 pb-2.5 transition ${tab === k ? 'border-b-2 border-[#087f72] text-[#0b3436]' : 'text-[#7d8f86] hover:text-[#0b3436]'}`}>
+              {label}
+            </button>
+          ))}
         </div>
+        {tab === 'details' && (<>
         <div className="flex items-center justify-between gap-3">
           <h2 className="text-[13.5px] font-extrabold text-[#0b3436]">{bn ? 'পণ্য সম্পর্কে / বিবরণ' : 'About This Product / Description'}</h2>
           <button type="button" onClick={() => setDescOpen(o => !o)} className="flex shrink-0 items-center gap-0.5 text-[11.5px] font-bold text-[#065f56] hover:underline">
@@ -497,10 +485,14 @@ export default function ProductPage() {
             {bn ? site?.settings.affiliate_disclosure_bn : site?.settings.affiliate_disclosure_en}
           </p>
         )}
+        </>)}
       </section>
 
-      {/* size chart / dimensions */}
-      {spec && (
+      {/* size chart / dimensions — Specifications tab */}
+      {tab === 'specs' && !spec && !isClothing && (
+        <section className="mt-3 rounded-[14px] border border-[#d9e3df]/80 bg-white p-4 sm:p-5 text-[12.5px] font-semibold text-[#52666a]">{bn ? 'এই পণ্যের আলাদা স্পেসিফিকেশন দেওয়া নেই — বিবরণ ট্যাবে দেখুন।' : 'No separate specifications for this product — see the Product Details tab.'}</section>
+      )}
+      {tab === 'specs' && spec && (
         <section className="mt-3 rounded-[14px] border border-[#d9e3df]/80 bg-white p-4 sm:p-5">
           <h2 className="text-[13.5px] font-extrabold text-[#0b3436]">
             {spec.kind === 'garment' ? (bn ? 'সাইজ চার্ট (ইঞ্চি)' : 'Size chart (inches)') : (bn ? 'মাপ ও বিবরণ' : 'Dimensions & details')}
@@ -537,8 +529,9 @@ export default function ProductPage() {
         </section>
       )}
 
-      {isClothing && <div className="mt-3"><WinterFitGuide kids={isKids} /></div>}
+      {tab === 'specs' && isClothing && <div className="mt-3"><WinterFitGuide kids={isKids} /></div>}
 
+      {tab === 'reviews' && (<>
       {/* Reviews — real verified reviews only, reference layout */}
       <section className="mt-3 rounded-[14px] border border-[#d9e3df]/80 bg-white p-4 sm:p-5">
         <div className="flex items-center justify-between gap-3">
@@ -635,6 +628,29 @@ export default function ProductPage() {
           )}
         </div>
       </section>
+
+      </>)}
+
+      {tab === 'share' && (
+        <section className="mt-3 rounded-[14px] border border-[#d9e3df]/80 bg-white p-4 sm:p-5">
+          <h2 className="text-[13.5px] font-extrabold text-[#0b3436]">{bn ? 'শেয়ার ও আয়' : 'Share & Earn'}</h2>
+          <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#52666a]">
+            {bn ? 'এই পণ্যের লিংক শেয়ার করুন। রিসেলার হিসেবে আয় করতে আলাদা রিসেলার ওয়েবসাইটে যোগ দিন — আয়ের বিস্তারিত সেখানেই দেখা যায়।'
+                : 'Share this product link. To earn as a reseller, join the separate reseller website — earning details are shown there.'}
+          </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={copyLink} className="flex items-center gap-1.5 rounded-xl border border-[#087f72] px-4 py-2.5 text-[12.5px] font-extrabold text-[#087f72] hover:bg-[#e8f4f1]">
+              <Link2 size={14} /> {t('c.copyLink')}
+            </button>
+            <button type="button" onClick={shareIt} className="flex items-center gap-1.5 rounded-xl border border-[#dce8e6] px-4 py-2.5 text-[12.5px] font-extrabold text-[#0b3436] hover:border-[#087f72]">
+              <Share2 size={14} /> {t('c.share')}
+            </button>
+            <Link to="/reseller-portal" className="flex items-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-2.5 text-[12.5px] font-extrabold text-white hover:bg-[#075e59]">
+              {bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website'}
+            </Link>
+          </div>
+        </section>
+      )}
 
       {related.length > 0 && (
         <section className="mt-5">

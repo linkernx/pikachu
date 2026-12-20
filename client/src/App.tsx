@@ -40,6 +40,8 @@ import DashboardLayout from './pages/dashboard/Layout';
 import Overview from './pages/dashboard/Overview';
 import Orders from './pages/dashboard/Orders';
 import OrderDetail from './pages/dashboard/OrderDetail';
+import OrderReview from './pages/dashboard/Review';
+import OrderReturn from './pages/dashboard/Return';
 import BookRequests from './pages/dashboard/BookRequests';
 import Wallet from './pages/dashboard/Wallet';
 import Referral from './pages/dashboard/Referral';
@@ -334,6 +336,8 @@ export default function App() {
             <Route index element={<Overview />} />
             <Route path="orders" element={<Orders />} />
             <Route path="orders/:code" element={<OrderDetail />} />
+            <Route path="orders/:code/review" element={<OrderReview />} />
+            <Route path="orders/:code/return" element={<OrderReturn />} />
             <Route path="book-requests" element={<BookRequests />} />
             <Route path="wallet" element={<Wallet />} />
             <Route path="referral" element={<Referral />} />

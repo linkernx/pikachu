@@ -76,7 +76,7 @@ export default function Header() {
         <input value={q} onChange={e => { setQ(e.target.value); setSearchOpen(true); }}
           onFocus={() => setSearchOpen(true)}
           placeholder={t('nav.searchPlaceholder')} aria-label={t('nav.searchPlaceholder')}
-          className="h-11 w-full rounded-full border border-transparent bg-white pl-10 pr-[92px] text-sm text-[#0b3436] placeholder:text-[#5b7377] transition focus:border-[#f4c542] focus:outline-none focus:ring-[3px] focus:ring-[#f4c542]/50" />
+          className="h-11 w-full rounded-full border border-[#dce8e6] bg-[#f7faf9] pl-10 pr-[92px] text-sm text-[#0b3436] placeholder:text-[#5b7377] transition focus:border-[#087f72] focus:bg-white focus:outline-none focus:ring-[3px] focus:ring-[#087f72]/20" />
         {q && (
           <button type="button" onClick={() => { setQ(''); setSugs([]); }} aria-label={t('c.close')}
             className="absolute right-[96px] top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-[#52666a] hover:bg-[#eef4f3]"><X size={14} /></button>
@@ -125,14 +125,14 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#075e59] via-[#087f72] to-[#075e59] text-white shadow-md shadow-[#075e59]/20">
+      <header className="sticky top-0 z-40 border-b border-[#dce8e6] bg-white text-[#0b3436] shadow-[0_1px_3px_rgba(11,52,54,.06)]">
         <div className="container-app flex h-[60px] items-center gap-2 py-2 sm:gap-3">
-          <Logo light />
+          <Logo />
           <div className="hidden flex-1 md:block">{searchBar}</div>
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
             <div className="relative hidden shrink-0 min-[560px]:block" ref={accountRef}>
               <button onClick={() => setAccountOpen(o => !o)} aria-label={t('nav.account')} aria-expanded={accountOpen}
-                className="flex items-center gap-1.5 rounded-[3px] border border-transparent px-2 py-2 text-white transition hover:border-white">
+                className="flex items-center gap-1.5 rounded-[3px] border border-transparent px-2 py-2 text-[#0b3436] transition hover:border-[#dce8e6] hover:bg-[#eef8f4]">
                 <User size={20} />
                 <span className="hidden text-[12px] font-bold sm:block">{user ? user.full_name.split(' ')[0] : t('nav.login')}</span>
                 <ChevronDown size={13} className={`hidden transition sm:block ${accountOpen ? 'rotate-180' : ''}`} />
@@ -166,50 +166,50 @@ export default function Header() {
               )}
             </div>
             <Link to="/wishlist" aria-label={t('nav.wishlist')}
-              className="relative hidden h-10 w-10 shrink-0 place-items-center rounded-[3px] border border-transparent text-white transition hover:border-white min-[560px]:grid">
+              className="relative hidden h-10 w-10 shrink-0 place-items-center rounded-[3px] border border-transparent text-[#0b3436] transition hover:border-[#dce8e6] hover:bg-[#eef8f4] min-[560px]:grid">
               <Heart size={20} />
               {wish.ids.length > 0 && <span className="dz-badge absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#087f72] px-1 text-[9px] font-bold text-white">{wish.ids.length}</span>}
             </Link>
             <Link to={user ? '/dashboard/notifications' : '/login'} aria-label={bn ? 'নোটিফিকেশন' : 'Notifications'}
-              className="relative hidden h-10 w-10 shrink-0 place-items-center rounded-[3px] border border-transparent text-white transition hover:border-white min-[560px]:grid">
+              className="relative hidden h-10 w-10 shrink-0 place-items-center rounded-[3px] border border-transparent text-[#0b3436] transition hover:border-[#dce8e6] hover:bg-[#eef8f4] min-[560px]:grid">
               <Bell size={20} />
             </Link>
             {!user && (
               <Link to="/login"
-                className="ml-1 shrink-0 rounded-[3px] border border-transparent px-2 py-2 text-[12px] font-bold text-white hover:border-white min-[560px]:hidden">
+                className="ml-1 shrink-0 rounded-[3px] border border-transparent px-2 py-2 text-[12px] font-bold text-[#0b3436] hover:border-[#dce8e6] hover:bg-[#eef8f4] min-[560px]:hidden">
                 Login
               </Link>
             )}
             <Link to="/cart" aria-label={bn ? 'কার্ট' : 'Cart'}
-              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/15">
+              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0b3436] transition hover:bg-[#eef8f4]">
               <ShoppingCart size={21} />
               {cart.count > 0 && <span className="dz-badge absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#f4c542] px-1 text-[9px] font-black text-[#0b3436]">{cart.count}</span>}
             </Link>
             {/* Separate reseller website entry — distinct from the
                 customer shop (reseller.ribhlife.com / portal). */}
             <Link to="/reseller-portal"
-              className="ml-1 shrink-0 rounded-full bg-[#f4c542] px-3 py-2 text-[12px] font-extrabold text-[#0b3436] shadow hover:bg-[#ffd166] sm:px-4 sm:text-[13px]">
+              className="ml-1 shrink-0 rounded-full bg-[#087f72] px-3 py-2 text-[12px] font-extrabold text-white shadow hover:bg-[#075e59] sm:px-4 sm:text-[13px]">
               {bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website'}
             </Link>
           </div>
         </div>
         <div className="container-app pb-2.5 md:hidden">{searchBar}</div>
-        <nav className="bg-[#0b3436]/35" aria-label="Primary">
+        <nav className="border-t border-[#eef3f0] bg-white" aria-label="Primary">
           <div className="container-app flex items-center gap-0.5 overflow-x-auto no-scrollbar">
             <button onClick={() => setMobileMenu(true)} aria-label={bn ? 'মেনু' : 'Menu'}
-              className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border border-transparent px-2 py-[7px] text-[13px] font-bold text-white hover:border-white lg:hidden">
+              className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border border-transparent px-2 py-[7px] text-[13px] font-bold text-[#0b3436] hover:border-[#dce8e6] hover:bg-[#eef8f4] lg:hidden">
               <Menu size={16} strokeWidth={2.6} />{bn ? 'সব' : 'All'}
             </button>
             {navLinks.map(l => (
               <NavLink key={l.to} to={l.to} end={l.to === '/'}
                 className={({ isActive }) =>
                   `whitespace-nowrap rounded-[3px] border px-2 py-[7px] text-[13px] transition ${
-                    isActive ? 'border-white font-bold text-white' : 'border-transparent text-white hover:border-white'}`}>
+                    isActive ? 'border-[#087f72] font-bold text-[#087f72]' : 'border-transparent text-[#47665a] hover:border-[#dce8e6] hover:text-[#0b3436]'}`}>
                 {l.label}
               </NavLink>
             ))}
             <button onClick={() => setLang(bn ? 'en' : 'bn')} aria-label={t('nav.language')}
-              className="ml-auto shrink-0 whitespace-nowrap rounded-[3px] border border-transparent px-2 py-[7px] text-[13px] font-bold text-white hover:border-white">বাংলা / EN</button>
+              className="ml-auto shrink-0 whitespace-nowrap rounded-[3px] border border-transparent px-2 py-[7px] text-[13px] font-bold text-[#0b3436] hover:border-[#dce8e6] hover:bg-[#eef8f4]">বাংলা / EN</button>
           </div>
         </nav>
       </header>

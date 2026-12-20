@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Heart, Lock, Minus, Plus, RotateCcw, ShoppingBag, Store, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
@@ -30,6 +30,28 @@ export default function CartPage() {
   const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
   const [couponErr, setCouponErr] = useState('');
   const [couponBusy, setCouponBusy] = useState(false);
+
+  const [shopMap, setShopMap] = useState<Record<string, { name: string; slug: string }>>({});
+  useEffect(() => {
+    const slugs = [...new Set(cart.items.filter((i: any) => !i.shop_name).map(i => i.slug).filter(Boolean))];
+    slugs.forEach(slug => {
+      api.get<any>(`/api/products/${slug}`).then(r => {
+        if (r?.shop?.name) setShopMap(m => ({ ...m, [slug]: { name: r.shop.name, slug: r.shop.slug || '' } }));
+      }).catch(() => {});
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart.items.map(i => i.slug).join(',')]);
+  const shopOf = (it: any) => ({ name: it.shop_name || shopMap[it.slug]?.name || 'RibhLife Shops', slug: it.shop_slug || shopMap[it.slug]?.slug || '' });
+  const groups = useMemo(() => {
+    const map = new Map<string, { name: string; slug: string; items: any[] }>();
+    for (const it of cart.items) {
+      const sh = shopOf(it);
+      if (!map.has(sh.name)) map.set(sh.name, { ...sh, items: [] });
+      map.get(sh.name)!.items.push(it);
+    }
+    return [...map.values()];
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart.items, shopMap]);
 
   const selected = cart.items.filter(it => !deselected.includes(keyOf(it)));
   const subtotal = selected.reduce((s, i) => s + i.price * i.qty, 0);
@@ -118,12 +140,16 @@ export default function CartPage() {
             </button>
           </div>
 
-          <section className="min-w-0 max-w-full overflow-hidden rounded-3xl border border-[#dce8e6] bg-white shadow-sm">
+          <div className="space-y-3">
+          {groups.map(g => (
+          <section key={g.name} className="min-w-0 max-w-full overflow-hidden rounded-3xl border border-[#dce8e6] bg-white shadow-sm">
             <h2 className="flex items-center gap-2 border-b border-[#eef3f0] px-4 py-3.5 text-[14px] font-extrabold text-[#0b3436] sm:px-5">
-              <Store size={17} className="text-[#087f72]" /> RibhLife Shops
+              <Store size={17} className="text-[#087f72]" />
+              {g.slug ? <Link to={`/shop/${g.slug}`} className="hover:text-[#087f72]">{g.name}</Link> : g.name}
+              <span className="text-[11px] font-bold text-[#7d8f86]">({g.items.reduce((n: number, i: any) => n + i.qty, 0)} {bn ? 'টি' : 'items'})</span>
             </h2>
             <div className="divide-y divide-[#eef3f0]">
-              {cart.items.map(it => {
+              {g.items.map(it => {
                 const key = Object.values(it.variant || {}).join(',');
                 const k = keyOf(it);
                 const checked = !deselected.includes(k);
@@ -158,7 +184,7 @@ export default function CartPage() {
                           <button onClick={() => cart.setQty(it.productId, key, it.qty + 1)} className="px-2.5 py-1.5 text-[#47665a] hover:bg-[#eef8f4]" aria-label="Increase"><Plus size={13} /></button>
                         </div>
                         <span className="rounded-md bg-[#e8f4f1] px-2 py-1 text-[10.5px] font-extrabold text-[#087f72]">
-                          {bn ? 'রিসেলার কমিশন পাওয়া যাবে' : 'Reseller Commission Available'}
+                          {bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery'}
                         </span>
                         <span className="ml-auto flex flex-wrap items-center gap-x-4 gap-y-1 text-[12px] font-bold text-[#5b7377]">
                           <button onClick={() => { if (!wish.has(it.productId)) wish.toggle(it.productId); cart.remove(it.productId, key); push(bn ? 'উইশলিস্টে সরানো হয়েছে' : 'Moved to wishlist'); }}
@@ -176,6 +202,8 @@ export default function CartPage() {
               })}
             </div>
           </section>
+          ))}
+          </div>
           <Link to="/products" className="mt-4 inline-block text-[13px] font-extrabold text-[#087f72] hover:underline">← {t('cart.continue')}</Link>
         </div>
 

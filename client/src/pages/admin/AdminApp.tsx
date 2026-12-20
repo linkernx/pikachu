@@ -92,6 +92,10 @@ export default function AdminApp() {
      green active item, version pinned at the bottom. */
   const rail = (
     <div className="flex h-full flex-col">
+      <Link to="/" className="mb-5 flex items-center gap-2.5 px-3" aria-label="RibhLife home">
+        <img src="/ribhlife-logo-awin.png" alt="" aria-hidden="true" className="h-8 w-8 shrink-0 rounded-lg bg-white object-cover" />
+        <span className="text-[15px] font-extrabold tracking-tight text-white">RibhLife Admin</span>
+      </Link>
       {navSections.map(section => (
         <div key={section.heading} className="mb-4">
           <p className="px-3 pb-2 pt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/40">{section.heading}</p>
@@ -119,21 +123,23 @@ export default function AdminApp() {
       <header className="sticky top-0 z-40 border-b border-[#d9e3df] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-3 sm:px-5">
           <button onClick={() => setOpen(true)} className="rounded-lg p-1.5 text-[#52666a] hover:bg-[#f4f7f7] lg:hidden" aria-label={t('nav.menu')}><Menu size={19} /></button>
-          <Logo size="sm" />
-          <span className="hidden text-[13px] font-bold text-[#0b3436] min-[900px]:block">{isSupport ? 'Support Centre' : 'RibhLife Admin'}</span>
-          <form className="ml-auto hidden w-full max-w-[300px] items-center gap-2 rounded-full bg-[#f4f7f7] px-3.5 py-2 sm:flex"
+          <span className="lg:hidden"><Logo size="sm" /></span>
+          <form className="hidden w-full max-w-[420px] items-center gap-2 rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2 sm:flex"
             onSubmit={e => { e.preventDefault(); navigate(`/admin/products?q=${encodeURIComponent(query)}`); }}>
             <Search size={15} className="shrink-0 text-[#7d9296]" />
             <input value={query} onChange={e => setQuery(e.target.value)}
-              placeholder={lang === 'bn' ? 'খুঁজুন' : 'Search'}
+              placeholder={lang === 'bn' ? 'প্রোডাক্ট খুঁজুন…' : 'Search products…'}
               className="w-full bg-transparent text-[12.5px] text-[#0b3436] outline-none placeholder:text-[#93a8ab]" />
           </form>
-          <div className="ml-auto flex items-center gap-2 text-[12px] sm:ml-0">
+          <div className="ml-auto flex items-center gap-2.5 text-[12px]">
             <AdminBell />
             <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0b3436] text-[12px] font-extrabold text-white">
               {user?.full_name?.charAt(0).toUpperCase() || 'R'}
             </span>
-            <Link to="/" className="shrink-0 whitespace-nowrap rounded-lg bg-[#f4f7f7] px-2.5 py-1.5 font-bold text-[#0b3436] hover:bg-[#e6f4f1]"><span className="hidden sm:inline">{lang === 'bn' ? 'সাইটে দেখুন' : 'View site'} </span>→</Link>
+            <span className="hidden leading-tight min-[900px]:block">
+              <span className="block max-w-[160px] truncate text-[12px] font-extrabold text-[#0b3436]">{user?.full_name || 'Admin'}</span>
+              <span className="block text-[10.5px] font-semibold text-[#64748b]">{isSupport ? 'Support' : isOwnerUser(user) ? 'Owner' : 'Admin'}</span>
+            </span>
           </div>
         </div>
       </header>
@@ -147,9 +153,8 @@ export default function AdminApp() {
           <div className="fixed inset-0 z-50 lg:hidden">
             <div className="absolute inset-0 bg-[#0b3436]/50" onClick={() => setOpen(false)} />
             <div className="absolute inset-y-0 left-0 w-[80%] max-w-xs overflow-y-auto bg-[#0f2233] p-4">
-              <div className="mb-4 flex items-center justify-between">
-                <Logo size="sm" />
-                <button onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-[#52666a] hover:bg-[#f4f7f7]"><X size={18} /></button>
+              <div className="mb-2 flex justify-end">
+                <button onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-white/70 hover:bg-white/10" aria-label="Close menu"><X size={18} /></button>
               </div>
               {rail}
             </div>

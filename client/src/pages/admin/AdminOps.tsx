@@ -109,6 +109,9 @@ export function AdminUsers() {
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
   const [sel, setSel] = useState<any | null>(null);
+  const [addMode, setAddMode] = useState(false);
+  const [statusF, setStatusF] = useState('');
+  const [sort, setSort] = useState('new');
   const [msg, setMsg] = useState('');
   const [page, setPage] = useState(1);
 
@@ -128,13 +131,19 @@ export function AdminUsers() {
       money: x.wallet?.available ?? 0, moneyLabel: 'Wallet', email: x.email, phone: x.mobile,
       store: '', raw: x,
     }));
-    let all = [...r, ...c].sort((a, b) => String(b.joined).localeCompare(String(a.joined)));
+    let all = [...r, ...c];
     if (tab === 'resellers') all = all.filter(x => x.role === 'Reseller');
     if (tab === 'customers') all = all.filter(x => x.role === 'Customer');
     if (tab === 'suspended') all = all.filter(x => x.status === 'Suspended');
+    if (statusF) all = all.filter(x => x.status === statusF);
     if (q) all = all.filter(x => `${x.id} ${x.name} ${x.email} ${x.phone || ''}`.toLowerCase().includes(q.toLowerCase()));
+    all.sort((a, b) => sort === 'old' ? String(a.joined).localeCompare(String(b.joined))
+      : sort === 'name' ? String(a.name).localeCompare(String(b.name))
+      : String(b.joined).localeCompare(String(a.joined)));
     return all;
-  }, [resellers, customers, tab, q]);
+  }, [resellers, customers, tab, q, statusF, sort]);
+  const totalUsers = resellers.length
+    + (customers || []).filter((x: any) => !resellers.some((r: any) => r.user_id === x.id)).length;
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const view = rows.slice((page - 1) * PAGE, page * PAGE);
 
@@ -152,7 +161,21 @@ export function AdminUsers() {
   if ((cLoad && !customers) || (rLoad && !res)) return <Spinner />;
   if ((cErr && !customers) || (rErr && !res)) return <LoadError error={cErr || rErr} onRetry={() => { cReload(); rReload(); }} />;
 
-  const detail = sel && (
+  const firstJoin = joins[0];
+  const detail = addMode ? (
+    <aside className={`${CARD} h-fit p-4 lg:sticky lg:top-20`}>
+      <div className="flex items-start gap-2">
+        <div className="min-w-0 flex-1">
+          <p className={`text-[13px] font-extrabold ${INK}`}>Add User</p>
+          <p className={`text-[12px] ${MUTED}`}>Customers and resellers join by registering — there is no admin create-user form.</p>
+        </div>
+        <button onClick={() => setAddMode(false)} aria-label="Close" className="rounded-md p-1 text-slate-400 hover:bg-slate-50"><X size={16} /></button>
+      </div>
+      <button onClick={() => { navigator.clipboard?.writeText(window.location.origin + '/register'); setMsg('Registration link copied — share it to invite a user.'); }}
+        className={`mt-4 w-full rounded-lg px-4 py-2.5 text-[12.5px] font-bold ${GREEN}`}>Copy Registration Link</button>
+      <p className={`mt-3 text-[11.5px] leading-relaxed ${MUTED}`}>After registering, a reseller applies to join a shop and appears under Pending Approval for your decision.</p>
+    </aside>
+  ) : sel ? (
     <aside className={`${CARD} h-fit p-4 lg:sticky lg:top-20`}>
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
@@ -182,6 +205,27 @@ export function AdminUsers() {
         <Link to="/admin/customers" className={`mt-4 block rounded-lg px-4 py-2.5 text-center text-[12.5px] font-bold ${GREEN}`}>Wallet &amp; Password Tools</Link>
       )}
     </aside>
+  ) : (
+    <aside className={`${CARD} h-fit p-4 lg:sticky lg:top-20`}>
+      <p className={`text-[13px] font-extrabold ${INK}`}>{firstJoin ? 'Pending Shop Join' : 'User Profile'}</p>
+      <div className="mt-3 rounded-lg bg-slate-50 p-3 text-[11.5px] leading-relaxed text-slate-600">
+        <ShieldCheck size={15} className="mb-1 text-[#059669]" />
+        No KYC / NID documents are collected on RibhLife, so there is nothing to verify here.
+      </div>
+      {firstJoin ? (
+        <>
+          <dl className="mt-3 space-y-2 text-[12px]">
+            <div className="flex justify-between gap-3"><dt className={MUTED}>Reseller</dt><dd className={`text-right font-bold ${INK}`}>{firstJoin.full_name}</dd></div>
+            <div className="flex justify-between gap-3"><dt className={MUTED}>Shop</dt><dd className={`text-right font-bold ${INK}`}>{firstJoin.shop_name}</dd></div>
+            <div className="flex justify-between gap-3"><dt className={MUTED}>Status</dt><dd className="font-bold text-amber-600">Pending Review</dd></div>
+          </dl>
+          <button onClick={() => joinDecision(firstJoin, 'approved')} className={`mt-4 w-full rounded-lg px-4 py-2.5 text-[12.5px] font-bold ${GREEN}`}>Approve Join</button>
+          <button onClick={() => joinDecision(firstJoin, 'rejected')} className="mt-2 w-full rounded-lg border border-red-200 px-4 py-2.5 text-[12.5px] font-bold text-red-600">Reject / Request Edit</button>
+        </>
+      ) : (
+        <p className={`mt-3 text-[12px] leading-relaxed ${MUTED}`}>Select a user from the list to see the real account status, balance and actions here. No pending shop join requests.</p>
+      )}
+    </aside>
   );
 
   return (
@@ -196,16 +240,21 @@ export function AdminUsers() {
         <input className={`${INPUT} w-full pl-9`} placeholder="Search name, ID, phone…" value={q} onChange={e => { setQ(e.target.value); setPage(1); }} />
       </div>
       <Tabs value={tab} onChange={v => { setTab(v); setPage(1); }} tabs={[
-        ['all', `All (${resellers.length + (customers || []).length})`],
+        ['all', `All (${totalUsers})`],
         ['resellers', `Resellers (${resellers.length})`],
         ['customers', `Customers (${(customers || []).length})`],
         ['pending', `Pending Approval (${joins.length})`],
         ['suspended', `Suspended (${resellers.filter((x: any) => x.status === 'suspended').length})`],
       ]} />
       {msg && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] font-bold text-emerald-700">{msg}</p>}
+      <div className="mb-3 grid grid-cols-3 gap-2 lg:hidden">
+        {[['Total Users', totalUsers], ['Pending Approval', joins.length], ['Resellers', resellers.length]].map(([l, v]: any) => (
+          <div key={l} className={`${CARD} p-3`}><p className={`text-[10.5px] font-bold ${MUTED}`}>{l}</p><p className={`text-[17px] font-extrabold ${INK}`}>{v}</p></div>
+        ))}
+      </div>
 
       {tab === 'pending' ? (
-        <div className="space-y-2">
+        <div className="grid items-start gap-4 xl:grid-cols-[1fr_300px]"><div className="space-y-2">
           {joins.map((j: any) => (
             <div key={j.user_id + '-' + j.shop_id} className={`${CARD} flex flex-wrap items-center gap-3 p-3.5`}>
               <div className="min-w-0 flex-1">
@@ -218,7 +267,7 @@ export function AdminUsers() {
             </div>
           ))}
           {joins.length === 0 && <p className={`${CARD} py-10 text-center text-[12.5px] ${MUTED}`}>No pending shop join requests.</p>}
-        </div>
+        </div>{detail}</div>
       ) : (
         <div className="grid items-start gap-4 xl:grid-cols-[1fr_300px]">
           <div className="min-w-0">
@@ -227,23 +276,28 @@ export function AdminUsers() {
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
                 <input className={`${INPUT} w-full pl-9`} placeholder="Search" value={q} onChange={e => { setQ(e.target.value); setPage(1); }} />
               </div>
+              <select className={INPUT} value={statusF} onChange={e => { setStatusF(e.target.value); setPage(1); }} aria-label="Filter by status">
+                <option value="">Status: All</option>
+                {['Active', 'Verified', 'Unverified', 'Suspended'].map(x => <option key={x} value={x}>{x}</option>)}
+              </select>
+              <select className={INPUT} value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort users">
+                <option value="new">Sort: Newest</option>
+                <option value="old">Sort: Oldest</option>
+                <option value="name">Sort: Name</option>
+              </select>
               <span className="ml-auto" />
+              <button onClick={() => { setSel(null); setAddMode(true); }} className={`rounded-lg px-3.5 py-2 text-[12px] font-bold ${GREEN}`}>+ Add User</button>
               <button onClick={() => csv('ribhlife-users.csv', [['ID', 'Name', 'Role', 'Joined', 'Status', 'Email', 'Phone', 'Balance'],
                 ...rows.map(r => [r.id, r.name, r.role, fmtDay(r.joined), r.status, r.email, r.phone || '', r.money])])}
                 className="flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-[12px] font-bold text-slate-600">
                 <Download size={14} /> Export CSV
               </button>
             </div>
-            <div className="mb-3 grid grid-cols-3 gap-2 lg:hidden">
-              {[['Total Users', resellers.length + (customers || []).length], ['Pending Approval', joins.length], ['Resellers', resellers.length]].map(([l, v]: any) => (
-                <div key={l} className={`${CARD} p-3`}><p className={`text-[10.5px] font-bold ${MUTED}`}>{l}</p><p className={`text-[17px] font-extrabold ${INK}`}>{v}</p></div>
-              ))}
-            </div>
             {/* desktop table */}
             <div className={`${CARD} hidden overflow-x-auto lg:block`}>
               <table className="w-full min-w-[680px] text-left text-[12.5px]">
                 <thead><tr className={`border-b border-[#e2e8f0] text-[11px] uppercase tracking-wide ${MUTED}`}>
-                  {['User ID & Name', 'Role', 'Join Date', 'Status', 'Sales / Wallet (৳)', 'Action'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
+                  {['User ID & Name', 'Role', 'Join Date', 'Status', 'Sales / Wallet (৳)', 'Shop', 'Action'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
                 </tr></thead>
                 <tbody>
                   {view.map(r => (
@@ -253,21 +307,22 @@ export function AdminUsers() {
                       <td className="whitespace-nowrap px-4 py-3 text-slate-600">{fmtDay(r.joined)}</td>
                       <td className="px-4 py-3"><Pill tone={r.status === 'Suspended' ? 'red' : r.status === 'Unverified' ? 'amber' : 'green'}>{r.status}</Pill></td>
                       <td className={`px-4 py-3 font-bold ${INK}`}>{fmt(r.money)}<span className={`block text-[10.5px] font-semibold ${MUTED}`}>{r.moneyLabel}</span></td>
+                      <td className="max-w-[130px] truncate px-4 py-3 text-slate-600">{r.store || '—'}</td>
                       <td className="px-4 py-3">
-                        <button onClick={() => setSel(r)} className="rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-[11.5px] font-bold text-slate-600 hover:border-[#059669] hover:text-[#059669]">
+                        <button onClick={() => { setAddMode(false); setSel(r); }} className="rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-[11.5px] font-bold text-slate-600 hover:border-[#059669] hover:text-[#059669]">
                           {r.status === 'Suspended' ? 'Reactivate' : 'Manage'}
                         </button>
                       </td>
                     </tr>
                   ))}
-                  {view.length === 0 && <tr><td colSpan={6} className={`py-10 text-center ${MUTED}`}>No users match.</td></tr>}
+                  {view.length === 0 && <tr><td colSpan={7} className={`py-10 text-center ${MUTED}`}>No users match.</td></tr>}
                 </tbody>
               </table>
             </div>
             {/* mobile cards */}
             <div className="space-y-2 lg:hidden">
               {view.map(r => (
-                <button key={r.key} onClick={() => setSel(r)} className={`${CARD} block w-full p-3.5 text-left ${r.status === 'Suspended' ? 'border-red-200 bg-red-50/40' : ''}`}>
+                <button key={r.key} onClick={() => { setAddMode(false); setSel(r); }} className={`${CARD} block w-full p-3.5 text-left ${r.status === 'Suspended' ? 'border-red-200 bg-red-50/40' : ''}`}>
                   <span className="flex items-start justify-between gap-2">
                     <span className={`text-[13.5px] font-extrabold ${INK}`}>{r.name}</span>
                     <span className={`text-[11px] font-bold ${MUTED}`}>{r.id}</span>
@@ -295,7 +350,7 @@ export function AdminUsers() {
 export function AdminCatalog() {
   const { fmt } = useLang();
   const { data: products, error, loading, reload } = useFetch<any[]>('/api/admin/products');
-  const [tab, setTab] = useState('active');
+  const [tab, setTab] = useState('hidden');
   const [q, setQ] = useState('');
   const [cat, setCat] = useState('');
   const [msg, setMsg] = useState('');
@@ -333,7 +388,7 @@ export function AdminCatalog() {
   if (error && !products) return <LoadError error={error} onRetry={reload} />;
 
   const actions = (p: any) => (
-    <span className="flex flex-wrap gap-1.5">
+    <span className="flex flex-wrap gap-1.5 lg:flex-col lg:items-stretch">
       {p.status !== 'active' && <button onClick={() => setStatus(p, 'active', 'published')} className={`rounded-md px-3 py-1.5 text-[11.5px] font-bold ${GREEN}`}>Approve</button>}
       {p.status === 'active' && <button onClick={() => setStatus(p, 'hidden', 'held (hidden)')} className="rounded-md border border-[#e2e8f0] px-3 py-1.5 text-[11.5px] font-bold text-slate-600">Hold</button>}
       {p.status !== 'archived' && <button onClick={() => setStatus(p, 'archived', 'archived')} className="rounded-md border border-red-200 px-3 py-1.5 text-[11.5px] font-bold text-red-600">Reject</button>}
@@ -351,8 +406,8 @@ export function AdminCatalog() {
       <MobileBar title="Catalog Moderation" />
       <div className="hidden lg:block">
         <Head crumb="Inventory & Catalog Moderation" title="Catalog Moderation & Inventory Control"
-          sub={`Active Catalog (${all.filter(p => p.status === 'active').length} Products) · Low Stock Alerts (${low.length}) · Wholesale & Commission Rules`}
-          right={<button onClick={bulkPublish} disabled={!hidden.length} className={`rounded-lg px-4 py-2.5 text-[12.5px] font-bold disabled:opacity-40 ${GREEN}`}>Bulk Publish Hidden ({hidden.length})</button>} />
+          sub={`Pending Moderation (${hidden.length} Products) · Low Stock Alerts (${low.length}) · Wholesale & Commission Rules`}
+          right={<button onClick={bulkPublish} disabled={!hidden.length} title="Publish all hidden/held products" className={`rounded-lg px-4 py-2.5 text-[12.5px] font-bold disabled:opacity-40 ${GREEN}`}>Bulk Publish Approved ({hidden.length})</button>} />
       </div>
       <div className="mb-3 flex flex-wrap gap-2">
         <div className="relative min-w-[180px] flex-1 sm:max-w-xs">
@@ -363,21 +418,25 @@ export function AdminCatalog() {
           <option value="">Category</option>
           {cats.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
-        <Link to="/admin/products" className="ml-auto rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-[12px] font-bold text-slate-600">Full Product Editor</Link>
       </div>
-      <Tabs value={tab} onChange={v => { setTab(v); setPage(1); }} tabs={[
-        ['active', `Active Catalog (${all.filter(p => p.status === 'active').length})`],
-        ['low', `Low Stock (${low.length})`],
-        ['hidden', `Hidden / Held (${hidden.length})`],
-        ['archived', `Archived (${archived.length})`],
-      ]} />
+      <div className="flex items-center gap-2">
+        <span className={`pb-2 text-[12px] font-bold ${MUTED}`}>Status:</span>
+        <div className="min-w-0 flex-1">
+          <Tabs value={tab} onChange={v => { setTab(v); setPage(1); }} tabs={[
+            ['hidden', `Pending Approval (${hidden.length})`],
+            ['active', `Active Catalog (${all.filter(p => p.status === 'active').length})`],
+            ['low', `Low Stock (${low.length})`],
+            ['archived', `Flagged / Archived (${archived.length})`],
+          ]} />
+        </div>
+      </div>
       {msg && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] font-bold text-emerald-700">{msg}</p>}
       <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         {[
-          ['Active Catalog', `${all.filter(p => p.status === 'active').length} Products`, 'Live on the storefront', 'bg-emerald-50/60'],
+          ['Pending Approval Queue', `${hidden.length} Products`, 'Hidden / held, not visible to customers', 'bg-emerald-50/60'],
           ['Low Stock Warning', String(low.length), 'Items < 20 units', 'bg-red-50/60'],
           ['Average Reseller Commission', `${fmt(avgComm)} / product`, '60% of net profit', 'bg-white'],
-          ['Hidden / Held', String(hidden.length), 'Not visible to customers', 'bg-white'],
+          ['Active Catalog', String(all.filter(p => p.status === 'active').length), `${archived.length} archived`, 'bg-white'],
         ].map(([l, v, s, bg]: any) => (
           <div key={l} className={`${CARD} ${bg} p-4`}>
             <p className={`text-[11px] font-bold ${MUTED}`}>{l}</p>
@@ -389,6 +448,10 @@ export function AdminCatalog() {
       <div className="grid items-start gap-4 xl:grid-cols-[1fr_280px]">
         <div className="min-w-0">
           <div className={`${CARD} hidden overflow-x-auto lg:block`}>
+            <div className="flex items-center justify-between px-4 pt-3.5">
+              <h2 className={`text-[13px] font-extrabold ${INK}`}>Moderate Products</h2>
+              <Pill tone="grey">{rows.length} in this view</Pill>
+            </div>
             <table className="w-full min-w-[760px] text-left text-[12.5px]">
               <thead><tr className={`border-b border-[#e2e8f0] text-[11px] uppercase tracking-wide ${MUTED}`}>
                 {['Product Details', 'Category', 'Wholesale Price', 'MRP (৳)', 'Reseller Comm.', 'Stock Status', 'Actions'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
@@ -396,12 +459,12 @@ export function AdminCatalog() {
               <tbody>
                 {view.map(p => (
                   <tr key={p.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
-                    <td className="px-4 py-3"><span className="flex items-center gap-3">{thumb(p)}<span className="min-w-0"><span className={`block max-w-[220px] truncate font-bold ${INK}`}>{p.name_en}</span><span className={`block text-[11px] ${MUTED}`}>#{p.id} · sold {p.sold || 0}</span></span></span></td>
+                    <td className="px-4 py-3"><span className="flex items-center gap-3">{thumb(p)}<span className="min-w-0"><span className={`block max-w-[220px] truncate font-bold ${INK}`}>{p.name_en}</span><span className={`block text-[11px] ${MUTED}`}>Seller: {p.merchant || 'RibhLife'} · #{p.id} · sold {p.sold || 0}</span></span></span></td>
                     <td className="px-4 py-3 text-slate-600">{p.cat_name || '—'}</td>
                     <td className="px-4 py-3 font-semibold text-slate-600">{p.supplier_cost == null ? '—' : fmt(p.supplier_cost)}</td>
                     <td className={`px-4 py-3 font-bold ${INK}`}>{fmt(p.price)}</td>
                     <td className="px-4 py-3">{commission(p) == null ? <span className={MUTED}>no cost set</span> : <Pill tone="green">{fmt(commission(p))}</Pill>}</td>
-                    <td className="px-4 py-3"><span className={`font-bold ${INK}`}>{p.stock} pcs</span>{p.stock < 20 && <span className="block"><Pill tone="amber">Low Stock</Pill></span>}</td>
+                    <td className="px-4 py-3"><span className={`font-bold ${INK}`}>{p.stock} pcs</span>{p.status === 'hidden' ? <span className="block"><Pill tone="amber">Pending Review</Pill></span> : p.stock < 20 && <span className="block"><Pill tone="red">Low Stock</Pill></span>}</td>
                     <td className="px-4 py-3">{actions(p)}</td>
                   </tr>
                 ))}
@@ -437,6 +500,7 @@ export function AdminCatalog() {
             <li className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[#059669]" /><span><b className={INK}>Buy price stays admin-only</b><br />Wholesale cost is never shown to customers or resellers.</span></li>
             <li className="flex gap-2"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-500" /><span><b className={INK}>Hold / Reject</b><br />Hold hides a product from the storefront. Reject archives it. Both can be undone with Approve.</span></li>
           </ul>
+          <Link to="/admin/products" className={`mt-4 block rounded-lg px-4 py-2.5 text-center text-[12.5px] font-bold ${GREEN}`}>Full Product Editor</Link>
         </aside>
       </div>
     </div>
@@ -451,6 +515,7 @@ export function AdminCourier() {
   const [tab, setTab] = useState('all');
   const [q, setQ] = useState('');
   const [courierFilter, setCourierFilter] = useState('');
+  const [dateF, setDateF] = useState('');
   const [checked, setChecked] = useState<Record<number, boolean>>({});
   const [assignTo, setAssignTo] = useState('Pathao');
   const [msg, setMsg] = useState('');
@@ -478,7 +543,10 @@ export function AdminCourier() {
   const rows = orders.filter((o: any) =>
     (tab === 'all' || bucket(o) === tab)
     && (!courierFilter || (o.courier_name || '').toLowerCase() === courierFilter.toLowerCase())
-    && (!q || `${o.code} ${o.customer_name || ''} ${o.ship_name || ''} ${o.tracking_code || ''} ${o.reseller_name || ''}`.toLowerCase().includes(q.toLowerCase())));
+    && (!dateF || String(o.created_at || '').slice(0, 10) === dateF)
+    && (!q || `${o.code} ${o.customer_name || ''} ${o.tracking_code || ''} ${o.reseller_name || ''} ${o.customer_area || ''}`.toLowerCase().includes(q.toLowerCase())));
+  const assigned = orders.filter((o: any) => o.courier_name).length;
+  const area = (o: any) => o.customer_area === 'dhaka' ? 'Dhaka' : o.customer_area ? 'Outside Dhaka' : '';
   const pages = Math.max(1, Math.ceil(rows.length / PAGE));
   const view = rows.slice((page - 1) * PAGE, page * PAGE);
   const selected = orders.filter((o: any) => checked[o.id]);
@@ -514,23 +582,26 @@ export function AdminCourier() {
       </div>
       <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-5">
         {[
-          ['Total Pending Dispatch', `${counts.dispatch} Orders`, ''],
-          ['Awaiting Reseller Call', String(counts.pending), ''],
-          ['In-Transit / OTW', String(counts.transit), ''],
-          ['Delivery Exceptions', String(counts.exception), 'text-red-600'],
-          ['COD Pending Settlement', fmt(codPending), ''],
-        ].map(([l, v, cls]: any) => (
+          ['Total Pending Dispatch', `${counts.dispatch} Orders`, `${counts.pending} awaiting reseller call`, ''],
+          ['Assigned to Courier', assigned.toLocaleString('en-IN'), 'Real courier assignments', ''],
+          ['In-Transit / OTW', String(counts.transit), 'Shipped orders', ''],
+          ['Delivery Exceptions', String(counts.exception), 'Returned / cancelled', 'text-red-600'],
+          ['COD Pending Settlement', fmt(codPending), 'Shipped, not yet delivered', ''],
+        ].map(([l, v, sub, cls]: any) => (
           <div key={l} className={`${CARD} p-4`}>
             <p className={`text-[11px] font-bold ${MUTED}`}>{l}</p>
             <p className={`mt-1 text-[18px] font-extrabold ${cls || INK}`}>{v}</p>
+            <p className={`text-[11px] ${MUTED}`}>{sub}</p>
           </div>
         ))}
       </div>
-      <Tabs value={tab} onChange={v => { setTab(v); setPage(1); }} tabs={[
-        ['all', `All (${counts.all})`], ['pending', `Pending (${counts.pending})`],
-        ['dispatch', `Dispatch (${counts.dispatch})`], ['transit', `In Transit (${counts.transit})`],
-        ['exception', `Exceptions (${counts.exception})`],
-      ]} />
+      <div className="lg:hidden">
+        <Tabs value={tab} onChange={v => { setTab(v); setPage(1); }} tabs={[
+          ['all', `All (${counts.all})`], ['pending', `Pending (${counts.pending})`],
+          ['dispatch', `Dispatch (${counts.dispatch})`], ['transit', `In Transit (${counts.transit})`],
+          ['exception', `Exceptions (${counts.exception})`],
+        ]} />
+      </div>
       {msg && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] font-bold text-emerald-700">{msg}</p>}
       <div className={`${CARD} mb-4 flex flex-wrap items-center gap-2 p-3`}>
         <span className={`text-[11px] font-extrabold uppercase tracking-wide ${MUTED}`}>Bulk actions</span>
@@ -545,7 +616,7 @@ export function AdminCourier() {
           <Printer size={14} /> Print Shipping Labels
         </button>
         <button onClick={() => csv('ribhlife-manifest.csv', [['Order', 'Customer', 'Area', 'Courier', 'Tracking', 'COD', 'Status'],
-          ...rows.map((o: any) => [o.code, o.customer_name || o.ship_name || '', o.ship_area || o.area || '', o.courier_name || '', o.tracking_code || '', o.total || o.sell_price || '', o.status])])}
+          ...rows.map((o: any) => [o.code, o.customer_name || '', area(o), o.courier_name || '', o.tracking_code || '', o.total || o.sell_price || '', o.status])])}
           className="flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] px-3 py-2 text-[12px] font-bold text-slate-600">
           <ScanBarcode size={14} /> Generate Manifest
         </button>
@@ -554,9 +625,10 @@ export function AdminCourier() {
             <option value="">Courier: All</option>
             {COURIERS.map(c => <option key={c}>{c}</option>)}
           </select>
+          <input type="date" className={INPUT} value={dateF} onChange={e => { setDateF(e.target.value); setPage(1); }} aria-label="Filter by date" />
           <span className="relative">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
-            <input className={`${INPUT} w-[170px] pl-9`} placeholder="Search" value={q} onChange={e => { setQ(e.target.value); setPage(1); }} />
+            <input id="courier-search" className={`${INPUT} w-[170px] pl-9`} placeholder="Search" value={q} onChange={e => { setQ(e.target.value); setPage(1); }} />
           </span>
         </span>
       </div>
@@ -564,7 +636,7 @@ export function AdminCourier() {
         <h2 className={`text-[13px] font-extrabold ${INK}`}>Courier Allocation Panel</h2>
         <p className={`text-[11.5px] ${MUTED}`}>Real assigned counts. Quick-assign applies to the checked orders above.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {byCourier.map(c => (
+          {byCourier.slice(0, 3).map(c => (
             <button key={c.name} onClick={() => assign(selected, c.name)}
               className="flex items-center gap-2 rounded-lg border border-[#e2e8f0] px-3.5 py-2.5 text-left hover:border-[#059669]">
               <Truck size={17} className="text-[#059669]" />
@@ -574,6 +646,10 @@ export function AdminCourier() {
           ))}
         </div>
       </div>
+      <button onClick={() => document.getElementById('courier-search')?.focus()}
+        className={`mb-3 flex w-full items-center justify-center gap-2 rounded-lg px-4 py-3 text-[13px] font-bold lg:hidden ${GREEN}`}>
+        <ScanBarcode size={16} /> Search AWB / Order Code
+      </button>
       <h2 className={`mb-2 text-[13px] font-extrabold ${INK}`}>Courier Dispatch Queue</h2>
       <div className={`${CARD} hidden overflow-x-auto lg:block`}>
         <table className="w-full min-w-[820px] text-left text-[12.5px]">
@@ -585,18 +661,23 @@ export function AdminCourier() {
               <tr key={o.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
                 <td className="px-4 py-3"><input type="checkbox" checked={!!checked[o.id]} onChange={e => setChecked(s => ({ ...s, [o.id]: e.target.checked }))} className="h-4 w-4 accent-emerald-600" /></td>
                 <td className="px-4 py-3"><p className={`font-extrabold ${INK}`}>#{o.code}</p><p className={MUTED}>{fmtDay(o.created_at)}</p></td>
-                <td className="px-4 py-3 text-slate-600">Reseller: {o.reseller_code || o.reseller_name || '—'}<span className="block">{o.customer_name || o.ship_name || ''}</span></td>
-                <td className="px-4 py-3 text-slate-600">{o.ship_area || o.area || o.ship_address || '—'}</td>
+                <td className="px-4 py-3 text-slate-600">Reseller: {o.reseller_code || o.reseller_name || '—'}<span className="block">{o.customer_name || ''}</span></td>
+                <td className="max-w-[180px] px-4 py-3 text-slate-600"><span className="block truncate">{o.customer_address || '—'}</span><span className={`block text-[11px] ${MUTED}`}>{area(o)}</span></td>
                 <td className="px-4 py-3 font-semibold text-slate-600">{o.courier_name || 'Not assigned'}</td>
                 <td className="px-4 py-3 font-mono text-[11.5px] text-slate-600">{o.tracking_code || '—'}</td>
                 <td className={`px-4 py-3 font-bold ${INK}`}>{fmt(o.total || o.sell_price || 0)}</td>
                 <td className="px-4 py-3">{statusPill(o)}</td>
                 <td className="px-4 py-3">
-                  <button onClick={() => assign([o], assignTo)} disabled={o.call_status !== 'confirmed'}
-                    title={o.call_status !== 'confirmed' ? 'Reseller call confirm first' : ''}
-                    className="whitespace-nowrap rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-[11.5px] font-bold text-slate-600 disabled:opacity-40">
-                    {o.courier_name ? 'Re-assign' : 'Assign Courier'}
-                  </button>
+                  {['shipped', 'delivered'].includes(o.status) && o.tracking_code ? (
+                    <button onClick={() => setMsg(`Order #${o.code}: ${o.courier_name || 'Courier'} tracking ${o.tracking_code} — status ${o.status}.`)}
+                      className="whitespace-nowrap rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-[11.5px] font-bold text-slate-600">View Track</button>
+                  ) : (
+                    <button onClick={() => assign([o], assignTo)} disabled={o.call_status !== 'confirmed'}
+                      title={o.call_status !== 'confirmed' ? 'Reseller call confirm first' : ''}
+                      className="whitespace-nowrap rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-[11.5px] font-bold text-slate-600 disabled:opacity-40">
+                      {o.courier_name ? 'Re-assign' : 'Assign Courier'}
+                    </button>
+                  )}
                 </td>
               </tr>
             ))}
@@ -611,7 +692,7 @@ export function AdminCourier() {
               <p className={`text-[13.5px] font-extrabold ${INK}`}>Order #{o.code}</p>
               <input type="checkbox" checked={!!checked[o.id]} onChange={e => setChecked(s => ({ ...s, [o.id]: e.target.checked }))} className="h-4 w-4 accent-emerald-600" />
             </div>
-            <p className={`mt-0.5 text-[11.5px] ${MUTED}`}>Customer: {o.customer_name || o.ship_name || '—'}{o.ship_area || o.area ? ` · ${o.ship_area || o.area}` : ''}</p>
+            <p className={`mt-0.5 text-[11.5px] ${MUTED}`}>Customer: {o.customer_name || '—'}{area(o) ? ` · ${area(o)}` : ''}</p>
             <p className={`text-[11.5px] ${MUTED}`}>Courier: {o.courier_name || 'Not assigned'}{o.tracking_code ? ` (${o.tracking_code})` : ''}</p>
             <p className={`text-[11.5px] ${MUTED}`}>COD: {fmt(o.total || o.sell_price || 0)}</p>
             <div className="mt-2 flex items-center justify-between gap-2">
@@ -625,8 +706,10 @@ export function AdminCourier() {
         ))}
         {view.length === 0 && <p className={`${CARD} py-10 text-center text-[12.5px] ${MUTED}`}>No orders in this queue.</p>}
       </div>
-      <p className={`mt-2 text-[11.5px] ${MUTED}`}>Showing {view.length} of {rows.length} orders</p>
-      <Pager page={page} pages={pages} setPage={setPage} />
+      <div className="mt-2 flex flex-wrap items-center justify-between gap-2">
+        <p className={`text-[11.5px] ${MUTED}`}>Showing {view.length} of {rows.length} orders</p>
+        <Pager page={page} pages={pages} setPage={setPage} />
+      </div>
     </div>
   );
 }
@@ -643,8 +726,11 @@ export function AdminDisputes() {
   const [msg, setMsg] = useState('');
   const all = (tickets || []).filter(t => t.category === 'return' || t.category === 'refund' || t.order_id);
   const open = all.filter(t => !['resolved', 'closed'].includes(t.status));
-  const resolved = all.filter(t => ['resolved', 'closed'].includes(t.status));
-  const rows = tab === 'pending' ? open : tab === 'resolved' ? resolved : all;
+  const approved = all.filter(t => t.status === 'resolved');
+  const rejected = all.filter(t => t.status === 'closed');
+  const rows = tab === 'pending' ? open : tab === 'approved' ? approved : tab === 'rejected' ? rejected : all;
+  const orderOf = (t: any) => t.order_code
+    ? (res?.orders || []).find((o: any) => o.code === t.order_code) : null;
   const sel = rows.find(t => t.id === selId) || rows[0] || null;
   const { data: detail, reload: reloadDetail } = useFetch<any>(sel ? `/api/support-admin/tickets/${sel.id}` : null, [sel?.id]);
   const messages = detail?.messages || [];
@@ -691,7 +777,7 @@ export function AdminDisputes() {
       </div>
       <Tabs value={tab} onChange={v => { setTab(v); setSelId(null); }} tabs={[
         ['all', `All Disputes (${all.length})`], ['pending', `Pending Review (${open.length})`],
-        ['resolved', `Resolved (${resolved.length})`],
+        ['approved', `Refund Approved (${approved.length})`], ['rejected', `Rejected (${rejected.length})`],
       ]} />
       {msg && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] font-bold text-emerald-700">{msg}</p>}
 
@@ -700,7 +786,7 @@ export function AdminDisputes() {
           <div className="flex flex-wrap items-center gap-2">
             <h2 className={`text-[14px] font-extrabold ${INK}`}>Case #{sel.code} · Return &amp; Refund Request</h2>
             {pill(sel)}
-            <span className={`ml-auto text-[11.5px] ${MUTED}`}>Raised: {fmtDay(sel.created_at)}</span>
+            <span className={`ml-auto text-[11.5px] ${MUTED}`}>Priority: <b className="capitalize">{sel.priority || 'normal'}</b> · Raised: {fmtDay(sel.created_at)}</span>
           </div>
           <div className="mt-4 grid gap-4 lg:grid-cols-2">
             <div className="space-y-3 text-[12.5px]">
@@ -712,16 +798,16 @@ export function AdminDisputes() {
               <div className="grid grid-cols-3 gap-3">
                 <div><p className={`text-[11px] font-bold ${MUTED}`}>Customer</p><p className={`font-bold ${INK}`}>{sel.customer_name}</p><p className={`text-[11px] ${MUTED}`}>{sel.customer_mobile || sel.customer_email || ''}</p></div>
                 <div><p className={`text-[11px] font-bold ${MUTED}`}>Reseller</p><p className={`font-bold ${INK}`}>{clawback?.reseller_name || '—'}</p><p className={`text-[11px] ${MUTED}`}>{clawback?.reseller_code || ''}</p></div>
-                <div><p className={`text-[11px] font-bold ${MUTED}`}>Priority</p><p className={`font-bold capitalize ${INK}`}>{sel.priority || 'normal'}</p></div>
+                <div><p className={`text-[11px] font-bold ${MUTED}`}>Seller</p><p className={`font-bold ${INK}`}>{clawback?.shop_name || 'RibhLife'}</p></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
-                <div><p className={`text-[11px] font-bold ${MUTED}`}>Order Total</p><p className={`text-[16px] font-extrabold ${INK}`}>{clawback ? fmt(clawback.total || clawback.sell_price || 0) : '—'}</p></div>
+                <div><p className={`text-[11px] font-bold ${MUTED}`}>Disputed Amount</p><p className={`text-[16px] font-extrabold ${INK}`}>{clawback ? fmt(clawback.total || clawback.sell_price || 0) : '—'}</p></div>
                 <div><p className={`text-[11px] font-bold ${MUTED}`}>Commission to Clawback</p>
                   <p className={`text-[16px] font-extrabold ${INK}`}>{clawback ? fmt(clawback.commission || 0) : '—'}</p>
                   {clawback && <p className="text-[11px] font-bold text-amber-600">{clawback.commission_status || ''}</p>}</div>
               </div>
               <div>
-                <p className={`text-[11px] font-bold uppercase tracking-wide ${MUTED}`}>Conversation</p>
+                <p className={`text-[11px] font-bold uppercase tracking-wide ${MUTED}`}>Customer / Reseller Notes</p>
                 <div className="mt-1 max-h-44 space-y-1.5 overflow-y-auto">
                   {messages.map((m: any) => (
                     <p key={m.id} className={`rounded-lg px-3 py-2 text-[12px] leading-relaxed ${m.is_internal ? 'bg-amber-50 text-amber-800' : 'bg-slate-50 text-slate-700'}`}>
@@ -736,9 +822,12 @@ export function AdminDisputes() {
               <div>
                 <p className={`text-[11px] font-bold uppercase tracking-wide ${MUTED}`}>Evidence Gallery</p>
                 <div className="mt-1 grid grid-cols-3 gap-2">
-                  {[0, 1, 2].map(i => (
-                    <div key={i} className="grid aspect-[4/3] place-items-center rounded-lg border border-dashed border-[#e2e8f0] bg-slate-50 px-2 text-center text-[10.5px] font-semibold text-slate-400">
-                      No photo attached
+                  {['Customer Photo', 'Customer Photo', 'Seller QC Slip'].map((label, i) => (
+                    <div key={i}>
+                      <div className="grid aspect-[4/3] place-items-center rounded-lg border border-dashed border-[#e2e8f0] bg-slate-50 px-2 text-center text-[10.5px] font-semibold text-slate-400">
+                        No photo attached
+                      </div>
+                      <p className={`mt-1 text-[10.5px] font-semibold ${MUTED}`}>{label} — none</p>
                     </div>
                   ))}
                 </div>
@@ -750,7 +839,7 @@ export function AdminDisputes() {
                 <div><p className={`text-[11px] font-bold ${MUTED}`}>Refund Method</p><p className={`font-extrabold ${INK}`}>bKash / Rocket</p></div>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button onClick={() => decide('full')} className={`flex-1 whitespace-nowrap rounded-lg px-3 py-2.5 text-[12.5px] font-bold ${GREEN}`}>Approve Full Refund</button>
+                <button onClick={() => decide('full')} className={`flex-1 whitespace-nowrap rounded-lg px-3 py-2.5 text-[12.5px] font-bold ${GREEN}`}>Approve Full Refund{clawback ? ` (${fmt(clawback.total || clawback.sell_price || 0)})` : ''}</button>
                 <span className="flex flex-1 gap-1.5">
                   <input className={`${INPUT} w-full min-w-0`} type="number" min="1" placeholder="৳ Partial" value={partial} onChange={e => setPartial(e.target.value)} />
                   <button onClick={() => decide('partial')} className="whitespace-nowrap rounded-lg border border-amber-300 px-3 py-2.5 text-[12.5px] font-bold text-amber-700">Partial Refund</button>
@@ -773,7 +862,7 @@ export function AdminDisputes() {
       <div className={`${CARD} hidden overflow-x-auto lg:block`}>
         <table className="w-full min-w-[760px] text-left text-[12.5px]">
           <thead><tr className={`border-b border-[#e2e8f0] text-[11px] uppercase tracking-wide ${MUTED}`}>
-            {['Case ID', 'Order ID', 'Date', 'Customer', 'Issue', 'Status', 'Action'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
+            {['Case ID', 'Order ID', 'Date', 'Customer', 'Reseller', 'Amount', 'Issue', 'Status', 'Action'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
           </tr></thead>
           <tbody>
             {rows.map(t => (
@@ -782,12 +871,14 @@ export function AdminDisputes() {
                 <td className="px-4 py-3 text-slate-600">{t.order_code ? '#' + t.order_code : '—'}</td>
                 <td className="whitespace-nowrap px-4 py-3 text-slate-600">{fmtDay(t.created_at)}</td>
                 <td className="px-4 py-3 text-slate-600">{t.customer_name}</td>
+                <td className="px-4 py-3 text-slate-600">{orderOf(t)?.reseller_name || '—'}</td>
+                <td className={`px-4 py-3 font-bold ${INK}`}>{orderOf(t) ? fmt(orderOf(t).total || orderOf(t).sell_price || 0) : '—'}</td>
                 <td className="max-w-[240px] truncate px-4 py-3 text-slate-600">{t.subject}</td>
                 <td className="px-4 py-3">{pill(t)}</td>
                 <td className="px-4 py-3"><button onClick={() => setSelId(t.id)} className="rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-[11.5px] font-bold text-slate-600 hover:border-[#059669] hover:text-[#059669]">Resolve</button></td>
               </tr>
             ))}
-            {rows.length === 0 && <tr><td colSpan={7} className={`py-10 text-center ${MUTED}`}>No cases.</td></tr>}
+            {rows.length === 0 && <tr><td colSpan={9} className={`py-10 text-center ${MUTED}`}>No cases.</td></tr>}
           </tbody>
         </table>
       </div>

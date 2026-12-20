@@ -1,4 +1,5 @@
 import React, { useMemo, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   AlertTriangle, ArrowLeft, Bell, Building2, Check, ChevronRight, CircleDollarSign,
   ClipboardList, Download, Landmark, Megaphone, Plus, RefreshCw, Search, Settings,
@@ -169,6 +170,18 @@ export function AdminPayouts() {
     } catch (e: any) { push(e instanceof ApiError ? e.data?.error : 'Error', 'error'); }
     setBusy('');
   };
+  const approveAllPending = async () => {
+    if (!pending.length || !window.confirm(`Approve all ${pending.length} pending payout request(s) (${money(pending.reduce((s, r) => s + r.amount, 0))})? Money is still sent manually, then marked paid.`)) return;
+    setBusy('bulk');
+    try {
+      for (const r of pending) {
+        if (r.kind === 'reseller') await api.post(`/api/admin/reseller/payout-requests/${r.id}/decision`, { decision: 'approved' });
+        else await api.post(`/api/admin/withdrawals/${r.id}/action`, { action: 'approve' });
+      }
+      push('All pending approved'); reload();
+    } catch (e: any) { push(e instanceof ApiError ? e.data?.error : 'Error', 'error'); }
+    setBusy('');
+  };
   const actions = (r: any) => (
     <span className="flex flex-wrap gap-1.5">
       {r.status === 'pending' && (
@@ -194,15 +207,7 @@ export function AdminPayouts() {
     <div className="min-w-0">
       <MobileBar title="Payout Reconciliation" />
       <Head crumb="Payout Reconciliation" title="Payout Reconciliation & Ledger Balance"
-        sub="Verify reseller payout requests and customer wallet withdrawals before paying. Channels: bKash and Rocket only — every payment is checked manually, there is no automatic gateway balance."
-        actions={<>
-          <button onClick={reload} className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12px] font-bold ${GREEN}`}><RefreshCw size={14} /> Run Ledger Audit</button>
-          <button onClick={() => downloadCsv('ribhlife-payout-reconciliation.csv',
-            [['Ref', 'Type', 'Name', 'Method', 'Number', 'Amount', 'Status', 'Requested'],
-             ...rows.map(r => [r.ref, r.kind, r.name, r.method, mask(r.number), r.amount, r.status, r.created_at])])}
-            className="flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-[#334155] ring-1 ring-[#e2e8f0]">
-            <Download size={14} /> Export Reconciliation Report</button>
-        </>} />
+        sub="Verify payout requests and ledger balances, clear pending batches, and resolve discrepancies. bKash and Rocket only — every payment is checked manually." />
 
       <div className="mb-3 sm:hidden">
         <Filters value={filter} onChange={setFilter} items={[
@@ -229,12 +234,25 @@ export function AdminPayouts() {
         <section className={`${CARD} p-4`}>
           <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
             <h2 className={`text-[14px] font-extrabold ${INK}`}>Pending Payout Batches</h2>
-            <span className="hidden sm:block">
-              <Filters value={filter} onChange={setFilter} items={[
-                ['all', `All Requests (${rows.length})`], ['pending', `Pending Verification (${pending.length})`],
-                ['approved', `Ready for Disbursal (${approved.length})`], ['paid', `Settled (${settled.length})`],
-                ['rejected', 'Rejected']]} />
+            <span className="flex flex-wrap gap-2">
+              <button disabled={!pending.length} title="Download the pending requests as one batch list"
+                onClick={() => downloadCsv('ribhlife-payout-batch.csv',
+                  [['Ref', 'Type', 'Name', 'Method', 'Number', 'Amount', 'Requested'],
+                   ...pending.map(r => [r.ref, r.kind, r.name, r.method, mask(r.number), r.amount, r.created_at])])}
+                className={`flex items-center gap-1.5 rounded-lg px-3 py-2 text-[12px] font-bold disabled:opacity-40 ${GREEN}`}>
+                <Plus size={14} /> Generate New Batch</button>
+              <button onClick={() => downloadCsv('ribhlife-payout-reconciliation.csv',
+                [['Ref', 'Type', 'Name', 'Method', 'Number', 'Amount', 'Status', 'Requested'],
+                 ...rows.map(r => [r.ref, r.kind, r.name, r.method, mask(r.number), r.amount, r.status, r.created_at])])}
+                className="flex items-center gap-1.5 rounded-lg bg-white px-3 py-2 text-[12px] font-bold text-[#334155] ring-1 ring-[#e2e8f0]">
+                <Download size={14} /> Export Reconciliation Report</button>
             </span>
+          </div>
+          <div className="mb-3 hidden sm:block">
+            <Filters value={filter} onChange={setFilter} items={[
+              ['all', `All Requests (${rows.length})`], ['pending', `Pending Verification (${pending.length})`],
+              ['approved', `Ready for Disbursal (${approved.length})`], ['paid', `Settled (${settled.length})`],
+              ['rejected', 'Rejected']]} />
           </div>
 
           {/* desktop table */}
@@ -309,8 +327,12 @@ export function AdminPayouts() {
             automatic ledger match. Approve only after checking the requester, number and amount;
             pay from the advance number, then mark paid. Nagad and bank transfer are not used.
           </div>
-          <button onClick={reload} className={`mt-3 w-full rounded-lg py-2.5 text-[12.5px] font-bold ${GREEN}`}>
-            Refresh Ledger ({pending.length} pending)
+          <button disabled={!pending.length || !!busy} onClick={approveAllPending}
+            className={`mt-3 w-full rounded-lg py-2.5 text-[12.5px] font-bold disabled:opacity-40 ${GREEN}`}>
+            Approve All Pending ({pending.length} · {money(pending.reduce((s, r) => s + r.amount, 0))})
+          </button>
+          <button onClick={reload} className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg bg-white py-2.5 text-[12.5px] font-bold text-[#334155] ring-1 ring-[#e2e8f0]">
+            <RefreshCw size={14} /> Run Ledger Audit
           </button>
         </aside>
       </div>
@@ -338,7 +360,7 @@ export function AdminPromotions() {
     : `${num(v.discount_pct)}% off${v.max_discount ? ` (max ${money(v.max_discount)})` : ''}`;
 
   const generate = () => setForm({ ...form, code: 'RIBH' + Math.random().toString(36).slice(2, 7).toUpperCase() });
-  const save = async () => {
+  const save = async (activeOverride?: boolean) => {
     if (!String(form.code || '').trim() || !String(form.title_en || '').trim()) { push('Campaign name and coupon code are required', 'error'); return; }
     setBusy(true);
     const body = {
@@ -348,7 +370,7 @@ export function AdminPromotions() {
       discount_amount: form.type === 'flat' ? num(form.value) : 0,
       discount_pct: form.type === 'pct' ? num(form.value) : 0,
       max_discount: form.type === 'pct' && form.max_discount ? num(form.max_discount) : null,
-      min_spend: num(form.min_spend), active: form.active ? 1 : 0,
+      min_spend: num(form.min_spend), active: (activeOverride ?? form.active) ? 1 : 0,
       expires_at: form.expires_at || null,
     };
     try {
@@ -377,7 +399,7 @@ export function AdminPromotions() {
     <div className="min-w-0">
       <MobileBar title="Promotions & Coupons" />
       <Head crumb="Promotions & Coupons" title="Promotions, Coupons & Cashback Rules"
-        sub="Coupon campaigns are live and editable here. Customer cashback is currently OFF — no new cashback is promised or credited; old wallet balances are preserved."
+        sub="Coupon campaigns are live and editable here. Customer cashback is OFF — no new cashback is promised or credited."
         actions={<>
           <button onClick={() => setForm({ type: 'flat', active: true })} className={`flex items-center gap-1.5 rounded-lg px-3.5 py-2 text-[12px] font-bold ${GREEN}`}><Plus size={14} /> Create Campaign</button>
           <button onClick={generate} className="flex items-center gap-1.5 rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-[#334155] ring-1 ring-[#e2e8f0]"><TicketPercent size={14} /> New Coupon Code</button>
@@ -404,7 +426,11 @@ export function AdminPromotions() {
 
       <div className="mt-4 grid items-start gap-4 xl:grid-cols-[380px_minmax(0,1fr)]">
         <section className={`${CARD} p-4`}>
-          <h2 className={`mb-3 text-[14px] font-extrabold ${INK}`}>{form.id ? 'Edit Promotion / Coupon Rule' : 'Create New Promotion / Coupon Rule'}</h2>
+          <div className="mb-3 flex items-center justify-between gap-2">
+            <h2 className={`text-[14px] font-extrabold ${INK}`}>{form.id ? 'Edit Promotion / Coupon Rule' : 'Create New Promotion / Coupon Rule'}</h2>
+            {(form.id || form.code || form.title_en) && (
+              <button onClick={() => setForm({ type: 'flat', active: true })} className="text-[11.5px] font-bold text-[#64748b] hover:text-[#059669]">Clear</button>)}
+          </div>
           <div className="space-y-3">
             <div><label className={labelCls}>Campaign Name</label>
               <input className={inputCls} value={form.title_en || ''} placeholder="e.g. Winter Reseller Boost"
@@ -445,10 +471,10 @@ export function AdminPromotions() {
               </button>
             </label>
             <div className="flex gap-2">
-              <button disabled={busy} onClick={save} className={`flex-1 rounded-lg py-2.5 text-[12.5px] font-bold disabled:opacity-50 ${GREEN}`}>
-                {form.id ? 'Save Campaign' : 'Save & Activate Campaign'}</button>
-              <button onClick={() => setForm({ type: 'flat', active: true })}
-                className="rounded-lg bg-white px-4 py-2.5 text-[12.5px] font-bold text-[#334155] ring-1 ring-[#cbd5e1]">Clear</button>
+              <button disabled={busy} onClick={() => save(true)} className={`flex-1 rounded-lg py-2.5 text-[12.5px] font-bold disabled:opacity-50 ${GREEN}`}>
+                Save &amp; Activate Campaign</button>
+              <button disabled={busy} onClick={() => save(false)}
+                className="rounded-lg bg-white px-4 py-2.5 text-[12.5px] font-bold text-[#334155] ring-1 ring-[#cbd5e1] disabled:opacity-50">Save Draft</button>
             </div>
           </div>
         </section>
@@ -457,7 +483,8 @@ export function AdminPromotions() {
           <section className={`${CARD} p-4`}>
             <h2 className={`text-[14px] font-extrabold ${INK}`}>Cashback Status</h2>
             <p className={`mt-1 text-[12px] ${MUTED}`}>New customer cashback rate</p>
-            <p className="mt-1 text-[17px] font-extrabold text-[#0f172a]">0% — OFF</p>
+            <p className="mt-1 text-[17px] font-extrabold text-[#0f172a]">0% — OFF
+              <span className={`ml-2 text-[12px] font-semibold ${MUTED}`}>Old wallet balance preserved: {money(oldLiability)}</span></p>
             <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e2e8f0]">
               <div className="h-full w-0 bg-[#059669]" />
             </div>
@@ -472,7 +499,8 @@ export function AdminPromotions() {
             <div className="hidden overflow-x-auto md:block">
               <table className="w-full min-w-[640px] text-left text-[12px]">
                 <thead><tr className={`border-b border-[#e2e8f0] text-[10.5px] uppercase tracking-wide ${MUTED}`}>
-                  <th className="py-2 pr-3">Campaign Name &amp; Code</th><th className="py-2 pr-3">Discount / Benefit</th>
+                  <th className="py-2 pr-3">Campaign Name &amp; Code</th><th className="py-2 pr-3">Target Audience</th>
+                  <th className="py-2 pr-3">Discount / Benefit</th>
                   <th className="py-2 pr-3">Min Order</th><th className="py-2 pr-3">Valid Until</th>
                   <th className="py-2 pr-3">Status</th><th className="py-2">Action</th>
                 </tr></thead>
@@ -480,17 +508,17 @@ export function AdminPromotions() {
                   {list.map(v => (
                     <tr key={v.id} className="border-b border-[#f1f5f9] align-top">
                       <td className="py-2.5 pr-3"><p className="font-bold">{v.title_en}</p><p className={`font-mono text-[11px] ${MUTED}`}>{v.code}</p></td>
+                      <td className="py-2.5 pr-3">All customers</td>
                       <td className="py-2.5 pr-3 font-bold text-[#15803d]">{benefit(v)}</td>
                       <td className="py-2.5 pr-3">{money(v.min_spend)}</td>
                       <td className="py-2.5 pr-3">{v.expires_at || 'No expiry'}</td>
                       <td className="py-2.5 pr-3"><Pill tone={v.active ? 'green' : 'slate'}>{v.active ? 'Active' : 'Paused'}</Pill></td>
-                      <td className="py-2.5"><span className="flex gap-1.5">
+                      <td className="py-2.5">
                         <button onClick={() => edit(v)} className="rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#334155] ring-1 ring-[#cbd5e1]">Edit</button>
-                        <button onClick={() => toggle(v)} className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold ${v.active ? 'bg-[#fef3c7] text-[#065f56]' : GREEN}`}>{v.active ? 'Pause' : 'Activate'}</button>
-                      </span></td>
+                      </td>
                     </tr>
                   ))}
-                  {list.length === 0 && <tr><td colSpan={6} className={`py-10 text-center ${MUTED}`}>No coupon campaigns yet.</td></tr>}
+                  {list.length === 0 && <tr><td colSpan={7} className={`py-10 text-center ${MUTED}`}>No coupon campaigns yet.</td></tr>}
                 </tbody>
               </table>
             </div>
@@ -505,9 +533,13 @@ export function AdminPromotions() {
                     </div>
                     <Pill tone={v.active ? 'green' : 'slate'}>{v.active ? 'Active' : 'Paused'}</Pill>
                   </div>
-                  <div className="mt-2.5 flex gap-2">
-                    <button onClick={() => edit(v)} className="flex-1 rounded-lg bg-white py-2 text-[12px] font-bold text-[#334155] ring-1 ring-[#cbd5e1]">Edit</button>
-                    <button onClick={() => toggle(v)} className={`flex-1 rounded-lg py-2 text-[12px] font-bold ${v.active ? 'bg-[#fef3c7] text-[#065f56]' : GREEN}`}>{v.active ? 'Pause' : 'Activate'}</button>
+                  <div className="mt-2.5 flex items-center justify-between gap-2">
+                    <button onClick={() => edit(v)} className="rounded-lg bg-white px-4 py-2 text-[12px] font-bold text-[#334155] ring-1 ring-[#cbd5e1]">Edit</button>
+                    <button type="button" role="switch" aria-checked={!!v.active} aria-label={v.active ? 'Pause campaign' : 'Activate campaign'}
+                      onClick={() => toggle(v)}
+                      className={`relative h-6 w-11 shrink-0 rounded-full transition ${v.active ? 'bg-[#059669]' : 'bg-[#cbd5e1]'}`}>
+                      <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition-all ${v.active ? 'left-[22px]' : 'left-0.5'}`} />
+                    </button>
                   </div>
                 </div>
               ))}
@@ -522,32 +554,15 @@ export function AdminPromotions() {
 
 /* ================= 37 · Settings & Audit Logs ================= */
 export function AdminSettingsAudit() {
-  const { push } = useToast();
   const { user } = useAuth();
   const [tab, setTab] = useState('roles');
   const [query, setQuery] = useState('');
   const [logFilter, setLogFilter] = useState('all');
-  const [draft, setDraft] = useState<any>(null);
-  const [busy, setBusy] = useState(false);
   const { data: settings, error: e1, loading: l1, reload: r1 } = useFetch<any>('/api/admin/settings');
   const { data: logs, error: e2, loading: l2, reload: r2 } = useFetch<any[]>('/api/admin/audit-logs');
-  const s = draft || settings || {};
-  const set = (k: string, v: any) => setDraft({ ...(draft || settings || {}), [k]: v });
-
-  const saveSystem = async () => {
-    setBusy(true);
-    try {
-      /* affiliate_cashback_pct is deliberately not sent: customer
-         cashback stays OFF and cannot be switched on from here. */
-      await api.put('/api/admin/settings', {
-        delivery_dhaka: num(s.delivery_dhaka), delivery_outside: num(s.delivery_outside),
-        min_withdrawal: num(s.min_withdrawal), referral_bonus: num(s.referral_bonus),
-        return_period_days: num(s.return_period_days),
-        payment_numbers: s.payment_numbers, contact: s.contact, demo_mode: !!s.demo_mode,
-      });
-      push('Settings saved'); setDraft(null); r1();
-    } catch (e: any) { push(e instanceof ApiError ? e.data?.error : 'Error', 'error'); }
-    setBusy(false);
+  const goto = (v: string) => {
+    setTab(v);
+    requestAnimationFrame(() => document.getElementById('settings-' + v)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   };
 
   const allLogs = logs || [];
@@ -606,14 +621,14 @@ export function AdminSettingsAudit() {
         <div className="flex min-w-max gap-5">
           {[['roles', 'Role Permissions (RBAC)'], ['gateways', 'Payment Gateways'],
             ['system', 'System Configurations'], ['logs', 'Audit Logs']].map(([v, l]) => (
-            <button key={v} onClick={() => setTab(v)}
+            <button key={v} onClick={() => goto(v)}
               className={`border-b-2 pb-2 text-[12.5px] font-bold ${tab === v ? 'border-[#059669] text-[#047857]' : 'border-transparent text-[#64748b]'}`}>{l}</button>
           ))}
         </div>
       </div>
 
       <div className="grid items-start gap-4 xl:grid-cols-2">
-        <section className={`${CARD} p-4 ${tab === 'gateways' ? 'hidden xl:block' : ''}`}>
+        <section id="settings-roles" className={`${CARD} scroll-mt-20 p-4 ${tab === 'gateways' ? 'hidden xl:block' : ''}`}>
           <h2 className={`mb-1 text-[14px] font-extrabold ${INK}`}>Role-Based Access Control (RBAC) Matrix</h2>
           <p className={`mb-3 text-[11.5px] ${MUTED}`}>
             You are signed in as <b>{user?.full_name || 'Admin'}</b> ({isOwnerUser(user) ? 'Owner' : user?.role || 'admin'}).
@@ -646,9 +661,13 @@ export function AdminSettingsAudit() {
             Roles are fixed in the system — custom roles cannot be created, and only the owner can
             change admin access.
           </p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <Link to="/admin/support" className="rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-[#334155] ring-1 ring-[#cbd5e1]">+ Manage Support / Admin Access</Link>
+            <button onClick={() => goto('logs')} className={`ml-auto rounded-lg px-3.5 py-2 text-[12px] font-bold ${GREEN}`}>View Audit Logs</button>
+          </div>
         </section>
 
-        <section className={`${CARD} p-4 ${tab === 'roles' ? 'hidden xl:block' : ''}`}>
+        <section id="settings-gateways" className={`${CARD} scroll-mt-20 p-4 ${tab === 'roles' ? 'hidden xl:block' : ''}`}>
           <h2 className={`mb-3 text-[14px] font-extrabold ${INK}`}>Payment Channels &amp; Limits</h2>
           <div className="space-y-2.5">
             {gateways.map(g => (
@@ -661,6 +680,10 @@ export function AdminSettingsAudit() {
                   <p className={`truncate text-[11.5px] ${MUTED}`}>{g.note}</p>
                 </div>
                 <Pill tone={g.active ? 'green' : 'red'}>{g.active ? 'Active' : 'Off'}</Pill>
+                {g.name !== 'Customer Cashback' && (
+                  <button onClick={() => goto('system')} className="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#334155] ring-1 ring-[#cbd5e1]">
+                    {g.name === 'Cash on Delivery' ? 'Edit Rules' : 'Configure'}
+                  </button>)}
               </div>
             ))}
           </div>
@@ -670,27 +693,22 @@ export function AdminSettingsAudit() {
             Nagad and bank transfer are not used.
           </p>
 
-          <h3 className={`mb-2 mt-5 text-[13px] font-extrabold ${INK}`}>System Configurations</h3>
-          <div className="grid grid-cols-2 gap-3">
-            <div><label className={labelCls}>Delivery — Dhaka (৳)</label>
-              <input className={inputCls} type="number" value={s.delivery_dhaka ?? ''} onChange={e => set('delivery_dhaka', e.target.value)} /></div>
-            <div><label className={labelCls}>Delivery — Outside (৳)</label>
-              <input className={inputCls} type="number" value={s.delivery_outside ?? ''} onChange={e => set('delivery_outside', e.target.value)} /></div>
-            <div><label className={labelCls}>Min Withdrawal (৳)</label>
-              <input className={inputCls} type="number" value={s.min_withdrawal ?? ''} onChange={e => set('min_withdrawal', e.target.value)} /></div>
-            <div><label className={labelCls}>Return Period (days)</label>
-              <input className={inputCls} type="number" value={s.return_period_days ?? ''} onChange={e => set('return_period_days', e.target.value)} /></div>
-            <div><label className={labelCls}>Referral Bonus (৳)</label>
-              <input className={inputCls} type="number" value={s.referral_bonus ?? ''} onChange={e => set('referral_bonus', e.target.value)} /></div>
-            <div><label className={labelCls}>Customer Cashback</label>
-              <p className="rounded-lg bg-[#fee2e2] px-3 py-2 text-[12.5px] font-extrabold text-[#b91c1c]">OFF</p></div>
-          </div>
-          <button disabled={busy || !draft} onClick={saveSystem}
-            className={`mt-3 rounded-lg px-4 py-2.5 text-[12.5px] font-bold disabled:opacity-40 ${GREEN}`}>Save Settings</button>
+          <p className={`mt-3 border-t border-[#f1f5f9] pt-3 text-[11.5px] font-semibold leading-relaxed ${MUTED}`}>
+            Delivery {money(settings?.delivery_dhaka ?? 60)} Dhaka · {money(settings?.delivery_outside ?? 120)} outside
+            {' '}· Min withdrawal {money(settings?.min_withdrawal ?? 500)} · Return period {settings?.return_period_days ?? '—'} days
+            {' '}· Referral bonus {money(settings?.referral_bonus ?? 0)} — edit in System Configurations.
+          </p>
         </section>
       </div>
 
-      <section className={`${CARD} mt-4 p-4`}>
+      {tab === 'system' && (
+        <section id="settings-system" className={`${CARD} mt-4 scroll-mt-20 p-4`}>
+          <h2 className={`mb-3 text-[14px] font-extrabold ${INK}`}>System Configurations — payment numbers, contact &amp; disclosures</h2>
+          <SettingsPage embedded />
+        </section>
+      )}
+
+      <section id="settings-logs" className={`${CARD} mt-4 scroll-mt-20 p-4`}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className={`text-[14px] font-extrabold ${INK}`}>Platform Audit Logs</h2>
           <button onClick={() => downloadCsv('ribhlife-audit-log.csv',
@@ -748,14 +766,6 @@ export function AdminSettingsAudit() {
         </div>
       </section>
 
-      {/* Existing store configuration (payment numbers, contact,
-          disclosures) stays available below the reference layout. */}
-      <details className={`${CARD} mt-4 p-4`}>
-        <summary className="cursor-pointer text-[13.5px] font-extrabold text-[#0f172a]">
-          Store Configuration — payment numbers, contact &amp; disclosures
-        </summary>
-        <div className="mt-4"><SettingsPage /></div>
-      </details>
     </div>
   );
 }

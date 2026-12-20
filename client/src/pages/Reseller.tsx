@@ -153,14 +153,15 @@ export default function Reseller() {
   const [payMethod, setPayMethod] = useState<'bkash' | 'rocket'>('bkash');
   const [storeForm, setStoreForm] = useState<any>(null);
   const [team, setTeam] = useState<any>(null);
+  const [teamPage, setTeamPage] = useState(1);
   const [storeSaved, setStoreSaved] = useState(false);
+  const [slugAvail, setSlugAvail] = useState<{ ok: boolean; reason?: string } | null>(null);
   /* CJ/Rakuten/ShareASale discovery: status filter, sort, card/list view */
   const [progStatus, setProgStatus] = useState<'all' | 'joined' | 'notjoined'>('all');
   const [progSort, setProgSort] = useState<'recommended' | 'products' | 'name'>('recommended');
   const [progView, setProgView] = useState<'card' | 'list'>('card');
   const [filterOpen, setFilterOpen] = useState(false);
   /* Order / tracking / account system */
-  const [clickref, setClickref] = useState('');
   const [reports, setReports] = useState<any>(null);
   const [orderDetail, setOrderDetail] = useState<Record<number, any>>({});
   const [acct, setAcct] = useState<any>(null);
@@ -215,6 +216,19 @@ export default function Reseller() {
       badge_on: me.profile.store_badge_on !== 0,
     });
   }, [tab, me]);
+  /* Store slug availability (reference 16978 "✓ Available") — real check
+     against the server, debounced while typing. */
+  useEffect(() => {
+    const slug = String(storeForm?.slug || '').trim();
+    if (tab !== 'store' || !user || slug.length < 3) { setSlugAvail(null); return; }
+    let stale = false;
+    const t = setTimeout(() => {
+      api.get(`/api/reseller/storefront/check?slug=${encodeURIComponent(slug)}`)
+        .then(r => { if (!stale) setSlugAvail({ ok: !!r.available, reason: r.reason }); })
+        .catch(() => { if (!stale) setSlugAvail(null); });
+    }, 450);
+    return () => { stale = true; clearTimeout(t); };
+  }, [tab, user?.id, storeForm?.slug]);
   useEffect(() => {
     setOffer(null);
     if (!shopSlug || !user) { setShop(null); setProducts([]); return; }
@@ -269,8 +283,9 @@ export default function Reseller() {
   const viewProducts = (slug: string) => { setProdShop(slug); setTab('products'); window.scrollTo({ top: 0 }); };
   const trackLink = (p: any, discount = false, markup = 0) => {
     if (!code) return '';
-    const qs = [clickref.trim() ? `clickref=${encodeURIComponent(clickref.trim())}` : '',
-      discount ? 'discount=50' : '',
+    /* clickref tracking lives in the Campaign builder (reference 16972),
+       not as an extra Catalog control (reference 16970). */
+    const qs = [discount ? 'discount=50' : '',
       markup > 0 ? `markup=${Math.round(markup)}` : ''].filter(Boolean).join('&');
     return `${window.location.origin}/r/${code}/${p.slug}${qs ? '?' + qs : ''}`;
   };
@@ -1571,7 +1586,7 @@ export default function Reseller() {
 
             <div className="mt-4 hidden lg:block">
               <h2 className="text-[20px] font-extrabold tracking-tight text-[#0f172a]">Product Catalog & Margin Calculator</h2>
-              <p className="mt-0.5 text-[12.5px] font-medium text-[#64748b]">Browse products and add your own markup on top of the base price — markup পুরোটাই তোমার, তার উপর base commission (60% of net profit) delivered order-এ।</p>
+              <p className="mt-0.5 text-[12.5px] font-medium text-[#64748b]">Browse products, adjust your profit margin slider, and add items to your campaigns.</p>
             </div>
 
             {/* search + base margin (mobile, reference 16970) */}
@@ -1581,11 +1596,11 @@ export default function Reseller() {
                 className="w-full rounded-lg border border-[#e2e8f0] bg-white py-2.5 pl-9 pr-3 text-[13px] outline-none focus:border-[#059669]" />
             </div>
             <label className="relative mt-2.5 inline-flex items-center gap-1 rounded-lg border border-[#e2e8f0] bg-white py-2 pl-3 pr-8 text-[12.5px] font-bold text-[#0f172a] lg:hidden">
-              Base Markup: +৳{baseMargin}
-              <select value={baseMargin} aria-label="Base markup"
+              Base Margin: +৳{baseMargin}
+              <select value={baseMargin} aria-label="Base margin"
                 onChange={e => { const v = Number(e.target.value); setBaseMargin(v); setCardMargin(Object.fromEntries(products.map(p => [p.id, v]))); }}
                 className="absolute inset-0 cursor-pointer opacity-0">
-                {[0, 100, 200, 300, 500].map(v => <option key={v} value={v}>Base Markup: +৳{v}</option>)}
+                {[0, 100, 200, 300, 500].map(v => <option key={v} value={v}>Base Margin: +৳{v}</option>)}
               </select>
               <ChevronDown size={14} className="pointer-events-none absolute right-2.5 text-[#64748b]" />
             </label>
@@ -1605,8 +1620,8 @@ export default function Reseller() {
                 </select>
                 <select value={prodSort} onChange={e => setProdSort(e.target.value as any)} aria-label="Sort products"
                   className="rounded-lg border border-[#e2e8f0] bg-white px-3 py-2.5 text-[12.5px] font-bold text-[#334155]">
-                  <option value="commission">Commission</option>
                   <option value="best_selling">Popularity</option>
+                  <option value="commission">Commission</option>
                   <option value="newest">Newest</option>
                 </select>
                 <button onClick={() => setInStockOnly(v => !v)} aria-pressed={inStockOnly}
@@ -1616,26 +1631,13 @@ export default function Reseller() {
                   </span>In Stock Only
                 </button>
               </div>
-              <div className="no-scrollbar -mx-1 mt-2 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
-                <button onClick={() => setProdShop('')} className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold ${!prodShop ? 'bg-[#059669] text-white' : 'bg-white text-[#334155] ring-1 ring-[#e2e8f0]'}`}>সব Shop</button>
-                {shops.map(sh => (
-                  <button key={sh.id} onClick={() => setProdShop(sh.slug)} className={`flex shrink-0 items-center gap-1.5 rounded-full py-1 pl-1 pr-3 text-[12px] font-extrabold ${prodShop === sh.slug ? 'bg-[#059669] text-white' : 'bg-white text-[#334155] ring-1 ring-[#e2e8f0]'}`}>
-                    <ShopLogo name={sh.name} slug={sh.slug} size="xs" />{sh.name}
-                  </button>))}
-              </div>
-              <details className="group mt-2">
-                <summary className="cursor-pointer list-none text-[12px] font-extrabold text-[#059669]">Clickref tracking <span className="font-semibold text-[#64748b]">(optional — facebook / tiktok)</span></summary>
-                <input value={clickref} onChange={e => setClickref(e.target.value.replace(/[^a-zA-Z0-9_-]/g, ''))}
-                  placeholder="যেমন: facebook" aria-label="Clickref"
-                  className="mt-2 w-full max-w-sm rounded-lg border border-dashed border-[#a7f3d0] bg-white px-3.5 py-2.5 text-[13px] outline-none focus:border-[#059669]" />
-              </details>
             </div>
 
             {/* global margin adjustment (desktop, reference 16970) */}
             <div className="mt-3 hidden items-center gap-5 rounded-xl border border-[#bbf7d0] bg-[#f0fdf4] px-4 py-3 lg:flex">
               <div className="shrink-0">
                 <p className="text-[13px] font-extrabold text-[#0f172a]">Global Margin Adjustment</p>
-                <p className="text-[11px] font-medium text-[#64748b]">সব product-এর দামে যোগ হবে — link-এ markup lock থাকবে</p>
+                <p className="text-[11px] font-medium text-[#64748b]">Set profit margin for all catalog items</p>
               </div>
               <div className="min-w-0 flex-1 px-2">
                 <input type="range" min={0} max={600} step={10} value={baseMargin} aria-label="Global markup"
@@ -1644,17 +1646,15 @@ export default function Reseller() {
                 <div className="flex justify-between text-[10.5px] font-bold text-[#64748b]"><span>+৳0</span><span>+৳300</span><span>+৳600</span></div>
               </div>
               <div className="shrink-0 text-right">
-                <p className="text-[12.5px] font-extrabold text-[#0f172a]">Current Markup: +৳{baseMargin}</p>
-                <p className="text-[11px] font-medium text-[#64748b]">(Markup পুরোটাই তোমার commission-এ যোগ হবে)</p>
+                <p className="text-[12.5px] font-extrabold text-[#0f172a]">Current Margin: +৳{baseMargin}</p>
+                <p className="text-[11px] font-medium text-[#64748b]">(দামে যোগ হয়ে link-এ lock থাকবে)</p>
               </div>
               <button onClick={() => { setCardMargin(Object.fromEntries(products.map(p => [p.id, baseMargin]))); toast.push('সব product-এ markup বসেছে — Copy Link-এ lock থাকবে'); }}
                 className="shrink-0 rounded-lg bg-[#059669] px-4 py-2.5 text-[12.5px] font-extrabold text-white shadow hover:bg-[#047857]">Apply to All</button>
             </div>
 
-            <p className="mt-3 text-[11.5px] font-bold text-[#64748b]">{prodTotal.toLocaleString('en-IN')} products · Commission 60% of net profit · Cash on Delivery</p>
-
             {/* product cards (reference 16970) */}
-            <div className="mt-2 grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-3">
+            <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-3">
               {products.map((p, i) => {
                 const margin = cardMargin[p.id] ?? baseMargin;
                 const estCommission = Math.round(Number(p.commission_tk || 0)) + margin;
@@ -1679,15 +1679,20 @@ export default function Reseller() {
                       <button onClick={() => setOffer(p)} className="block w-full text-left">
                         <span className="line-clamp-2 block min-h-[32px] text-[12.5px] font-extrabold leading-snug text-[#0f172a] lg:min-h-[36px] lg:text-[13.5px]">{p.name_bn || p.name_en}</span>
                       </button>
-                      <p className="mt-1 text-[11px] font-semibold text-[#64748b] lg:text-[12px]">
-                        Selling Price: <b className="text-[#0f172a]">৳{Math.round(Number(p.price || 0)).toLocaleString('en-IN')}</b>
-                        <span className="hidden lg:inline"> · {p.shop_name}</span>
+                      {/* reference shows Wholesale/MRP; buy cost is never
+                          shown, so Base Price (= price before your margin)
+                          and MRP/Your Price take those exact slots. */}
+                      <p className="mt-1 text-[11px] font-semibold leading-relaxed text-[#64748b] lg:text-[12px]">
+                        <span className="block lg:inline">Base Price: <b className="text-[#0f172a]">৳{Math.round(Number(p.price || 0)).toLocaleString('en-IN')}</b></span>
+                        {Number(p.old_price || 0) > Number(p.price || 0)
+                          ? <span className="block lg:inline"><span className="hidden lg:inline"> · </span>MRP: ৳{Math.round(Number(p.old_price)).toLocaleString('en-IN')}</span>
+                          : <span className="block lg:hidden">Your Price: ৳{(Math.round(Number(p.price || 0)) + margin).toLocaleString('en-IN')}</span>}
                       </p>
-                      {/* mobile: actual commission pill + share (reference) */}
+                      {/* mobile: profit pill + share (reference) */}
                       <p className="mt-1.5 lg:hidden">
                         {p.commission_tk != null
-                          ? <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#15803d]">Commission: +৳{estCommission.toLocaleString('en-IN')}</span>
-                          : <span className="rounded-md bg-[#f1f5f9] px-2 py-0.5 text-[11px] font-bold text-[#64748b]">Commission হিসাব নেই</span>}
+                          ? <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#15803d]">Profit: +৳{estCommission.toLocaleString('en-IN')}</span>
+                          : <span className="rounded-md bg-[#f1f5f9] px-2 py-0.5 text-[11px] font-bold text-[#64748b]">Profit হিসাব নেই</span>}
                       </p>
                       <button onClick={shareLink}
                         className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white py-2 text-[12px] font-extrabold text-[#334155] lg:hidden">
@@ -1695,18 +1700,15 @@ export default function Reseller() {
                       </button>
                       {/* desktop: margin slider calculator (reference) */}
                       <div className="mt-3 hidden lg:block">
-                        <p className="text-[11.5px] font-extrabold text-[#0f172a]">Your Markup <span className="font-semibold text-[#64748b]">(দামে যোগ, পুরোটাই তোমার)</span></p>
+                        <p className="text-[11.5px] font-extrabold text-[#0f172a]">Your Margin (Profit)</p>
                         <input type="range" min={0} max={600} step={10} value={margin} aria-label={`Markup for ${p.name_bn || p.name_en}`}
                           onChange={e => setCardMargin(prev => ({ ...prev, [p.id]: Number(e.target.value) }))}
                           className="mt-1 w-full accent-[#059669]" />
                         <div className="flex justify-between text-[10.5px] font-bold text-[#64748b]"><span>+৳0</span><span>+৳{margin}</span><span>+৳600</span></div>
                         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] font-semibold text-[#64748b]">
                           <span>Your Selling Price: <b className="text-[#0f172a]">৳{(Math.round(Number(p.price || 0)) + margin).toLocaleString('en-IN')}</b></span>
-                          <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 font-extrabold text-[#15803d]">Your Commission: +৳{estCommission.toLocaleString('en-IN')}</span>
+                          <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 font-extrabold text-[#15803d]">Your Profit: +৳{estCommission.toLocaleString('en-IN')}</span>
                         </p>
-                        {p.commission_tk != null && (
-                          <p className="mt-1 text-[10.5px] font-semibold text-[#64748b]">Base commission ৳{Math.round(Number(p.commission_tk)).toLocaleString('en-IN')} + markup ৳{margin} per delivered order</p>
-                        )}
                         <div className="mt-3 flex gap-2">
                           <button onClick={() => code ? openCampaign(p) : needJoin()}
                             className="flex-1 rounded-lg bg-[#059669] py-2.5 text-[12.5px] font-extrabold text-white shadow hover:bg-[#047857]">Add to Campaign</button>
@@ -2070,14 +2072,20 @@ export default function Reseller() {
           : o.status === 'shipped' ? 'transit'
           : o.status === 'returned' ? 'returned'
           : o.status === 'cancelled' ? 'cancelled' : 'pending';
-        const countOf = (g: string) => g === 'all' ? allOrders.length : allOrders.filter(o => groupOf(o) === g).length;
+        /* Reference filters (16974): All Orders / COD / Prepaid / In
+           Transit / Delivered / Returned. Every reseller order here is
+           cash-on-delivery, so COD = all orders and Prepaid is a real
+           zero — no prepaid order exists in this system. */
+        const inFilter = (o: any, g: string) => g === 'all' || g === 'cod' ? true
+          : g === 'prepaid' ? false : groupOf(o) === g;
+        const countOf = (g: string) => allOrders.filter(o => inFilter(o, g)).length;
         const monthOf = (o: any) => String(o.created_at || '').slice(0, 7);
         const months = Array.from(new Set(allOrders.map(monthOf).filter(Boolean))).sort().reverse();
         const monthLabel = (m: string) => new Date(m + '-01T00:00:00Z')
           .toLocaleDateString('en-GB', { month: 'short', year: 'numeric', timeZone: 'UTC' });
         const q = orderQ.trim().toLowerCase();
         const filtered = allOrders.filter(o =>
-          (orderFilter === 'all' || groupOf(o) === orderFilter) &&
+          inFilter(o, orderFilter) &&
           (!orderMonth || monthOf(o) === orderMonth) &&
           (!q || `${o.code} ${o.customer_name} ${o.customer_phone} ${o.product_name}`.toLowerCase().includes(q)));
         const pageSize = 8;
@@ -2120,6 +2128,17 @@ export default function Reseller() {
           a.download = 'ribhlife-reseller-orders.csv'; a.click();
           URL.revokeObjectURL(a.href);
         };
+        const needsCall = (o: any) => ['new', 'call_confirmed'].includes(o.status) && o.call_status !== 'confirmed';
+        const callActions = (o: any) => needsCall(o) && (
+          <div className="mt-2 flex flex-wrap gap-1.5">
+            <a href={`tel:${o.customer_phone}`} className="flex items-center gap-1 rounded-lg bg-[#059669] px-2.5 py-1.5 text-[11.5px] font-bold text-white">
+              <Phone size={12} /> কল করো
+            </a>
+            <button onClick={() => callResult(o.id, 'confirmed')} className="rounded-lg bg-[#0a7a6b] px-2.5 py-1.5 text-[11.5px] font-bold text-white">ক্রেতা confirm করেছে</button>
+            <button onClick={() => callResult(o.id, 'no_answer')} className="rounded-lg bg-[#fef9c3] px-2.5 py-1.5 text-[11.5px] font-bold text-[#a16207]">ধরেনি</button>
+            <button onClick={() => callResult(o.id, 'refused')} className="rounded-lg bg-red-50 px-2.5 py-1.5 text-[11.5px] font-bold text-red-700">নেবে না</button>
+          </div>
+        );
         const detailBlock = (o: any) => orderDetail[o.id] && (
           <div className="mt-2 rounded-xl bg-[#f8fafc] p-3">
             <ol className="space-y-1.5 border-l-2 border-[#bbf7d0] pl-3">
@@ -2135,21 +2154,15 @@ export default function Reseller() {
               {o.tracking_code ? ` · ${o.courier_name || 'Courier'}: ${o.tracking_code}` : ''}
               {' · '}ঠিকানা: {o.customer_address}
             </p>
-            {!['delivered', 'returned', 'cancelled'].includes(o.status) && (
-              <div className="mt-2 flex flex-wrap gap-1.5">
-                <a href={`tel:${o.customer_phone}`} className="flex items-center gap-1 rounded-lg bg-[#059669] px-2.5 py-1.5 text-[11.5px] font-bold text-white">
-                  <Phone size={12} /> কল করো
-                </a>
-                <button onClick={() => callResult(o.id, 'confirmed')} className="rounded-lg bg-[#0a7a6b] px-2.5 py-1.5 text-[11.5px] font-bold text-white">ক্রেতা confirm করেছে</button>
-                <button onClick={() => callResult(o.id, 'no_answer')} className="rounded-lg bg-[#fef9c3] px-2.5 py-1.5 text-[11.5px] font-bold text-[#a16207]">ধরেনি</button>
-                <button onClick={() => callResult(o.id, 'refused')} className="rounded-lg bg-red-50 px-2.5 py-1.5 text-[11.5px] font-bold text-red-700">নেবে না</button>
-              </div>
-            )}
+            {callActions(o)}
           </div>
         );
         const filterTabs: [string, string][] = [
-          ['all', 'All Orders'], ['pending', 'Pending'], ['transit', 'In Transit'],
-          ['delivered', 'Delivered'], ['returned', 'Returned'], ['cancelled', 'Cancelled'],
+          ['all', 'All Orders'], ['cod', 'COD'], ['prepaid', 'Prepaid'],
+          ['transit', 'In Transit'], ['delivered', 'Delivered'], ['returned', 'Returned'],
+        ];
+        const mobileFilterTabs: [string, string][] = [
+          ['all', 'All'], ['delivered', 'Delivered'], ['transit', 'In Transit'], ['returned', 'Returned'],
         ];
         return (
         <div key="orders" className="rl-tab-in mx-auto w-full max-w-[1440px] min-h-[100dvh] bg-[#fbfdfc] lg:grid lg:min-h-screen lg:bg-[#f4f7f7] lg:grid-cols-[196px_minmax(0,1fr)]">
@@ -2226,7 +2239,7 @@ export default function Reseller() {
             <div className="mt-4 hidden items-start justify-between gap-4 lg:flex">
               <div>
                 <h2 className="text-[20px] font-extrabold tracking-tight text-[#0f172a]">Reseller Orders Management</h2>
-                <p className="mt-0.5 text-[12.5px] font-medium text-[#64748b]">Track your customer orders, verify COD collections, and monitor your commission per order.</p>
+                <p className="mt-0.5 text-[12.5px] font-medium text-[#64748b]">Track your customer orders, verify COD collections, and monitor your earnings per order.</p>
               </div>
               <span className="relative w-[300px] shrink-0">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
@@ -2236,20 +2249,23 @@ export default function Reseller() {
               </span>
             </div>
 
-            {callPending > 0 && (
-              <button onClick={() => { setOrderFilter('pending'); setOrderPage(1); }}
-                className="mt-3 flex w-full items-center gap-2 rounded-xl bg-[#fff7ed] px-3.5 py-2.5 text-left text-[12.5px] font-extrabold text-[#c2410c] ring-1 ring-[#fed7aa]">
-                <Phone size={15} /> {callPending}টা order-এ ক্রেতাকে কল confirm বাকি — আগে কল, তারপর system confirm
-              </button>
-            )}
-
             {/* filter pills + month + export (reference 16974) */}
             <div className="mt-3 flex flex-wrap items-center gap-2">
-              <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0 lg:pb-0">
+              {/* mobile pills exactly as reference: All / Delivered / In Transit / Returned */}
+              <div className="no-scrollbar -mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:hidden">
+                {mobileFilterTabs.map(([v, l]) => (
+                  <button key={v} onClick={() => { setOrderFilter(v); setOrderPage(1); }}
+                    className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold ${orderFilter === v ? 'bg-[#059669] text-white shadow' : 'bg-white text-[#334155] ring-1 ring-[#e2e8f0] hover:text-[#059669]'}`}>
+                    {v === 'all' ? `All (${countOf(v)})` : l}
+                  </button>
+                ))}
+              </div>
+              {/* desktop pills exactly as reference, with counts */}
+              <div className="hidden flex-wrap gap-2 lg:flex">
                 {filterTabs.map(([v, l]) => (
                   <button key={v} onClick={() => { setOrderFilter(v); setOrderPage(1); }}
                     className={`shrink-0 rounded-full px-3.5 py-1.5 text-[12px] font-extrabold ${orderFilter === v ? 'bg-[#059669] text-white shadow' : 'bg-white text-[#334155] ring-1 ring-[#e2e8f0] hover:text-[#059669]'}`}>
-                    {l === 'All Orders' ? <><span className="lg:hidden">All ({countOf(v)})</span><span className="hidden lg:inline">All Orders ({countOf(v)})</span></> : `${l} (${countOf(v)})`}
+                    {`${l} (${countOf(v)})`}
                   </button>
                 ))}
               </div>
@@ -2294,7 +2310,7 @@ export default function Reseller() {
                     <th className="px-3 py-3">Customer Details</th>
                     <th className="px-3 py-3">Product(s)</th>
                     <th className="px-3 py-3">Total Payable</th>
-                    <th className="px-3 py-3">Delivery</th>
+                    <th className="px-3 py-3">Delivery Charge</th>
                     <th className="px-3 py-3">Your Commission</th>
                     <th className="px-3 py-3">Delivery Status</th>
                     <th className="px-4 py-3">Action</th>
@@ -2345,6 +2361,11 @@ export default function Reseller() {
                           <button onClick={() => navigate(`/reseller/track?code=${o.code}`)} className="mt-0.5 block text-[12px] font-bold text-[#334155] hover:text-[#059669]">
                             {o.status === 'returned' ? 'History' : 'Track'}
                           </button>
+                          {needsCall(o) && (
+                            <a href={`tel:${o.customer_phone}`} className="mt-0.5 flex items-center gap-1 text-[12px] font-extrabold text-[#c2410c] hover:underline">
+                              <Phone size={12} /> Call Customer
+                            </a>
+                          )}
                         </td>
                       </tr>
                       {orderDetail[o.id] && (
@@ -2384,9 +2405,10 @@ export default function Reseller() {
                     </div>
                   </div>
                   <div className="mt-2.5 flex items-center justify-between gap-2">
-                    <span className="rounded-md bg-[#dcfce7] px-2 py-1 text-[11.5px] font-extrabold text-[#15803d]">Commission: +{money(o.commission)}</span>
+                    <span className="rounded-md bg-[#dcfce7] px-2 py-1 text-[11.5px] font-extrabold text-[#15803d]">Profit: +{money(o.commission)}</span>
                     <span className={`rounded-md px-2 py-1 text-[11px] font-extrabold ${pillCls}`}>{pillLabel}</span>
                   </div>
+                  {callActions(o)}
                   <div className="mt-2.5 flex gap-2">
                     <button onClick={() => toggleOrder(o.id)}
                       className="flex-1 rounded-lg border border-[#e2e8f0] bg-white py-2 text-[12px] font-extrabold text-[#059669]">
@@ -2974,22 +2996,48 @@ export default function Reseller() {
         ), <button onClick={() => setTab('ledger')} aria-label="Payout history" className="text-[#0f172a]"><Clock3 size={20} /></button>);
       })()}
 
-      {/* Team Network (16977): real referral invite; no tier/override exists yet */}
+      {/* Team Network (16977): tier / team sales / override are three
+          separate cards exactly as reference, all real data. */}
       {tab === 'team' && (() => {
         const inviteLink = user?.referral_code ? `${window.location.origin}/register?ref=${user.referral_code}` : '';
         const joined30 = refDates.filter(d => inWin(d, winNow - 30 * dayMs, winNow + dayMs)).length;
+        const members: any[] = team?.members || [];
+        const activeMembers = members.filter(m => m.status === 'active').length;
+        const tier = team?.tier || 'Bronze';
+        const rate = team?.rate ?? 3;
+        const teamSales = Number(team?.team_sales || 0);
+        const nextAt = team?.next_at ? Number(team.next_at) : null;
+        const tierPct = nextAt ? Math.min(100, Math.round(teamSales / nextAt * 100)) : 100;
+        const overrideTotal = (team?.override?.confirmed || 0) + (team?.override?.pending || 0);
+        const fmtD = (s: any) => {
+          const d = new Date(String(s || '').replace(' ', 'T') + (String(s || '').includes('Z') ? '' : 'Z'));
+          return isNaN(d.getTime()) ? '—' : d.toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'Asia/Dhaka' });
+        };
+        const lastActive = (s: any) => {
+          const t = new Date(String(s || '').replace(' ', 'T') + (String(s || '').includes('Z') ? '' : 'Z')).getTime();
+          if (isNaN(t)) return '—';
+          const days = Math.floor((Date.now() - t) / dayMs);
+          return days <= 0 ? 'Today' : days === 1 ? 'Yesterday' : fmtD(s);
+        };
+        const tierPillCls = (t: string) => t === 'Gold' ? 'bg-[#fef9c3] text-[#a16207]'
+          : t === 'Silver' ? 'bg-[#f1f5f9] text-[#475569]' : 'bg-[#ffedd5] text-[#c2410c]';
+        const pageSize = 10;
+        const pageCount = Math.max(1, Math.ceil(members.length / pageSize));
+        const page = Math.min(teamPage, pageCount);
+        const pageMembers = members.slice((page - 1) * pageSize, page * pageSize);
         const inviteCard = (
           <section className="rounded-xl border border-[#e2e8f0] bg-white p-4">
-            <h3 className="flex items-center gap-2 text-[13.5px] font-extrabold text-[#0f172a]"><Users size={15} className="text-[#059669]" /> Invite New Sub-Reseller</h3>
+            <h3 className="flex items-center gap-2 text-[13.5px] font-extrabold text-[#0f172a]"><Users size={15} className="text-[#059669]" />
+              <span className="lg:hidden">Invite Sub-Reseller</span><span className="hidden lg:inline">Invite New Sub-Reseller</span></h3>
             <div className="mt-2.5 flex gap-2">
               <input readOnly value={inviteLink.replace(/^https?:\/\//, '')} aria-label="Invite link"
                 className="min-w-0 flex-1 truncate rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-[12px] font-bold text-[#334155] outline-none" />
               <button onClick={() => inviteLink && copy(inviteLink)}
                 className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5 text-[12.5px] font-extrabold text-[#0f172a] hover:border-[#059669]">
-                Copy Link <Copy size={13} />
+                <span className="lg:hidden">Copy</span><span className="hidden lg:inline">Copy Link</span> <Copy size={13} />
               </button>
             </div>
-            <p className="mt-2 text-[11.5px] leading-relaxed text-[#64748b]">এই link দিয়ে register করে reseller join করলে সে তোমার team-এ থাকবে, আর তার commission-এর উপর তুমি override পাবে।</p>
+            <p className="mt-2 text-[11.5px] leading-relaxed text-[#64748b]">এই link দিয়ে register করে reseller join করলে সে তোমার team-এ থাকবে। Team member-এর commission-এর উপর override পাবে (Bronze 3% · Silver 5% · Gold 7%) — তাদের commission কমবে না।</p>
           </section>
         );
         return panelShell('Team Network', 'Team & Sub-Reseller Network', 'Team Network', (
@@ -2997,52 +3045,78 @@ export default function Reseller() {
             <div className="mt-4 hidden items-start justify-between gap-4 lg:flex">
               <div>
                 <h2 className="text-[20px] font-extrabold tracking-tight text-[#0f172a]">Reseller Team Network</h2>
-                <p className="max-w-[420px] text-[12.5px] font-medium text-[#64748b]">Invite new members with your referral link and track how many people joined through you.</p>
+                <p className="max-w-[420px] text-[12.5px] font-medium text-[#64748b]">Manage your sub-reseller team, track network sales volume, monitor override commissions, and invite new members.</p>
               </div>
               <div className="w-[360px] shrink-0">{inviteCard}</div>
             </div>
+            {/* three cards exactly as reference: tier / team sales / override */}
             <div className="mt-3 grid grid-cols-2 gap-3 lg:mt-4 lg:grid-cols-3">
               <section className="col-span-2 rounded-xl border border-[#e2e8f0] bg-white p-4 lg:col-span-1">
-                <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#334155]"><Star size={14} className="fill-[#f59e0b] text-[#f59e0b]" /> {team ? `${team.tier} Reseller` : 'Your Referral Team'}
-                  {team && <span className="ml-auto rounded-md bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#15803d]">Override {team.rate}%</span>}</p>
-                <p className="mt-1.5 text-[22px] font-extrabold leading-none text-[#0f172a]">{team ? tk(team.team_sales) : refDates.length} <span className="text-[13px] font-bold text-[#64748b]">{team ? 'team sales (delivered)' : 'members joined'}</span></p>
-                <div className="mt-3 h-2 overflow-hidden rounded-full bg-[#e2e8f0]">
-                  <div className="h-full rounded-full bg-[#059669]" style={{ width: `${team?.next_at ? Math.min(100, team.team_sales / team.next_at * 100) : 100}%` }} />
-                </div>
-                <p className="mt-1.5 text-[11px] font-semibold text-[#64748b]">
-                  {team?.next_tier ? `${team.next_tier} হতে আর ${tk(Math.max(0, team.next_at - team.team_sales))} team sales লাগবে। ` : 'সর্বোচ্চ tier-এ আছো। '}
-                  Team member-এর commission-এর {team?.rate ?? 3}% override তুমি পাবে (Bronze 3% · Silver 5% · Gold 7%) — তাদের commission কমবে না।
+                <p className="hidden lg:block">
+                  <span className="inline-flex items-center gap-1.5 rounded-md bg-[#059669] px-2.5 py-1 text-[11.5px] font-extrabold text-white">
+                    <Star size={12} className="fill-white" /> Current Tier: {tier} Reseller
+                  </span>
                 </p>
+                <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#0f172a] lg:hidden">
+                  <Star size={15} className="fill-[#94a3b8] text-[#94a3b8]" /> {tier} Reseller
+                  <span className="ml-auto flex items-center gap-1 text-[#059669]"><Star size={13} className="fill-[#059669]" /> {tierPct}%</span>
+                </p>
+                <p className="mt-2.5 hidden items-baseline justify-between gap-2 text-[12px] font-bold text-[#334155] lg:flex">
+                  <span>{nextAt ? `${money0(teamSales)} / ${money0(nextAt)} to ${team.next_tier} Reseller` : `${money0(teamSales)} team sales`}</span>
+                  <span className="text-[#059669]">{tierPct}%</span>
+                </p>
+                <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e2e8f0] lg:mt-1.5">
+                  <div className="h-full rounded-full bg-[#059669]" style={{ width: `${tierPct}%` }} />
+                </div>
+                <p className="mt-1.5 flex items-baseline justify-between gap-2 text-[11.5px] font-bold text-[#64748b] lg:hidden">
+                  <span>{nextAt ? `${money0(teamSales)} / ${money0(nextAt)}` : money0(teamSales)}</span>
+                  <span>{team?.next_tier || tier}</span>
+                </p>
+                <div className="mt-2.5 hidden items-center justify-between text-[11px] font-bold text-[#64748b] lg:flex">
+                  {['Bronze', 'Silver', 'Gold'].map((t, i) => (
+                    <span key={t} className="flex items-center gap-1.5">
+                      {i > 0 && <ChevronRight size={12} className="text-[#cbd5e1]" />}
+                      <Star size={12} className={t === tier ? 'fill-[#f59e0b] text-[#f59e0b]' : 'text-[#cbd5e1]'} />
+                      {t}{t === tier ? ' (Active)' : t === team?.next_tier ? ' (Next)' : ''}
+                    </span>
+                  ))}
+                </div>
               </section>
               <section className="rounded-xl border border-[#e2e8f0] bg-white p-4">
-                <p className="text-[12px] font-bold text-[#334155]">Override Earned</p>
-                <p className="mt-1.5 text-[22px] font-extrabold leading-none text-[#059669]">{tk((team?.override?.confirmed || 0) + (team?.override?.pending || 0))}</p>
-                <p className="mt-1.5 text-[11px] font-semibold text-[#64748b]">Confirmed {tk(team?.override?.confirmed || 0)} · Pending {tk(team?.override?.pending || 0)} · Joined (30d) {joined30}</p>
+                <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#334155]">
+                  <TrendingUp size={14} className="hidden text-[#059669] lg:block" />
+                  <span className="lg:hidden">Team Sales</span><span className="hidden lg:inline">Team Sales Volume</span>
+                </p>
+                <p className="mt-1.5 text-[20px] font-extrabold leading-none tracking-tight text-[#0f172a] lg:text-[24px]">{money0(teamSales)}</p>
+                <p className="mt-1.5 hidden text-[11px] font-semibold text-[#64748b] lg:block">{activeMembers} Active Sub-Resellers · Joined (30d) {joined30}</p>
               </section>
               <section className="rounded-xl border border-[#e2e8f0] bg-white p-4">
-                <p className="text-[12px] font-bold text-[#334155]">Your Referral Code</p>
-                <p className="mt-1.5 truncate text-[22px] font-extrabold leading-none tracking-wide text-[#059669]">{user?.referral_code || '—'}</p>
-                <button onClick={() => user?.referral_code && copy(user.referral_code)} className="mt-1.5 text-[11px] font-extrabold text-[#059669]">Copy code</button>
+                <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#334155]">
+                  <Wallet size={14} className="hidden text-[#059669] lg:block" />
+                  <span className="lg:hidden">Override ({rate}%)</span><span className="hidden lg:inline">Override Commissions Earned</span>
+                </p>
+                <p className="mt-1.5 text-[20px] font-extrabold leading-none tracking-tight text-[#0f172a] lg:text-[24px]">{money0(overrideTotal)}</p>
+                <p className="mt-1.5 hidden text-[11px] font-semibold text-[#64748b] lg:block">{rate}% {tier} tier override · Confirmed {money0(team?.override?.confirmed || 0)} · Pending {money0(team?.override?.pending || 0)}</p>
               </section>
             </div>
             <div className="mt-3 lg:hidden">{inviteCard}</div>
             <section className="mt-3 rounded-xl border border-[#e2e8f0] bg-white p-4">
-              <h3 className="text-[14px] font-extrabold text-[#0f172a]">Sub-Reseller Performance</h3>
+              <h3 className="hidden text-[14px] font-extrabold text-[#0f172a] lg:block">Sub-Reseller Performance</h3>
               <div className="mt-3 hidden overflow-x-auto lg:block">
                 <table className="w-full min-w-[720px] text-left">
                   <thead><tr className="border-b border-[#e2e8f0] text-[11px] font-bold text-[#64748b]">
-                    {['Sub-Reseller Name & ID', 'Join Date', 'Tier', 'Active Orders', 'Sales Volume', 'Your Override', 'Last Active', 'Status'].map(h =>
+                    {['Sub-Reseller Name & ID', 'Join Date', 'Tier', 'Active Orders', 'Sales Volume', `Your Override (${rate}%)`, 'Last Active', 'Status'].map(h =>
                       <th key={h} className="px-2 py-2.5">{h}</th>)}
                   </tr></thead>
-                  <tbody>{(team?.members || []).length ? team.members.map((m: any) => (
+                  <tbody>{pageMembers.length ? pageMembers.map((m: any) => (
                     <tr key={m.id} className="border-b border-[#f1f5f9] text-[12.5px]">
                       <td className="px-2 py-2.5"><b className="text-[#0f172a]">{m.name}</b><span className="block text-[11px] font-semibold text-[#94a3b8]">ID: {m.code}</span></td>
-                      <td className="px-2 py-2.5 font-semibold text-[#334155]">{String(m.joined_at || '').slice(0, 10)}</td>
-                      <td className="px-2 py-2.5"><span className="rounded-md bg-[#fef9c3] px-2 py-0.5 text-[11px] font-extrabold text-[#a16207]">{m.tier}</span></td>
-                      <td className="px-2 py-2.5 font-semibold text-[#334155]">{m.orders} orders</td>
-                      <td className="px-2 py-2.5 font-semibold text-[#334155]">{tk(m.sales)}</td>
-                      <td className="px-2 py-2.5 font-extrabold text-[#059669]">+{tk(m.override_earned)}</td>
-                      <td className="px-2 py-2.5 font-semibold text-[#334155]">{String(m.last_active || '').slice(0, 10)}</td>
+                      <td className="px-2 py-2.5 font-semibold text-[#334155]">{fmtD(m.joined_at)}</td>
+                      <td className="px-2 py-2.5"><span className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold ${tierPillCls(m.tier)}`}>{m.tier}</span></td>
+                      <td className="px-2 py-2.5 font-semibold text-[#334155]">{m.orders} Orders</td>
+                      <td className="px-2 py-2.5 font-semibold text-[#334155]">{money0(m.sales)}</td>
+                      <td className="px-2 py-2.5 font-extrabold text-[#059669]">+{money2(m.override_earned)}</td>
+                      <td className="px-2 py-2.5 font-semibold text-[#334155]">{lastActive(m.last_active)}</td>
                       <td className="px-2 py-2.5"><span className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold ${m.status === 'active' ? 'bg-[#dcfce7] text-[#15803d]' : 'bg-red-100 text-red-700'}`}>{m.status === 'active' ? 'Active' : 'Suspended'}</span></td>
                     </tr>)) : (
                     <tr><td colSpan={8} className="px-2 py-10 text-center text-[12.5px] font-semibold text-[#64748b]">
@@ -3051,21 +3125,42 @@ export default function Reseller() {
                   </tbody>
                 </table>
               </div>
-              <div className="mt-1 space-y-2 lg:hidden">
-                {(team?.members || []).length ? team.members.map((m: any) => (
+              <div className="space-y-2 lg:hidden">
+                {pageMembers.length ? pageMembers.map((m: any) => (
                   <div key={m.id} className="rounded-lg border border-[#f1f5f9] p-3">
                     <p className="flex items-center justify-between gap-2">
                       <b className="min-w-0 truncate text-[13px] text-[#0f172a]">{m.name}</b>
                       <span className={`shrink-0 rounded-md px-2 py-0.5 text-[10.5px] font-extrabold ${m.status === 'active' ? 'bg-[#dcfce7] text-[#15803d]' : 'bg-red-100 text-red-700'}`}>{m.status === 'active' ? 'Active' : 'Suspended'}</span>
                     </p>
-                    <p className="mt-0.5 text-[11.5px] font-semibold text-[#64748b]">{m.code} · {m.tier} · {m.orders} orders</p>
+                    <p className="mt-0.5 text-[11.5px] font-semibold text-[#64748b]">{m.code} · {m.tier} · {m.orders} Orders</p>
                     <p className="mt-1 flex justify-between text-[12px] font-bold text-[#334155]">
-                      <span>Sales: {tk(m.sales)}</span>
-                      <span className="text-[#059669]">Override: +{tk(m.override_earned)}</span>
+                      <span>Sales: {money0(m.sales)}</span>
+                      <span className="text-[#059669]">Override: +{money0(m.override_earned)}</span>
                     </p>
                   </div>)) : (
                   <p className="py-6 text-center text-[12.5px] font-semibold text-[#64748b]">এখনো কোনো reseller তোমার invite link দিয়ে join করেনি। উপরের link share করো।</p>)}
               </div>
+              {pageCount > 1 && (
+                <div className="mt-4 flex items-center justify-center gap-1.5">
+                  <button onClick={() => setTeamPage(Math.max(1, page - 1))} disabled={page <= 1} aria-label="Previous page"
+                    className="grid h-8 w-8 place-items-center rounded-lg border border-[#e2e8f0] bg-white text-[#334155] disabled:opacity-40">
+                    <ArrowLeft size={14} />
+                  </button>
+                  {Array.from({ length: pageCount }).map((_, i) => i + 1)
+                    .filter(n => n === 1 || n === pageCount || Math.abs(n - page) <= 1)
+                    .map((n, i, arr) => (
+                      <React.Fragment key={n}>
+                        {i > 0 && arr[i - 1] < n - 1 && <span className="px-1 text-[12px] font-bold text-[#94a3b8]">…</span>}
+                        <button onClick={() => setTeamPage(n)}
+                          className={`h-8 min-w-8 rounded-lg px-2 text-[12.5px] font-extrabold ${n === page ? 'bg-[#059669] text-white shadow' : 'border border-[#e2e8f0] bg-white text-[#334155]'}`}>{n}</button>
+                      </React.Fragment>
+                    ))}
+                  <button onClick={() => setTeamPage(Math.min(pageCount, page + 1))} disabled={page >= pageCount} aria-label="Next page"
+                    className="grid h-8 w-8 place-items-center rounded-lg border border-[#e2e8f0] bg-white text-[#334155] disabled:opacity-40">
+                    <ChevronRight size={14} />
+                  </button>
+                </div>
+              )}
             </section>
           </>
         ), <button onClick={() => inviteLink && copy(inviteLink)} aria-label="Share invite link" className="text-[#0f172a]"><Share2 size={19} /></button>);
@@ -3129,9 +3224,9 @@ export default function Reseller() {
                         ? <img src={p.images[0]} alt="" className="aspect-[4/3] w-full rounded-md bg-white object-contain" />
                         : <span className="grid aspect-[4/3] w-full place-items-center rounded-md bg-[#f1f5f9] text-[#94a3b8]"><Package size={26} /></span>}
                       <p className="mt-1.5 line-clamp-2 min-h-[28px] text-[11.5px] font-bold leading-tight text-[#0f172a]">{p.name_bn || p.name_en}</p>
-                      <p className="text-[12px] font-extrabold text-[#059669]">{money0(Number(p.price || 0) + Number(f.margin || 0))}</p>
+                      <p className="text-[12px] font-extrabold text-[#0f172a]">{money0(Number(p.price || 0) + Number(f.margin || 0))}</p>
                       <div className="mt-1.5 flex gap-1.5">
-                        <Link to={`/product/${p.slug}`} className="flex-1 rounded-md border border-[#e2e8f0] py-1.5 text-center text-[10.5px] font-extrabold text-[#334155]">Add to Cart</Link>
+                        <span className="flex-1 rounded-md border border-[#e2e8f0] py-1.5 text-center text-[10.5px] font-extrabold text-[#334155]">Add to Cart</span>
                         <Link to={code ? `/r/${code}/${p.slug}${f.margin > 0 ? `?markup=${f.margin}` : ''}` : `/product/${p.slug}`} className="flex-1 rounded-md bg-[#059669] py-1.5 text-center text-[10.5px] font-extrabold text-white">Buy Now</Link>
                       </div>
                     </div>
@@ -3159,22 +3254,25 @@ export default function Reseller() {
                 <h3 className="hidden text-[13.5px] font-extrabold text-[#0f172a] lg:block">Shop Banner & Branding</h3>
                 <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_150px] lg:mt-3">
                   <div>
-                    <p className="text-[12px] font-bold text-[#334155]">Store Banner</p>
+                    <p className="text-[12px] font-bold text-[#334155]"><span className="lg:hidden">Store Banner</span><span className="hidden lg:inline">Store Cover Banner</span></p>
                     <div className="relative mt-1.5 h-[86px] overflow-hidden rounded-lg border border-dashed border-[#cbd5e1]">{banner}
-                      <button onClick={() => coverInput.current?.click()} className="absolute bottom-2 right-2 rounded-md border border-[#e2e8f0] bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#334155]">Change</button>
+                      <button onClick={() => coverInput.current?.click()} className="absolute bottom-2 right-2 rounded-md border border-[#e2e8f0] bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#334155] lg:hidden">Change</button>
                     </div>
-                    <p className="mt-1 text-[10.5px] font-semibold text-[#94a3b8]">এই banner-ই তোমার store page-এ দেখায়</p>
+                    <p className="mt-1.5 hidden items-center justify-between gap-2 lg:flex">
+                      <span className="text-[10.5px] font-semibold text-[#94a3b8]">1440 × 360</span>
+                      <button onClick={() => coverInput.current?.click()} className="rounded-md border border-[#e2e8f0] bg-white px-2.5 py-1 text-[11px] font-extrabold text-[#334155]">Replace Banner</button>
+                    </p>
                     <input ref={coverInput} type="file" accept="image/*" className="hidden" onChange={e => uploadProfileImage('cover', e.target.files?.[0])} />
                     <input ref={avatarInput} type="file" accept="image/*" className="hidden" onChange={e => uploadProfileImage('avatar', e.target.files?.[0])} />
                   </div>
                   <div className="hidden sm:block">
                     <p className="text-[12px] font-bold text-[#334155]">Store Logo / Avatar</p>
-                    <div className="mt-1.5 grid h-[86px] place-items-center rounded-lg border border-dashed border-[#cbd5e1]">
+                    <div className="mt-1.5 flex h-[86px] flex-col items-center justify-center gap-1.5 rounded-lg border border-dashed border-[#cbd5e1] lg:h-[112px]">
                       {me?.profile?.avatar_url
                         ? <img src={me.profile.avatar_url} alt="" className="h-12 w-12 rounded-full object-cover" />
                         : <span className="grid h-12 w-12 place-items-center rounded-full bg-[#065f57] text-[19px] font-extrabold text-white">{(f.name || 'R').slice(0, 1).toUpperCase()}</span>}
+                      <button onClick={() => avatarInput.current?.click()} className="text-[11px] font-extrabold text-[#334155] hover:text-[#059669]">Change Logo</button>
                     </div>
-                    <button onClick={() => avatarInput.current?.click()} className="mt-1 text-[11px] font-extrabold text-[#059669]">Change Logo</button>
                   </div>
                 </div>
                 <h3 className="mt-4 hidden text-[13.5px] font-extrabold text-[#0f172a] lg:block">Store Identity</h3>
@@ -3183,35 +3281,41 @@ export default function Reseller() {
                     <input value={f.name} onChange={e => setF({ name: e.target.value })} aria-label="Store name"
                       className="mt-1.5 w-full rounded-lg border border-[#e2e8f0] px-3 py-2.5 text-[13px] font-bold outline-none focus:border-[#059669]" />
                   </label>
-                  <label className="block text-[12px] font-bold text-[#334155]">Store URL
+                  <label className="block text-[12px] font-bold text-[#334155]"><span className="lg:hidden">Store URL</span><span className="hidden lg:inline">Store Slug / Custom URL</span>
                     <span className="mt-1.5 flex items-center gap-1 rounded-lg border border-[#e2e8f0] bg-white px-3 py-2.5 text-[12px] font-bold text-[#334155] focus-within:border-[#059669]">
                       <span className="shrink-0 text-[#94a3b8]">ribhlife.com/store/</span>
                       <input value={f.slug} aria-label="Store link name" placeholder="your-name"
                         onChange={e => setF({ slug: e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, '') })}
                         className="min-w-0 flex-1 bg-transparent font-extrabold text-[#0f172a] outline-none" />
-                      {f.slug && me?.profile?.store_slug === f.slug && <span className="flex shrink-0 items-center gap-0.5 text-[11px] font-extrabold text-[#059669]"><Check size={12} strokeWidth={3} /> Live</span>}
+                      {slugAvail?.ok && <span className="flex shrink-0 items-center gap-0.5 text-[11px] font-extrabold text-[#059669]"><Check size={12} strokeWidth={3} /> Available</span>}
+                      {slugAvail && !slugAvail.ok && <span className="shrink-0 text-[11px] font-extrabold text-red-600">Taken</span>}
                     </span>
-                    <span className="mt-1 block text-[10.5px] font-semibold text-[#94a3b8]">নিজের নামে link — save করলেই live, এই link share করলেই order তোমার নামে আসবে।</span>
+                    {slugAvail && !slugAvail.ok && slugAvail.reason && <span className="mt-1 block text-[10.5px] font-semibold text-red-600">{slugAvail.reason}</span>}
                   </label>
                 </div>
                 <input value={f.bio} onChange={e => setF({ bio: e.target.value })} aria-label="Store description"
                   placeholder="Premium clothing, accessories, and lifestyle essentials with fast nationwide delivery."
-                  className="mt-3 w-full rounded-lg border border-[#e2e8f0] px-3 py-2.5 text-[12.5px] font-semibold outline-none focus:border-[#059669]" />
-                <h3 className="mt-4 text-[13.5px] font-extrabold text-[#0f172a]"><span className="lg:hidden">Default Profit Margin</span><span className="hidden lg:inline">Default Pricing & Margin Rule</span></h3>
+                  className="mt-3 hidden w-full rounded-lg border border-[#e2e8f0] px-3 py-2.5 text-[12.5px] font-semibold outline-none focus:border-[#059669] sm:block" />
+                <h3 className="mt-4 flex items-baseline justify-between text-[13.5px] font-extrabold text-[#0f172a]">
+                  <span><span className="lg:hidden">Default Profit Margin</span><span className="hidden lg:inline">Default Pricing & Margin Rule</span></span>
+                  <span className="text-[13px] text-[#059669] lg:hidden">+{money0(f.margin)}</span>
+                </h3>
                 <div className="mt-2 flex items-center gap-3">
-                  <span className="hidden text-[12px] font-semibold text-[#64748b] sm:block">Default Product Profit Margin</span>
+                  <span className="hidden shrink-0 text-[12px] font-semibold text-[#64748b] lg:block">Default Product Profit Margin</span>
                   <input type="range" min={0} max={600} step={10} value={f.margin} aria-label="Default markup"
                     onChange={e => setF({ margin: Number(e.target.value) })} className="min-w-0 flex-1 accent-[#059669]" />
-                  <span className="shrink-0 text-[13px] font-extrabold text-[#059669]">+{money0(f.margin)}</span>
+                  <span className="hidden shrink-0 text-[13px] font-extrabold text-[#059669] lg:block">+{money0(f.margin)}</span>
                 </div>
-                <p className="mt-1 flex justify-between text-[10.5px] font-semibold text-[#94a3b8]">
-                  <span>+৳0</span><span className="hidden text-center sm:block">Store-এর সব দামে এই markup যোগ থাকবে — পুরোটাই তোমার</span><span>+৳600</span>
+                <p className="mt-1 flex justify-between gap-2 text-[10.5px] font-semibold text-[#94a3b8]">
+                  <span className="lg:hidden">+৳0</span>
+                  <span className="hidden lg:inline">Current Default: +{money0(f.margin)} per item (store-এর সব দামে যোগ থাকবে)</span>
+                  <span>+৳600</span>
                 </p>
                 <h3 className="mt-4 hidden text-[13.5px] font-extrabold text-[#0f172a] lg:block">Contact & Inquiry Preferences</h3>
                 <div className="mt-3 space-y-3">
                   <div className="flex items-center justify-between gap-3">
                     <span className="leading-tight">
-                      <span className="block text-[12.5px] font-extrabold text-[#0f172a]">WhatsApp Button</span>
+                      <span className="block text-[12.5px] font-extrabold text-[#0f172a]"><span className="lg:hidden">WhatsApp Button</span><span className="hidden lg:inline">Enable WhatsApp Inquiry Button</span></span>
                       <span className="hidden text-[11px] font-semibold text-[#64748b] lg:block">Customer phone number: {maskNum(f.whatsapp_number)}</span>
                     </span>
                     {toggle(f.whatsapp_on, () => setF({ whatsapp_on: !f.whatsapp_on }), 'Enable WhatsApp inquiry button')}
@@ -3239,7 +3343,6 @@ export default function Reseller() {
               </section>
               <div className="hidden lg:block">{preview}</div>
             </div>
-            <div className="mt-3 lg:hidden">{preview}</div>
           </>
         ), storeSaved
           ? <span className="text-[12.5px] font-extrabold text-[#059669]">Saved</span>

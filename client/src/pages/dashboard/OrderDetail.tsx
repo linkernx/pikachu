@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
-import { ArrowLeft, Clock, CreditCard, Headset, MapPin, Truck, XCircle } from 'lucide-react';
+import { Link, useNavigate, useParams } from 'react-router-dom';
+import { ArrowLeft, Clock, CreditCard, Headset, MapPin, RotateCcw, Search, Star, Truck, XCircle } from 'lucide-react';
 import { api, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { ImageWithFallback, Spinner, StatusChip } from '../../components/ui';
@@ -19,12 +19,9 @@ export default function OrderDetail() {
   const [err, setErr] = useState(false);
   const [reason, setReason] = useState('');
   const [cancelling, setCancelling] = useState(false);
-  const [retReason, setRetReason] = useState('');
-  const [retComment, setRetComment] = useState('');
-  const [retMethod, setRetMethod] = useState<'wallet' | 'bkash' | 'rocket'>('wallet');
-  const [retBusy, setRetBusy] = useState(false);
-  const [retDone, setRetDone] = useState(false);
   const confirm = useConfirm();
+  const nav = useNavigate();
+  const [trackCode, setTrackCode] = useState('');
   const { push } = useToast();
   const load = () => api.get(`/api/orders/${code}`).then(setO).catch(() => setErr(true));
 
@@ -63,20 +60,47 @@ export default function OrderDetail() {
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between gap-3">
-        <Link to="/dashboard/orders" className="inline-flex items-center gap-1 text-[12px] font-bold text-[#5f7269] hover:text-[#087f72]"><ArrowLeft size={14} /> {t('dash.orders')}</Link>
-        <Link to={`/dashboard/support?order=${o.code}`} className="inline-flex items-center gap-1.5 rounded-full bg-[#087f72] px-3.5 py-2 text-[11.5px] font-extrabold text-white"><Headset size={14} /> {lang === 'bn' ? 'সাপোর্টে জানান' : 'Contact Support'}</Link>
+      <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-1.5 text-[12px] font-semibold text-[#7d8f86]">
+        <Link to="/dashboard/orders" className="hover:text-[#087f72]">{lang === 'bn' ? 'আমার অর্ডার' : 'My Orders'}</Link><span>›</span>
+        <span>{lang === 'bn' ? 'অর্ডার ট্র্যাক' : 'Track Order'}</span><span>›</span>
+        <span className="font-bold text-[#0b3436]">#{o.code}</span>
+        <Link to={`/dashboard/support?order=${o.code}`} className="ml-auto inline-flex items-center gap-1.5 rounded-full bg-[#087f72] px-3.5 py-2 text-[11.5px] font-extrabold text-white"><Headset size={14} /> {lang === 'bn' ? 'সাপোর্টে জানান' : 'Contact Support'}</Link>
+      </nav>
+      <div>
+        <h1 className="text-xl font-black tracking-tight text-[#0b3436] sm:text-2xl">{lang === 'bn' ? 'আপনার অর্ডার ট্র্যাক করুন' : 'Track Your Order'}</h1>
+        <p className="mt-0.5 text-[12.5px] text-[#5f7269]">{lang === 'bn' ? `অর্ডার #${o.code}-এর সর্বশেষ ডেলিভারি অবস্থা` : `Latest delivery status for Order #${o.code}`}</p>
+        <form className="mt-3 flex max-w-md gap-2" onSubmit={e => { e.preventDefault(); if (trackCode.trim()) nav(`/dashboard/orders/${trackCode.trim().replace(/^#/, '')}`); }}>
+          <label className="relative min-w-0 flex-1">
+            <Search size={15} className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-[#7d8f86]" />
+            <input value={trackCode} onChange={e => setTrackCode(e.target.value)}
+              placeholder={lang === 'bn' ? 'অর্ডার আইডি দিন' : 'Enter Order ID'}
+              className="h-11 w-full rounded-xl border border-[#dce8e6] bg-white pl-10 pr-3 text-[13px] font-semibold outline-none focus:border-[#087f72]" />
+          </label>
+          <button type="submit" className="shrink-0 rounded-xl border border-[#087f72] px-4 text-[13px] font-extrabold text-[#087f72] hover:bg-[#e8f6f3]">
+            {lang === 'bn' ? 'এখন ট্র্যাক করুন' : 'Track Now'}
+          </button>
+        </form>
       </div>
 
       <div className="rounded-2xl border border-[#dce8df] bg-white p-5 shadow-card">
-        <div className="flex flex-wrap items-start justify-between gap-2">
+        <div className="grid grid-cols-2 gap-3 border-b border-[#eef3f0] pb-4 lg:grid-cols-4">
           <div>
-            <h1 className="text-lg font-black text-[#0b3436]">{lang === 'bn' ? 'অর্ডার ট্র্যাক করুন' : 'Track Your Order'} <span className="text-[#087f72]">#{o.code}</span></h1>
-            <p className="text-[11.5px] text-[#7d8f86]">{lang === 'bn' ? 'অর্ডার করা হয়েছে' : 'Placed'}: {fmtDate(o.created_at, lang)}</p>
+            <p className="text-[15px] font-black text-[#0b3436]">{lang === 'bn' ? 'অর্ডার' : 'Order'} #{o.code}</p>
+            <p className="mt-0.5 text-[11.5px] font-semibold text-[#7d8f86]">{lang === 'bn' ? 'অর্ডার করা হয়েছে' : 'Placed'}: {fmtDate(o.created_at, lang)}</p>
           </div>
-          <StatusChip status={o.status} />
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#7d8f86]">{lang === 'bn' ? 'ডেলিভারি এলাকা' : 'Delivery Area'}</p>
+            <p className="mt-1 text-[13px] font-extrabold text-[#0b3436]">{o.ship_area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে' : 'Inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka')}</p>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#7d8f86]">{lang === 'bn' ? 'অবস্থা' : 'Status'}</p>
+            <p className="mt-1"><StatusChip status={o.status} /></p>
+          </div>
+          <div>
+            <p className="text-[11px] font-bold uppercase tracking-wide text-[#7d8f86]">{lang === 'bn' ? 'পেমেন্ট মাধ্যম' : 'Payment Method'}</p>
+            <p className="mt-1 text-[13px] font-extrabold capitalize text-[#0b3436]">{o.pay_method === 'cod' ? t('co.cod') : o.pay_method}</p>
+          </div>
         </div>
-
         {['returned', 'cancelled'].includes(o.status) ? (
           <div className="mt-4 rounded-xl bg-[#eef6f1] p-3 text-[12px] font-semibold text-[#5f7269]">
             {o.status === 'cancelled' ? t('dr.status.cancelled') : t('dr.status.cancelled')} {t('o.noCashback')}
@@ -96,7 +120,12 @@ export default function OrderDetail() {
                       {t(`o.status.${st}`)}
                       {active && <span className="ml-2 rounded-full bg-[#e8f6f3] px-2 py-0.5 text-[9.5px] font-black uppercase tracking-wide text-[#087f72]">{lang === 'bn' ? 'চলমান' : 'Active'}</span>}
                     </p>
-                    {i === 0 && <p className="text-[11px] text-[#7d8f86]">{fmtDate(o.created_at, lang)}</p>}
+                    <p className="text-[11px] leading-relaxed text-[#7d8f86]">
+                      {(lang === 'bn'
+                        ? ['অর্ডার পাওয়া গেছে, পেমেন্ট যাচাই চলছে', 'অর্ডার নিশ্চিত হয়েছে', 'পণ্য প্যাক ও প্রস্তুত করা হচ্ছে', 'পণ্য পাঠানো হয়েছে — ডেলিভারির পথে', 'অর্ডার ডেলিভারি হয়েছে']
+                        : ['Order received, payment being verified', 'Order confirmed', 'Packed & processed', 'Handed over for delivery', 'Order delivered'])[i]}
+                    </p>
+                    {i === 0 && <p className="text-[11px] font-semibold text-[#7d8f86]">{fmtDate(o.created_at, lang)}</p>}
                     {!doneStep && !active && <p className="text-[11px] text-[#8aa5a2]">{lang === 'bn' ? 'অপেক্ষমাণ' : 'Pending'}</p>}
                   </div>
                 </li>
@@ -154,7 +183,14 @@ export default function OrderDetail() {
 
         <div className="space-y-4">
           <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
-            <h2 className="mb-2 flex items-center gap-1.5 text-[13px] font-extrabold text-[#0b3436]"><Truck size={15} className="text-[#087f72]" /> {t('co.shipping')}</h2>
+            <h2 className="mb-2 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'পণ্যের সারাংশ' : 'Item Summary'}</h2>
+            <p className="text-[12.5px] leading-relaxed text-[#47665a]">
+              {o.items.reduce((n: number, i: any) => n + i.qty, 0)} {lang === 'bn' ? 'টি পণ্য' : 'items'} ({o.items.map((i: any) => pick(i, 'name')).join(', ')}) · {lang === 'bn' ? 'মোট' : 'Total'}: <b className="text-[#0b3436]">{fmt(o.total)}</b>
+            </p>
+          </section>
+
+          <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card">
+            <h2 className="mb-2 flex items-center gap-1.5 text-[13px] font-extrabold text-[#0b3436]"><Truck size={15} className="text-[#087f72]" /> {lang === 'bn' ? 'শিপিং ঠিকানা' : 'Shipping Address'}</h2>
             <p className="text-[12.5px] font-semibold text-[#47665a]">{o.ship_name}</p>
             <p className="text-[12px] text-[#5f7269]">{o.ship_phone}</p>
             <p className="mt-1 flex items-start gap-1 text-[12px] text-[#5f7269]"><MapPin size={13} className="mt-0.5 shrink-0" /> {o.ship_address}, {o.ship_area === 'dhaka' ? (lang === 'bn' ? 'ঢাকা' : 'Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka')}</p>
@@ -234,59 +270,20 @@ export default function OrderDetail() {
 
           {o.status === 'delivered' && (
             <section className="rounded-2xl border border-[#dce8e6] bg-white p-4 shadow-card">
-              <h2 className="text-[14px] font-black text-[#0b3436]">{lang === 'bn' ? 'রিটার্ন ও রিফান্ডের আবেদন' : 'Request Return & Refund'}</h2>
-              <p className="mt-0.5 text-[11.5px] text-[#5f7269]">
-                {lang === 'bn' ? `ডেলিভারির ${returnDays} দিনের মধ্যে আবেদন করুন। যাচাইয়ের পর সাপোর্ট যোগাযোগ করবে।` : `Submit within ${returnDays} days of delivery. Support will contact you after verification.`}
+              <h2 className="text-[14px] font-black text-[#0b3436]">{lang === 'bn' ? 'ডেলিভারির পর' : 'After Delivery'}</h2>
+              <div className="mt-3 grid gap-2">
+                <Link to={`/dashboard/orders/${o.code}/review`}
+                  className="flex items-center justify-center gap-2 rounded-xl bg-[#0a9d6c] py-3 text-[13px] font-extrabold text-white hover:bg-[#087f72]">
+                  <Star size={15} /> {lang === 'bn' ? 'রিভিউ লিখুন' : 'Write a Review'}
+                </Link>
+                <Link to={`/dashboard/orders/${o.code}/return`}
+                  className="flex items-center justify-center gap-2 rounded-xl border border-[#087f72] py-3 text-[13px] font-extrabold text-[#087f72] hover:bg-[#e8f6f3]">
+                  <RotateCcw size={15} /> {lang === 'bn' ? 'রিটার্ন ও রিফান্ডের আবেদন' : 'Request Return & Refund'}
+                </Link>
+              </div>
+              <p className="mt-2.5 text-[11.5px] font-semibold text-[#7d8f86]">
+                {lang === 'bn' ? `রিটার্নের আবেদন ডেলিভারির ${returnDays} দিনের মধ্যে করুন।` : `Request a return within ${returnDays} days of delivery.`}
               </p>
-              {retDone ? (
-                <p className="mt-3 rounded-xl bg-[#e8f6f3] px-3 py-2.5 text-[12.5px] font-bold text-[#087f72]">
-                  {lang === 'bn' ? 'আবেদন জমা হয়েছে — সাপোর্ট টিকিটে উত্তর পাবেন।' : 'Request submitted — you will get a reply in your support ticket.'}
-                </p>
-              ) : (
-                <>
-                  <p className="mt-3 text-[12px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'রিটার্নের কারণ' : 'Select Reason for Return'}</p>
-                  <div className="mt-2 flex flex-wrap gap-1.5">
-                    {(lang === 'bn' ? ['ভুল সাইজ / ফিট', 'ক্ষতিগ্রস্ত পণ্য', 'বর্ণনার সাথে মেলে না', 'ত্রুটিপূর্ণ পণ্য', 'মন বদলেছে'] : ['Wrong Size / Fit', 'Damaged Item', 'Not as Described', 'Defective Product', 'Changed My Mind']).map(r => (
-                      <button key={r} type="button" onClick={() => setRetReason(r)}
-                        className={`rounded-full border px-3 py-1.5 text-[11.5px] font-bold ${retReason === r ? 'border-[#0a9d6c] bg-[#e8f6f3] text-[#087f72]' : 'border-[#dce8e6] text-[#47665a]'}`}>
-                        {retReason === r ? '✓ ' : ''}{r}
-                      </button>
-                    ))}
-                  </div>
-                  <p className="mt-3 text-[12px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'আরও মন্তব্য (ঐচ্ছিক)' : 'Additional Comments (Optional)'}</p>
-                  <textarea value={retComment} onChange={e => setRetComment(e.target.value)} rows={2} maxLength={500}
-                    className="mt-1.5 w-full rounded-xl border border-[#dce8e6] px-3 py-2 text-[12.5px] outline-none focus:border-[#087f72]" />
-                  <p className="mt-3 text-[12px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'রিফান্ডের মাধ্যম' : 'Refund Payment Method'}</p>
-                  <div className="mt-2 grid grid-cols-3 gap-2">
-                    {([['wallet', lang === 'bn' ? 'RibhLife ওয়ালেট' : 'RibhLife Wallet'], ['bkash', 'bKash'], ['rocket', 'Rocket']] as const).map(([v, l]) => (
-                      <button key={v} type="button" onClick={() => setRetMethod(v)}
-                        className={`rounded-xl border px-2 py-2.5 text-[11.5px] font-extrabold ${retMethod === v ? 'border-[#0a9d6c] bg-[#e8f6f3] text-[#087f72]' : 'border-[#dce8e6] text-[#47665a]'}`}>
-                        {retMethod === v ? '● ' : '○ '}{l}
-                      </button>
-                    ))}
-                  </div>
-                  <div className="mt-3 flex items-center justify-between rounded-xl bg-[#e8f6f3] px-3.5 py-2.5 text-[12.5px]">
-                    <span className="font-bold text-[#47665a]">{lang === 'bn' ? 'অর্ডারের মোট' : 'Order Total'}</span>
-                    <span className="font-black text-[#0b3436]">{fmt(o.total)}</span>
-                  </div>
-                  <button type="button" disabled={!retReason || retBusy}
-                    onClick={async () => {
-                      setRetBusy(true);
-                      try {
-                        await api.post('/api/support/tickets', {
-                          category: 'return', order_code: o.code,
-                          subject: (lang === 'bn' ? 'রিটার্ন আবেদন: ' : 'Return request: ') + retReason,
-                          body: `${lang === 'bn' ? 'কারণ' : 'Reason'}: ${retReason}\n${lang === 'bn' ? 'মন্তব্য' : 'Comments'}: ${retComment || '-'}\n${lang === 'bn' ? 'রিফান্ডের মাধ্যম' : 'Refund method'}: ${retMethod}\n${lang === 'bn' ? 'অর্ডারের মোট' : 'Order total'}: ${fmt(o.total)}`,
-                        });
-                        setRetDone(true);
-                      } catch (e: any) { push(e?.data?.error || e?.message || t('c.error'), 'error'); }
-                      finally { setRetBusy(false); }
-                    }}
-                    className="mt-3 w-full rounded-xl bg-[#0a9d6c] py-3 text-[13px] font-extrabold text-white hover:bg-[#087f72] disabled:opacity-40">
-                    {retBusy ? t('c.loading') : (lang === 'bn' ? 'রিটার্নের আবেদন জমা দিন' : 'Submit Return Request')}
-                  </button>
-                </>
-              )}
             </section>
           )}
 

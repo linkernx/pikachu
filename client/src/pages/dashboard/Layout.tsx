@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  BadgeCheck, Bell, BookOpen, ChevronLeft, Gift, HandCoins, Headset, Heart, Home, LayoutDashboard, LogOut, MapPin, Package, Settings, ShieldCheck, Sparkles, RotateCcw, TicketPercent, UserRound, Wallet
+  BadgeCheck, Bell, BookOpen, ChevronLeft, Gift, HandCoins, Headset, Heart, Home, LayoutDashboard, LogOut, MapPin, Package, Settings, ShieldCheck, Sparkles, RotateCcw, TicketPercent, Truck, UserRound, Wallet
 } from 'lucide-react';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
@@ -30,15 +30,18 @@ export default function DashboardLayout() {
   ] : isSupport ? [
     { to: '/admin/support', icon: Headset, color: 'green', label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' }
   ] : [
-    { to: '/dashboard', end: true, icon: Home, color: 'green', label: t('dash.overview') },
-    { to: '/dashboard/orders', icon: Package, color: 'sky', label: t('dash.orders') },
+    /* Reference sidebar order (16929): Dashboard, My Orders, Order
+       Tracking, My Wallet & Cashback, Wishlist, Referral & Earnings,
+       Profile & Settings, Help & Support. Wallet stays visible for the
+       existing balance even while customer cashback is off. */
+    { to: '/dashboard', end: true, icon: Home, color: 'green', label: lang === 'bn' ? 'ড্যাশবোর্ড' : 'Dashboard' },
+    { to: '/dashboard/orders', icon: Package, color: 'sky', label: lang === 'bn' ? 'আমার অর্ডার' : 'My Orders' },
+    { to: '/dashboard/orders', icon: Truck, color: 'teal', label: lang === 'bn' ? 'অর্ডার ট্র্যাকিং' : 'Order Tracking' },
+    { to: '/dashboard/wallet', icon: Wallet, color: 'gold', label: lang === 'bn' ? 'আমার ওয়ালেট' : 'My Wallet' },
     { to: '/dashboard/wishlist', icon: Heart, color: 'rose', label: lang === 'bn' ? 'উইশলিস্ট' : 'Wishlist' },
-    { to: '/dashboard/coupons', icon: TicketPercent, color: 'orange', label: lang === 'bn' ? 'কুপন' : 'Coupons' },
-    { to: '/dashboard/book-requests', icon: BookOpen, color: 'violet', label: t('br.myRequests') },
-    ...(CUSTOMER_CASHBACK_ENABLED ? [{ to: '/dashboard/wallet', icon: Wallet, color: 'gold', label: t('dash.wallet') }] : []),
-    { to: '/dashboard/referral', icon: Gift, color: 'rose', label: t('dash.referral') },
-    { to: '/dashboard/refunds', icon: RotateCcw, color: 'rose', label: lang === 'bn' ? 'রিফান্ড ইতিহাস' : 'Refund History' },
-    { to: '/dashboard/support', icon: Headset, color: 'teal', label: lang === 'bn' ? 'কাস্টমার সাপোর্ট' : 'Customer Support' }
+    { to: '/dashboard/referral', icon: Gift, color: 'rose', label: lang === 'bn' ? 'রেফারেল ও আয়' : 'Referral & Earnings' },
+    { to: '/dashboard/profile', icon: UserRound, color: 'teal', label: lang === 'bn' ? 'প্রোফাইল ও সেটিংস' : 'Profile & Settings' },
+    { to: '/help', icon: Headset, color: 'teal', label: lang === 'bn' ? 'সাহায্য ও সাপোর্ট' : 'Help & Support' }
   ];
 
   /* Account management lives below the divider — needed, but not daily tasks. */
@@ -48,7 +51,10 @@ export default function DashboardLayout() {
   ] : [
     { to: '/dashboard/addresses', icon: MapPin, color: 'orange', label: lang === 'bn' ? 'আমার ঠিকানা' : 'My Addresses' },
     { to: '/dashboard/notifications', icon: Bell, color: 'orange', label: t('dash.notifications') },
-    { to: '/dashboard/profile', icon: UserRound, color: 'teal', label: t('dash.profile') },
+    { to: '/dashboard/coupons', icon: TicketPercent, color: 'orange', label: lang === 'bn' ? 'কুপন' : 'Coupons' },
+    { to: '/dashboard/refunds', icon: RotateCcw, color: 'rose', label: lang === 'bn' ? 'রিফান্ড ইতিহাস' : 'Refund History' },
+    { to: '/dashboard/book-requests', icon: BookOpen, color: 'violet', label: t('br.myRequests') },
+    { to: '/dashboard/support', icon: Headset, color: 'teal', label: lang === 'bn' ? 'সাপোর্ট টিকিট' : 'Support Tickets' },
     { to: '/dashboard/settings', icon: Settings, color: 'violet', label: lang === 'bn' ? 'সেটিংস' : 'Settings' },
     { to: '/dashboard/security', icon: ShieldCheck, color: 'rose', label: t('dash.security') }
   ];
@@ -73,7 +79,7 @@ export default function DashboardLayout() {
     }`;
 
   const navItem = ({ to, end, icon: Icon, label, color }: any) => (
-    <NavLink key={to} to={to} end={end} className={({ isActive }) => tile(isActive)}>
+    <NavLink key={to+label} to={to} end={end} className={({ isActive }) => tile(isActive)}>
       {({ isActive }) => (
         <>
           <span className={tileIcon(isActive, color)}><Icon size={15} /></span>
@@ -111,7 +117,7 @@ export default function DashboardLayout() {
               <div className="col-span-3 mt-1 flex items-center gap-2 px-1 lg:mt-3 lg:px-2">
                 <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#087f72]/50 to-transparent" />
                 <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#087f72]">
-                  {lang === 'bn' ? 'অ্যাকাউন্ট' : 'Account'}
+                  {lang === 'bn' ? 'আরও' : 'More'}
                 </p>
                 <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#087f72]/50 to-transparent" />
               </div>

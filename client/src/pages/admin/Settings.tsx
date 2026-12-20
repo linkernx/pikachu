@@ -6,7 +6,7 @@ import { useToast } from '../../lib/store';
 import { Field, Spinner } from '../../components/ui';
 import { AdminHead } from './ui';
 
-export default function Settings() {
+export default function Settings({ embedded = false }: { embedded?: boolean } = {}) {
   const { t, lang } = useLang();
   const { push } = useToast();
   const [s, setS] = useState<any | null>(null);
@@ -37,8 +37,15 @@ export default function Settings() {
 
   return (
     <div>
-      <AdminHead title={t('a.settings')} sub={lang === 'bn' ? 'পেমেন্ট, ডেলিভারি ও ক্যাশব্যাক কনফিগারেশন — সব সার্ভার-সাইডে প্রয়োগ হয়।' : 'Payment, delivery and cashback configuration — enforced server-side.'}
-        actions={<button onClick={save} className="flex items-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-2.5 text-[12px] font-bold text-white"><Save size={14} /> {t('c.save')}</button>} />
+      {!embedded && (
+        <AdminHead title={t('a.settings')} sub={lang === 'bn' ? 'পেমেন্ট, ডেলিভারি ও ক্যাশব্যাক কনফিগারেশন — সব সার্ভার-সাইডে প্রয়োগ হয়।' : 'Payment, delivery and cashback configuration — enforced server-side.'}
+          actions={<button onClick={save} className="flex items-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-2.5 text-[12px] font-bold text-white"><Save size={14} /> {t('c.save')}</button>} />
+      )}
+      {embedded && (
+        <div className="mb-4 flex justify-end">
+          <button onClick={save} className="flex items-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-2.5 text-[12px] font-bold text-white"><Save size={14} /> {t('c.save')}</button>
+        </div>
+      )}
 
       <div className="grid gap-4 lg:grid-cols-2">
         <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
@@ -52,8 +59,8 @@ export default function Settings() {
         <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
           <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'ক্যাশব্যাক ও রেফারেল' : 'Cashback & referral'}</h2>
           <div className="grid grid-cols-2 gap-3">
-            <Field label={lang === 'bn' ? 'অ্যাফিলিয়েট ক্যাশব্যাক %' : 'Affiliate cashback %'} hint={lang === 'bn' ? 'ডিফল্ট ৪০' : 'Default 40'}>
-              <input className="input" type="number" min={1} max={100} value={s.affiliate_cashback_pct} onChange={e => setS({ ...s, affiliate_cashback_pct: e.target.value })} />
+            <Field label={lang === 'bn' ? 'কাস্টমার ক্যাশব্যাক' : 'Customer cashback'} hint={lang === 'bn' ? 'Huzaif আবার চালু না করা পর্যন্ত বন্ধ' : 'Off until Huzaif re-enables it'}>
+              <p className="rounded-lg bg-[#fee2e2] px-3 py-2 text-[12.5px] font-extrabold text-[#b91c1c]">OFF — 0%</p>
             </Field>
             <Field label={lang === 'bn' ? 'রিটার্ন সময় (দিন)' : 'Return period (days)'}>
               <input className="input" type="number" value={s.return_period_days} onChange={e => setS({ ...s, return_period_days: e.target.value })} />

@@ -623,6 +623,19 @@ try { db.exec(`CREATE TABLE IF NOT EXISTS sms_events (
   status TEXT NOT NULL DEFAULT 'unmatched', order_id INTEGER,
   created_at TEXT NOT NULL DEFAULT (datetime('now')))`) } catch {}
 try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_sms_events_trx ON sms_events(method, trx_id) WHERE trx_id IS NOT NULL') } catch {}
+// Payment-first bKash (2026-12-20): a temporary payment session/code is
+// created BEFORE any order. Only a matched payment SMS creates the real
+// confirmed order; unpaid sessions expire with no order and no stock held.
+try { db.exec(`CREATE TABLE IF NOT EXISTS payment_sessions (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, code TEXT NOT NULL UNIQUE,
+  user_id INTEGER, phone TEXT NOT NULL, method TEXT NOT NULL DEFAULT 'bkash',
+  amount REAL NOT NULL, payload TEXT NOT NULL,
+  status TEXT NOT NULL DEFAULT 'pending',
+  trx_id TEXT, sender_number TEXT, order_id INTEGER,
+  expires_at TEXT NOT NULL,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now')))`) } catch {}
+try { db.exec('CREATE INDEX IF NOT EXISTS idx_payment_sessions_status ON payment_sessions(status, expires_at)') } catch {}
 
 // Price sanity-check, budget collections, and real photo/video gallery fields on products
 addColumn('products', 'checked_price_bdt', 'REAL');

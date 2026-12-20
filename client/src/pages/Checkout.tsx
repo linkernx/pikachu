@@ -1,12 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CUSTOMER_CASHBACK_ENABLED } from '../lib/features';
 import { Link, useNavigate } from 'react-router-dom';
-import { Banknote, CheckCircle2, ChevronRight, Info, MapPin, Minus, Plus, ShieldCheck, Store, Truck } from 'lucide-react';
+import { Banknote, Check, CheckCircle2, ChevronRight, Clock, Copy, Hash, Info, MapPin, Minus, Plus, ShieldCheck, Store, Truck, Wallet, XCircle } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { useLang } from '../i18n';
 import { useAuth, useCart } from '../lib/store';
 import { useSite } from '../lib/site';
-import { Field, ImageWithFallback, LogoMark, Price, Spinner } from '../components/ui';
+import { Field, ImageWithFallback, LogoMark, Price, } from '../components/ui';
 import { SavedAddress, addressLine, areaFromRegion } from '../components/AddressForm';
 
 export default function Checkout() {
@@ -68,9 +68,11 @@ export default function Checkout() {
   const [step, setStep] = useState<'checkout' | 'payment'>('checkout');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ code: string; status: string; advance?: number; method?: string; number?: string; phone?: string } | null>(null);
+  const [done, setDone] = useState<{ code: string; paymentCode?: string; orderCode?: string; status: string; advance?: number; method?: string; number?: string; phone?: string } | null>(null);
   const [waitTrx, setWaitTrx] = useState('');
   const [copiedNum, setCopiedNum] = useState(false);
+  const [copiedKey, setCopiedKey] = useState('');
+  const copyVal = async (key: string, val: string) => { try { await navigator.clipboard.writeText(val); setCopiedKey(key); setTimeout(() => setCopiedKey(''), 2000); } catch { /* clipboard unavailable */ } };
   const smsAuto = !!site?.settings.sms_auto_enabled;
   // All gallery photos per checkout product, so the customer can see
   // exactly what they are ordering (Huzaif: checkout sob chobi gallery).
@@ -89,12 +91,16 @@ export default function Checkout() {
 
   // Waiting screen: poll until the payment SMS auto-confirms the order.
   useEffect(() => {
-    if (!done || done.status !== 'payment_verification') return;
+    if (!done || !['awaiting_payment', 'payment_verification'].includes(done.status)) return;
     const iv = setInterval(async () => {
-      try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, { phone: done.phone }); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* keep waiting */ }
+      try {
+        const url = done.paymentCode ? `/api/payment-sessions/${done.paymentCode}/verify-sms` : `/api/orders/${done.code}/verify-sms`;
+        const r = await api.post<any>(url, { phone: done.phone });
+        if (r.status) setDone(d => d ? { ...d, status: r.status, orderCode: r.order_code || d.orderCode, code: r.order_code || d.code } : d);
+      } catch { /* keep waiting */ }
     }, 5000);
     return () => clearInterval(iv);
-  }, [done?.code, done?.status]);
+  }, [done?.code, done?.status, done?.paymentCode]);
 
   const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 0) : (site?.settings.delivery_outside ?? 0);
   const discount = voucherApplied?.discount || 0;
@@ -134,7 +140,7 @@ export default function Checkout() {
     if (!ship.address.trim()) { setErr('আপনার ঠিকানা দিন। / Enter your address.'); return; }
     setBusy(true);
     try {
-      const r = await api.post<{ order_code: string; status: string; advance?: number }>('/api/checkout', {
+      const r = await api.post<{ order_code?: string; payment_code?: string; status: string; advance?: number }>('/api/checkout', {
         items: cart.items.map(i => ({ productId: i.productId, qty: i.qty, variant: i.variant })),
         ship: { name: ship.name, phone: ship.phone, address: ship.address, area: ship.area },
         pay_method: payMethod,
@@ -142,47 +148,101 @@ export default function Checkout() {
       });
       cart.clear();
       try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* ignore */ }
-      setDone({ code: r.order_code, status: r.status, advance: r.advance ?? advance, method: payMethod, number: payNum, phone: ship.phone });
+      setDone({ code: r.payment_code || r.order_code || '', paymentCode: r.payment_code, orderCode: r.order_code || undefined, status: r.status, advance: r.advance ?? advance, method: payMethod, number: payNum, phone: ship.phone });
     } catch (e: any) {
       setErr(e instanceof ApiError ? (e.data?.error || t('c.error')) : t('c.error'));
     } finally { setBusy(false); }
   };
 
   if (done) {
+    const awaiting = ['awaiting_payment', 'payment_verification'].includes(done.status) && done.method === 'bkash';
+    const expired = ['expired', 'cancelled'].includes(done.status) && done.method === 'bkash';
+    const confirmed = done.status === 'confirmed';
+    const stepRow = (n: number, icon: React.ReactNode, label: string, value: string, copyKey: string, copyText: string) => (
+      <div className="flex items-center gap-3 rounded-2xl bg-[#f2f8f6] px-3.5 py-3">
+        <span className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full bg-white text-[#087f72] shadow-sm">
+          {icon}
+          <span className="absolute -right-1 -top-1 grid h-4.5 w-4.5 place-items-center rounded-full bg-[#e2136e] text-[10px] font-black text-white" style={{height:18,width:18}}>{n}</span>
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block text-[11px] font-bold text-[#6b7f83]">{label}</span>
+          <span className="block break-all font-mono text-[19px] font-black leading-tight tracking-tight text-[#0b3436]">{value}</span>
+        </span>
+        <button type="button" onClick={() => copyVal(copyKey, copyText)}
+          className={`flex shrink-0 items-center gap-1 rounded-full px-3 py-2 text-[12px] font-extrabold text-white transition ${copiedKey === copyKey ? 'bg-[#0a9d6c]' : 'bg-[#087f72] active:scale-95'}`}>
+          {copiedKey === copyKey ? <><Check size={14} /> কপি হয়েছে</> : <><Copy size={14} /> কপি</>}
+        </button>
+      </div>
+    );
     return (
-      <div className="container-app flex flex-col items-center py-16 text-center">
-        <span className="grid h-16 w-16 place-items-center rounded-full bg-[#e8f6f3] text-[#087f72]"><CheckCircle2 size={32} /></span>
-        <h1 className="mt-4 text-xl font-extrabold tracking-tight text-[#0b3436] sm:text-2xl">{t('co.success')}</h1>
-        <p className="mt-1 text-sm text-[#52666a]">{t('co.successSub', { code: done.code })}</p>
-        <p className="mt-3 max-w-md rounded-xl bg-[#e8f6f3] px-4 py-2.5 text-[12px] font-semibold text-[#087f72]">
-          {done.status === 'confirmed' && done.method && done.method !== 'cod'
-            ? (lang === 'bn' ? 'পেমেন্ট অটোমেটিক যাচাই হয়েছে — অর্ডার নিশ্চিত।' : 'Payment auto-verified — order confirmed.')
-            : done.status === 'payment_verification' ? t('co.payVerifyNote') : t('co.codNote')}
-        </p>
-        {done.status === 'payment_verification' && done.method && done.method !== 'cod' && (
-          <div className="mt-4 w-full max-w-md rounded-2xl border border-[#d9e3df] bg-white p-4 text-left shadow-card">
-            <p className="text-[14px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'এখন অ্যাডভান্স পাঠান — অটোমেটিক যাচাই হবে' : 'Send the advance now — auto-verified'}</p>
-            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[12.5px] leading-relaxed text-[#52666a]">
-              <li>{lang === 'bn' ? 'নিজের' : 'Open your'} bKash {lang === 'bn' ? 'অ্যাপে Send Money করুন:' : 'app and Send Money:'} <b className="font-mono text-[#0b3436]">{done.number}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(done.number || '')} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
-              <li>{lang === 'bn' ? 'পরিমাণ ঠিক' : 'Amount exactly'} <b className="text-[#0b3436]">{fmt(done.advance || 0)}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(String(done.advance || ''))} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
-              <li>{lang === 'bn' ? 'Reference-এ লিখুন:' : 'Reference:'} <b className="font-mono text-[#0b3436]">{done.code}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(done.code)} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
-              <li>{lang === 'bn' ? 'টাকা পৌঁছালেই এই পেজ নিজে নিজে নিশ্চিত দেখাবে। PIN শুধু নিজের অ্যাপে দেবেন — আমরা কখনো PIN/OTP চাইবো না।' : 'This page confirms itself when the money arrives. Enter your PIN only in your own app — we never ask for PIN/OTP.'}</li>
-            </ol>
-            <p className="mt-3 flex items-center gap-2 text-[12px] font-bold text-[#087f72]"><Spinner /> {lang === 'bn' ? 'পেমেন্টের অপেক্ষায়…' : 'Waiting for payment…'}</p>
-            <details className="mt-3 rounded-xl border border-[#d9e3df] px-3 py-2">
-              <summary className="cursor-pointer text-[11.5px] font-bold text-[#52666a]">{lang === 'bn' ? 'অটোমেটিক যাচাই না হলে Transaction ID দিন (backup)' : 'If auto-verify does not happen, enter Transaction ID (backup)'}</summary>
-              <div className="mt-2 flex gap-2">
-                <input className="input font-mono text-[12.5px]" value={waitTrx} onChange={e => setWaitTrx(e.target.value)} placeholder="TrxID" />
-                <button type="button" className="shrink-0 rounded-xl bg-[#087f72] px-3 text-[12px] font-bold text-white"
-                  onClick={async () => { try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, { trx_id: waitTrx, phone: done.phone }); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* ignore */ } }}>
-                  {lang === 'bn' ? 'যাচাই' : 'Check'}</button>
+      <div className="container-app flex flex-col items-center pb-8 pt-5 text-center sm:pt-10">
+        <div className="w-full max-w-md">
+          {awaiting ? (
+            <>
+              <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-[#e2136e] text-[13px] font-black text-white shadow-lg shadow-pink-200">bKash</span>
+              <h1 className="mt-3 text-[22px] font-black leading-snug tracking-tight text-[#0b3436]">টাকা পাঠালেই অর্ডার তৈরি হবে</h1>
+              <p className="mx-auto mt-1.5 max-w-sm text-[13.5px] font-semibold leading-relaxed text-[#52666a]">
+                এখনো কোনো অর্ডার তৈরি হয়নি। টাকা পৌঁছালেই অর্ডার তৈরি হয়ে confirm হবে। নিচের code-টা শুধু টাকা পাঠানোর জন্য।
+              </p>
+              <div className="mt-4 overflow-hidden rounded-3xl border border-[#d9e3df] bg-white text-left shadow-card">
+                <div className="bg-gradient-to-r from-[#0b3436] to-[#087f72] px-5 py-3.5 text-white">
+                  <p className="text-[15px] font-extrabold">বিকাশে Send Money করুন</p>
+                  <p className="text-[12px] font-medium text-white/80">মাত্র ৩টা জিনিস কপি করে বসালেই হবে</p>
+                </div>
+                <div className="space-y-2.5 p-4">
+                  {stepRow(1, <Wallet size={19} />, 'এই বিকাশ নম্বরে পাঠান', done.number || '', 'num', done.number || '')}
+                  {stepRow(2, <Banknote size={19} />, 'ঠিক এই পরিমাণ টাকা পাঠান', fmt(done.advance || 0), 'amt', String(done.advance || ''))}
+                  {stepRow(3, <Hash size={19} />, 'Reference-এ এই code-টা লিখুন', done.code, 'ref', done.code)}
+                  <p className="flex items-start gap-2 rounded-2xl bg-amber-50 px-3.5 py-3 text-[12.5px] font-bold leading-relaxed text-amber-800">
+                    <Clock size={16} className="mt-0.5 shrink-0" />
+                    <span>টাকা না পাঠালে কোনো অর্ডার হবে না। ২৪ ঘণ্টার মধ্যে টাকা না পাঠালে এই code বাতিল হয়ে যাবে — তখন আবার শুরু করতে হবে।</span>
+                  </p>
+                  <p className="flex items-center justify-center gap-2.5 py-1 text-[13.5px] font-extrabold text-[#087f72]">
+                    <span className="h-5 w-5 shrink-0 animate-spin rounded-full border-[2.5px] border-[#cfe8e2] border-t-[#087f72]" />
+                    অপেক্ষা করুন… টাকা এলেই অর্ডার তৈরি হয়ে confirm হবে
+                  </p>
+                  <p className="flex items-start justify-center gap-1.5 text-center text-[11.5px] font-semibold leading-relaxed text-[#6b7f83]">
+                    <ShieldCheck size={14} className="mt-0.5 shrink-0 text-[#087f72]" />
+                    PIN শুধু নিজের বিকাশ অ্যাপে দেবেন। আমরা কখনো PIN/OTP চাইবো না।
+                  </p>
+                  <details className="rounded-2xl border border-[#e3ebe8] px-3.5 py-2.5">
+                    <summary className="cursor-pointer text-[11.5px] font-bold text-[#6b7f83]">টাকা পাঠিয়েছেন, তবু confirm হয়নি? Transaction ID দিন</summary>
+                    <div className="mt-2.5 flex gap-2">
+                      <input className="input min-w-0 flex-1 font-mono text-[12.5px]" value={waitTrx} onChange={e => setWaitTrx(e.target.value)} placeholder="TrxID" />
+                      <button type="button" className="shrink-0 rounded-xl bg-[#087f72] px-4 text-[12px] font-bold text-white"
+                        onClick={async () => { try { const r = await api.post<any>(done.paymentCode ? `/api/payment-sessions/${done.paymentCode}/verify-sms` : `/api/orders/${done.code}/verify-sms`, { trx_id: waitTrx, phone: done.phone }); if (r.status) setDone(d => d ? { ...d, status: r.status, orderCode: r.order_code || d.orderCode, code: r.order_code || d.code } : d); } catch { /* ignore */ } }}>
+                        যাচাই করুন</button>
+                    </div>
+                  </details>
+                </div>
               </div>
-            </details>
+            </>
+          ) : expired ? (
+            <>
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-red-50 text-red-500"><XCircle size={32} /></span>
+              <h1 className="mt-4 text-xl font-extrabold tracking-tight text-[#0b3436]">এই payment code বাতিল হয়েছে</h1>
+              <p className="mx-auto mt-1.5 max-w-sm text-[13.5px] font-semibold leading-relaxed text-[#52666a]">
+                টাকা পাওয়া যায়নি, তাই কোনো অর্ডার তৈরি হয়নি। চাইলে আবার শুরু করুন।
+              </p>
+            </>
+          ) : (
+            <>
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-[#e8f6f3] text-[#087f72]"><CheckCircle2 size={32} /></span>
+              <h1 className="mt-4 text-xl font-extrabold tracking-tight text-[#0b3436] sm:text-2xl">
+                {confirmed && done.method === 'bkash' ? 'অর্ডার confirm হয়েছে' : t('co.success')}
+              </h1>
+              <p className="mt-1 text-sm text-[#52666a]">{t('co.successSub', { code: done.orderCode || done.code })}</p>
+              <p className="mx-auto mt-3 max-w-md rounded-2xl bg-[#e8f6f3] px-4 py-2.5 text-[12.5px] font-bold text-[#087f72]">
+                {confirmed && done.method === 'bkash'
+                  ? 'টাকা পৌঁছেছে — পেমেন্ট auto যাচাই হয়ে অর্ডার confirm হয়েছে।'
+                  : t('co.codNote')}
+              </p>
+            </>
+          )}
+          <div className="mt-5 flex justify-center gap-2">
+            <Link to={done.orderCode ? `/dashboard/orders/${done.orderCode}` : '/products'} className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">{t('dash.orders')}</Link>
+            <Link to="/products" className="rounded-xl border border-[#d9e3df] bg-white px-5 py-2.5 text-sm font-bold text-[#52666a]">{t('cart.continue')}</Link>
           </div>
-        )}
-        <div className="mt-6 flex gap-2">
-          <Link to={`/dashboard/orders/${done.code}`} className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">{t('dash.orders')}</Link>
-          <Link to="/products" className="rounded-xl border border-[#d9e3df] px-5 py-2.5 text-sm font-bold text-[#52666a]">{t('cart.continue')}</Link>
         </div>
       </div>
     );
@@ -213,7 +273,7 @@ export default function Checkout() {
   const mainAction = step === 'checkout' ? goPayment : placeOrder;
   const mainLabel = step === 'checkout'
     ? (lang === 'bn' ? 'পেমেন্টে যান' : 'Continue to Payment')
-    : busy ? t('c.loading') : payMethod === 'cod' ? t('co.placeOrder') : (lang === 'bn' ? 'পেমেন্ট করে অর্ডার সম্পন্ন করুন' : 'Pay & Complete Order');
+    : busy ? t('c.loading') : payMethod === 'cod' ? t('co.placeOrder') : (lang === 'bn' ? 'Payment code নিন' : 'Get payment code');
 
   return (
     <div className="container-app min-w-0 max-w-full overflow-x-clip pb-24 pt-4 sm:pb-10 sm:pt-6" style={{ maxWidth: 1180 }}>
@@ -440,7 +500,7 @@ export default function Checkout() {
                   </p>
                   <p className="mt-2 font-bold text-[#0b3436]">{lang === 'bn' ? 'অ্যাডভান্স (ডেলিভারি চার্জ):' : 'Advance (delivery charge):'} {fmt(advance)} <span className="font-semibold text-[#52666a]">({ship.area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে' : 'inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'outside Dhaka')})</span></p>
                   <ol className="mt-2 list-decimal space-y-1 pl-5">
-                    <li>{lang === 'bn' ? 'প্রথমে অর্ডার করুন। অর্ডারের পর আপনার Order Code দেখানো হবে।' : 'Place the order first. Your Order Code will be shown after ordering.'}</li>
+                    <li>{lang === 'bn' ? 'প্রথমে payment code নিন। টাকা পাঠানোর আগ পর্যন্ত কোনো অর্ডার তৈরি হবে না।' : 'Get your payment code first. No order is created until you send the money.'}</li>
                     <li>{lang === 'bn' ? `তারপর নিজের bKash অ্যাপ থেকে এই নম্বরে ${fmt(advance)} Send Money করুন।` : `Then Send Money ${fmt(advance)} to this number from your own bKash app.`}</li>
                     <li>{lang === 'bn' ? 'Reference-এ আপনার Order Code লিখুন।' : 'Write your Order Code in the Reference.'} <b>Reference = Order Code</b></li>
                     <li>{smsAuto

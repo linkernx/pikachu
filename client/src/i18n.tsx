@@ -289,7 +289,7 @@ export const dict: Record<string, Entry> = {
   'co.summary': { en: 'Order Summary', bn: 'অর্ডার সারাংশ' },
   'co.success': { en: 'Order placed successfully!', bn: 'অর্ডার সফলভাবে সম্পন্ন হয়েছে!' },
   'co.successSub': { en: 'Your order {code} has been received. Track it anytime from your dashboard.', bn: 'আপনার অর্ডার {code} গৃহীত হয়েছে। ড্যাশবোর্ড থেকে যেকোনো সময় ট্র্যাক করুন।' },
-  'co.payVerifyNote': { en: 'Payment status: awaiting manual verification of your transaction ID.', bn: 'পেমেন্ট স্ট্যাটাস: আপনার ট্রানজেকশন আইডির ম্যানুয়াল যাচাইয়ের অপেক্ষায়।' },
+  'co.payVerifyNote': { en: 'Not confirmed yet — send the bKash advance with Reference = order code. The order confirms automatically when the money arrives.', bn: 'এখনো confirm হয়নি — Reference-এ order code দিয়ে বিকাশ অ্যাডভান্স পাঠান। টাকা এলেই অর্ডার auto confirm হবে।' },
   'co.codNote': { en: 'No advance needed — pay the courier when your order arrives.', bn: 'অ্যাডভান্স লাগবে না — অর্ডার পৌঁছালে কুরিয়ারে পেমেন্ট করুন।' },
   'co.mustLogin': { en: 'Please log in to continue to checkout.', bn: 'চেকআউট চালিয়ে যেতে লগ ইন করুন।' },
 

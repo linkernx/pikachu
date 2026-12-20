@@ -45,7 +45,7 @@ function parsePaymentSms(sender, message) {
   const amount = amtM ? Number(amtM[1].replace(/,/g, '')) : null;
   const trxM = msg.match(/(?:trx\s?id|txn\s?id|transaction\s?id)[:\s]*([A-Z0-9]{6,20})/i);
   const fromM = msg.match(/(?:from|sender|by)[:\s]*(?:\+?880)?(01[3-9]\d{8})/i);
-  const codeM = msg.match(/LNX[-\s]?0*\d{1,8}/i);
+  const codeM = msg.match(/PAY[-\s]?\d{6}/i) || msg.match(/LNX[-\s]?0*\d{1,8}/i);
   const refM = msg.match(/ref(?:erence)?[:\s]*([A-Za-z0-9-]{1,30})/i);
   const balM = msg.match(/balance[^0-9]{0,12}(?:tk|bdt|৳)?\s*([0-9][0-9,]*(?:\.[0-9]{1,2})?)/i);
   if (!amount || !trxM) return null;
@@ -59,8 +59,96 @@ function parsePaymentSms(sender, message) {
    then sender number — amount+method must always agree, and a weak
    (sender) match only fires when exactly one candidate exists, so two
    ৳60 orders can never cross-confirm. Idempotent via sms_events status. */
+/* Payment-first: create the REAL order only after the advance SMS
+   matches a pending payment session. Stock is checked again here and
+   decremented only now. Idempotent: session status + sms_events status
+   are flipped in the same transaction as the order insert. */
+function createOrderFromPaymentSession(sess, ev) {
+  let result = null;
+  db.transaction(() => {
+    const fresh = db.prepare('SELECT * FROM payment_sessions WHERE id=?').get(sess.id);
+    if (!fresh || fresh.status !== 'pending') { result = { ok: false, reason: 'session_not_pending', payment_code: sess.code }; return; }
+    if (fresh.expires_at <= new Date().toISOString().slice(0, 19).replace('T', ' ')) {
+      db.prepare("UPDATE payment_sessions SET status='expired', updated_at=datetime('now') WHERE id=?").run(fresh.id);
+      result = { ok: false, reason: 'session_expired', payment_code: fresh.code }; return;
+    }
+    let payload;
+    try { payload = JSON.parse(fresh.payload); } catch { payload = null; }
+    if (!payload || !Array.isArray(payload.items) || !payload.items.length) {
+      db.prepare("UPDATE payment_sessions SET status='paid_needs_review', trx_id=?, sender_number=?, updated_at=datetime('now') WHERE id=?").run(ev.trx_id, ev.sender_number, fresh.id);
+      db.prepare("UPDATE sms_events SET status='matched' WHERE id=?").run(ev.id);
+      result = { ok: false, reason: 'paid_needs_review', payment_code: fresh.code }; return;
+    }
+    for (const it of payload.items) {
+      const prod = db.prepare("SELECT stock, status FROM products WHERE id=?").get(it.productId);
+      if (!prod || prod.status !== 'active' || prod.stock < it.qty) {
+        // Money arrived but the product sold out meanwhile: never fake an
+        // order. Flag for admin refund/manual handling.
+        db.prepare("UPDATE payment_sessions SET status='paid_needs_review', trx_id=?, sender_number=?, updated_at=datetime('now') WHERE id=?").run(ev.trx_id, ev.sender_number, fresh.id);
+        db.prepare("UPDATE sms_events SET status='matched' WHERE id=?").run(ev.id);
+        result = { ok: false, reason: 'paid_stock_issue', payment_code: fresh.code, payload };
+        return;
+      }
+    }
+    const ship = payload.ship;
+    const code = makeOrderCode();
+    const attr = payload.attribution && Object.keys(payload.attribution).length
+      ? 'Attribution: ' + Object.entries(payload.attribution).map(([k, v]) => `${k}=${v}`).join(', ').slice(0, 400) : null;
+    const o = db.prepare(`INSERT INTO orders(code,user_id,status,subtotal,delivery_charge,total,advance_amount,pay_method,trx_id,pay_number,sender_number,payment_status,ship_name,ship_phone,ship_address,ship_area,customer_note,admin_note)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, fresh.user_id ?? null, 'confirmed', payload.subtotal, payload.delivery, payload.total,
+      fresh.amount, 'bkash', ev.trx_id, ship.phone, ev.sender_number, 'verified', ship.name, ship.phone, ship.address, ship.area,
+      payload.customer_note || null, attr);
+    const orderId = Number(o.lastInsertRowid);
+    for (const it of payload.items) {
+      db.prepare('INSERT INTO order_items(order_id,product_id,name_en,name_bn,price,qty,cashback_each,variant) VALUES(?,?,?,?,?,?,?,?)')
+        .run(orderId, it.productId, it.name_en, it.name_bn, it.price, it.qty, it.cashback_each || 0, it.variant || null);
+      db.prepare('UPDATE products SET stock = stock - ?, sold = sold + ? WHERE id = ?').run(it.qty, it.qty, it.productId);
+    }
+    db.prepare("INSERT INTO payments(order_id,method,amount,trx_id,status,gateway,verified_at) VALUES(?,?,?,?, 'verified','sms',datetime('now'))")
+      .run(orderId, 'bkash', fresh.amount, ev.trx_id);
+    db.prepare("UPDATE payment_sessions SET status='paid', trx_id=?, sender_number=?, order_id=?, updated_at=datetime('now') WHERE id=?")
+      .run(ev.trx_id, ev.sender_number, orderId, fresh.id);
+    db.prepare("UPDATE sms_events SET status='matched', order_id=? WHERE id=?").run(orderId, ev.id);
+    result = { ok: true, order_code: code, order_id: orderId, payment_code: fresh.code, payload, user_id: fresh.user_id };
+  })();
+  if (result?.ok) {
+    try {
+      if (result.user_id) notify(result.user_id, 'Order confirmed', 'অর্ডার confirm হয়েছে',
+        `Advance received. Your order ${result.order_code} is confirmed.`,
+        `অ্যাডভান্স পৌঁছেছে। আপনার অর্ডার ${result.order_code} confirm হয়েছে।`, `/dashboard/orders/${result.order_code}`);
+      notifyAdmins(`New paid order ${result.order_code}`, `নতুন paid অর্ডার ${result.order_code}`,
+        `${result.payload.ship.name} paid the bKash advance — total ৳${result.payload.total}.`,
+        `${result.payload.ship.name} বিকাশ অ্যাডভান্স পাঠিয়েছেন — মোট ৳${result.payload.total}।`,
+        `/admin/orders?order=${result.order_id}`);
+      emailAdminsNewOrder({ code: result.order_code, ship: result.payload.ship, total: result.payload.total, pay_method: 'bkash',
+        items: result.payload.items.map(i => ({ name: i.name_en, qty: i.qty, price: i.price })) });
+      emailCustomerOrder(result.order_id, 'confirmed');
+    } catch (e) { console.error('paid order notify failed', e.message); }
+  } else if (result?.reason === 'paid_stock_issue' || result?.reason === 'paid_needs_review') {
+    try { notifyAdmins(`Paid but needs review ${result.payment_code}`, `টাকা এসেছে, review লাগবে ${result.payment_code}`,
+      'bKash advance received but the order could not be created (stock/payload issue). Refund or handle manually.',
+      'বিকাশ অ্যাডভান্স এসেছে কিন্তু order তৈরি করা যায়নি (stock/payload সমস্যা)। Refund বা manually handle করুন।', '/admin/orders'); } catch {}
+  }
+  return result;
+}
+function matchPaymentSession(ev) {
+  const sessions = db.prepare(`SELECT * FROM payment_sessions
+    WHERE status='pending' AND method=? AND ABS(amount - ?) < 0.01
+      AND expires_at > datetime('now') ORDER BY id`).all(ev.method, ev.amount);
+  let cand = null;
+  if (ev.reference) cand = sessions.filter(x => refKey(x.code) === refKey(ev.reference));
+  if (!cand?.length && ev.trx_id) cand = sessions.filter(x => String(x.trx_id || '').toUpperCase() === ev.trx_id);
+  if (!cand?.length && ev.sender_number) {
+    const bySender = sessions.filter(x => normPhone(x.phone) === ev.sender_number);
+    if (bySender.length === 1) cand = bySender;
+  }
+  if (!cand?.length) return null;
+  return createOrderFromPaymentSession(cand[0], ev);
+}
 function matchSmsEvent(ev) {
   if (!ev || ev.status === 'matched') return { ok: !!ev, already: true, order_id: ev?.order_id };
+  const sessionResult = matchPaymentSession(ev);
+  if (sessionResult) return sessionResult;
   const pending = db.prepare(`SELECT p.id pay_id, p.amount, o.* FROM payments p JOIN orders o ON o.id=p.order_id
     WHERE p.status='pending' AND p.method=? AND o.status IN ('payment_verification','pending_payment')
     AND ABS(p.amount - ?) < 0.01 AND o.created_at >= datetime('now','-3 days') ORDER BY o.id`).all(ev.method, ev.amount);
@@ -425,8 +513,57 @@ function maybeCreateReferralReward(order) {
   }
 }
 
+/* Unpaid bKash advance: the order is NOT confirmed until the money
+   arrives. If no verified advance within 24 hours, auto-cancel the
+   awaiting order once and restore stock, so unpaid codes cannot hold
+   products forever. A payment SMS that arrives before this sweep still
+   confirms normally via matchSmsEvent (Reference = order code). */
+export function expireUnpaidBkashOrders() {
+  const stale = db.prepare(`SELECT o.* FROM orders o
+    WHERE o.status='payment_verification' AND o.pay_method='bkash'
+      AND o.created_at <= datetime('now','-24 hours')
+      AND EXISTS (SELECT 1 FROM payments p WHERE p.order_id=o.id AND p.method='bkash' AND p.status='pending')
+      AND NOT EXISTS (SELECT 1 FROM payments p WHERE p.order_id=o.id AND p.status='verified')
+    ORDER BY o.id LIMIT 100`).all();
+  let expired = 0;
+  for (const o of stale) {
+    let done = false;
+    db.transaction(() => {
+      const fresh = db.prepare('SELECT * FROM orders WHERE id=?').get(o.id);
+      if (!fresh || fresh.status !== 'payment_verification' || fresh.pay_method !== 'bkash') return;
+      const note = 'Auto-expired: bKash advance not received within 24 hours';
+      db.prepare(`UPDATE orders SET status='cancelled',
+        admin_note=CASE WHEN admin_note IS NULL OR admin_note='' THEN ? ELSE admin_note || ' | ' || ? END,
+        updated_at=datetime('now') WHERE id=? AND status='payment_verification'`).run(note, note, o.id);
+      db.prepare("UPDATE payments SET status='rejected' WHERE order_id=? AND status='pending'").run(o.id);
+      const items = db.prepare('SELECT * FROM order_items WHERE order_id=?').all(o.id);
+      for (const it of items) db.prepare('UPDATE products SET stock = stock + ?, sold = MAX(0, sold - ?) WHERE id = ?').run(it.qty, it.qty, it.product_id);
+      if (fresh.user_id) {
+        const pend = db.prepare("SELECT status FROM wallet_transactions WHERE source_type='direct' AND source_id=? AND user_id=?").get(o.id, fresh.user_id);
+        if (pend) walletSetStatus('direct', o.id, fresh.user_id, pend.status === 'confirmed' ? 'reversed' : 'cancelled');
+      }
+      const br = db.prepare('SELECT id, status FROM book_requests WHERE order_id = ?').get(o.id);
+      if (br && br.status === 'ordered') {
+        db.prepare("UPDATE book_requests SET status='confirmed', updated_at=datetime('now') WHERE id=?").run(br.id);
+        bookRequestEvent(br.id, fresh.user_id, 'admin', 'ordered', 'confirmed', `Order ${fresh.code} auto-expired unpaid — customer can order again`);
+      }
+      done = true;
+    })();
+    if (done) {
+      expired++;
+      if (o.user_id) notify(o.user_id, 'Payment code expired', 'পেমেন্ট কোড বাতিল',
+        `Advance for order ${o.code} was not received within 24 hours, so the order was not confirmed and has been cancelled. Please order again if you still want it.`,
+        `অর্ডার ${o.code} এর অ্যাডভান্স ২৪ ঘণ্টার মধ্যে পাওয়া যায়নি, তাই অর্ডার confirm হয়নি এবং বাতিল হয়েছে। চাইলে আবার অর্ডার করুন।`,
+        `/dashboard/orders/${o.code}`);
+    }
+  }
+  return expired;
+}
+
 /* Settlement pass: confirm matured pending cashback + referral rewards. Idempotent. */
 export function settle() {
+  try { db.prepare("UPDATE payment_sessions SET status='expired', updated_at=datetime('now') WHERE status='pending' AND expires_at <= datetime('now')").run(); } catch {}
+  expireUnpaidBkashOrders();
   const days = num(getSetting('return_period_days', 7), 7);
   const matureOrders = db.prepare(`SELECT * FROM orders WHERE status = 'delivered' AND delivered_at IS NOT NULL
       AND datetime(delivered_at, '+' || ? || ' days') <= datetime('now') AND cashback_released_at IS NOT NULL`).all(days);
@@ -1573,29 +1710,64 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
   const delivery = num(getSetting(ship.area === 'dhaka' ? 'delivery_dhaka' : 'delivery_outside', 0), 0);
   const total = Math.round((subtotal - discount + delivery) * 100) / 100;
   const advance = pay_method === 'cod' ? 0 : delivery;
-  const status = advance > 0 ? 'payment_verification' : 'confirmed';
 
+  // Preserve any reseller attribution the client sent (tracking link /
+  // coupon / clickref) inside the payment session so it survives until
+  // the real order is created after payment.
+  const attribution = {};
+  for (const k of ['reseller_code','click_id','sub_id','clickref','coupon','coupon_discount','markup','source']) {
+    const v = req.body?.[k] ?? req.body?.attribution?.[k];
+    if (v !== undefined && v !== null && String(v).trim() !== '') attribution[k] = String(v).slice(0, 120);
+  }
+  const attrCookie = String(req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('rl_attr='));
+  if (attrCookie && !attribution.reseller_code) attribution.rl_attr = decodeURIComponent(attrCookie.slice('rl_attr='.length)).slice(0, 200);
+
+  if (pay_method === 'bkash' && advance > 0) {
+    // PAYMENT-FIRST: no order, no stock held. Only a temporary payment
+    // session/code. The real confirmed order is created by
+    // matchPaymentSession when the advance SMS arrives.
+    let code;
+    do { code = 'PAY' + String(crypto.randomInt(100000, 1000000)); }
+    while (db.prepare('SELECT 1 FROM payment_sessions WHERE code=?').get(code));
+    const payload = {
+      items: resolved.map(r => ({ productId: r.p.id, qty: r.qty, variant: r.variant, price: r.p.price,
+        name_en: r.p.name_en, name_bn: r.p.name_bn, cashback_each: CUSTOMER_CASHBACK_ENABLED ? r.p.cashback : 0 })),
+      ship: { name: ship.name, phone: ship.phone, address: ship.address, area: ship.area },
+      subtotal, discount, delivery, total, advance, voucher_used: voucherUsed,
+      customer_note: customer_note ? String(customer_note).slice(0, 500) : null,
+      attribution,
+    };
+    db.prepare(`INSERT INTO payment_sessions(code,user_id,phone,method,amount,payload,status,expires_at)
+      VALUES(?,?,?,?,?,?, 'pending', datetime('now','+24 hours'))`)
+      .run(code, req.user?.id ?? null, ship.phone, 'bkash', advance, JSON.stringify(payload));
+    // SMS may already be stored (sender-number match): try right away.
+    let paid = null;
+    if (smsAutoEnabled()) {
+      const evs = db.prepare("SELECT * FROM sms_events WHERE status='unmatched' AND method='bkash' AND created_at >= datetime('now','-1 day') ORDER BY id DESC LIMIT 20").all();
+      for (const ev of evs) { const r = matchSmsEvent(ev); if (r?.payment_code === code) { paid = r; break; } }
+    }
+    if (paid?.ok) return res.json({ ok: true, payment_session: true, payment_code: code, order_code: paid.order_code, status: 'confirmed', voucher_used: voucherUsed, advance, pay_method });
+    return res.json({ ok: true, payment_session: true, payment_code: code, order_code: null, status: 'awaiting_payment', voucher_used: voucherUsed, advance, pay_method, expires_in_hours: 24 });
+  }
+
+  // COD: order is created immediately, confirmed.
+  const status = 'confirmed';
   const place = db.transaction(() => {
     const code = makeOrderCode();
-    const o = db.prepare(`INSERT INTO orders(code,user_id,status,subtotal,delivery_charge,total,advance_amount,pay_method,trx_id,pay_number,ship_name,ship_phone,ship_address,ship_area,customer_note)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, req.user?.id ?? null, status, subtotal, delivery, total, advance, pay_method,
-      trx_id ? String(trx_id).trim() : null, pay_method === 'bkash' ? ship.phone : (pay_number || req.user?.pay_number || ship.phone), ship.name, ship.phone, ship.address, ship.area,
-      customer_note ? String(customer_note).slice(0, 500) : null);
+    const o = db.prepare(`INSERT INTO orders(code,user_id,status,subtotal,delivery_charge,total,advance_amount,pay_method,trx_id,pay_number,ship_name,ship_phone,ship_address,ship_area,customer_note,admin_note)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, req.user?.id ?? null, status, subtotal, delivery, total, 0, pay_method,
+      null, pay_number || req.user?.pay_number || ship.phone, ship.name, ship.phone, ship.address, ship.area,
+      customer_note ? String(customer_note).slice(0, 500) : null,
+      Object.keys(attribution).length ? 'Attribution: ' + Object.entries(attribution).map(([k, v]) => `${k}=${v}`).join(', ').slice(0, 400) : null);
     for (const r of resolved) {
       db.prepare('INSERT INTO order_items(order_id,product_id,name_en,name_bn,price,qty,cashback_each,variant) VALUES(?,?,?,?,?,?,?,?)')
         .run(o.lastInsertRowid, r.p.id, r.p.name_en, r.p.name_bn, r.p.price, r.qty, CUSTOMER_CASHBACK_ENABLED ? r.p.cashback : 0, r.variant);
       db.prepare('UPDATE products SET stock = stock - ?, sold = sold + ? WHERE id = ?').run(r.qty, r.qty, r.p.id);
     }
-    if (advance > 0) {
-      db.prepare("INSERT INTO payments(order_id,method,amount,trx_id,status) VALUES(?,?,?,?, 'pending')")
-        .run(o.lastInsertRowid, pay_method, advance, trx_id ? String(trx_id).trim() : null);
-    } else {
-      db.prepare("INSERT INTO payments(order_id,method,amount,trx_id,status) VALUES(?,?,?,?, 'verified')")
-        .run(o.lastInsertRowid, 'cod', 0, null);
-    }
+    db.prepare("INSERT INTO payments(order_id,method,amount,trx_id,status) VALUES(?,?,?,?, 'verified')")
+      .run(o.lastInsertRowid, 'cod', 0, null);
     if (req.user) notify(req.user.id, 'Order received', 'অর্ডার গৃহীত',
-      `Order ${code} has been created${pay_method !== 'cod' ? ' and is awaiting payment verification' : ''}.`,
-      `অর্ডার ${code} তৈরি হয়েছে${pay_method !== 'cod' ? ' এবং পেমেন্ট যাচাইয়ের অপেক্ষায় আছে' : ''}।`, `/dashboard/orders/${code}`);
+      `Order ${code} has been created.`, `অর্ডার ${code} তৈরি হয়েছে।`, `/dashboard/orders/${code}`);
     notifyAdmins(`New order ${code}`, `নতুন অর্ডার ${code}`,
       `${ship.name} ordered ${resolved.length} item${resolved.length > 1 ? 's' : ''} — total ৳${total}.`,
       `${ship.name} ${resolved.length}টি পণ্য অর্ডার করেছেন — মোট ৳${total}।`,
@@ -1604,16 +1776,8 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
   });
   const result = place();
   emailAdminsNewOrder({ code: result.code, ship, total, pay_method, items: resolved.map(r => ({ name: r.p.name_en, qty: r.qty, price: r.p.price })) });
-  emailCustomerOrder(result.id, status === 'confirmed' ? 'confirmed' : 'processing');
-  // SMS may have arrived before the order row existed (buyer paid fast):
-  // try stored unmatched events for this order right away.
-  let finalStatus = status;
-  if (advance > 0 && smsAutoEnabled()) {
-    const evs = db.prepare("SELECT * FROM sms_events WHERE status='unmatched' AND method=? AND created_at >= datetime('now','-1 day') ORDER BY id DESC LIMIT 20").all(pay_method);
-    for (const ev of evs) { const r = matchSmsEvent(ev); if (r.ok && r.order_code === result.code) { finalStatus = 'confirmed'; break; } }
-  }
-  res.json({ ok: true, order_code: result.code, status: finalStatus, voucher_used: voucherUsed, advance, pay_method });
-
+  emailCustomerOrder(result.id, 'confirmed');
+  res.json({ ok: true, order_code: result.code, status, voucher_used: voucherUsed, advance, pay_method });
 });
 
 
@@ -1644,6 +1808,32 @@ app.post('/api/webhooks/sms-payment', express.text({ type: '*/*', limit: '64kb' 
   }
   const r = matchSmsEvent(ev);
   return res.json({ ok: true, matched: !!r.ok, order_code: r.order_code || null });
+});
+/* Payment-first waiting screen: poll a payment session by code + phone.
+   Optional TrxID lets us match a stored SMS immediately. Returns the
+   real order_code only after payment created the order. */
+app.post('/api/payment-sessions/:code/verify-sms', (req, res) => {
+  const row = db.prepare('SELECT * FROM payment_sessions WHERE code=?').get(String(req.params.code || '').toUpperCase());
+  const phoneOk = row && normPhone(req.body?.phone) && normPhone(req.body?.phone) === normPhone(row.phone);
+  const sess = row && ((req.user && row.user_id === req.user.id) || phoneOk) ? row : null;
+  if (!sess) return res.status(404).json({ error: 'Payment session not found' });
+  if (sess.status === 'pending' && sess.expires_at <= new Date().toISOString().slice(0, 19).replace('T', ' ')) {
+    db.prepare("UPDATE payment_sessions SET status='expired', updated_at=datetime('now') WHERE id=? AND status='pending'").run(sess.id);
+    sess.status = 'expired';
+  }
+  if (sess.status === 'pending') {
+    const trx = String(req.body?.trx_id || '').trim().toUpperCase();
+    if (trx) db.prepare('UPDATE payment_sessions SET trx_id=? WHERE id=?').run(trx, sess.id);
+    const evs = db.prepare("SELECT * FROM sms_events WHERE status='unmatched' AND method='bkash' AND created_at >= datetime('now','-3 days') ORDER BY id DESC LIMIT 30").all();
+    for (const ev of evs) { const r = matchSmsEvent(ev); if (r?.payment_code === sess.code) break; }
+  }
+  const fresh = db.prepare('SELECT * FROM payment_sessions WHERE id=?').get(sess.id);
+  const order = fresh.order_id ? db.prepare('SELECT code, status FROM orders WHERE id=?').get(fresh.order_id) : null;
+  const status = fresh.status === 'paid' ? 'confirmed'
+    : fresh.status === 'pending' ? 'awaiting_payment'
+    : fresh.status; // expired | paid_needs_review
+  return res.json({ ok: status === 'confirmed', status, payment_code: fresh.code,
+    order_code: order?.code || null, sms_auto_enabled: smsAutoEnabled() });
 });
 /* Buyer waiting screen: poll status; optional TrxID lets us match a
    stored SMS immediately. Owner-only. */

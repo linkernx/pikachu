@@ -185,6 +185,18 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_orders', 'owner_user_id', 'INTEGER');
   addCol('reseller_orders', 'owner_commission_total', 'REAL NOT NULL DEFAULT 0');
   addCol('reseller_orders', 'fulfillment', "TEXT NOT NULL DEFAULT 'ribhlife'");
+  /* Full Awin-like network (Huzaif 2026-12-20 "Purota koro"): brand
+     deposit wallet with auto-deduct on validation, program terms,
+     commission tiers, deposit top-up requests. */
+  addCol('reseller_shops', 'cookie_days', 'INTEGER NOT NULL DEFAULT 30');
+  addCol('reseller_shops', 'validation_days', 'INTEGER NOT NULL DEFAULT 7');
+  addCol('reseller_shops', 'join_approval', "TEXT NOT NULL DEFAULT 'auto'");
+  addCol('reseller_shops', 'program_terms', 'TEXT');
+  addCol('reseller_shops', 'low_balance_threshold', 'REAL NOT NULL DEFAULT 500');
+  addCol('reseller_orders', 'tier_name', 'TEXT');
+  addCol('reseller_orders', 'tier_pct', 'REAL');
+  addCol('reseller_orders', 'deposit_deducted', 'REAL NOT NULL DEFAULT 0');
+  addCol('reseller_orders', 'validation_state', 'TEXT');
   try { db.exec('CREATE INDEX IF NOT EXISTS ix_products_shop ON products(shop_id, status)'); } catch {}
   try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS ux_reseller_store_slug ON reseller_profiles(store_slug) WHERE store_slug IS NOT NULL'); } catch {}
   db.exec(`
@@ -226,7 +238,42 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   CREATE INDEX IF NOT EXISTS ix_reseller_ledger_order ON reseller_ledger(order_id, entry_type);
   CREATE INDEX IF NOT EXISTS ix_reseller_clicks_visitor ON reseller_clicks(reseller_id, visitor_hash);
   CREATE INDEX IF NOT EXISTS ix_reseller_clicks_click ON reseller_clicks(click_id);
-  CREATE INDEX IF NOT EXISTS ix_reseller_events_order ON reseller_order_events(order_id, id);`);
+  CREATE INDEX IF NOT EXISTS ix_reseller_events_order ON reseller_order_events(order_id, id);
+  /* Brand deposit wallet: immutable ledger, balance mirrored on shop.
+     deposit_credit (+ top-up), commission_deduct (- validated order),
+     commission_refund (+ return after deduct), admin_adjust. */
+  CREATE TABLE IF NOT EXISTS brand_wallet_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    shop_id INTEGER NOT NULL REFERENCES reseller_shops(id),
+    order_id INTEGER REFERENCES reseller_orders(id),
+    entry_type TEXT NOT NULL, amount REAL NOT NULL,
+    balance_after REAL NOT NULL, note TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_brand_wallet_order
+    ON brand_wallet_ledger(order_id, entry_type) WHERE order_id IS NOT NULL;
+  CREATE INDEX IF NOT EXISTS ix_brand_wallet_shop ON brand_wallet_ledger(shop_id, id);
+  CREATE TABLE IF NOT EXISTS deposit_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    shop_id INTEGER NOT NULL REFERENCES reseller_shops(id),
+    user_id INTEGER NOT NULL REFERENCES users(id),
+    amount REAL NOT NULL, method TEXT NOT NULL DEFAULT 'bkash',
+    sender_number TEXT, trx_id TEXT,
+    status TEXT NOT NULL DEFAULT 'pending', admin_note TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')), decided_at TEXT
+  );
+  CREATE TABLE IF NOT EXISTS program_tiers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    name TEXT NOT NULL UNIQUE, min_sales_30d REAL NOT NULL DEFAULT 0,
+    internal_share_pct REAL NOT NULL, external_reseller_pct REAL NOT NULL
+  );`);
+  /* Commission tiers by publisher delivered sales in that program,
+     trailing 30 days. Higher tier = bigger publisher share, paid from
+     RibhLife network share (brand commission total never grows). */
+  const insTier = db.prepare(`INSERT OR IGNORE INTO program_tiers(name,min_sales_30d,internal_share_pct,external_reseller_pct) VALUES(?,?,?,?)`);
+  insTier.run('Bronze', 0, 60, 70);
+  insTier.run('Silver', 20000, 65, 75);
+  insTier.run('Gold', 100000, 70, 80);
   /* brand_applications is created above, so its later columns must be
      added here too (fresh DB: earlier addCol ran before the table). */
   addCol('brand_applications', 'phone_whatsapp', 'TEXT');
@@ -279,13 +326,69 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     return db.prepare('SELECT * FROM reseller_shops WHERE active=1 ORDER BY sort_order').all()
       .find(s => JSON.parse(s.category_slugs || '[]').includes(cat.slug)) || null;
   };
-  const commissionFor = (p, shop) => {
+  const programTiers = () => db.prepare(
+    'SELECT name,min_sales_30d,internal_share_pct,external_reseller_pct FROM program_tiers ORDER BY min_sales_30d').all();
+  const tierForPublisher = (userId, shopId) => {
+    const tiers = programTiers();
+    if (!userId || !shopId) return tiers[0];
+    const sales = money(db.prepare(`SELECT COALESCE(SUM(sell_price),0) s FROM reseller_orders
+      WHERE reseller_id=? AND shop_id=? AND status='delivered'
+      AND delivered_at >= datetime('now','-30 days')`).get(userId, shopId).s);
+    return [...tiers].reverse().find(t => sales >= t.min_sales_30d) || tiers[0];
+  };
+  const commissionFor = (p, shop, userId) => {
     if (!shop) return null;
-    /* External shop: owner-set commission, reseller keeps 70%. */
+    const tier = tierForPublisher(userId, shop.id);
+    /* External shop: owner-set commission, reseller tier share (70/75/80%). */
     if ((shop.type || 'internal') === 'external')
-      return money(Math.max(0, num(p.owner_commission)) * 0.7);
+      return money(Math.max(0, num(p.owner_commission)) * tier.external_reseller_pct / 100);
     if (p.supplier_cost == null) return null;
-    return money(Math.max(0, p.price - p.supplier_cost) * shop.profit_share_pct / 100);
+    const share = Math.max(shop.profit_share_pct, tier.internal_share_pct);
+    return money(Math.max(0, p.price - p.supplier_cost) * share / 100);
+  };
+  /* Deposit wallet: every movement is a ledger row + mirrored balance.
+     Order-scoped entries are idempotent (unique index + pre-check). */
+  const walletAdd = (shopId, orderId, type, amount, note) => {
+    amount = money(amount);
+    if (!amount) return null;
+    if (orderId && db.prepare('SELECT 1 FROM brand_wallet_ledger WHERE order_id=? AND entry_type=?')
+      .get(orderId, type)) return null;
+    const shop = db.prepare('SELECT deposit_balance,owner_user_id,name,low_balance_threshold FROM reseller_shops WHERE id=?').get(shopId);
+    if (!shop) return null;
+    const balance = money((shop.deposit_balance || 0) + amount);
+    db.prepare('UPDATE reseller_shops SET deposit_balance=? WHERE id=?').run(balance, shopId);
+    const info = db.prepare(`INSERT INTO brand_wallet_ledger(shop_id,order_id,entry_type,amount,balance_after,note)
+      VALUES(?,?,?,?,?,?)`).run(shopId, orderId || null, type, amount, balance, note || null);
+    if (shop.owner_user_id && balance < (shop.low_balance_threshold ?? 500) && amount < 0) {
+      try { notify(shop.owner_user_id, 'Deposit balance low', 'Deposit balance কম',
+        `${shop.name}: deposit balance ৳${balance}. Top-up করুন, নাহলে validated commission আটকে থাকবে।`,
+        `${shop.name}: deposit balance ৳${balance}। Top-up করুন, নাহলে validated commission আটকে থাকবে।`,
+        '/shop-owner'); } catch {}
+    }
+    return { id: Number(info.lastInsertRowid), balance };
+  };
+  /* Auto-deduct validated external commission from brand deposit.
+     Returns false when deposit cannot cover it (validation waits). */
+  const deductDepositForOrder = o => {
+    const total = money(o.owner_commission_total);
+    if (!o.shop_id || total <= 0 || money(o.deposit_deducted) >= total) return true;
+    const shop = db.prepare('SELECT deposit_balance FROM reseller_shops WHERE id=?').get(o.shop_id);
+    if (!shop || money(shop.deposit_balance) < total) return false;
+    walletAdd(o.shop_id, o.id, 'commission_deduct', -total,
+      `Validated commission auto-deduct — order ${o.code}`);
+    db.prepare("UPDATE reseller_orders SET deposit_deducted=?,validation_state='validated' WHERE id=?")
+      .run(total, o.id);
+    logEvent(o.id, 'system', 'deposit_deducted', `Brand deposit থেকে commission ৳${total} auto-deduct হয়েছে`);
+    return true;
+  };
+  const refundDepositForOrder = o => {
+    const deducted = money(o.deposit_deducted);
+    if (!o.shop_id || deducted <= 0) return;
+    if (walletAdd(o.shop_id, o.id, 'commission_refund', deducted,
+      `Return after validation — commission refunded to deposit, order ${o.code}`)) {
+      db.prepare("UPDATE reseller_orders SET deposit_deducted=0,validation_state='refunded' WHERE id=?").run(o.id);
+      logEvent(o.id, 'system', 'deposit_refunded', `Return — commission ৳${deducted} brand deposit-এ ফেরত`);
+    }
   };
   /* Commission terms are reseller-only (Huzaif 2026-12-20): customers
      and guests never receive profit share / commission notes. */
@@ -302,6 +405,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       type: s.type || 'internal', website_url: s.website_url || null, logo_url: s.logo_url || null,
       facebook_url: s.facebook_url || null, tiktok_url: s.tiktok_url || null,
       fulfillment: (s.type || 'internal') === 'external' ? 'owner' : 'ribhlife',
+      cookie_days: s.cookie_days ?? 30, validation_days: s.validation_days ?? 7,
+      join_approval: s.join_approval || 'auto', program_terms: s.program_terms || null,
       product_count: count,
       delivery_days: '2–3', delivery_charge_dhaka: 60, delivery_charge_outside: 120,
       return_policy: 'সহজ রিটার্ন নীতি' };
@@ -378,7 +483,23 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       AND datetime(validation_due_at) <= datetime('now') ${userId ? 'AND reseller_id=?' : ''}`)
       .all(...(userId ? [userId] : []));
     for (const o of rows) {
-      const info = db.prepare(`UPDATE reseller_orders SET commission_status='confirmed',updated_at=?
+      /* External brand: commission validates only when brand deposit
+         covers it — auto-deduct first (Awin advertiser deposit model).
+         Insufficient deposit = stays in hold, validation_state flags it
+         for brand/admin reports; top-up approval re-runs this. */
+      if (money(o.owner_commission_total) > 0 && !deductDepositForOrder(o)) {
+        if (o.validation_state !== 'awaiting_deposit') {
+          db.prepare("UPDATE reseller_orders SET validation_state='awaiting_deposit' WHERE id=?").run(o.id);
+          logEvent(o.id, 'system', 'awaiting_deposit',
+            'Validation অপেক্ষায় — brand deposit balance commission-এর চেয়ে কম');
+          const shop = o.shop_id ? db.prepare('SELECT owner_user_id,name FROM reseller_shops WHERE id=?').get(o.shop_id) : null;
+          if (shop?.owner_user_id) try { notify(shop.owner_user_id, 'Deposit top-up needed', 'Deposit top-up লাগবে',
+            `${o.code}: commission validate করতে deposit top-up করুন।`,
+            `${o.code}: commission validate করতে deposit top-up করুন।`, '/shop-owner'); } catch {}
+        }
+        continue;
+      }
+      const info = db.prepare(`UPDATE reseller_orders SET commission_status='confirmed',validation_state='validated',updated_at=?
         WHERE id=? AND commission_status='hold'`).run(nowISO(), o.id);
       if (!info.changes) continue;
       ledgerAdd(o.reseller_id, o.id, null, 'commission_release', o.commission,
@@ -454,7 +575,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     sku: 'RL' + p.id, shop_id: shop?.id || null, shop_slug: shop?.slug || null,
     shop_name: shop?.name || null, shop_icon: shop?.icon || null,
     ...(isResellerReq(req) ? { profit_share_pct: shop?.profit_share_pct ?? null } : {}),
-    commission_tk: isResellerReq(req) ? commissionFor(p, shop) : null });
+    commission_tk: isResellerReq(req) ? commissionFor(p, shop, req.user.id) : null,
+    ...(isResellerReq(req) && shop ? { my_tier: tierForPublisher(req.user.id, shop.id).name } : {}) });
   /* Products tab: ready-to-post products across all 10 shops.
      Filters: shop slug, in_stock=1, q; sort: commission | best_selling | newest.
      Filter/sort/page all in SQL: this used to load every product and run
@@ -527,17 +649,71 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   });
   /* Join one shop program. Internal shops approve instantly;
      future external brands can be inserted as pending instead. */
+  /* Publisher program directory (Awin advertiser directory): every
+     program with terms, tiers and real performance metrics. */
+  app.get('/api/reseller/programs', (req, res) => {
+    const shops = db.prepare('SELECT * FROM reseller_shops WHERE active=1 ORDER BY sort_order').all();
+    const clickAgg = new Map(db.prepare(`SELECT shop_id,COUNT(*) clicks,
+      COUNT(DISTINCT visitor_hash) uniques FROM reseller_clicks
+      WHERE shop_id IS NOT NULL GROUP BY shop_id`).all().map(r => [r.shop_id, r]));
+    const orderAgg = new Map(db.prepare(`SELECT shop_id,COUNT(*) orders,
+      SUM(CASE WHEN status='delivered' THEN 1 ELSE 0 END) delivered,
+      SUM(CASE WHEN status IN ('returned','cancelled') THEN 1 ELSE 0 END) declined,
+      SUM(CASE WHEN status NOT IN ('returned','cancelled') THEN commission ELSE 0 END) commission
+      FROM reseller_orders WHERE shop_id IS NOT NULL GROUP BY shop_id`).all().map(r => [r.shop_id, r]));
+    const pubAgg = new Map(db.prepare(`SELECT shop_id,COUNT(*) publishers
+      FROM reseller_shop_joins WHERE status='approved' GROUP BY shop_id`).all().map(r => [r.shop_id, r.publishers]));
+    const extComm = new Map(db.prepare(`SELECT shop_id,MIN(owner_commission) lo,MAX(owner_commission) hi
+      FROM products WHERE shop_id IS NOT NULL AND status='active' AND owner_commission>0
+      GROUP BY shop_id`).all().map(r => [r.shop_id, r]));
+    const myJoins = req.user ? new Map(db.prepare(
+      'SELECT shop_id,status FROM reseller_shop_joins WHERE user_id=?').all(req.user.id)
+      .map(r => [r.shop_id, r.status])) : new Map();
+    const tiers = programTiers();
+    res.json({ tiers, programs: shops.map(s => {
+      const c = clickAgg.get(s.id) || {}, o = orderAgg.get(s.id) || {};
+      const clicks = c.clicks || 0, orders = o.orders || 0;
+      const commission = money(o.commission || 0);
+      const ext = (s.type || 'internal') === 'external';
+      const ec = extComm.get(s.id);
+      return { ...publicShop(s, undefined, req),
+        publishers: pubAgg.get(s.id) || 0,
+        metrics: { clicks, unique_clicks: c.uniques || 0, orders,
+          delivered: o.delivered || 0, declined: o.declined || 0,
+          conversion_pct: clicks ? Math.round(orders / clicks * 1000) / 10 : null,
+          approval_pct: orders ? Math.round((o.delivered || 0) / orders * 1000) / 10 : null,
+          reversal_pct: orders ? Math.round((o.declined || 0) / orders * 1000) / 10 : null,
+          epc: clicks ? money(commission / clicks) : null },
+        commission_terms: ext
+          ? { type: 'fixed_per_sale', brand_commission_min: ec?.lo ?? null,
+              brand_commission_max: ec?.hi ?? null,
+              publisher_share_pct: tiers[0].external_reseller_pct,
+              note: 'Brand প্রতি product-এ commission ঠিক করে; publisher tier অনুযায়ী 70–80% পায়' }
+          : { type: 'profit_share', publisher_share_pct: Math.max(s.profit_share_pct, tiers[0].internal_share_pct),
+              note: 'Delivered order-এর profit-এর share; tier বাড়লে share বাড়ে' },
+        payout_min: 500, payout_method: 'bKash/Rocket',
+        joined_status: myJoins.get(s.id) || null,
+        ...(req.user && isResellerReq(req) ? { my_tier: tierForPublisher(req.user.id, s.id).name } : {}) };
+    }) });
+  });
   app.post('/api/reseller/shops/:slug/join', requireUser, (req, res) => {
     const prof = requireActiveReseller(req, res);
     if (!prof) return;
     const shop = shopBySlug(req.params.slug);
     if (!shop) return res.status(404).json({ error: 'Shop not found' });
-    const joinStatus = 'approved'; // external shops: resellers sell immediately
+    const joinStatus = shop.join_approval === 'manual' ? 'pending' : 'approved';
     db.prepare(`INSERT OR IGNORE INTO reseller_shop_joins(user_id,shop_id,status) VALUES(?,?,?)`)
       .run(req.user.id, shop.id, joinStatus);
     const join = db.prepare('SELECT status FROM reseller_shop_joins WHERE user_id=? AND shop_id=?')
       .get(req.user.id, shop.id);
     res.json({ ok: true, shop_slug: shop.slug, status: join.status });
+  });
+  app.delete('/api/reseller/shops/:slug/join', requireUser, (req, res) => {
+    const shop = shopBySlug(req.params.slug);
+    if (!shop) return res.status(404).json({ error: 'Shop not found' });
+    db.prepare('DELETE FROM reseller_shop_joins WHERE user_id=? AND shop_id=?')
+      .run(req.user.id, shop.id);
+    res.json({ ok: true, shop_slug: shop.slug, status: null });
   });
   app.get('/api/reseller/shops/:slug/products', (req, res) => {
     const shop = shopBySlug(req.params.slug);
@@ -659,9 +835,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const profit = isExternal ? ownerCommissionTotal
       : buy == null ? money(markup * qty)
       : money(Math.max(0, (p.price - p.supplier_cost) * qty) + markup * qty);
-    const share = shop ? shop.profit_share_pct : 60;
+    const tier = tierForPublisher(prof.user_id, shop?.id);
+    const share = shop ? Math.max(shop.profit_share_pct, tier.internal_share_pct) : 60;
+    const tierPct = isExternal ? tier.external_reseller_pct : share;
     const baseCommission = isSelfOrder ? 0
-      : isExternal ? money(ownerCommissionTotal * 0.7)
+      : isExternal ? money(ownerCommissionTotal * tier.external_reseller_pct / 100)
       : money((buy == null ? 0 : Math.max(0, (p.price - p.supplier_cost) * qty) * share / 100) + markup * qty);
     /* Buyer ৳50 coupon discount comes out of the reseller's own
        commission (e.g. 276 -> 226); capped so commission never < 0. */
@@ -705,15 +883,15 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       qty,sell_price,buy_cost,profit,commission,network_share,delivery_charge,total,
       customer_name,customer_phone,customer_address,customer_area,coupon_discount,
       click_id,sub_id,source,validation_due_at,customer_user_id,customer_cashback,guard_note,
-      markup,override_reseller_id,override_amount,override_status,owner_user_id,owner_commission_total,fulfillment)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
+      markup,override_reseller_id,override_amount,override_status,owner_user_id,owner_commission_total,fulfillment,tier_name,tier_pct)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
       p.name_bn || p.name_en, qty, sell, buy, money(profit - couponDiscount), commission,
       money(profit - baseCommission - overrideAmount),
       delivery, money(sell - couponDiscount + delivery), name, phone, address, area, couponDiscount,
       clickId, subId, source, validationDue, req.user?.id || null, customerCashback, guardNote,
       markup, overrideId, overrideAmount, overrideId ? 'pending' : 'none',
       isExternal ? (shop.owner_user_id || p.owner_user_id || null) : null,
-      ownerCommissionTotal, isExternal ? 'owner' : 'ribhlife');
+      ownerCommissionTotal, isExternal ? 'owner' : 'ribhlife', tier.name, tierPct);
     logEvent(Number(info.lastInsertRowid), 'buyer', 'order_created',
       `Order created via ${source}${subId ? ' · clickref ' + subId : ''}${guardNote ? ' · ' + guardNote : ''}`);
     try { notify(prof.user_id, 'New reseller order', 'নতুন reseller order', `${code}: call the customer to confirm.`, `${code} — ক্রেতাকে কল করে confirm করো।`, '/reseller'); } catch {}
@@ -869,6 +1047,54 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       LEFT JOIN reseller_orders o ON o.id=l.order_id
       WHERE l.reseller_id=? ORDER BY l.id DESC LIMIT 200`).all(req.user.id);
     res.json({ entries, earnings: earnings(req.user.id) });
+  });
+
+  /* Validation report (publisher): where every commission stands —
+     pending / hold (return period) / awaiting brand deposit /
+     validated / declined, with due date and fraud flags. */
+  const validationView = o => ({
+    id: o.id, code: o.code, shop_id: o.shop_id, shop_name: o.shop_name || null,
+    product_name: o.product_name, qty: o.qty, sell_price: o.sell_price,
+    commission: o.commission, owner_commission_total: o.owner_commission_total || 0,
+    tier_name: o.tier_name || null, status: o.status,
+    validation_status: o.commission_status === 'confirmed' ? 'validated'
+      : ['cancelled', 'reversed'].includes(o.commission_status) ? 'declined'
+      : o.validation_state === 'awaiting_deposit' ? 'awaiting_deposit'
+      : o.commission_status === 'hold' ? 'hold' : 'pending',
+    validation_due_at: o.validation_due_at || null,
+    delivered_at: o.delivered_at || null, created_at: o.created_at,
+    deposit_deducted: o.deposit_deducted || 0,
+    flags: [o.guard_note ? 'self_order' : null,
+      o.source === 'coupon' ? 'coupon_attribution' : null].filter(Boolean) });
+  const validationSummary = rows => ({
+    pending: rows.filter(r => r.validation_status === 'pending').length,
+    hold: rows.filter(r => r.validation_status === 'hold').length,
+    awaiting_deposit: rows.filter(r => r.validation_status === 'awaiting_deposit').length,
+    validated: rows.filter(r => r.validation_status === 'validated').length,
+    declined: rows.filter(r => r.validation_status === 'declined').length,
+    validated_commission: money(rows.filter(r => r.validation_status === 'validated')
+      .reduce((a, r) => a + r.commission, 0)),
+    hold_commission: money(rows.filter(r => ['hold', 'awaiting_deposit'].includes(r.validation_status))
+      .reduce((a, r) => a + r.commission, 0)) });
+  app.get('/api/reseller/validation', requireUser, (req, res) => {
+    if (!requireActiveReseller(req, res)) return;
+    releaseDueHolds(req.user.id);
+    const rows = db.prepare(`SELECT o.*, s.name shop_name FROM reseller_orders o
+      LEFT JOIN reseller_shops s ON s.id=o.shop_id
+      WHERE o.reseller_id=? ORDER BY o.id DESC LIMIT 500`).all(req.user.id).map(validationView);
+    res.json({ summary: validationSummary(rows), transactions: rows,
+      rules_bn: 'Delivered-এর পর ৭ দিন return period (hold)। তারপর brand deposit থেকে commission auto-deduct হয়ে validated হয়। Return/cancel হলে commission বাদ; validated-এর পর return হলে reversal + deposit refund।' });
+  });
+  /* Payout statements: past payouts + requests + payable now. */
+  app.get('/api/reseller/payouts', requireUser, (req, res) => {
+    if (!requireActiveReseller(req, res)) return;
+    const payouts = db.prepare(`SELECT id,amount,method,number,status,note,created_at
+      FROM reseller_payouts WHERE reseller_id=? ORDER BY id DESC LIMIT 100`).all(req.user.id);
+    const requests = db.prepare(`SELECT id,amount,number,method,status,admin_note,created_at,decided_at
+      FROM reseller_payout_requests WHERE reseller_id=? ORDER BY id DESC LIMIT 50`).all(req.user.id);
+    res.json({ earnings: earnings(req.user.id), payouts, requests,
+      payout_min: 500, methods: ['bkash', 'rocket'],
+      schedule_bn: 'Payable ৳500+ হলেই যেকোনো সময় request করা যায়; RibhLife যাচাই করে bKash/Rocket-এ পাঠায়।' });
   });
 
   /* Reports: clicks / orders / delivered / commission / conversion / EPC
@@ -1271,7 +1497,62 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         courier_name: o.courier_name, tracking_code: o.tracking_code,
         created_at: o.created_at, delivered_at: o.delivered_at }));
     const delivered = orders.filter(o => o.status === 'delivered');
+    /* Brand dashboard (Awin advertiser): wallet, validation, reports
+       (clicks/orders/earnings by day + publisher), joined publishers. */
+    const walletLedger = db.prepare(`SELECT id,order_id,entry_type,amount,balance_after,note,created_at
+      FROM brand_wallet_ledger WHERE shop_id=? ORDER BY id DESC LIMIT 100`).all(shop.id);
+    const depositRequests = db.prepare(`SELECT id,amount,method,sender_number,trx_id,status,admin_note,created_at,decided_at
+      FROM deposit_requests WHERE shop_id=? ORDER BY id DESC LIMIT 50`).all(shop.id);
+    const vRows = db.prepare(`SELECT o.*, s.name shop_name FROM reseller_orders o
+      LEFT JOIN reseller_shops s ON s.id=o.shop_id WHERE o.shop_id=?
+      ORDER BY o.id DESC LIMIT 500`).all(shop.id).map(validationView);
+    const since30 = "datetime('now','-30 days')";
+    const clicks30 = db.prepare(`SELECT COUNT(*) c, COUNT(DISTINCT visitor_hash) u
+      FROM reseller_clicks WHERE shop_id=? AND created_at>=${since30}`).get(shop.id);
+    const orders30 = orders.filter(o => o.created_at >= new Date(Date.now() - 30 * 86400000).toISOString().slice(0, 19).replace('T', ' '));
+    const publishers = db.prepare(`SELECT j.user_id, j.status, j.created_at, u.full_name, rp.code
+      FROM reseller_shop_joins j JOIN users u ON u.id=j.user_id
+      LEFT JOIN reseller_profiles rp ON rp.user_id=j.user_id
+      WHERE j.shop_id=? ORDER BY j.created_at DESC LIMIT 200`).all(shop.id)
+      .map(pub => {
+        const agg = db.prepare(`SELECT COUNT(*) orders,
+          SUM(CASE WHEN status='delivered' THEN 1 ELSE 0 END) delivered,
+          SUM(CASE WHEN status='delivered' THEN sell_price ELSE 0 END) sales,
+          SUM(CASE WHEN status NOT IN ('returned','cancelled') THEN commission ELSE 0 END) commission
+          FROM reseller_orders WHERE shop_id=? AND reseller_id=?`).get(shop.id, pub.user_id);
+        const clicks = db.prepare('SELECT COUNT(*) c FROM reseller_clicks WHERE shop_id=? AND reseller_id=?')
+          .get(shop.id, pub.user_id).c;
+        return { user_id: pub.user_id, name: pub.full_name, code: pub.code,
+          status: pub.status, joined_at: pub.created_at, clicks,
+          orders: agg.orders || 0, delivered: agg.delivered || 0,
+          sales: money(agg.sales || 0), commission: money(agg.commission || 0),
+          tier: tierForPublisher(pub.user_id, shop.id).name };
+      });
+    const byDay = {};
+    orders30.forEach(o => { const d = String(o.created_at).slice(0, 10);
+      byDay[d] = byDay[d] || { date: d, orders: 0, delivered: 0, sales: 0, commission: 0 };
+      byDay[d].orders++; if (o.status === 'delivered') { byDay[d].delivered++; byDay[d].sales = money(byDay[d].sales + o.sell_price); }
+      if (!['returned', 'cancelled'].includes(o.status)) byDay[d].commission = money(byDay[d].commission + o.owner_commission_total); });
     res.json({ application,
+      wallet: { balance: money(shop.deposit_balance || 0),
+        low_threshold: shop.low_balance_threshold ?? 500,
+        low: money(shop.deposit_balance || 0) < (shop.low_balance_threshold ?? 500),
+        awaiting_validation: money(vRows.filter(r => ['hold', 'awaiting_deposit'].includes(r.validation_status))
+          .reduce((a, r) => a + r.owner_commission_total, 0)),
+        ledger: walletLedger, deposit_requests: depositRequests,
+        topup_bn: 'bKash/Rocket-এ deposit পাঠিয়ে sender number + TrxID দিয়ে request করুন; RibhLife যাচাই করে wallet-এ যোগ করবে। Validated commission deposit থেকে auto-deduct হবে।' },
+      validation: { summary: validationSummary(vRows), transactions: vRows.slice(0, 100) },
+      report30: { clicks: clicks30.c, unique_clicks: clicks30.u,
+        orders: orders30.length,
+        delivered: orders30.filter(o => o.status === 'delivered').length,
+        sales_delivered: money(orders30.filter(o => o.status === 'delivered').reduce((a, o) => a + o.sell_price, 0)),
+        commission: money(orders30.filter(o => !['returned', 'cancelled'].includes(o.status))
+          .reduce((a, o) => a + o.owner_commission_total, 0)),
+        conversion_pct: clicks30.c ? Math.round(orders30.length / clicks30.c * 1000) / 10 : null,
+        by_day: Object.values(byDay).sort((a, b) => a.date.localeCompare(b.date)) },
+      publishers, tiers: programTiers(),
+      program: { cookie_days: shop.cookie_days ?? 30, validation_days: shop.validation_days ?? 7,
+        join_approval: shop.join_approval || 'auto', terms: shop.program_terms || null },
       shop: { id: shop.id, slug: shop.slug, name: shop.name, niche_bn: shop.niche_bn,
         logo_url: shop.logo_url, facebook_url: shop.facebook_url, tiktok_url: shop.tiktok_url,
         active: !!shop.active, deposit_balance: shop.deposit_balance || 0,
@@ -1281,6 +1562,45 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         returned: orders.filter(o => o.status === 'returned').length,
         sales_delivered: money(delivered.reduce((a, o) => a + o.sell_price, 0)),
         commission_delivered: money(delivered.reduce((a, o) => a + o.owner_commission_total, 0)) } });
+  });
+  app.post('/api/shop-owner/deposit-request', requireUser, (req, res) => {
+    const shop = myShop(req.user.id);
+    if (!shop) return res.status(403).json({ error: 'আগে shop approval লাগবে' });
+    const amount = money(req.body?.amount);
+    if (amount < 100) return res.status(400).json({ error: 'Deposit কমপক্ষে ৳100' });
+    const method = req.body?.method === 'rocket' ? 'rocket' : 'bkash';
+    const sender = String(req.body?.sender_number || '').replace(/[^\d+]/g, '').slice(0, 15);
+    const trx = String(req.body?.trx_id || '').trim().slice(0, 40);
+    if (sender.replace(/\D/g, '').length < 11 || trx.length < 6)
+      return res.status(400).json({ error: 'Sender number আর TrxID ঠিকমতো দাও' });
+    if (db.prepare("SELECT 1 FROM deposit_requests WHERE trx_id=? AND status IN ('pending','approved')").get(trx))
+      return res.status(409).json({ error: 'এই TrxID দিয়ে আগেই request আছে' });
+    const info = db.prepare(`INSERT INTO deposit_requests(shop_id,user_id,amount,method,sender_number,trx_id)
+      VALUES(?,?,?,?,?,?)`).run(shop.id, req.user.id, amount, method, sender, trx);
+    audit(req.user.id, 'shop.deposit.request', 'reseller_shop', shop.id, { amount, method });
+    res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), status: 'pending',
+      note_bn: 'RibhLife TrxID যাচাই করে deposit wallet-এ যোগ করবে।' });
+  });
+  app.put('/api/shop-owner/program', requireUser, (req, res) => {
+    const shop = myShop(req.user.id);
+    if (!shop) return res.status(403).json({ error: 'আগে shop approval লাগবে' });
+    const joinApproval = req.body?.join_approval === 'manual' ? 'manual' : 'auto';
+    const terms = String(req.body?.program_terms ?? shop.program_terms ?? '').trim().slice(0, 1000) || null;
+    const low = Math.max(0, money(req.body?.low_balance_threshold ?? shop.low_balance_threshold ?? 500));
+    db.prepare('UPDATE reseller_shops SET join_approval=?,program_terms=?,low_balance_threshold=? WHERE id=?')
+      .run(joinApproval, terms, low, shop.id);
+    audit(req.user.id, 'shop.program.update', 'reseller_shop', shop.id, { joinApproval });
+    res.json({ ok: true, join_approval: joinApproval, program_terms: terms, low_balance_threshold: low });
+  });
+  app.get('/api/shop-owner/validation', requireUser, (req, res) => {
+    const shop = myShop(req.user.id);
+    if (!shop) return res.status(403).json({ error: 'আগে shop approval লাগবে' });
+    releaseDueHolds();
+    const rows = db.prepare(`SELECT o.*, s.name shop_name FROM reseller_orders o
+      LEFT JOIN reseller_shops s ON s.id=o.shop_id WHERE o.shop_id=?
+      ORDER BY o.id DESC LIMIT 500`).all(shop.id).map(validationView);
+    res.json({ summary: validationSummary(rows), transactions: rows,
+      deposit_balance: money(db.prepare('SELECT deposit_balance FROM reseller_shops WHERE id=?').get(shop.id).deposit_balance) });
   });
   app.post('/api/shop-owner/products', requireUser, (req, res) => {
     const shop = myShop(req.user.id);
@@ -1356,6 +1676,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         commissionStatus = 'reversed';
         ledgerAdd(o.reseller_id, o.id, null, 'commission_reversal', -o.commission, `External order ${status} after release — commission reversed`);
       } else commissionStatus = 'cancelled';
+      refundDepositForOrder(o);
     }
     db.prepare(`UPDATE reseller_orders SET status=?,commission_status=?,validation_due_at=?,
       courier_name=COALESCE(?,courier_name),tracking_code=COALESCE(?,tracking_code),
@@ -1414,8 +1735,15 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const ledger = db.prepare(`SELECT l.*, u.full_name reseller_name, o.code order_code
       FROM reseller_ledger l JOIN users u ON u.id=l.reseller_id
       LEFT JOIN reseller_orders o ON o.id=l.order_id ORDER BY l.id DESC LIMIT 100`).all();
+    const deposit_requests = db.prepare(`SELECT dr.*, s.name shop_name, u.full_name owner_name
+      FROM deposit_requests dr JOIN reseller_shops s ON s.id=dr.shop_id
+      JOIN users u ON u.id=dr.user_id ORDER BY dr.id DESC LIMIT 100`).all();
+    const vAll = orders.map(o => validationView({ ...o, shop_name: o.shop_name }));
     res.json({ shops, orders, resellers, stats: { ...stats, clicks_total, unique_clicks_total },
-      payout_requests, brand_applications, pending_joins, ledger,
+      payout_requests, brand_applications, pending_joins, ledger, deposit_requests,
+      validation: { summary: validationSummary(vAll),
+        awaiting_deposit: vAll.filter(r => r.validation_status === 'awaiting_deposit') },
+      tiers: programTiers(),
       pending_applications: resellers.filter(r => r.status === 'pending') });
   });
   app.put('/api/admin/reseller/shops/:id', requireAdmin, (req, res) => {
@@ -1424,8 +1752,12 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const name = String(req.body?.name || s.name).trim().slice(0, 80) || s.name;
     const share = Math.min(100, Math.max(0, num(req.body?.profit_share_pct, s.profit_share_pct)));
     const active = req.body?.active === undefined ? s.active : (req.body.active ? 1 : 0);
-    db.prepare('UPDATE reseller_shops SET name=?,profit_share_pct=?,active=? WHERE id=?')
-      .run(name, share, active, s.id);
+    const joinApproval = ['auto', 'manual'].includes(req.body?.join_approval)
+      ? req.body.join_approval : (s.join_approval || 'auto');
+    const terms = req.body?.program_terms === undefined ? s.program_terms
+      : (String(req.body.program_terms).trim().slice(0, 1000) || null);
+    db.prepare('UPDATE reseller_shops SET name=?,profit_share_pct=?,active=?,join_approval=?,program_terms=? WHERE id=?')
+      .run(name, share, active, joinApproval, terms, s.id);
     audit(req.user.id, 'reseller.shop.update', 'reseller_shop', s.id, { name, share, active });
     res.json({ ok: true });
   });
@@ -1434,10 +1766,38 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   app.post('/api/admin/reseller/shops/:id/deposit', requireAdmin, (req, res) => {
     const s = db.prepare("SELECT * FROM reseller_shops WHERE id=? AND type='external'").get(num(req.params.id));
     if (!s) return res.status(404).json({ error: 'External shop পাওয়া যায়নি' });
-    const balance = money(Math.max(0, (s.deposit_balance || 0) + num(req.body?.amount)));
-    db.prepare('UPDATE reseller_shops SET deposit_balance=? WHERE id=?').run(balance, s.id);
+    const adj = walletAdd(s.id, null, 'admin_adjust', num(req.body?.amount),
+      String(req.body?.note || 'Admin deposit adjust').slice(0, 200));
+    const balance = adj ? adj.balance : money(s.deposit_balance || 0);
     audit(req.user.id, 'shop.deposit.adjust', 'reseller_shop', s.id, { amount: num(req.body?.amount), balance });
+    if (num(req.body?.amount) > 0) releaseDueHolds();
     res.json({ ok: true, deposit_balance: balance });
+  });
+  app.post('/api/admin/reseller/deposit-requests/:id/decision', requireAdmin, (req, res) => {
+    const dr = db.prepare('SELECT * FROM deposit_requests WHERE id=?').get(num(req.params.id));
+    if (!dr) return res.status(404).json({ error: 'Deposit request পাওয়া যায়নি' });
+    if (dr.status !== 'pending') return res.status(400).json({ error: 'Request already ' + dr.status });
+    const approved = req.body?.decision === 'approved';
+    db.prepare('UPDATE deposit_requests SET status=?,admin_note=?,decided_at=? WHERE id=?')
+      .run(approved ? 'approved' : 'rejected',
+        String(req.body?.note || '').slice(0, 200) || null, nowISO(), dr.id);
+    let balance = null;
+    if (approved) {
+      const credit = walletAdd(dr.shop_id, null, 'deposit_credit', dr.amount,
+        `Deposit top-up (${dr.method} TrxID ${dr.trx_id})`);
+      balance = credit?.balance ?? null;
+      releaseDueHolds(); // awaiting validations can now auto-deduct + validate
+      balance = money(db.prepare('SELECT deposit_balance FROM reseller_shops WHERE id=?')
+        .get(dr.shop_id).deposit_balance);
+    }
+    try { notify(dr.user_id, 'Deposit ' + (approved ? 'approved' : 'rejected'),
+      'Deposit ' + (approved ? 'যোগ হয়েছে' : 'approved হয়নি'),
+      `৳${dr.amount} deposit ${approved ? 'wallet-এ যোগ হয়েছে' : 'approved হয়নি — তথ্য যাচাই করুন'}।`,
+      `৳${dr.amount} deposit ${approved ? 'wallet-এ যোগ হয়েছে' : 'approved হয়নি — তথ্য যাচাই করুন'}।`,
+      '/shop-owner'); } catch {}
+    audit(req.user.id, 'shop.deposit.' + (approved ? 'approved' : 'rejected'),
+      'reseller_shop', dr.shop_id, { amount: dr.amount, balance });
+    res.json({ ok: true, status: approved ? 'approved' : 'rejected', deposit_balance: balance });
   });
   app.post('/api/admin/reseller/orders/:id/status', requireAdmin, (req, res) => {
     const o = db.prepare('SELECT * FROM reseller_orders WHERE id=?').get(num(req.params.id));
@@ -1490,6 +1850,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         commissionStatus = 'reversed';
         ledgerAdd(o.reseller_id, o.id, null, 'commission_reversal', -o.commission, `Order ${status} after release`);
       } else commissionStatus = 'cancelled';
+      refundDepositForOrder(o);
     } else if (status !== 'delivered') {
       if (hasOverride) {
         if (overrideStatus === 'hold') {

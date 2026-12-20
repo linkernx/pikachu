@@ -191,7 +191,7 @@ export default function Reseller() {
 
   const loadMe = () => { if (user) api.get('/api/reseller/me').then(setMe).catch(() => {}).finally(() => setMeLoaded(true)); };
   const loadAdmin = () => { if (user?.role === 'admin') api.get('/api/admin/reseller').then(setAdmin).catch(() => {}); };
-  useEffect(() => { if (user) api.get('/api/reseller/shops').then(r => setShops(r.shops)).catch(() => {}); }, [user?.id]);
+  useEffect(() => { if (user) api.get('/api/reseller/programs').then(r => setShops(r.programs)).catch(() => {}); }, [user?.id]);
   useEffect(() => { loadMe(); loadAdmin(); }, [user?.id]);
   const dashAuto = useRef(false);
   useEffect(() => {
@@ -408,7 +408,7 @@ export default function Reseller() {
     const e = shopEdit(s);
     try {
       await api.put(`/api/admin/reseller/shops/${s.id}`, { name: e.name, profit_share_pct: Number(e.share), active: e.active });
-      loadAdmin(); api.get('/api/reseller/shops').then(r => setShops(r.shops)).catch(() => {});
+      loadAdmin(); api.get('/api/reseller/programs').then(r => setShops(r.programs)).catch(() => {});
       toast.push('Shop save হয়েছে');
     } catch (err: any) { toast.push(err.message || 'হয়নি', 'error'); }
   };
@@ -1488,11 +1488,17 @@ export default function Reseller() {
             </aside>
 
             <div>
-              {type === 'external' && (
+              {type === 'external' && !visible.length && (
                 <p className="rounded-lg border border-[#d9e3df] p-6 text-center text-[13px] text-[#52666a]">
                   বাইরের কোনো ব্র্যান্ড এখনো যোগ হয়নি।
                 </p>
               )}
+              <p className="mb-3 rounded-lg border border-[#d9e3df] bg-white px-3.5 py-2.5 text-[12px] font-semibold text-[#52666a]">
+                Cookie ৩০ দিন · Delivered-এর পর ৭ দিন validation hold · Payout ৳500+ bKash/Rocket ·
+                Tier: Bronze 70% · Silver 75% · Gold 80% (বাইরের brand; ৩০ দিনের delivered বিক্রি অনুযায়ী) ·
+                <a href="/legal/network" className="ml-1 font-extrabold text-[#087f72] underline">Network শর্ত</a>
+                <a href="/legal/fraud" className="ml-1 font-extrabold text-[#087f72] underline">Fraud নিয়ম</a>
+              </p>
               {progView === 'list' && (
                 <div className="divide-y divide-[#d9e3df] overflow-hidden rounded-2xl border border-[#d9e3df] bg-white">
                   {visible.map((s, i) => (
@@ -1529,9 +1535,9 @@ export default function Reseller() {
                       </div>
                       <p className="mt-2.5">
                         <span className="rounded-md bg-[#e6f4f1] px-2 py-1 text-[11px] font-extrabold text-[#087f72]">
-                          Up to {s.profit_share_pct}% of Net Profit
+                          {s.type === 'external' ? 'Commission per sale · 70–80% tier share' : `Up to ${s.profit_share_pct}% of Net Profit`}
                         </span>
-                        <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{s.product_count} Items • Internal</span>
+                        <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{s.product_count} Items • {s.type === 'external' ? 'External Brand' : 'Internal'}{s.metrics ? ` · EPC ${s.metrics.epc == null ? '—' : '৳' + s.metrics.epc} · Conversion ${s.metrics.conversion_pct == null ? '—' : s.metrics.conversion_pct + '%'} · Approval ${s.metrics.approval_pct == null ? '—' : s.metrics.approval_pct + '%'}` : ''}{s.my_tier ? ` · My tier ${s.my_tier}` : ''}</span>
                         {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}
                       </p>
                       <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -1561,9 +1567,9 @@ export default function Reseller() {
                     </div>
                     <p className="mt-3 border-t border-[#d9e3df] pt-2.5">
                       <span className="rounded-md bg-[#e6f4f1] px-2 py-1 text-[11px] font-extrabold text-[#087f72]">
-                        Up to {s.profit_share_pct}% of Net Profit
+                        {s.type === 'external' ? 'Commission per sale · 70–80% tier share' : `Up to ${s.profit_share_pct}% of Net Profit`}
                       </span>
-                      <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{s.product_count} Items • Internal</span>
+                      <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{s.product_count} Items • {s.type === 'external' ? 'External Brand' : 'Internal'}{s.metrics ? ` · EPC ${s.metrics.epc == null ? '—' : '৳' + s.metrics.epc} · Conversion ${s.metrics.conversion_pct == null ? '—' : s.metrics.conversion_pct + '%'} · Approval ${s.metrics.approval_pct == null ? '—' : s.metrics.approval_pct + '%'}` : ''}{s.my_tier ? ` · My tier ${s.my_tier}` : ''}</span>
                       {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -3919,6 +3925,33 @@ export default function Reseller() {
                     <button onClick={() => adminPost('/api/admin/reseller/joins/decision', { user_id: j.user_id, shop_id: j.shop_id, decision: 'rejected' }, 'Join rejected')}
                       className="rounded bg-red-50 px-2.5 py-1.5 font-bold text-red-700">Reject</button>
                   </span>
+                </div>))}
+            </div>
+          </div>
+          <div className="bg-white mt-4 rounded-xl border border-[#d9e3df] p-4">
+            <p className="text-[14px] font-extrabold text-[#0b3436]">Brand Deposit Wallet &amp; Validation</p>
+            <p className="mt-1 text-[12px] font-semibold text-[#52666a]">
+              Validation: pending {admin.validation?.summary?.pending ?? 0} · hold {admin.validation?.summary?.hold ?? 0} ·
+              deposit বাকি {admin.validation?.summary?.awaiting_deposit ?? 0} · validated {admin.validation?.summary?.validated ?? 0} ·
+              declined {admin.validation?.summary?.declined ?? 0}. Deposit approve করলে wallet-এ যোগ হয়ে awaiting commission auto-deduct + validate হবে।
+            </p>
+            <div className="mt-2 divide-y divide-[#d9e3df]">
+              {(admin.deposit_requests || []).map((d: any) => (
+                <div key={d.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[12.5px]">
+                  <span><b>{d.shop_name}</b> · {d.owner_name} · {tk(d.amount)} ({d.method}) ·
+                    <span className="block text-[#52666a]">Sender {d.sender_number} · TrxID {d.trx_id} · {d.status}</span></span>
+                  {d.status === 'pending' ? (
+                    <span className="flex gap-1">
+                      <button onClick={() => adminPost(`/api/admin/reseller/deposit-requests/${d.id}/decision`, { decision: 'approved' }, 'Deposit wallet-এ যোগ হয়েছে')}
+                        className="rounded bg-emerald-600 px-2.5 py-1.5 font-bold text-white">TrxID মিলেছে — Approve</button>
+                      <button onClick={() => adminPost(`/api/admin/reseller/deposit-requests/${d.id}/decision`, { decision: 'rejected' }, 'Deposit rejected')}
+                        className="rounded bg-red-50 px-2.5 py-1.5 font-bold text-red-700">Reject</button>
+                    </span>) : <b>{d.status}</b>}
+                </div>))}
+              {!(admin.deposit_requests || []).length && <p className="py-2 text-[12.5px] text-[#52666a]">Deposit request নেই</p>}
+              {(admin.shops || []).filter((x: any) => x.type === 'external').map((x: any) => (
+                <div key={x.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-[12.5px]">
+                  <span><b>{x.name}</b> deposit balance</span><b>{tk(x.deposit_balance)}</b>
                 </div>))}
             </div>
           </div>

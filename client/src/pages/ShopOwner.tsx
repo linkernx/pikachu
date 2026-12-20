@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Package, Plus, Store, Truck } from 'lucide-react';
+import { BarChart3, Package, Plus, ShieldCheck, Store, Truck, Users, Wallet } from 'lucide-react';
 import { api } from '../lib/api';
 
 /* External shop owner panel (Huzaif 2026-12-20): FB/TikTok sellers with
@@ -26,6 +26,7 @@ export default function ShopOwner() {
   const [busy, setBusy] = useState(false);
   const [form, setForm] = useState({ name: '', price: '', commission: '', stock: '10', desc: '', images: [] as string[] });
   const [editId, setEditId] = useState<number | null>(null);
+  const [dep, setDep] = useState({ amount: '1000', method: 'bkash', sender_number: '', trx_id: '' });
   const load = () => api.get('/api/shop-owner/me').then(setData)
     .catch((e: any) => setErr(e?.status === 401 ? 'login' : (e?.message || 'Load হয়নি')));
   useEffect(() => { load(); }, []);
@@ -95,6 +96,91 @@ export default function ShopOwner() {
         </div>
       </div>
       {msg && <p className="mt-4 rounded-2xl bg-[#e8f6f3] px-4 py-3 text-[13.5px] font-bold text-[#075e59]">{msg}</p>}
+
+      {/* Brand dashboard: deposit wallet + validation + reports + publishers */}
+      <section className="mt-5 rounded-3xl border border-[#dce8e6] bg-white p-5 sm:p-6">
+        <h2 className="flex items-center gap-2 text-[17px] font-black text-[#0b3436]"><Wallet size={19} className="text-[#087f72]" /> Deposit wallet</h2>
+        <p className="mt-1 text-[13px] font-semibold text-[#47665a]">
+          Balance <b className={data.wallet?.low ? 'text-red-700' : 'text-[#075e59]'}>{tk(data.wallet?.balance)}</b>
+          {data.wallet?.low && ' — balance কম, top-up করুন'} ·
+          Validation-এর অপেক্ষায় commission {tk(data.wallet?.awaiting_validation)}।
+          Delivered-এর ৭ দিন পর validated commission এই wallet থেকে auto-deduct হবে; return হলে কাটবে না, validated-এর পর return হলে ফেরত আসবে।
+        </p>
+        <form className="mt-3 grid gap-2 sm:grid-cols-5" onSubmit={e => { e.preventDefault();
+          act(() => api.post('/api/shop-owner/deposit-request',
+            { amount: Number(dep.amount), method: dep.method, sender_number: dep.sender_number, trx_id: dep.trx_id }),
+            'Deposit request পাঠানো হয়েছে — RibhLife TrxID যাচাই করে wallet-এ যোগ করবে'); }}>
+          <input required inputMode="decimal" value={dep.amount} onChange={e => setDep({ ...dep, amount: e.target.value })}
+            placeholder="টাকা (কমপক্ষে ১০০)" className="rounded-2xl border border-[#cfe0dc] px-3.5 py-2.5 font-semibold outline-none focus:border-[#087f72]" />
+          <select value={dep.method} onChange={e => setDep({ ...dep, method: e.target.value })}
+            className="rounded-2xl border border-[#cfe0dc] px-3.5 py-2.5 font-semibold outline-none">
+            <option value="bkash">bKash</option><option value="rocket">Rocket</option></select>
+          <input required value={dep.sender_number} onChange={e => setDep({ ...dep, sender_number: e.target.value })}
+            placeholder="যে number থেকে পাঠিয়েছেন" className="rounded-2xl border border-[#cfe0dc] px-3.5 py-2.5 font-semibold outline-none focus:border-[#087f72]" />
+          <input required value={dep.trx_id} onChange={e => setDep({ ...dep, trx_id: e.target.value })}
+            placeholder="TrxID" className="rounded-2xl border border-[#cfe0dc] px-3.5 py-2.5 font-semibold outline-none focus:border-[#087f72]" />
+          <button className="rounded-full bg-[#087f72] py-2.5 font-extrabold text-white">Deposit request</button>
+        </form>
+        {!!data.wallet?.deposit_requests?.length && <div className="mt-3 space-y-1 text-[12.5px] font-semibold text-[#47665a]">
+          {data.wallet.deposit_requests.slice(0, 5).map((r: any) => (
+            <p key={r.id}>Deposit {tk(r.amount)} ({r.method}, TrxID {r.trx_id}) — {r.status === 'pending' ? 'যাচাই চলছে' : r.status}</p>))}
+        </div>}
+        {!!data.wallet?.ledger?.length && <div className="mt-3 divide-y divide-[#eef3f1] text-[12.5px] font-semibold text-[#47665a]">
+          {data.wallet.ledger.slice(0, 8).map((l: any) => (
+            <p key={l.id} className="flex flex-wrap justify-between gap-2 py-1.5">
+              <span>{l.note || l.entry_type}</span>
+              <span className={l.amount < 0 ? 'text-red-700' : 'text-[#075e59]'}>{l.amount < 0 ? '−' : '+'}{tk(Math.abs(l.amount))} · balance {tk(l.balance_after)}</span>
+            </p>))}
+        </div>}
+      </section>
+
+      <section className="mt-5 rounded-3xl border border-[#dce8e6] bg-white p-5 sm:p-6">
+        <h2 className="flex items-center gap-2 text-[17px] font-black text-[#0b3436]"><ShieldCheck size={19} className="text-[#087f72]" /> Validation report</h2>
+        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-5">
+          {[['Pending', data.validation?.summary.pending], ['Hold (৭ দিন)', data.validation?.summary.hold],
+            ['Deposit বাকি', data.validation?.summary.awaiting_deposit], ['Validated', data.validation?.summary.validated],
+            ['Declined', data.validation?.summary.declined]].map(([t, v]: any) => (
+            <div key={t} className="rounded-2xl bg-[#f4f7f7] p-3">
+              <p className="text-[11px] font-bold text-[#5b7377]">{t}</p><p className="text-[18px] font-black text-[#0b3436]">{v ?? 0}</p>
+            </div>))}
+        </div>
+        <p className="mt-2 text-[12.5px] font-semibold text-[#47665a]">
+          Program: cookie {data.program?.cookie_days} দিন · validation {data.program?.validation_days} দিন ·
+          Publisher join {data.program?.join_approval === 'manual' ? 'আপনার approval লাগবে' : 'auto-approved'} ·
+          Tier: {(data.tiers || []).map((t: any) => `${t.name} ${t.external_reseller_pct}%`).join(' · ')} (publisher-এর ৩০ দিনের delivered বিক্রি অনুযায়ী, আপনার commission বাড়ে না)
+        </p>
+        <button onClick={() => act(() => api.put('/api/shop-owner/program',
+          { join_approval: data.program?.join_approval === 'manual' ? 'auto' : 'manual' }), 'Program setting save হয়েছে')}
+          className="mt-2 rounded-xl border border-[#dce8e6] px-3.5 py-2 text-[12.5px] font-extrabold">
+          Publisher join {data.program?.join_approval === 'manual' ? 'auto করুন' : 'manual approval করুন'}</button>
+      </section>
+
+      <section className="mt-5 rounded-3xl border border-[#dce8e6] bg-white p-5 sm:p-6">
+        <h2 className="flex items-center gap-2 text-[17px] font-black text-[#0b3436]"><BarChart3 size={19} className="text-[#087f72]" /> Report — শেষ ৩০ দিন</h2>
+        <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+          {[['Clicks', data.report30?.clicks], ['Orders', data.report30?.orders],
+            ['Delivered বিক্রি', tk(data.report30?.sales_delivered)], ['Commission', tk(data.report30?.commission)],
+            ['Unique clicks', data.report30?.unique_clicks], ['Delivered', data.report30?.delivered],
+            ['Conversion', data.report30?.conversion_pct == null ? '—' : data.report30.conversion_pct + '%'],
+            ['Publishers', (data.publishers || []).filter((x: any) => x.status === 'approved').length]].map(([t, v]: any) => (
+            <div key={t} className="rounded-2xl bg-[#f4f7f7] p-3">
+              <p className="text-[11px] font-bold text-[#5b7377]">{t}</p><p className="text-[18px] font-black text-[#0b3436]">{v ?? 0}</p>
+            </div>))}
+        </div>
+        <h3 className="mt-4 flex items-center gap-2 text-[14px] font-black text-[#0b3436]"><Users size={16} className="text-[#087f72]" /> Publishers</h3>
+        <div className="mt-2 divide-y divide-[#eef3f1] text-[12.5px] font-semibold text-[#47665a]">
+          {(data.publishers || []).slice(0, 20).map((pub: any) => (
+            <p key={pub.user_id} className="flex flex-wrap justify-between gap-2 py-1.5">
+              <span>{pub.name} ({pub.code}) · {pub.tier} · {pub.status}</span>
+              <span>Click {pub.clicks} · Order {pub.orders} · Delivered {pub.delivered} · বিক্রি {tk(pub.sales)}</span>
+            </p>))}
+          {!data.publishers?.length && <p className="py-2">এখনো কোনো publisher join করেনি — product যোগ করলেই reseller-রা program directory থেকে join করতে পারবে।</p>}
+        </div>
+        <p className="mt-3 text-[12px] font-semibold text-[#5b7377]">
+          নিয়ম: <a className="text-[#087f72] underline" href="/legal/network">Network শর্ত (বাংলা)</a> ·
+          <a className="ml-1 text-[#087f72] underline" href="/legal/fraud">Fraud নিয়ম</a>
+        </p>
+      </section>
 
       <section className="mt-5 rounded-3xl border border-[#dce8e6] bg-white p-5 sm:p-6">
         <h2 className="flex items-center gap-2 text-[17px] font-black text-[#0b3436]"><Plus size={19} className="text-[#087f72]" />

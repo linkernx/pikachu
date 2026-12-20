@@ -71,6 +71,44 @@ const DOCS: Record<string, { en: { title: string; body: string[] }; bn: { title:
       'রিবহলাইফ ধরে নেয় না যে মার্চেন্ট সাব-আইডি, API, ওয়েবহুক বা পোস্টব্যাক ট্র্যাকিং সমর্থন করে। যাচাই মার্চেন্ট কমিশন রিপোর্ট ও ম্যানুয়াল পর্যালোচনার উপর নির্ভর করে। যাচাই করা যায় না এমন অর্ডারে ক্যাশব্যাক হয় না।'
     ] }
   },
+  network: {
+    en: { title: 'Reseller Network Terms', body: [
+      'RibhLife is the network between brands/shops (advertisers) and resellers (publishers). A brand sets the commission per product; the publisher earns a tier share of it (Bronze 70%, Silver 75%, Gold 80% for external brands; internal shops share delivered profit starting at 60%). RibhLife keeps the rest as network fee. The brand commission total never grows with tier.',
+      'Tracking: the last publisher click within 30 days (cookie window) or the publisher coupon earns the commission. Bot clicks and a publisher\u2019s own clicks never count.',
+      'Validation: commission is pending until delivery, then held for a 7-day return period, then validated. Returned or cancelled orders earn no commission; a return after validation reverses the commission.',
+      'Brand deposit: validated external commission is auto-deducted from the brand deposit wallet. If the deposit cannot cover it, validation waits until the brand tops up. A return after deduction refunds the deposit. Joining is free; no sale means no cost.',
+      'External shop owners pack and deliver their own orders; RibhLife does not. The publisher calls the buyer to confirm first, then the order proceeds.',
+      'Payout: publishers can request payout from ৳500 payable, by bKash or Rocket. RibhLife verifies before sending.',
+      'RibhLife may suspend a brand or publisher that breaks these terms or the fraud rules, and may reverse commissions earned through abuse.'
+    ] },
+    bn: { title: 'Reseller Network শর্তাবলী', body: [
+      'RibhLife হলো brand/shop (advertiser) আর reseller (publisher)-এর মাঝখানের network। Brand প্রতি product-এ commission ঠিক করে; publisher তার tier অনুযায়ী অংশ পায় (বাইরের brand-এ Bronze 70%, Silver 75%, Gold 80%; RibhLife-এর নিজের shop-এ delivered profit-এর share 60% থেকে শুরু)। বাকিটা RibhLife-এর network fee। Tier বাড়লেও brand-এর মোট commission বাড়ে না।',
+      'Tracking: শেষ ৩০ দিনের মধ্যে (cookie window) শেষ publisher click, অথবা publisher-এর coupon থেকে order হলে সেই publisher commission পাবে। Bot click আর publisher-এর নিজের click কখনো গণনা হয় না।',
+      'Validation: delivery-র আগে commission pending, delivered-এর পর ৭ দিন return period-এ hold, তারপর validated। Return বা cancel হলে commission নেই; validated হওয়ার পর return হলে commission reversal হবে।',
+      'Brand deposit: validated commission brand-এর deposit wallet থেকে auto-deduct হয়। Deposit-এ টাকা কম থাকলে top-up না করা পর্যন্ত validation অপেক্ষা করবে। Deduct-এর পর return হলে টাকা deposit-এ ফেরত আসবে। Join সম্পূর্ণ free; বিক্রি না হলে কোনো খরচ নেই।',
+      'বাইরের shop owner নিজেই packing ও delivery করবেন; RibhLife করবে না। আগে publisher ক্রেতাকে কল করে confirm করবে, তারপর order এগোবে।',
+      'Payout: payable ৳500 হলেই publisher bKash বা Rocket-এ payout request করতে পারবে। RibhLife যাচাই করে পাঠাবে।',
+      'এই শর্ত বা fraud নিয়ম ভাঙলে RibhLife brand বা publisher-কে suspend করতে পারে এবং অপব্যবহারে পাওয়া commission reversal করতে পারে।'
+    ] }
+  },
+  fraud: {
+    en: { title: 'Fraud Rules', body: [
+      'Self-orders earn no commission: buying through your own link or coupon, or with your own mobile/bKash number, is detected and zeroed.',
+      'Fake orders, fake clicks, bots, click farms, and ordering with numbers you control to inflate sales are prohibited.',
+      'Do not mislead buyers: no fake price, fake discount, fake review, or promising cashback or free delivery that RibhLife has not announced. Customer cashback is currently OFF.',
+      'Brands must ship the real product shown, honour the stated price and delivery charge, and mark delivered/returned honestly. Marking an undelivered order delivered to trigger or block commission is fraud.',
+      'One person, one publisher account. Duplicate accounts, impersonation, and using another person\u2019s NID, number or payment account are prohibited.',
+      'Consequences: commission reversal, payout hold, account suspension, and removal from programs. RibhLife\u2019s audit log and order events are the record used in disputes.'
+    ] },
+    bn: { title: 'Fraud নিয়ম', body: [
+      'নিজের order-এ commission নেই: নিজের link/coupon দিয়ে বা নিজের mobile/bKash number দিয়ে কিনলে system ধরে commission শূন্য করে দেবে।',
+      'ভুয়া order, ভুয়া click, bot, click farm, আর নিজের নিয়ন্ত্রণের number দিয়ে বিক্রি বাড়ানো নিষেধ।',
+      'ক্রেতাকে ভুল বোঝানো যাবে না: ভুয়া দাম, ভুয়া discount, ভুয়া review, বা RibhLife ঘোষণা করেনি এমন cashback/free delivery-র প্রতিশ্রুতি নিষেধ। Customer cashback বর্তমানে বন্ধ।',
+      'Brand-কে ছবির আসল product-ই পাঠাতে হবে, বলা দাম ও delivery charge মানতে হবে, আর delivered/returned সৎভাবে mark করতে হবে। Delivery না দিয়ে delivered mark করা fraud।',
+      'একজন মানুষের একটি publisher account। Duplicate account, অন্যের পরিচয় ব্যবহার, অন্যের NID/number/payment account ব্যবহার নিষেধ।',
+      'শাস্তি: commission reversal, payout আটকে রাখা, account suspend, program থেকে বাদ। বিতর্কে RibhLife-এর audit log ও order event-ই প্রমাণ হিসেবে ব্যবহৃত হবে।'
+    ] }
+  },
   cashback: {
     en: { title: 'Cashback Policy', body: [
       'Customer cashback is currently OFF — no new cashback is earned on new orders. This policy describes old balances and any future re-launch only.',

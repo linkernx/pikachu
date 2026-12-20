@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Save } from 'lucide-react';
+import { Save, Copy, Check } from 'lucide-react';
 import { api, ApiError } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { useToast } from '../../lib/store';
@@ -13,6 +13,7 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
   const [saved, setSaved] = useState(false);
   const [sms, setSms] = useState<any | null>(null);
   const [smsSecret, setSmsSecret] = useState('');
+  const [smsCopied, setSmsCopied] = useState(false);
 
   useEffect(() => { api.get('/api/admin/settings').then(setS).catch(() => {}); api.get('/api/admin/sms-verify').then(setSms).catch(() => setSms(null)); }, []);
 
@@ -114,9 +115,32 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
             </p>
             <p className="mt-2 break-all rounded-lg bg-[#eef4f3] px-2.5 py-2 font-mono text-[11px] text-[#0b3436]">POST {sms.endpoint}<br />Header: x-sms-secret: &lt;secret&gt;<br />Body: {'{"sender":"{sms_name}","message":"{sms_message}"}'}</p>
             {sms.last && <p className="mt-2 text-[11px] text-[#52666a]">{lang === 'bn' ? 'শেষ SMS' : 'Last SMS'}: {sms.last.method} · ৳{sms.last.amount} · {sms.last.status} · {sms.last.created_at} · {lang === 'bn' ? 'মেলেনি' : 'unmatched'}: {sms.unmatched}</p>}
-            {smsSecret && <p className="mt-2 break-all rounded-lg bg-[#fff7e0] px-2.5 py-2 font-mono text-[11.5px] font-bold text-[#0b3436]">{smsSecret}<span className="block font-sans text-[10.5px] font-semibold text-[#52666a]">{lang === 'bn' ? 'এখনই কপি করে ফরওয়ার্ডার অ্যাপে বসাও — আবার দেখানো হবে না।' : 'Copy it into the forwarder app now — it will not be shown again.'}</span></p>}
+            {smsSecret && (
+              <div className="mt-2 rounded-lg bg-[#fff7e0] px-2.5 py-2">
+                <p className="break-all font-mono text-[11.5px] font-bold text-[#0b3436]">{smsSecret}</p>
+                <button type="button"
+                  className="mt-2 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-3 text-[13px] font-extrabold text-white active:opacity-80"
+                  onClick={async () => {
+                    try { await navigator.clipboard.writeText(smsSecret); }
+                    catch {
+                      const ta = document.createElement('textarea');
+                      ta.value = smsSecret; ta.style.position = 'fixed'; ta.style.opacity = '0';
+                      document.body.appendChild(ta); ta.select();
+                      try { document.execCommand('copy'); } catch {}
+                      document.body.removeChild(ta);
+                    }
+                    setSmsCopied(true);
+                    push(lang === 'bn' ? 'গোপন কোড কপি হয়েছে — এখন MacroDroid-এর Value-তে Paste করো' : 'Secret copied — paste it into MacroDroid Value');
+                    setTimeout(() => setSmsCopied(false), 4000);
+                  }}>
+                  {smsCopied ? <Check size={16} /> : <Copy size={16} />}
+                  {smsCopied ? (lang === 'bn' ? 'কপি হয়েছে!' : 'Copied!') : (lang === 'bn' ? 'গোপন কোড কপি করো' : 'Copy secret code')}
+                </button>
+                <span className="mt-1.5 block text-[10.5px] font-semibold text-[#52666a]">{lang === 'bn' ? 'বোতামে চাপ দিলেই কপি হবে। তারপর MacroDroid-এর Value ঘরে চেপে ধরে Paste করো। এই কোড আবার দেখানো হবে না।' : 'Tap the button to copy, then long-press MacroDroid Value and Paste. It will not be shown again.'}</span>
+              </div>
+            )}
             <button type="button" className="mt-3 rounded-xl bg-[#087f72] px-4 py-2.5 text-[12px] font-bold text-white"
-              onClick={async () => { try { const r = await api.post<any>('/api/admin/sms-verify/rotate', {}); setSmsSecret(r.secret); setSms({ ...sms, enabled: true }); } catch (e: any) { push(e instanceof ApiError ? e.data?.error : t('c.error'), 'error'); } }}>
+              onClick={async () => { try { const r = await api.post<any>('/api/admin/sms-verify/rotate', {}); setSmsSecret(r.secret); setSmsCopied(false); setSms({ ...sms, enabled: true }); } catch (e: any) { push(e instanceof ApiError ? e.data?.error : t('c.error'), 'error'); } }}>
               {sms.enabled ? (lang === 'bn' ? 'নতুন গোপন কোড বানাও' : 'Rotate secret') : (lang === 'bn' ? 'গোপন কোড বানিয়ে চালু করো' : 'Generate secret & enable')}
             </button>
             <p className="mt-2 text-[10.5px] leading-relaxed text-[#52666a]">{lang === 'bn' ? 'ফোন সেটআপ: MacroDroid (বা যেকোনো SMS ফরওয়ার্ডার) → SMS Received (bKash / 16216) → HTTP Request POST উপরের ঠিকানায়। ফোন বন্ধ থাকলে যাচাই আটকে থাকবে, তখন অ্যাডমিন ম্যানুয়ালি যাচাই করবে।' : 'Phone setup: MacroDroid (or any SMS forwarder) → SMS Received (bKash / 16216) → HTTP Request POST to the address above. If the phone is off, verification waits and admin can verify manually.'}</p>

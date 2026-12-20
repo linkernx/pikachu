@@ -105,7 +105,7 @@ export default function Overview() {
   const pendingPayouts = Number(d?.counts?.pending_withdrawals || 0)
     + (reseller?.payout_requests || []).filter((p: any) => p.status === 'pending').length;
   const supportOpen = Number(d?.today?.support_open || 0);
-  const pendingJoins = (reseller?.pending_joins || []).length;
+  const pendingJoins = (reseller?.pending_joins || []).length + (reseller?.pending_applications || []).length;
   const activeResellers = (reseller?.resellers || []).filter((r: any) => r.status !== 'suspended').length;
   const openDisputes = (tickets || []).filter((t: any) =>
     (t.category === 'return' || t.category === 'refund' || t.order_id)
@@ -146,7 +146,7 @@ export default function Overview() {
   ] : [];
 
   const queue = d ? [
-    { title: 'Shop Join Approval', sub: `${pendingJoins} reseller shop join requests`, action: 'Approve / Review', to: '/admin/users' },
+    { title: 'Shop Join Approval', sub: `${pendingJoins} reseller approval requests`, action: 'Approve / Review', to: '/admin/users' },
     { title: 'Dispute Resolution', sub: `${openDisputes} open return / refund cases`, action: 'Resolve', to: '/admin/disputes' },
     { title: 'Payout Approvals', sub: `${pendingPayouts} pending payout requests`, action: 'Approve', to: '/admin/payouts' },
     { title: 'Courier Dispatch', sub: `${courierWaiting} call-confirmed orders waiting`, action: 'View List', to: '/admin/courier' },

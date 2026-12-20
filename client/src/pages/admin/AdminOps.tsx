@@ -117,10 +117,11 @@ export function AdminUsers() {
 
   const resellers = res?.resellers || [];
   const joins = res?.pending_joins || [];
+  const pendingApps = res?.pending_applications || resellers.filter((x: any) => x.status === 'pending');
   const rows = useMemo(() => {
     const r = resellers.map((x: any) => ({
       key: 'r' + x.user_id, id: x.code || ('RL-' + x.user_id), userId: x.user_id, name: x.full_name,
-      role: 'Reseller', joined: x.created_at, status: x.status === 'suspended' ? 'Suspended' : 'Active',
+      role: 'Reseller', joined: x.created_at, status: x.status === 'suspended' ? 'Suspended' : x.status === 'pending' ? 'Pending' : x.status === 'rejected' ? 'Rejected' : 'Active',
       money: x.earnings?.payable ?? 0, moneyLabel: 'Payable', email: x.email, phone: x.mobile,
       store: x.store_name || x.shop_name || '', raw: x,
     }));
@@ -154,6 +155,9 @@ export function AdminUsers() {
   const joinDecision = (j: any, decision: string) => act(
     () => api.post('/api/admin/reseller/joins/decision', { user_id: j.user_id, shop_id: j.shop_id, decision }),
     `${j.full_name} — ${j.shop_name}: ${decision}`);
+  const appDecision = (r: any, decision: string) => act(
+    () => api.post(`/api/admin/reseller/applications/${r.user_id}/decision`, { decision }),
+    `${r.full_name}: reseller ${decision}`);
   const suspend = (row: any) => act(
     () => api.post(`/api/admin/reseller/publishers/${row.userId}/status`, { status: row.status === 'Suspended' ? 'active' : 'suspended' }),
     `${row.name}: ${row.status === 'Suspended' ? 'reactivated' : 'suspended'}`);
@@ -196,7 +200,11 @@ export function AdminUsers() {
           <div key={k} className="flex justify-between gap-3"><dt className={MUTED}>{k}</dt><dd className={`text-right font-bold ${INK}`}>{v}</dd></div>
         ))}
       </dl>
-      {sel.role === 'Reseller' && (
+      {sel.role === 'Reseller' && sel.status === 'Pending' && (<>
+        <button onClick={() => appDecision(sel.raw, 'approved')} className={`mt-4 w-full rounded-lg px-4 py-2.5 text-[12.5px] font-bold ${GREEN}`}>Approve Reseller</button>
+        <button onClick={() => appDecision(sel.raw, 'rejected')} className="mt-2 w-full rounded-lg border border-red-200 px-4 py-2.5 text-[12.5px] font-bold text-red-600">Reject Reseller</button>
+      </>)}
+      {sel.role === 'Reseller' && ['Active', 'Suspended'].includes(sel.status) && (
         <button onClick={() => suspend(sel)} className={`mt-4 w-full rounded-lg px-4 py-2.5 text-[12.5px] font-bold ${sel.status === 'Suspended' ? GREEN : 'bg-red-50 text-red-600 hover:bg-red-100'}`}>
           {sel.status === 'Suspended' ? 'Reactivate Reseller' : 'Suspend Reseller'}
         </button>
@@ -243,18 +251,29 @@ export function AdminUsers() {
         ['all', `All (${totalUsers})`],
         ['resellers', `Resellers (${resellers.length})`],
         ['customers', `Customers (${(customers || []).length})`],
-        ['pending', `Pending Approval (${joins.length})`],
+        ['pending', `Pending Approval (${pendingApps.length + joins.length})`],
         ['suspended', `Suspended (${resellers.filter((x: any) => x.status === 'suspended').length})`],
       ]} />
       {msg && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] font-bold text-emerald-700">{msg}</p>}
       <div className="mb-3 grid grid-cols-3 gap-2 lg:hidden">
-        {[['Total Users', totalUsers], ['Pending Approval', joins.length], ['Resellers', resellers.length]].map(([l, v]: any) => (
+        {[['Total Users', totalUsers], ['Pending Approval', pendingApps.length + joins.length], ['Resellers', resellers.length]].map(([l, v]: any) => (
           <div key={l} className={`${CARD} p-3`}><p className={`text-[10.5px] font-bold ${MUTED}`}>{l}</p><p className={`text-[17px] font-extrabold ${INK}`}>{v}</p></div>
         ))}
       </div>
 
       {tab === 'pending' ? (
         <div className="grid items-start gap-4 xl:grid-cols-[1fr_300px]"><div className="space-y-2">
+          {pendingApps.map((r: any) => (
+            <div key={'app-' + r.user_id} className={`${CARD} flex flex-wrap items-center gap-3 p-3.5`}>
+              <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
+                <p className={`text-[13px] font-extrabold ${INK}`}>{r.full_name}</p>
+                <p className={`break-all text-[11.5px] ${MUTED}`}>Reseller আবেদন · {r.email || ''}{r.mobile ? ' · ' + r.mobile : ''}{r.bkash_number ? ' · bKash ' + r.bkash_number : ''}</p>
+              </div>
+              <Pill tone="amber">Pending Approval</Pill>
+              <button onClick={() => appDecision(r, 'approved')} className={`rounded-lg px-4 py-2 text-[12px] font-bold ${GREEN}`}>Approve</button>
+              <button onClick={() => appDecision(r, 'rejected')} className="rounded-lg border border-red-200 px-4 py-2 text-[12px] font-bold text-red-600">Reject</button>
+            </div>
+          ))}
           {joins.map((j: any) => (
             <div key={j.user_id + '-' + j.shop_id} className={`${CARD} flex flex-wrap items-center gap-3 p-3.5`}>
               <div className="min-w-0 flex-1">
@@ -266,7 +285,7 @@ export function AdminUsers() {
               <button onClick={() => joinDecision(j, 'rejected')} className="rounded-lg border border-red-200 px-4 py-2 text-[12px] font-bold text-red-600">Reject</button>
             </div>
           ))}
-          {joins.length === 0 && <p className={`${CARD} py-10 text-center text-[12.5px] ${MUTED}`}>No pending shop join requests.</p>}
+          {pendingApps.length === 0 && joins.length === 0 && <p className={`${CARD} py-10 text-center text-[12.5px] ${MUTED}`}>No pending reseller applications or shop join requests.</p>}
         </div>{detail}</div>
       ) : (
         <div className="grid items-start gap-4 xl:grid-cols-[1fr_300px]">
@@ -278,7 +297,7 @@ export function AdminUsers() {
               </div>
               <select className={INPUT} value={statusF} onChange={e => { setStatusF(e.target.value); setPage(1); }} aria-label="Filter by status">
                 <option value="">Status: All</option>
-                {['Active', 'Verified', 'Unverified', 'Suspended'].map(x => <option key={x} value={x}>{x}</option>)}
+                {['Active', 'Pending', 'Rejected', 'Verified', 'Unverified', 'Suspended'].map(x => <option key={x} value={x}>{x}</option>)}
               </select>
               <select className={INPUT} value={sort} onChange={e => setSort(e.target.value)} aria-label="Sort users">
                 <option value="new">Sort: Newest</option>
@@ -305,7 +324,7 @@ export function AdminUsers() {
                       <td className="px-4 py-3"><p className={`font-extrabold ${INK}`}>{r.id}</p><p className={MUTED}>{r.name}</p></td>
                       <td className="px-4 py-3 font-semibold text-slate-600">{r.role}</td>
                       <td className="whitespace-nowrap px-4 py-3 text-slate-600">{fmtDay(r.joined)}</td>
-                      <td className="px-4 py-3"><Pill tone={r.status === 'Suspended' ? 'red' : r.status === 'Unverified' ? 'amber' : 'green'}>{r.status}</Pill></td>
+                      <td className="px-4 py-3"><Pill tone={r.status === 'Suspended' || r.status === 'Rejected' ? 'red' : r.status === 'Unverified' || r.status === 'Pending' ? 'amber' : 'green'}>{r.status}</Pill></td>
                       <td className={`px-4 py-3 font-bold ${INK}`}>{fmt(r.money)}<span className={`block text-[10.5px] font-semibold ${MUTED}`}>{r.moneyLabel}</span></td>
                       <td className="max-w-[130px] truncate px-4 py-3 text-slate-600">{r.store || '—'}</td>
                       <td className="px-4 py-3">
@@ -330,7 +349,7 @@ export function AdminUsers() {
                   <span className={`mt-0.5 block text-[11.5px] ${MUTED}`}>{r.role} · Joined {fmtDay(r.joined)}</span>
                   <span className={`block text-[11.5px] ${MUTED}`}>{r.moneyLabel}: {fmt(r.money)}</span>
                   <span className="mt-2 flex items-center justify-between">
-                    <Pill tone={r.status === 'Suspended' ? 'red' : r.status === 'Unverified' ? 'amber' : 'green'}>{r.status}</Pill>
+                    <Pill tone={r.status === 'Suspended' || r.status === 'Rejected' ? 'red' : r.status === 'Unverified' || r.status === 'Pending' ? 'amber' : 'green'}>{r.status}</Pill>
                     <span className="rounded-lg border border-[#e2e8f0] px-3 py-1 text-[11px] font-bold text-slate-600">Manage</span>
                   </span>
                 </button>

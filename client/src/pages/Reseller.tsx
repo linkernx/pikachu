@@ -385,7 +385,7 @@ export default function Reseller() {
   ].filter(Boolean).join('\n');
   const copy = (text: string) => { navigator.clipboard?.writeText(text); toast.push('Copy হয়েছে'); };
   const join = async () => {
-    try { const r = await api.post('/api/reseller/join', { bkash_number: bkash }); setMe((m: any) => ({ ...m, ...r })); loadMe(); toast.push('Reseller account তৈরি হয়েছে'); }
+    try { const r = await api.post('/api/reseller/join', { bkash_number: bkash }); setMe((m: any) => ({ ...m, ...r })); loadMe(); toast.push(r.status === 'pending' ? 'আবেদন পাঠানো হয়েছে — approval-এর অপেক্ষায়' : 'Reseller account তৈরি হয়েছে'); }
     catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
   };
   const callResult = async (id: number, result: string) => {
@@ -660,15 +660,15 @@ export default function Reseller() {
     </div>
   );
 
-  const joinBox = !code && (!user || meLoaded) && (
+  const joinBox = (!code || me?.profile?.status === 'rejected') && (!user || meLoaded) && (
     <div className="mt-3 w-full rounded-2xl border border-[#bfe3da] bg-[#eef7f4] px-4 py-3">
       {user ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-bold text-[#0b3436]">Add your bKash number to join as a reseller:</span>
+          <span className="text-[13px] font-bold text-[#0b3436]">{me?.profile?.status === 'rejected' ? 'আবার আবেদন করতে bKash number দিন:' : 'রিসেলার আবেদনের জন্য bKash number দিন:'}</span>
           <input value={bkash} onChange={e => setBkash(e.target.value)} placeholder="bKash number"
             className="min-w-0 flex-1 rounded-[10px] border border-[#bfe3da] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#087f72] sm:flex-none" />
           <button onClick={join} className="saas-btn rounded-[10px] px-4 py-2 text-[13px] font-extrabold text-white" style={{ background: ORANGE }}>
-            Join Program
+            {me?.profile?.status === 'rejected' ? 'আবার আবেদন করুন' : 'আবেদন করুন'}
           </button>
         </div>
       ) : (
@@ -879,18 +879,27 @@ export default function Reseller() {
   /* Login-only reseller area (Huzaif 2026-12-20): a signed-in customer
      who is not a reseller yet sees ONLY the join box — no catalog,
      reseller prices or commission. Admin keeps full access. */
-  if (user && user.role !== 'admin' && !code) {
+  const profileStatus = me?.profile?.status;
+  if (user && user.role !== 'admin' && (!code || profileStatus !== 'active')) {
+    const pending = profileStatus === 'pending';
+    const rejected = profileStatus === 'rejected';
+    const suspended = profileStatus === 'suspended';
     return (
       <div className="min-h-screen bg-[#eef4f3] px-4 py-10">
         <div className="mx-auto w-full max-w-[560px] rounded-3xl border border-[#d9e3df] bg-white p-6 shadow-sm sm:p-8">
           <p className="text-[12px] font-extrabold uppercase tracking-[.14em] text-[#087f72]">reseller.ribhlife.com</p>
-          <h1 className="mt-2 text-[22px] font-black tracking-tight text-[#0b3436]">রিসেলার হিসেবে যোগ দিন</h1>
+          <h1 className="mt-2 text-[22px] font-black tracking-tight text-[#0b3436]">
+            {pending ? 'আবেদন approval-এর অপেক্ষায়' : rejected ? 'আবেদন অনুমোদিত হয়নি' : suspended ? 'Reseller account বন্ধ আছে' : 'রিসেলার হিসেবে আবেদন করুন'}
+          </h1>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#52666a]">
-            {meLoaded
-              ? 'প্যানেল, পণ্যের তালিকা আর আয়ের তথ্য শুধু রিসেলারদের জন্য। যোগ দিলেই সব দেখতে পারবেন।'
-              : 'লোড হচ্ছে…'}
+            {!meLoaded ? 'লোড হচ্ছে…'
+              : pending ? 'আপনার আবেদন পৌঁছেছে। Admin approve করলেই catalog, commission, tracking link আর store চালু হবে। Approval-এর আগে এগুলো দেখা বা ব্যবহার করা যাবে না।'
+              : rejected ? 'এই আবেদনটি অনুমোদিত হয়নি। চাইলে নিচে আবার আবেদন করতে পারবেন; নতুন আবেদন আবার approval-এর জন্য যাবে।'
+              : suspended ? 'আপনার reseller account আপাতত বন্ধ। Catalog, tracking link আর store ব্যবহার করা যাবে না।'
+              : 'আবেদন করার পর admin approval লাগবে। Approve হলেই প্যানেল, catalog আর আয়ের তথ্য দেখতে পারবেন।'}
           </p>
-          {meLoaded && joinBox}
+          {pending && <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-[13px] font-bold text-amber-700">অবস্থা: Pending — approval বাকি</p>}
+          {meLoaded && !pending && !suspended && joinBox}
           <Link to="/" className="mt-5 inline-block text-[13px] font-extrabold text-[#087f72] hover:underline">
             ← কেনাকাটায় ফিরুন (ribhlife.com)
           </Link>

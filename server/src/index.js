@@ -1452,6 +1452,10 @@ app.post('/api/auth/forgot-password', async (req, res) => {
   if (!mailer) return res.status(503).json({ error: 'email_not_configured' });
   const u = db.prepare('SELECT id, email, full_name FROM users WHERE lower(email)=?').get(email);
   if (!u) return res.json({ ok: true });
+  /* Resend cooldown: a code issued <60s ago (expiry still >29min away)
+     stays valid; answer generically without sending another email. */
+  const recent = db.prepare("SELECT id FROM password_resets WHERE user_id=? AND used_at IS NULL AND expires_at > datetime('now', '+29 minutes') LIMIT 1").get(u.id);
+  if (recent) return res.json({ ok: true, cooldown_seconds: 60 });
   db.prepare('DELETE FROM password_resets WHERE user_id=?').run(u.id);
   const code = String(crypto.randomInt(100000, 1000000));
   const codeHash = crypto.createHash('sha256').update(code).digest('hex');
@@ -1461,8 +1465,8 @@ app.post('/api/auth/forgot-password', async (req, res) => {
       from: `"RibhLife" <${process.env.SMTP_USER}>`,
       to: u.email,
       subject: 'RibhLife — পাসওয়ার্ড রিসেট করুন / Reset your password',
-      text: `Assalamu Alaikum ${u.full_name || ''},\n\nYour RibhLife password reset code is: ${code}\n\nValid for 30 minutes, one-time use. Enter it on the RibhLife login page.\n\nIf you did not ask for this, ignore this email.\n— RibhLife`,
-      html: `<p>Assalamu Alaikum ${u.full_name || ''},</p><p>Your RibhLife password reset code is: <b style="font-size:20px;letter-spacing:4px">${code}</b></p><p>Valid for 30 minutes, one-time use. Enter it on the RibhLife login page.</p><p>If you did not ask for this, ignore this email.</p><p>— RibhLife</p>`
+      text: `Assalamu Alaikum ${u.full_name || ''},\n\nআপনার RibhLife password reset code: ${code}\nCode-টি copy করে RibhLife login page-এ paste করুন, তারপর নতুন password দিন।\nReset page: https://ribhlife.com/reset-password\n\nYour RibhLife password reset code is: ${code}\nCopy the code and paste it on the RibhLife login / reset page, then set a new password.\nValid for 30 minutes, one-time use only.\n\nআপনি না চাইলে এই email ignore করুন। If you did not ask for this, ignore this email.\n— RibhLife`,
+      html: `<p>Assalamu Alaikum ${u.full_name || ''},</p><p>আপনার RibhLife password reset code:</p><p><b style="font-size:26px;letter-spacing:6px">${code}</b></p><p>Code-টি <b>copy করে</b> <a href="https://ribhlife.com/reset-password">RibhLife reset page</a>-এ <b>paste</b> করুন, তারপর নতুন password দিন।</p><p>Copy the code and paste it on the RibhLife reset page, then set a new password. Valid for <b>30 minutes</b>, one-time use only.</p><p>আপনি না চাইলে ignore করুন। If you did not ask for this, ignore this email.</p><p>— RibhLife</p>`
     });
   } catch { return res.status(503).json({ error: 'email_failed' }); }
   res.json({ ok: true });
@@ -1480,8 +1484,12 @@ app.post('/api/auth/reset-password', (req, res) => {
   if (!u) return res.status(400).json({ error: generic });
   const row = db.prepare("SELECT * FROM password_resets WHERE user_id=? AND used_at IS NULL AND expires_at > datetime('now') ORDER BY id DESC LIMIT 1").get(u.id);
   if (!row) return res.status(400).json({ error: generic });
-  const codeHash = crypto.createHash('sha256').update(String(code).trim()).digest('hex');
-  if (codeHash !== row.token_hash) {
+  const cleanCode = String(code).replace(/[০-৯]/g, d => '০১২৩৪৫৬৭৮৯'.indexOf(d))
+    .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/\D/g, '');
+  const codeHash = crypto.createHash('sha256').update(cleanCode).digest('hex');
+  const hashOk = cleanCode.length === 6 && row.token_hash.length === codeHash.length
+    && crypto.timingSafeEqual(Buffer.from(codeHash), Buffer.from(row.token_hash));
+  if (!hashOk) {
     const attempts = (row.attempts || 0) + 1;
     if (attempts >= 5) db.prepare("UPDATE password_resets SET attempts=?, used_at = datetime('now') WHERE id = ?").run(attempts, row.id);
     else db.prepare('UPDATE password_resets SET attempts=? WHERE id = ?').run(attempts, row.id);
@@ -1491,6 +1499,9 @@ app.post('/api/auth/reset-password', (req, res) => {
   if (next !== confirm) return res.status(400).json({ error: 'Passwords do not match' });
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), row.user_id);
   db.prepare("UPDATE password_resets SET used_at = datetime('now') WHERE id = ?").run(row.id);
+  /* One-time code spent: sign out every old session for safety. */
+  try { db.prepare('DELETE FROM sessions WHERE user_id = ?').run(row.user_id); } catch {}
+  audit(row.user_id, 'auth.password.reset', 'user', row.user_id, {});
   res.json({ ok: true });
 });
 
@@ -1721,6 +1732,17 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
   }
   const attrCookie = String(req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('rl_attr='));
   if (attrCookie && !attribution.reseller_code) attribution.rl_attr = decodeURIComponent(attrCookie.slice('rl_attr='.length)).slice(0, 200);
+  /* Manual reseller approval: pending/rejected/suspended resellers get
+     no order attribution (direct checkout included). */
+  try {
+    const attrCode = attribution.reseller_code || attribution.coupon
+      || String(attribution.rl_attr || '').split('.')[0];
+    if (attrCode) {
+      const rp = db.prepare('SELECT status FROM reseller_profiles WHERE code=? COLLATE NOCASE').get(String(attrCode).trim());
+      if (!rp || rp.status !== 'active')
+        for (const k of Object.keys(attribution)) delete attribution[k];
+    }
+  } catch { for (const k of Object.keys(attribution)) delete attribution[k]; }
 
   if (pay_method === 'bkash' && advance > 0) {
     // PAYMENT-FIRST: no order, no stock held. Only a temporary payment

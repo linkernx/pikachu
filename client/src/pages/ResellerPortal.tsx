@@ -96,7 +96,7 @@ export default function ResellerPortal() {
   ];
 
   const steps = [
-    { icon: BadgeCheck, t: bn ? 'অ্যাকাউন্ট খুলুন' : 'Create your account', d: bn ? 'ফ্রি রেজিস্ট্রেশন করে রিসেলার হিসেবে যোগ দিন।' : 'Register free and join as a reseller.' },
+    { icon: BadgeCheck, t: bn ? 'অ্যাকাউন্ট খুলুন' : 'Create your account', d: bn ? 'ফ্রি রেজিস্ট্রেশন করে আবেদন করুন। Admin approval-এর পর প্যানেল চালু হবে।' : 'Register free and apply. The panel opens after admin approval.' },
     { icon: Store, t: bn ? 'শপ বেছে নিন' : 'Choose a shop', d: bn ? 'RibhLife-এর আলাদা শপগুলো থেকে পণ্য বেছে নিন।' : 'Pick products from the separate RibhLife shops.' },
     { icon: Link2, t: bn ? 'নিজের লিংক শেয়ার করুন' : 'Share your own link', d: bn ? 'নিজের ট্র্যাকিং লিংক ও কুপন দিয়ে বিক্রি করুন।' : 'Sell with your own tracking link and coupon.' },
     { icon: Wallet, t: bn ? 'ডেলিভারিতে আয়' : 'Earn on delivery', d: bn ? 'অর্ডার ডেলিভারি হলে আয় আপনার ওয়ালেটে যোগ হয়।' : 'Your earnings are credited after successful delivery.' },

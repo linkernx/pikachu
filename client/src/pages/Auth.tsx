@@ -125,7 +125,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
           )}
           <div className="mt-5 space-y-3">
             <Field label={t('auth.verifyCode')}>
-              <input className="input text-center font-mono text-lg tracking-[.4em]" inputMode="numeric" maxLength={6} value={vcode} onChange={e => setVcode(e.target.value.replace(/\D/g, ''))} />
+              <input className="input text-center font-mono text-lg tracking-[.4em]" inputMode="numeric" autoComplete="one-time-code" placeholder="••••••" maxLength={6} value={vcode} onChange={e => setVcode(e.target.value.replace(/\D/g, ''))} />
             </Field>
             {err && <p className="text-[12px] font-semibold text-red-600">{err}</p>}
             <button onClick={submitVerify} disabled={busy || vcode.length !== 6}
@@ -221,7 +221,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
                 ) : forgotSent ? (
                   <>
                     <p className="text-[12px] font-semibold leading-relaxed text-[#065f56]">{t('auth.forgotSent')}</p>
-                    <Field label={t('auth.resetCode')}><input className="input text-center font-mono text-lg tracking-[.4em]" inputMode="numeric" maxLength={6} value={forgotCode} onChange={e => setForgotCode(e.target.value.replace(/\D/g, ''))} /></Field>
+                    <Field label={t('auth.resetCode')}><input className="input text-center font-mono text-lg tracking-[.4em]" inputMode="numeric" autoComplete="one-time-code" placeholder="••••••" maxLength={6} value={forgotCode} onChange={e => setForgotCode(e.target.value.replace(/[০-৯]/g, d => String('০১২৩৪৫৬৭৮৯'.indexOf(d))).replace(/\D/g, '').slice(0, 6))} /></Field>
                     <Field label={t('c.password')}><PasswordInput className="input" minLength={8} required autoComplete="new-password" value={forgotNext} onChange={e => setForgotNext(e.target.value)} /></Field>
                     <Field label={t('c.confirmPassword')}><PasswordInput className="input" minLength={8} required autoComplete="new-password" value={forgotConfirm} onChange={e => setForgotConfirm(e.target.value)} /></Field>
                     {forgotResetErr && <p className="text-[11.5px] font-semibold leading-relaxed text-red-600">{forgotResetErr}</p>}

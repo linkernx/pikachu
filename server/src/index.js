@@ -1625,6 +1625,135 @@ function emailCustomerOrder(orderId, kind) {
   } catch (e) { console.error('customer order email error', e.message); return Promise.resolve(false); }
 }
 
+/* Offer/gift broadcast (Huzaif 2026-12-20): admin adds an offer
+   (active voucher) or gift/offer banner -> Bangla email to every
+   active user (resellers included, they are users) + newsletter
+   subscribers, deduped by email. Unsubscribe link in every mail
+   (users.email_offers_opt_out / subscriber row deleted). A
+   (kind, ref_id, email) log row is claimed BEFORE sending, so the
+   same offer can never email the same person twice — re-saving or
+   re-activating does not re-send. Sends run in the background,
+   one by one with a pause, so admin save stays fast and the
+   sender is not burst-flagged. */
+try { db.exec('ALTER TABLE users ADD COLUMN email_offers_opt_out INTEGER NOT NULL DEFAULT 0'); } catch {}
+try { db.exec('ALTER TABLE users ADD COLUMN email_unsub_token TEXT'); } catch {}
+try { db.exec(`CREATE TABLE IF NOT EXISTS email_broadcast_log (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, ref_id INTEGER NOT NULL,
+  email TEXT NOT NULL COLLATE NOCASE, status TEXT NOT NULL DEFAULT 'sent',
+  created_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(kind, ref_id, email))`); } catch {}
+const unsubTokenFor = user => {
+  if (user.email_unsub_token) return user.email_unsub_token;
+  const t = crypto.randomBytes(24).toString('hex');
+  db.prepare('UPDATE users SET email_unsub_token=? WHERE id=?').run(t, user.id);
+  return t;
+};
+function broadcastOfferEmail(kind, refId, { title_bn, desc_bn, code, discountLine, expires_at, link, image, cta_bn }) {
+  if (!mailer) { console.error('offer broadcast skipped: mailer not configured', kind, refId); return; }
+  const offerUrl = link && /^https?:\/\//.test(link) ? link : `${SITE_URL}${link && link.startsWith('/') ? link : '/vouchers'}`;
+  const bannerImg = image ? (/^https?:\/\//.test(image) ? image : `${SITE_URL}${image.startsWith('/') ? image : '/' + image}`) : null;
+  const recipients = new Map();
+  for (const u of db.prepare(`SELECT id, full_name, email, email_unsub_token FROM users
+      WHERE is_active=1 AND role='customer' AND COALESCE(email_offers_opt_out,0)=0 AND email LIKE '%@%'`).all())
+    recipients.set(u.email.toLowerCase(), { name: u.full_name, email: u.email, unsub: `${SITE_URL}/api/email/unsubscribe?u=${u.id}&t=${unsubTokenFor(u)}` });
+  try {
+    for (const s of db.prepare('SELECT email FROM subscribers').all()) {
+      const key = String(s.email || '').toLowerCase();
+      if (key.includes('@') && !recipients.has(key))
+        recipients.set(key, { name: '', email: s.email, unsub: `${SITE_URL}/api/email/unsubscribe?e=${encodeURIComponent(s.email)}&t=${crypto.createHash('sha256').update('unsub:' + key).digest('hex').slice(0, 32)}` });
+    }
+  } catch {}
+  const claim = db.prepare("INSERT OR IGNORE INTO email_broadcast_log(kind, ref_id, email) VALUES(?,?,?)");
+  const queue = [...recipients.values()].filter(r => claim.run(kind, refId, r.email).changes > 0);
+  if (!queue.length) return;
+  console.log(`offer broadcast ${kind}#${refId}: emailing ${queue.length} recipients`);
+  (async () => {
+    let sent = 0;
+    for (const r of queue) {
+      const lines = [
+        `আসসালামু আলাইকুম${r.name ? ' ' + r.name : ''},`, '',
+        'RibhLife-এ নতুন অফার এসেছে!', '',
+        title_bn,
+        ...(desc_bn ? [desc_bn] : []),
+        ...(discountLine ? [discountLine] : []),
+        ...(code ? [`Coupon code: ${code}`] : []),
+        ...(expires_at ? [`মেয়াদ: ${String(expires_at).slice(0, 10)} পর্যন্ত`] : []),
+        '', `অফার দেখুন: ${offerUrl}`, '',
+        'ধন্যবাদ, RibhLife — Profit in Every Step', '',
+        `এমন অফারের email আর পেতে না চাইলে unsubscribe করুন: ${r.unsub}`,
+      ];
+      const html = `<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${escHtml(title_bn)}</title></head>
+<body style="margin:0;padding:0;background:#eef3f0;font-family:Arial,Helvetica,sans-serif">
+<div style="display:none;max-height:0;overflow:hidden">${escHtml(title_bn)} — RibhLife-এ নতুন অফার, এখনই দেখুন।</div>
+<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f0;padding:24px 12px"><tr><td align="center">
+<table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:18px;overflow:hidden;box-shadow:0 4px 24px rgba(7,64,44,.10)">
+  <tr><td style="background:#07402c;padding:18px 28px">
+    <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr>
+      <td style="color:#ffffff;font-size:26px;font-weight:800;letter-spacing:-.5px">Ribh<span style="color:#f5b942">Life</span></td>
+      <td align="right" style="color:#cfe6da;font-size:12px">Profit in Every Step</td>
+    </tr></table>
+  </td></tr>
+  ${bannerImg ? `<tr><td style="padding:0"><a href="${offerUrl}"><img src="${escHtml(bannerImg)}" alt="${escHtml(title_bn)}" width="600" style="display:block;width:100%;max-width:600px;height:auto;border:0"></a></td></tr>`
+    : `<tr><td align="center" style="background:linear-gradient(135deg,#07402c 0%,#0a7a4b 60%,#12a150 100%);padding:40px 28px 34px">
+    <div style="display:inline-block;background:#f5b942;color:#07402c;font-size:12px;font-weight:800;letter-spacing:1px;padding:6px 14px;border-radius:999px">নতুন অফার</div>
+    <div style="color:#ffffff;font-size:30px;font-weight:800;line-height:1.35;margin-top:16px">${escHtml(title_bn)}</div>
+    ${discountLine ? `<div style="color:#ffe9b0;font-size:18px;font-weight:700;margin-top:10px">${escHtml(discountLine)}</div>` : ''}
+  </td></tr>`}
+  <tr><td style="padding:28px 28px 8px">
+    <p style="margin:0 0 10px;font-size:15px;line-height:1.7;color:#17352a">আসসালামু আলাইকুম${r.name ? ' <strong>' + escHtml(r.name) + '</strong>' : ''},</p>
+    ${bannerImg ? `<h1 style="margin:0 0 10px;font-size:24px;line-height:1.4;color:#07402c">${escHtml(title_bn)}</h1>` : ''}
+    ${desc_bn ? `<p style="margin:0 0 12px;font-size:14px;line-height:1.7;color:#3d554a">${escHtml(desc_bn)}</p>` : ''}
+    ${bannerImg && discountLine ? `<p style="margin:0 0 12px;font-size:15px;font-weight:700;color:#0a7a4b">${escHtml(discountLine)}</p>` : ''}
+    ${code ? `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 18px"><tr>
+      <td align="center" style="border:2px dashed #0a7a4b;background:#f2fbf5;border-radius:14px;padding:16px">
+        <div style="font-size:11px;letter-spacing:1.5px;color:#6b7f76;font-weight:700">COUPON CODE</div>
+        <div style="font-size:26px;font-weight:800;letter-spacing:2px;color:#07402c;margin-top:4px">${escHtml(code)}</div>
+        ${expires_at ? `<div style="font-size:12px;color:#6b7f76;margin-top:6px">মেয়াদ: ${escHtml(String(expires_at).slice(0, 10))} পর্যন্ত</div>` : ''}
+      </td></tr></table>` : (expires_at ? `<p style="margin:0 0 16px;font-size:13px;color:#6b7f76">মেয়াদ: ${escHtml(String(expires_at).slice(0, 10))} পর্যন্ত</p>` : '')}
+  </td></tr>
+  <tr><td align="center" style="padding:6px 28px 30px">
+    <a href="${offerUrl}" style="display:inline-block;background:#f57224;color:#ffffff;text-decoration:none;font-weight:800;font-size:16px;padding:15px 44px;border-radius:999px">${escHtml(cta_bn || 'অফারটি দেখুন')} &rarr;</a>
+    <div style="margin-top:14px;font-size:12px;color:#8aa398">Cash on Delivery · সারা দেশে হোম ডেলিভারি</div>
+  </td></tr>
+  <tr><td style="background:#f7faf8;border-top:1px solid #e3eee7;padding:20px 28px;text-align:center">
+    <div style="font-size:13px;color:#3d554a">ধন্যবাদ, <strong>RibhLife</strong> · <a href="${SITE_URL}" style="color:#07402c;font-weight:700;text-decoration:none">ribhlife.com</a></div>
+    <div style="margin-top:8px;font-size:11px;line-height:1.6;color:#8aa398">এমন অফারের email আর পেতে না চাইলে <a href="${r.unsub}" style="color:#6b7f76">unsubscribe করুন</a>। Order-এর email আগের মতোই যাবে।</div>
+  </td></tr>
+</table>
+</td></tr></table>
+</body></html>`;
+      try {
+        await mailer.sendMail({ to: r.email, subject: `নতুন অফার: ${title_bn} — RibhLife`, text: lines.join('\n'), html });
+        sent++;
+      } catch (e) {
+        console.error('offer broadcast failed', kind, refId, r.email, e.message);
+        try { db.prepare("UPDATE email_broadcast_log SET status='failed' WHERE kind=? AND ref_id=? AND email=?").run(kind, refId, r.email); } catch {}
+      }
+      await new Promise(resolve => setTimeout(resolve, 400));
+    }
+    console.log(`offer broadcast ${kind}#${refId}: sent ${sent}/${queue.length}`);
+  })().catch(e => console.error('offer broadcast error', kind, refId, e.message));
+}
+app.get('/api/email/unsubscribe', (req, res) => {
+  let done = false;
+  const u = num(req.query.u), t = String(req.query.t || ''), e = String(req.query.e || '').trim().toLowerCase();
+  if (u && t) {
+    const user = db.prepare('SELECT id, email_unsub_token FROM users WHERE id=?').get(u);
+    if (user?.email_unsub_token && user.email_unsub_token === t) {
+      db.prepare('UPDATE users SET email_offers_opt_out=1 WHERE id=?').run(u);
+      done = true;
+    }
+  } else if (e && t === crypto.createHash('sha256').update('unsub:' + e).digest('hex').slice(0, 32)) {
+    try { db.prepare('DELETE FROM subscribers WHERE lower(email)=?').run(e); } catch {}
+    try { db.prepare('UPDATE users SET email_offers_opt_out=1 WHERE lower(email)=?').run(e); } catch {}
+    done = true;
+  }
+  res.status(done ? 200 : 400).type('html').send(`<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>RibhLife</title></head>
+<body style="font-family:Arial,sans-serif;background:#f2f7f4;margin:0;padding:40px 16px;text-align:center;color:#17352a">
+<h1 style="color:#07402c;font-size:22px">${done ? 'Unsubscribe সম্পন্ন হয়েছে' : 'Linkটি ঠিক নেই'}</h1>
+<p>${done ? 'এখন থেকে অফারের email আর পাঠানো হবে না। Order-এর email আগের মতোই যাবে।' : 'অনুগ্রহ করে email-এর unsubscribe link থেকে আবার চেষ্টা করুন।'}</p>
+<p><a href="${SITE_URL}" style="color:#07402c;font-weight:700">ribhlife.com</a></p></body></html>`);
+});
+
 /* Saved shipping addresses — account panel + checkout (reference form). */
 function cleanAddress(body) {
   const b = body || {};
@@ -3199,6 +3328,8 @@ app.post('/api/admin/banners', requireAdmin, (req, res) => {
   const info = db.prepare('INSERT INTO promotional_banners(title_en,title_bn,subtitle_en,subtitle_bn,image,link,cta_en,cta_bn,sort_order,enabled,starts_at,ends_at,layout) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)')
     .run(b.title_en, b.title_bn, b.subtitle_en || null, b.subtitle_bn || null, b.image || null, b.link || null, b.cta_en || null, b.cta_bn || null, num(b.sort_order), b.enabled === false ? 0 : 1, b.starts_at || null, b.ends_at || null, b.layout || null);
   audit(req.user.id, 'banner.create', 'banner', info.lastInsertRowid, { title: b.title_en });
+  if (b.enabled !== false) broadcastOfferEmail('banner', Number(info.lastInsertRowid), {
+    title_bn: b.title_bn, desc_bn: b.subtitle_bn, image: b.image, link: b.link, cta_bn: b.cta_bn, expires_at: b.ends_at });
   res.json({ ok: true, id: info.lastInsertRowid });
 });
 app.put('/api/admin/banners/:id', requireAdmin, (req, res) => {
@@ -3212,6 +3343,8 @@ app.put('/api/admin/banners/:id', requireAdmin, (req, res) => {
       b.starts_at === undefined ? cur.starts_at : (b.starts_at || null), b.ends_at === undefined ? cur.ends_at : (b.ends_at || null),
       b.layout === undefined ? cur.layout : (b.layout || null), id);
   audit(req.user.id, 'banner.update', 'banner', id, b);
+  if (!cur.enabled && b.enabled) { const row = db.prepare('SELECT * FROM promotional_banners WHERE id=?').get(id);
+    broadcastOfferEmail('banner', id, { title_bn: row.title_bn, desc_bn: row.subtitle_bn, image: row.image, link: row.link, cta_bn: row.cta_bn, expires_at: row.ends_at }); }
   res.json({ ok: true });
 });
 app.delete('/api/admin/banners/:id', requireAdmin, (req, res) => {
@@ -3227,6 +3360,12 @@ const validVoucher = b => {
   if (b.expires_at && Number.isNaN(Date.parse(b.expires_at))) return 'Expiry date ঠিক নেই';
   return null;
 };
+const voucherEmailArgs = v => ({
+  title_bn: v.title_bn, desc_bn: v.desc_bn, code: v.code, expires_at: v.expires_at, link: '/vouchers',
+  discountLine: [num(v.discount_pct) > 0 ? `${num(v.discount_pct)}% ছাড়${v.max_discount ? ` (সর্বোচ্চ ৳${num(v.max_discount)})` : ''}`
+      : num(v.discount_amount) > 0 ? `৳${num(v.discount_amount)} ছাড়` : '',
+    num(v.min_spend) > 0 ? `সর্বনিম্ন ৳${num(v.min_spend)} অর্ডারে` : ''].filter(Boolean).join(' · ') || null,
+});
 app.get('/api/admin/vouchers', requireAdmin, (_req, res) => res.json(db.prepare('SELECT * FROM vouchers ORDER BY id DESC').all()));
 app.post('/api/admin/vouchers', requireAdmin, (req, res) => {
   const b = req.body || {};
@@ -3239,6 +3378,7 @@ app.post('/api/admin/vouchers', requireAdmin, (req, res) => {
         num(b.discount_pct), num(b.discount_amount), b.max_discount == null || b.max_discount === '' ? null : num(b.max_discount),
         num(b.min_spend), b.active === false ? 0 : 1, b.expires_at || null);
     audit(req.user.id, 'voucher.create', 'voucher', info.lastInsertRowid, { code: b.code });
+    if (b.active !== false) broadcastOfferEmail('voucher', Number(info.lastInsertRowid), voucherEmailArgs({ ...b, code: String(b.code).toUpperCase().trim() }));
     res.json({ ok: true, id: info.lastInsertRowid });
   } catch { res.status(400).json({ error: 'Voucher code already exists' }); }
 });
@@ -3255,6 +3395,7 @@ app.put('/api/admin/vouchers/:id', requireAdmin, (req, res) => {
       b.min_spend == null ? cur.min_spend : num(b.min_spend),
       b.active == null ? cur.active : (b.active ? 1 : 0), b.expires_at === undefined ? cur.expires_at : (b.expires_at || null), id);
   audit(req.user.id, 'voucher.update', 'voucher', id, b);
+  if (!cur.active && b.active) broadcastOfferEmail('voucher', id, voucherEmailArgs(db.prepare('SELECT * FROM vouchers WHERE id=?').get(id)));
   res.json({ ok: true });
 });
 app.delete('/api/admin/vouchers/:id', requireAdmin, (req, res) => {

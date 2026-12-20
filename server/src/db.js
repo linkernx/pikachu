@@ -1133,7 +1133,7 @@ export function migrateProductDataFixes() {
     }
   } catch(e) { console.error('migrateProductDataFixes error', e.message); }
 }
-export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateDelivery60120(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); migrateProductDataFixes(); };
+export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateDelivery60120(); migratePriceMinus80(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); migrateProductDataFixes(); };
 
 /* ------------------------------------------------------------------ */
 /* RENAME SUPPLIER (2026-12-08, Huzaif) — the seed supplier was named */
@@ -1512,6 +1512,28 @@ export function migrateDelivery60120() {
     setSetting('delivery_60_120_v1', true);
     console.log('migrateDelivery60120: delivery Dhaka 60 / outside 120');
   } catch (e) { console.error('migrateDelivery60120 error', e.message); }
+}
+
+/* Price -80 (Huzaif 2026-12-20): delivery is charged again (60/120),
+   so remove the +80 that migrateFreeDelivery folded into direct prices
+   — buyer must not pay it twice. One-time flag. Guards: only active
+   direct products priced above 80, and never at/below supplier cost
+   (those keep their price rather than selling at a loss). old_price
+   drops by the same 80 so the discount stays honest. */
+export function migratePriceMinus80() {
+  try {
+    if (getSetting('price_minus_80_v1', false)) return;
+    const tx = db.transaction(() => {
+      const info = db.prepare(`UPDATE products SET price = price - 80,
+        old_price = CASE WHEN old_price IS NOT NULL AND old_price > 80 THEN old_price - 80 ELSE old_price END
+        WHERE product_type = 'direct' AND status = 'active' AND price > 80
+          AND (supplier_cost IS NULL OR price - 80 > supplier_cost)`).run();
+      setSetting('price_minus_80_v1', true);
+      setSetting('price_minus_80_count', info.changes);
+      console.log('migratePriceMinus80: -80 on', info.changes, 'direct products');
+    });
+    tx();
+  } catch (e) { console.error('migratePriceMinus80 error', e.message); }
 }
 
 /* Referral codes: RibhLife + digits only, not all-uppercase

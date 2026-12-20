@@ -57,53 +57,65 @@ export default function AdminApp() {
     if (user?.role === 'support' && loc.pathname !== '/admin/support') window.location.replace('/admin/support');
   }, [user?.role, loc.pathname]);
 
-  /* Support staff see only Support Center; admin sees every section. */
+  /* Support staff see only Support Center; admin sees every section.
+     Merged nav (Huzaif 2026-12-20): duplicate legacy entries removed —
+     Customers is covered by User & Reseller Management, Cashback by
+     Promotions & Coupons (customer cashback is OFF). Their routes still
+     work for old bookmarks. Remaining legacy tools sit under "Manage". */
   const isSupport = user?.role === 'support';
-  const nav = isSupport ? [
-    { to: '/admin/support', icon: Headset, label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' }
+  const navSections: { heading: string; items: any[] }[] = isSupport ? [
+    { heading: 'Core Operations', items: [
+      { to: '/admin/support', icon: Headset, label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' },
+    ] },
   ] : [
-    { to: '/admin', end: true, icon: Home, label: lang === 'bn' ? 'ড্যাশবোর্ড' : 'Dashboard' },
-    { to: '/admin/users', icon: Users, label: 'User & Reseller Management' },
-    { to: '/admin/catalog', icon: Package, label: 'Product Moderation' },
-    { to: '/admin/courier', icon: Store, label: 'Courier Dispatch' },
-    { to: '/admin/disputes', icon: ShieldCheck, label: 'Disputes & Refunds' },
-    { to: '/admin/payouts', icon: HandCoins, label: 'Payout Reconciliation' },
-    { to: '/admin/promotions', icon: Gift, label: 'Promotions & Coupons' },
-    { to: '/admin/settings', icon: Settings, label: 'Settings & Audit Logs' },
-    { to: '/admin/orders', icon: Store, label: t('a.orders'), badge: ov?.revenue?.total_orders },
-    { to: '/admin/products', icon: Package, label: t('a.products') },
-    { to: '/admin/customers', icon: Users, label: t('a.customers') },
-    { to: '/admin/support', icon: Headset, label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' },
-    { to: '/admin/book-requests', icon: BookOpen, label: t('a.bookRequests') },
-    { to: '/admin/cashback', icon: HandCoins, label: t('a.cashback') },
-    { to: '/admin/content', icon: LayoutGrid, label: t('a.contentBannersVouchers') },
-    /* USA Affiliate is owner-only (Huzaif): other admins never see it */
-    ...(isOwnerUser(user) ? [{ to: '/admin/usa', icon: MousePointerClick, label: 'USA Affiliate' }] : [])
+    { heading: 'Core Operations', items: [
+      { to: '/admin', end: true, icon: Home, label: lang === 'bn' ? 'ড্যাশবোর্ড' : 'Dashboard' },
+      { to: '/admin/users', icon: Users, label: 'User & Reseller Management' },
+      { to: '/admin/catalog', icon: Package, label: 'Product Moderation' },
+      { to: '/admin/courier', icon: Store, label: 'Courier Dispatch' },
+      { to: '/admin/disputes', icon: ShieldCheck, label: 'Disputes & Refunds' },
+      { to: '/admin/payouts', icon: HandCoins, label: 'Payout Reconciliation' },
+      { to: '/admin/promotions', icon: Gift, label: 'Promotions & Coupons' },
+      { to: '/admin/settings', icon: Settings, label: 'Settings & Audit Logs' },
+    ] },
+    { heading: 'Manage', items: [
+      { to: '/admin/orders', icon: Store, label: t('a.orders'), badge: ov?.revenue?.total_orders },
+      { to: '/admin/products', icon: Package, label: t('a.products') },
+      { to: '/admin/content', icon: LayoutGrid, label: t('a.contentBannersVouchers') },
+      { to: '/admin/support', icon: Headset, label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' },
+      { to: '/admin/book-requests', icon: BookOpen, label: t('a.bookRequests') },
+      /* USA Affiliate is owner-only (Huzaif): other admins never see it */
+      ...(isOwnerUser(user) ? [{ to: '/admin/usa', icon: MousePointerClick, label: 'USA Affiliate' }] : []),
+    ] },
   ];
 
   /* Admin dashboard reference 16979: dark navy labelled sidebar,
      green active item, version pinned at the bottom. */
   const rail = (
     <div className="flex h-full flex-col">
-      <p className="px-3 pb-2 pt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/40">Core Operations</p>
-      <nav className="space-y-1">
-        {nav.map(({ to, end, icon: Icon, label, badge }: any) => (
-          <NavLink key={to} to={to} end={end} title={label} onClick={() => setOpen(false)}
-            className={({ isActive }) => `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-bold transition ${
-              isActive ? 'bg-[#059669] text-white shadow' : 'text-white/70 hover:bg-white/10 hover:text-white'
-            }`}>
-            <Icon size={16} className="shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{label}</span>
-            {badge != null && <span className="text-[11px] font-semibold text-white/50">{badge}</span>}
-          </NavLink>
-        ))}
-      </nav>
+      {navSections.map(section => (
+        <div key={section.heading} className="mb-4">
+          <p className="px-3 pb-2 pt-1 text-[10px] font-extrabold uppercase tracking-[0.14em] text-white/40">{section.heading}</p>
+          <nav className="space-y-1">
+            {section.items.map(({ to, end, icon: Icon, label, badge }: any) => (
+              <NavLink key={to} to={to} end={end} title={label} onClick={() => setOpen(false)}
+                className={({ isActive }) => `flex items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-bold transition ${
+                  isActive ? 'bg-[#059669] text-white shadow' : 'text-white/70 hover:bg-white/10 hover:text-white'
+                }`}>
+                <Icon size={16} className="shrink-0" />
+                <span className="min-w-0 flex-1 truncate">{label}</span>
+                {badge != null && <span className="text-[11px] font-semibold text-white/50">{badge}</span>}
+              </NavLink>
+            ))}
+          </nav>
+        </div>
+      ))}
       <p className="mt-auto px-3 pt-6 text-[10.5px] font-semibold text-white/40">v1.0 Admin Console</p>
     </div>
   );
 
   return (
-    <div className="min-h-screen w-full bg-[#f4f7f7] text-[#0b3436]">
+    <div className="admin-ui min-h-screen w-full bg-[#f4f7f7] text-[#0b3436]">
       {/* slim white top bar (reference panel has no dark header) */}
       <header className="sticky top-0 z-40 border-b border-[#d9e3df] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-3 sm:px-5">

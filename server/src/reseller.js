@@ -147,6 +147,18 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_payout_requests', 'decided_at', 'TEXT');
   addCol('reseller_payout_requests', 'method', "TEXT NOT NULL DEFAULT 'bkash'");
   addCol('reseller_payout_requests', 'payout_id', 'INTEGER');
+  /* Team override + storefront + campaign markup (Huzaif 2026-12-20). */
+  addCol('reseller_orders', 'markup', 'REAL NOT NULL DEFAULT 0');
+  addCol('reseller_orders', 'override_reseller_id', 'INTEGER');
+  addCol('reseller_orders', 'override_amount', 'REAL NOT NULL DEFAULT 0');
+  addCol('reseller_orders', 'override_status', "TEXT NOT NULL DEFAULT 'none'");
+  addCol('reseller_profiles', 'store_slug', 'TEXT');
+  addCol('reseller_profiles', 'store_name', 'TEXT');
+  addCol('reseller_profiles', 'store_whatsapp', 'TEXT');
+  addCol('reseller_profiles', 'store_whatsapp_on', 'INTEGER NOT NULL DEFAULT 1');
+  addCol('reseller_profiles', 'store_badge_on', 'INTEGER NOT NULL DEFAULT 1');
+  addCol('reseller_profiles', 'default_markup', 'REAL NOT NULL DEFAULT 0');
+  try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS ux_reseller_store_slug ON reseller_profiles(store_slug) WHERE store_slug IS NOT NULL'); } catch {}
   db.exec(`
   CREATE TABLE IF NOT EXISTS reseller_order_events (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -237,6 +249,19 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   const profileByCode = code => db.prepare(`SELECT rp.*, u.full_name, u.mobile AS user_mobile FROM reseller_profiles rp
     JOIN users u ON u.id=rp.user_id WHERE rp.code=? COLLATE NOCASE AND rp.status='active'`).get(String(code || '').trim());
   const HOLD_DAYS = 7; // return period: commission held this long after delivery
+  /* Team override (Huzaif 2026-12-20, sensible defaults): the upline who
+     invited a reseller earns a % of that reseller's commission, paid from
+     RibhLife's network share — the downline keeps their full 60%.
+     Tier by team delivered sales: Bronze <50k = 3%, Silver >=50k = 5%,
+     Gold >=200k = 7%. Rate is locked into the order at creation. */
+  const teamSales = uid => money(db.prepare(`SELECT COALESCE(SUM(o.sell_price),0) s
+    FROM reseller_orders o JOIN users u ON u.id=o.reseller_id
+    WHERE u.referred_by=? AND o.status='delivered'`).get(uid).s);
+  const tierOf = sales => sales >= 200000 ? { tier: 'Gold', rate: 7, next: null, next_at: null }
+    : sales >= 50000 ? { tier: 'Silver', rate: 5, next: 'Gold', next_at: 200000 }
+    : { tier: 'Bronze', rate: 3, next: 'Silver', next_at: 50000 };
+  const MARKUP_MAX = 1000;
+  const cleanMarkup = v => Math.min(MARKUP_MAX, Math.max(0, Math.round(num(v) / 10) * 10));
   const ledgerAdd = (resellerId, orderId, payoutId, type, amount, note) => {
     if (!money(amount)) return;
     db.prepare(`INSERT INTO reseller_ledger(reseller_id,order_id,payout_id,entry_type,amount,note)
@@ -280,6 +305,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       if (!info.changes) continue;
       ledgerAdd(o.reseller_id, o.id, null, 'commission_release', o.commission,
         `Return period (${HOLD_DAYS} days) complete`);
+      if (o.override_reseller_id && o.override_amount > 0 && o.override_status === 'hold') {
+        db.prepare("UPDATE reseller_orders SET override_status='confirmed' WHERE id=? AND override_status='hold'").run(o.id);
+        ledgerAdd(o.override_reseller_id, o.id, null, 'override_release', o.override_amount,
+          `Team override — return period (${HOLD_DAYS} days) complete`);
+        try { notify(o.override_reseller_id, 'Team override approved', 'Team override approved',
+          `${o.code}: team override is now withdrawable.`, `${o.code} — team override এখন withdraw করা যাবে।`, '/reseller?tab=team'); } catch {}
+      }
       logEvent(o.id, 'system', 'commission_released', 'Commission approved after return period');
       try { notify(o.reseller_id, 'Commission approved', 'Commission approved',
         `${o.code}: commission is now withdrawable.`, `${o.code} — commission এখন withdraw করা যাবে।`, '/reseller'); } catch {}
@@ -290,12 +322,16 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   const earnings = userId => {
     releaseDueHolds(userId);
     const q = sql => money(db.prepare(sql).get(userId)?.s || 0);
-    const pending = q(`SELECT SUM(commission) s FROM reseller_orders WHERE reseller_id=?
-      AND commission_status IN ('pending','hold') AND status NOT IN ('returned','cancelled')`);
-    const hold = q(`SELECT SUM(commission) s FROM reseller_orders WHERE reseller_id=?
-      AND commission_status='hold' AND status='delivered'`);
+    const pending = money(q(`SELECT SUM(commission) s FROM reseller_orders WHERE reseller_id=?
+      AND commission_status IN ('pending','hold') AND status NOT IN ('returned','cancelled')`)
+      + q(`SELECT SUM(override_amount) s FROM reseller_orders WHERE override_reseller_id=?
+      AND override_status IN ('pending','hold') AND status NOT IN ('returned','cancelled')`));
+    const hold = money(q(`SELECT SUM(commission) s FROM reseller_orders WHERE reseller_id=?
+      AND commission_status='hold' AND status='delivered'`)
+      + q(`SELECT SUM(override_amount) s FROM reseller_orders WHERE override_reseller_id=?
+      AND override_status='hold' AND status='delivered'`));
     const confirmed = q(`SELECT SUM(amount) s FROM reseller_ledger WHERE reseller_id=?
-      AND entry_type IN ('commission_release','commission_reversal')`);
+      AND entry_type IN ('commission_release','commission_reversal','override_release','override_reversal')`);
     const paid = money(-q(`SELECT SUM(amount) s FROM reseller_ledger WHERE reseller_id=?
       AND entry_type='payout'`));
     /* balance can go negative if a return reverses commission that was
@@ -308,7 +344,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     id: o.id, code: o.code, shop_id: o.shop_id, product_id: o.product_id,
     product_name: o.product_name, qty: o.qty, sell_price: o.sell_price,
     product_image: firstImage(o.product_images) || productImageById(o.product_id),
-    commission: o.commission, coupon_discount: o.coupon_discount || 0,
+    commission: o.commission, markup: o.markup || 0, coupon_discount: o.coupon_discount || 0,
     delivery_charge: o.delivery_charge, total: o.total,
     customer_name: o.customer_name, customer_phone: o.customer_phone,
     customer_address: o.customer_address, status: o.status,
@@ -428,9 +464,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       const isBot = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|slackbot|discordbot|headless/i.test(ua);
       const isSelf = req.user && req.user.id === prof.user_id;
       const disc = req.query.discount === '50' ? '&discount=50' : '';
+      const mk = cleanMarkup(req.query.markup);
+      const mkQs = mk > 0 ? `&markup=${mk}` : '';
       const sub = subId ? `&clickref=${encodeURIComponent(subId)}` : '';
       if (isBot || isSelf)
-        return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}${sub}${disc}`);
+        return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}${sub}${disc}${mkQs}`);
       /* Unique visitor = hashed IP + user-agent (raw IP never stored). */
       const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
       const visitorHash = crypto.createHash('sha256').update(ip + '|' + ua).digest('hex');
@@ -445,7 +483,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       /* Last-click attribution cookie, 30 days (Awin-style cookie window). */
       res.setHeader('Set-Cookie',
         `rl_attr=${encodeURIComponent([prof.code, clickId, subId || ''].join('.'))}; Max-Age=${30 * 86400}; Path=/; SameSite=Lax`);
-      return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}&click=${clickId}${sub}${disc}`);
+      return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}&click=${clickId}${sub}${disc}${mkQs}`);
     }
     return res.redirect(302, '/reseller');
   });
@@ -490,16 +528,36 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       .map(v => String(v || '').replace(/\D/g, '').slice(-11)).filter(v => v.length === 11);
     const isSelfOrder = (req.user && req.user.id === prof.user_id) || selfPhones.includes(phoneKey);
     const guardNote = isSelfOrder ? 'self_order: commission 0' : null;
-    const sell = money(p.price * qty);
+    /* Campaign markup: reseller adds up to ৳1000 on top of the base price
+       and keeps 100% of it; base commission (60% of base profit) unchanged. */
+    const markup = isSelfOrder ? 0 : cleanMarkup(b.markup);
+    const sell = money((p.price + markup) * qty);
     const buy = p.supplier_cost == null ? null : money(p.supplier_cost * qty);
-    const profit = buy == null ? 0 : money(Math.max(0, sell - buy));
+    const profit = buy == null ? money(markup * qty)
+      : money(Math.max(0, (p.price - p.supplier_cost) * qty) + markup * qty);
     const share = shop ? shop.profit_share_pct : 60;
-    const baseCommission = isSelfOrder ? 0 : money(profit * share / 100);
+    const baseCommission = isSelfOrder ? 0
+      : money((buy == null ? 0 : Math.max(0, (p.price - p.supplier_cost) * qty) * share / 100) + markup * qty);
     /* Buyer ৳50 coupon discount comes out of the reseller's own
        commission (e.g. 276 -> 226); capped so commission never < 0. */
     const couponDiscount = num(b.coupon_discount) === 50
       ? money(Math.min(50, baseCommission)) : 0;
     const commission = money(baseCommission - couponDiscount);
+    /* Team override: upline (who invited this reseller) earns tier % of
+       the commission, from RibhLife's share. No override on self-orders,
+       suspended/missing upline, or zero commission. */
+    let overrideId = null, overrideAmount = 0;
+    if (!isSelfOrder && commission > 0) {
+      const up = db.prepare(`SELECT u.referred_by AS up_id FROM users u WHERE u.id=?`).get(prof.user_id)?.up_id;
+      if (up && up !== prof.user_id) {
+        const upProf = profileOf(up);
+        if (upProf && upProf.status === 'active') {
+          overrideId = up;
+          overrideAmount = money(commission * tierOf(teamSales(up)).rate / 100);
+          if (overrideAmount <= 0) overrideId = null;
+        }
+      }
+    }
     /* Customer cashback comes from network share only (reseller 60% untouched), capped at product cashback. */
     const customerCashback = CUSTOMER_CASHBACK_ENABLED && req.user && req.user.id !== prof.user_id ? money(Math.min(num(p.cashback)*qty, Math.max(0, profit-baseCommission))) : 0;
     const delivery = area === 'dhaka' ? 60 : 120;
@@ -521,11 +579,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const info = db.prepare(`INSERT INTO reseller_orders(code,reseller_id,shop_id,product_id,product_name,
       qty,sell_price,buy_cost,profit,commission,network_share,delivery_charge,total,
       customer_name,customer_phone,customer_address,customer_area,coupon_discount,
-      click_id,sub_id,source,validation_due_at,customer_user_id,customer_cashback,guard_note)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
-      p.name_bn || p.name_en, qty, sell, buy, money(profit - couponDiscount), commission, money(profit - baseCommission),
+      click_id,sub_id,source,validation_due_at,customer_user_id,customer_cashback,guard_note,
+      markup,override_reseller_id,override_amount,override_status)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
+      p.name_bn || p.name_en, qty, sell, buy, money(profit - couponDiscount), commission,
+      money(profit - baseCommission - overrideAmount),
       delivery, money(sell - couponDiscount + delivery), name, phone, address, area, couponDiscount,
-      clickId, subId, source, validationDue, req.user?.id || null, customerCashback, guardNote);
+      clickId, subId, source, validationDue, req.user?.id || null, customerCashback, guardNote,
+      markup, overrideId, overrideAmount, overrideId ? 'pending' : 'none');
     logEvent(Number(info.lastInsertRowid), 'buyer', 'order_created',
       `Order created via ${source}${subId ? ' · clickref ' + subId : ''}${guardNote ? ' · ' + guardNote : ''}`);
     try { notify(prof.user_id, 'New reseller order', 'নতুন reseller order', `${code}: call the customer to confirm.`, `${code} — ক্রেতাকে কল করে confirm করো।`, '/reseller'); } catch {}
@@ -789,8 +850,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       .get(String(req.body?.product_slug || ''));
     if (!p) return res.status(404).json({ error: 'Product পাওয়া যায়নি' });
     const subId = cleanSub(req.body?.clickref);
+    const mk = cleanMarkup(req.body?.markup);
     const qs = [subId ? `clickref=${encodeURIComponent(subId)}` : '',
-      num(req.body?.discount) === 50 ? 'discount=50' : ''].filter(Boolean).join('&');
+      num(req.body?.discount) === 50 ? 'discount=50' : '',
+      mk > 0 ? `markup=${mk}` : ''].filter(Boolean).join('&');
     res.json({ url: `/r/${prof.code}/${p.slug}${qs ? '?' + qs : ''}`, coupon: prof.code, clickref: subId });
   });
 
@@ -826,6 +889,115 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const info = db.prepare(`INSERT INTO reseller_payout_requests(reseller_id,amount,number,method)
       VALUES(?,?,?,?)`).run(req.user.id, amount, number, method);
     res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), method });
+  });
+
+
+  /* ---------- team network: override earnings + members ---------- */
+  app.get('/api/reseller/team', requireUser, (req, res) => {
+    const prof = profileOf(req.user.id);
+    if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    releaseDueHolds(req.user.id);
+    const members = db.prepare(`SELECT u.id, u.full_name, u.created_at AS joined_at,
+        rp.code, rp.status, rp.store_slug
+      FROM users u JOIN reseller_profiles rp ON rp.user_id=u.id
+      WHERE u.referred_by=? ORDER BY u.id DESC LIMIT 200`).all(req.user.id)
+      .map(m => {
+        const agg = db.prepare(`SELECT COUNT(*) orders,
+          SUM(CASE WHEN status='delivered' THEN 1 ELSE 0 END) delivered,
+          SUM(CASE WHEN status='delivered' THEN sell_price ELSE 0 END) sales,
+          SUM(CASE WHEN override_reseller_id=? AND override_status IN ('pending','hold','confirmed')
+            THEN override_amount ELSE 0 END) override_earned,
+          MAX(created_at) last_order_at
+          FROM reseller_orders WHERE reseller_id=?`).get(req.user.id, m.id);
+        const sales = money(agg.sales || 0);
+        return { id: m.id, name: m.full_name, code: m.code, status: m.status,
+          store_slug: m.store_slug || null, joined_at: m.joined_at,
+          orders: agg.orders || 0, delivered: agg.delivered || 0, sales,
+          tier: tierOf(sales).tier, override_earned: money(agg.override_earned || 0),
+          last_active: agg.last_order_at || m.joined_at };
+      });
+    const sales = teamSales(req.user.id);
+    const t = tierOf(sales);
+    const override = {
+      pending: money(db.prepare(`SELECT COALESCE(SUM(override_amount),0) s FROM reseller_orders
+        WHERE override_reseller_id=? AND override_status IN ('pending','hold')
+        AND status NOT IN ('returned','cancelled')`).get(req.user.id).s),
+      confirmed: money(db.prepare(`SELECT COALESCE(SUM(amount),0) s FROM reseller_ledger
+        WHERE reseller_id=? AND entry_type IN ('override_release','override_reversal')`).get(req.user.id).s),
+    };
+    res.json({ tier: t.tier, rate: t.rate, next_tier: t.next, next_at: t.next_at,
+      team_sales: sales, members, override,
+      rates: { Bronze: 3, Silver: 5, Gold: 7 } });
+  });
+
+  /* ---------- storefront: own slug + public store page ---------- */
+  const RESERVED_SLUGS = new Set(['admin','api','reseller','shop','shops','store','stores',
+    'product','products','cart','checkout','login','register','dashboard','usa','books',
+    'legal','help','referral','vouchers','wishlist','search','category','collections','ribhlife']);
+  const cleanSlug = v => String(v || '').trim().toLowerCase()
+    .replace(/[^a-z0-9-]+/g, '-').replace(/^-+|-+$/g, '').slice(0, 40);
+  app.get('/api/reseller/storefront/check', requireUser, (req, res) => {
+    const slug = cleanSlug(req.query.slug);
+    if (slug.length < 3) return res.json({ slug, available: false, reason: 'কমপক্ষে ৩ অক্ষর' });
+    if (RESERVED_SLUGS.has(slug)) return res.json({ slug, available: false, reason: 'এই নাম ব্যবহার করা যাবে না' });
+    const taken = db.prepare('SELECT user_id FROM reseller_profiles WHERE store_slug=?').get(slug);
+    res.json({ slug, available: !taken || taken.user_id === req.user.id });
+  });
+  app.put('/api/reseller/storefront', requireUser, (req, res) => {
+    const prof = profileOf(req.user.id);
+    if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    const b = req.body || {};
+    const slug = b.store_slug === undefined ? prof.store_slug : cleanSlug(b.store_slug);
+    if (slug) {
+      if (slug.length < 3) return res.status(400).json({ error: 'Store link কমপক্ষে ৩ অক্ষর (a-z, 0-9, -)' });
+      if (RESERVED_SLUGS.has(slug)) return res.status(400).json({ error: 'এই store link ব্যবহার করা যাবে না' });
+      const taken = db.prepare('SELECT user_id FROM reseller_profiles WHERE store_slug=?').get(slug);
+      if (taken && taken.user_id !== req.user.id)
+        return res.status(409).json({ error: 'এই store link অন্য কেউ নিয়েছে — অন্য নাম দাও' });
+    }
+    const whatsapp = String(b.store_whatsapp ?? prof.store_whatsapp ?? '').replace(/[^\d+]/g, '').slice(0, 15);
+    if (whatsapp && whatsapp.replace(/\D/g, '').length < 11)
+      return res.status(400).json({ error: 'সঠিক WhatsApp number দাও' });
+    db.prepare(`UPDATE reseller_profiles SET store_slug=?,store_name=?,display_name=?,bio=?,
+      store_whatsapp=?,store_whatsapp_on=?,store_badge_on=?,default_markup=? WHERE user_id=?`).run(
+      slug || null,
+      String(b.store_name ?? prof.store_name ?? '').trim().slice(0, 80) || null,
+      String(b.store_name ?? prof.display_name ?? '').trim().slice(0, 80) || null,
+      String(b.bio ?? prof.bio ?? '').trim().slice(0, 160) || null,
+      whatsapp || null,
+      b.store_whatsapp_on === undefined ? (prof.store_whatsapp_on ?? 1) : (b.store_whatsapp_on ? 1 : 0),
+      b.store_badge_on === undefined ? (prof.store_badge_on ?? 1) : (b.store_badge_on ? 1 : 0),
+      b.default_markup === undefined ? (prof.default_markup || 0) : cleanMarkup(b.default_markup),
+      req.user.id);
+    audit(req.user.id, 'reseller.storefront.update', 'user', req.user.id, { slug });
+    res.json({ ok: true, profile: profileOf(req.user.id) });
+  });
+  /* Public store page data. Prices include the reseller's default markup;
+     buy cost / commission never leave the server here. */
+  app.get('/api/store/:slug', (req, res) => {
+    const slug = cleanSlug(req.params.slug);
+    const row = db.prepare(`SELECT rp.*, u.full_name FROM reseller_profiles rp
+      JOIN users u ON u.id=rp.user_id WHERE rp.store_slug=? AND rp.status='active'`).get(slug);
+    if (!row) return res.status(404).json({ error: 'Store পাওয়া যায়নি' });
+    const markup = cleanMarkup(row.default_markup);
+    const q = String(req.query.q || '').trim();
+    const args = [];
+    let where = "p.status='active' AND p.product_type='direct' AND p.stock>0";
+    if (q) { where += ' AND (p.name_bn LIKE ? OR p.name_en LIKE ?)'; args.push(`%${q}%`, `%${q}%`); }
+    const rows = db.prepare(`SELECT p.*, c.slug AS cat_slug, c.name_en AS cat_name_en, c.name_bn AS cat_name_bn
+      FROM products p LEFT JOIN categories c ON c.id=p.category_id
+      WHERE ${where} ORDER BY p.sold DESC, p.id DESC LIMIT 60`).all(...args);
+    res.json({
+      store: { slug: row.store_slug, name: row.store_name || row.display_name || row.full_name,
+        bio: row.bio || null, location: row.location || null,
+        avatar_url: row.avatar_url || null, cover_url: row.cover_url || null,
+        badge: row.store_badge_on !== 0, code: row.code,
+        whatsapp: row.store_whatsapp_on !== 0 ? (row.store_whatsapp || null) : null,
+        markup },
+      products: rows.map(p => ({ ...publicProduct(p, p.cat_slug
+          ? { category: { slug: p.cat_slug, name_en: p.cat_name_en, name_bn: p.cat_name_bn } } : {}),
+        price: money(p.price + markup), base_price: p.price, markup })),
+    });
   });
 
   /* ---------- admin: full control, cost visible here only ---------- */
@@ -900,12 +1072,28 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     let commissionStatus = o.commission_status;
     let validationDue = o.validation_due_at || null;
     const firstDelivery = status === 'delivered' && o.status !== 'delivered';
+    let overrideStatus = o.override_status || 'none';
+    const hasOverride = o.override_reseller_id && o.override_amount > 0;
     if (status === 'delivered' && ['pending', 'cancelled', 'reversed'].includes(o.commission_status)) {
       commissionStatus = 'hold';
       validationDue = new Date(Date.now() + HOLD_DAYS * 86400000).toISOString();
       ledgerAdd(o.reseller_id, o.id, null, 'commission_hold', o.commission,
         `Delivered — return-period hold (${HOLD_DAYS} days)`);
+      if (hasOverride && ['pending', 'cancelled', 'reversed'].includes(overrideStatus)) {
+        overrideStatus = 'hold';
+        ledgerAdd(o.override_reseller_id, o.id, null, 'override_hold', o.override_amount,
+          `Team override — return-period hold (${HOLD_DAYS} days)`);
+      }
     } else if (['returned', 'cancelled'].includes(status)) {
+      if (hasOverride) {
+        if (overrideStatus === 'hold') {
+          overrideStatus = 'cancelled';
+          ledgerAdd(o.override_reseller_id, o.id, null, 'override_hold_cancel', -o.override_amount, `Order ${status} during hold`);
+        } else if (overrideStatus === 'confirmed') {
+          overrideStatus = 'reversed';
+          ledgerAdd(o.override_reseller_id, o.id, null, 'override_reversal', -o.override_amount, `Order ${status} after release`);
+        } else if (overrideStatus === 'pending') overrideStatus = 'cancelled';
+      }
       if (o.commission_status === 'hold') {
         commissionStatus = 'cancelled';
         ledgerAdd(o.reseller_id, o.id, null, 'hold_cancel', -o.commission, `Order ${status} during hold`);
@@ -914,6 +1102,15 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         ledgerAdd(o.reseller_id, o.id, null, 'commission_reversal', -o.commission, `Order ${status} after release`);
       } else commissionStatus = 'cancelled';
     } else if (status !== 'delivered') {
+      if (hasOverride) {
+        if (overrideStatus === 'hold') {
+          overrideStatus = 'pending';
+          ledgerAdd(o.override_reseller_id, o.id, null, 'override_hold_cancel', -o.override_amount, 'Moved back from delivered');
+        } else if (overrideStatus === 'confirmed') {
+          overrideStatus = 'pending';
+          ledgerAdd(o.override_reseller_id, o.id, null, 'override_reversal', -o.override_amount, 'Moved back from delivered');
+        } else if (['cancelled', 'reversed'].includes(overrideStatus)) overrideStatus = 'pending';
+      }
       if (o.commission_status === 'hold') {
         commissionStatus = 'pending'; validationDue = null;
         ledgerAdd(o.reseller_id, o.id, null, 'hold_cancel', -o.commission, 'Moved back from delivered');
@@ -922,9 +1119,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         ledgerAdd(o.reseller_id, o.id, null, 'commission_reversal', -o.commission, 'Moved back from delivered');
       } else if (['cancelled', 'reversed'].includes(o.commission_status)) commissionStatus = 'pending';
     }
-    db.prepare(`UPDATE reseller_orders SET status=?,commission_status=?,admin_note=?,validation_due_at=?,
+    db.prepare(`UPDATE reseller_orders SET status=?,commission_status=?,override_status=?,admin_note=?,validation_due_at=?,
       delivered_at=CASE WHEN ? THEN ? ELSE delivered_at END,updated_at=? WHERE id=?`)
-      .run(status, commissionStatus, String(req.body?.admin_note || o.admin_note || '').slice(0, 400) || null,
+      .run(status, commissionStatus, overrideStatus, String(req.body?.admin_note || o.admin_note || '').slice(0, 400) || null,
         validationDue, firstDelivery ? 1 : 0, nowISO(), nowISO(), o.id);
     if (CUSTOMER_CASHBACK_ENABLED && o.customer_user_id && num(o.customer_cashback) > 0) {
       const sid = -o.id;

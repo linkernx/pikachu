@@ -15,6 +15,7 @@ import Home from './pages/Home';
 import Shop from './pages/Shop';
 import ShopDetails from './pages/ShopDetails';
 import Shops from './pages/Shops';
+import Storefront from './pages/Storefront';
 import ProductPage from './pages/ProductPage';
 import CartPage from './pages/CartPage';
 import Checkout from './pages/Checkout';
@@ -251,6 +252,7 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/shops" element={<Shops />} />
           <Route path="/store" element={<Navigate to="/shops" replace />} />
+          <Route path="/store/:slug" element={<Storefront />} />
           <Route path="/stores" element={<Navigate to="/shops" replace />} />
           <Route path="/stores/:slug" element={<StoreSlugRedirect />} />
           <Route path="/help" element={<Help />} />

@@ -506,6 +506,28 @@ export default function Reseller() {
       source: utmSource, medium: utmMedium, margin: campMargin, lock: campLock, discount: campDiscount })); } catch { /* ignore */ }
     toast.push('Campaign defaults save হয়েছে — পরের বার এভাবেই শুরু হবে');
   };
+  const campChecklist = (
+    <div className="rounded-lg border border-[#bbf7d0] bg-[#f0fdf4] px-3.5 py-3">
+      <p className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] font-extrabold text-[#0f172a]">
+        Share করার আগে checklist
+        <button onClick={saveCampDefaults}
+          className="rounded-full border border-[#e2e8f0] bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#334155] hover:border-[#059669]">
+          এই setting default রাখো
+        </button>
+      </p>
+      <ul className="mt-2 space-y-1.5">
+        {campChecks.map(c => (
+          <li key={c.t} className={`flex items-start gap-2 text-[12px] font-semibold leading-relaxed ${c.ok ? 'text-[#065f46]' : 'text-[#b45309]'}`}>
+            {c.ok ? <Check size={14} className="mt-0.5 shrink-0" /> : <XCircle size={14} className="mt-0.5 shrink-0" />}
+            <span>{c.t}</span>
+          </li>
+        ))}
+      </ul>
+      <p className="mt-2 text-[11px] font-medium leading-relaxed text-[#64748b]">
+        Preview-তে buyer যা দেখবে তাই দেখাচ্ছে — দাম, ছবি আর caption বদলালে সাথে সাথে বদলাবে। Commission buyer কখনো দেখে না।
+      </p>
+    </div>
+  );
   const campRow = (reports?.by_clickref || []).find((r: any) => r.key === campSlug);
   const campStats = campRow
     ? { clicks: Number(campRow.clicks || 0), orders: Number(campRow.orders || 0),
@@ -983,12 +1005,12 @@ export default function Reseller() {
                 <span aria-hidden className="absolute bottom-0 right-0 h-3 w-3 rounded-full bg-emerald-400 ring-2 ring-[#065f57]" />
               </button>
             </div>
-            <div className="relative mt-3 flex items-end justify-between gap-2">
-              <div className="min-w-0">
-                <h1 className="flex items-center gap-1.5 truncate text-[17px] font-extrabold tracking-tight">
-                  <Hand size={19} className="shrink-0 fill-amber-300 text-amber-400" /> Hello, {me?.profile?.display_name || user?.full_name || firstName}!
+            <div className="relative mt-3 flex flex-col items-start gap-2">
+              <div className="w-full min-w-0">
+                <h1 className="flex items-start gap-1.5 break-words text-[17px] font-extrabold leading-snug tracking-tight">
+                  <Hand size={19} className="mt-0.5 shrink-0 fill-amber-300 text-amber-400" /> <span className="min-w-0">Hello, {me?.profile?.display_name || user?.full_name || firstName}!</span>
                 </h1>
-                <p className="mt-0.5 whitespace-nowrap text-[11px] font-medium text-white/85">Welcome back to your reseller panel</p>
+                <p className="mt-0.5 text-[11px] font-medium text-white/85">Welcome back to your reseller panel</p>
               </div>
               <label className="relative flex shrink-0 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 py-1 pl-2.5 pr-6 text-[11px] font-bold backdrop-blur">
                 <CalendarDays size={14} />
@@ -1057,20 +1079,20 @@ export default function Reseller() {
                   card: 'bg-[#e7f8ef]', circle: 'bg-[#c9f2dc]', ink: 'text-[#16a34a]', go: () => setTab('ledger') },
                 { icon: ShoppingCart, label: 'Total Orders', value: String(dOrdersCur), pct: pctVs(dOrdersCur, dOrdersPrev),
                   card: 'bg-[#eaf2fe]', circle: 'bg-[#d3e5fd]', ink: 'text-[#2563eb]', go: () => setTab('orders') },
-                { icon: PackageCheck, label: 'Delivered', mobileLabel: 'Delivered Orders', value: String(dDeliveredCur), pct: pctVs(dDeliveredCur, dDeliveredPrev),
+                { icon: PackageCheck, label: 'Delivered', value: String(dDeliveredCur), pct: pctVs(dDeliveredCur, dDeliveredPrev),
                   card: 'bg-[#fff3e2]', circle: 'bg-[#ffe3c2]', ink: 'text-[#ea7c1e]', go: () => setTab('orders') },
                 { icon: Wallet, label: 'Total Earnings', value: '৳' + Math.round(dEarnCur).toLocaleString('en-IN'), pct: pctVs(dEarnCur, dEarnPrev),
                   card: 'bg-[#f1eafd]', circle: 'bg-[#e2d4fb]', ink: 'text-[#7c3aed]', go: () => setTab('ledger') },
               ].map(w => (
-                <button key={w.label} onClick={w.go} className={`relative overflow-hidden rounded-[14px] border border-white/70 ${w.card} p-3 text-left shadow-[0_6px_16px_-14px_rgba(6,63,58,.45)] transition hover:-translate-y-0.5 lg:p-4`}>
-                  <ChevronRight size={14} className={`absolute right-2 top-2.5 ${w.ink}`} />
-                  <span className="flex items-center gap-2">
-                    <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${w.circle} ${w.ink} lg:h-[30px] lg:w-[30px]`}><w.icon size={20} strokeWidth={1.6} fill={w.label === 'Delivered' ? 'none' : 'currentColor'} /></span>
+                <button key={w.label} onClick={w.go} className={`relative min-w-0 overflow-hidden rounded-[14px] border border-white/70 ${w.card} p-2.5 text-left shadow-[0_6px_16px_-14px_rgba(6,63,58,.45)] transition hover:-translate-y-0.5 lg:p-4`}>
+                  <ChevronRight size={14} className={`absolute right-2 top-2.5 hidden lg:block ${w.ink}`} />
+                  <span className="flex min-w-0 items-center gap-1.5">
+                    <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${w.circle} ${w.ink} lg:h-[30px] lg:w-[30px]`}><w.icon size={20} strokeWidth={1.6} fill={w.label === 'Delivered' ? 'none' : 'currentColor'} /></span>
                     <span className="min-w-0 flex-1">
-                      <span className="block whitespace-nowrap text-[21px] font-extrabold leading-tight tracking-tight text-[#0f172a] lg:text-[26px]">{w.value}</span>
-                      <span className="flex items-baseline justify-between gap-1 whitespace-nowrap">
-                        <span className="text-[10.5px] font-bold text-[#334155]"><span className="lg:hidden">{(w as any).mobileLabel || w.label}</span><span className="hidden lg:inline">{w.label}</span></span>
-                        {w.pct != null && <b className={`text-[10px] ${w.pct >= 0 ? 'text-[#16a34a]' : 'text-red-600'}`}>{w.pct >= 0 ? '+' : '-'}{Math.abs(w.pct)}% {w.pct >= 0 ? '↑' : '↓'}</b>}
+                      <span className="block truncate text-[19px] font-extrabold leading-tight tracking-tight text-[#0f172a] lg:text-[26px]">{w.value}</span>
+                      <span className="flex min-w-0 items-baseline justify-between gap-1">
+                        <span className="min-w-0 truncate text-[10px] font-bold text-[#334155] lg:text-[10.5px]">{w.label}</span>
+                        {w.pct != null && <b className={`shrink-0 whitespace-nowrap text-[10px] ${w.pct >= 0 ? 'text-[#16a34a]' : 'text-red-600'}`}>{w.pct >= 0 ? '+' : '-'}{Math.abs(w.pct)}% {w.pct >= 0 ? '↑' : '↓'}</b>}
                       </span>
                     </span>
                   </span>
@@ -1928,6 +1950,7 @@ export default function Reseller() {
                   <span className="mx-1.5 text-[#94a3b8]">·</span>
                   Markup: +৳{campMarkup.toLocaleString('en-IN')} ({campLock ? 'Locked' : 'Off'})
                 </p>)}
+              <div className="mt-2.5">{campChecklist}</div>
               <div className="mt-2.5 flex flex-wrap gap-1.5">
                 {([['whatsapp', 'WhatsApp'], ['facebook', 'Facebook'], ['messenger', 'Messenger']] as const).map(([k, label]) => (
                   <button key={k} onClick={() => shareCamp(k)}
@@ -2035,26 +2058,7 @@ export default function Reseller() {
                   </span>
                 </div>
 
-                <div className="mt-5 rounded-lg border border-[#e2e8f0] bg-[#fbfdfc] px-3.5 py-3">
-                  <p className="flex flex-wrap items-center justify-between gap-2 text-[12.5px] font-extrabold text-[#0f172a]">
-                    Share করার আগে checklist
-                    <button onClick={saveCampDefaults}
-                      className="rounded-full border border-[#e2e8f0] bg-white px-3 py-1.5 text-[11px] font-extrabold text-[#334155] hover:border-[#059669]">
-                      এই setting default রাখো
-                    </button>
-                  </p>
-                  <ul className="mt-2 space-y-1.5">
-                    {campChecks.map(c => (
-                      <li key={c.t} className={`flex items-start gap-2 text-[12px] font-semibold leading-relaxed ${c.ok ? 'text-[#065f46]' : 'text-[#b45309]'}`}>
-                        {c.ok ? <Check size={14} className="mt-0.5 shrink-0" /> : <XCircle size={14} className="mt-0.5 shrink-0" />}
-                        <span>{c.t}</span>
-                      </li>
-                    ))}
-                  </ul>
-                  <p className="mt-2 text-[11px] font-medium leading-relaxed text-[#64748b]">
-                    ডানদিকের preview-তে buyer যা দেখবে তাই দেখাচ্ছে — দাম, ছবি আর caption বদলালে সাথে সাথে বদলাবে। Commission buyer কখনো দেখে না।
-                  </p>
-                </div>
+                <div className="mt-5 hidden lg:block">{campChecklist}</div>
 
                 <p className="mt-5 text-[12.5px] font-extrabold text-[#0f172a]">4. Click-to-Order Conversion Stats</p>
                 <div className="mt-2 grid grid-cols-4 gap-2 border-t border-[#f1f5f9] pt-3">
@@ -3953,13 +3957,14 @@ function DashChart({ orders, days, series }: { orders: any[]; days: number; seri
   const step = Math.max(1, Math.ceil(rawMax / 4 / 500) * 500);
   const max = step * 4;
   const peak = per.indexOf(Math.max(...per));
-  const W = boxW, H = W < 520 ? 172 : 190, padL = 34, padR = 8, padT = 38, padB = 28;
+  const W = boxW, H = W < 520 ? 172 : 190, padL = 32, padR = 22, padT = 38, padB = 28;
   const x = (i: number) => padL + (i / Math.max(1, days - 1)) * (W - padL - padR);
   const y = (v: number) => padT + (1 - v / max) * (H - padT - padB);
   const pts = per.map((v, i) => `${x(i)},${y(v)}`).join(' ');
   const fmtK = (v: number) => v >= 1000 ? `${v % 1000 ? (v / 1000).toFixed(1) : v / 1000}k` : String(Math.round(v));
   const ticks = [0, 0.25, 0.5, 0.75, 1].map(f => max * f);
-  const labelIdx = Array.from(new Set([0, Math.floor(days / 5), Math.floor(2 * days / 5), Math.floor(3 * days / 5), Math.floor(4 * days / 5), days - 1]));
+  const labelCount = W < 520 ? 4 : 6;
+  const labelIdx = Array.from(new Set(Array.from({ length: labelCount }, (_, k) => Math.round(k * (days - 1) / (labelCount - 1)))));
   const dateOf = (i: number) => new Date(Date.now() - (days - 1 - i) * 86400000)
     .toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
   const tipW = Math.min(148, W - padL - padR);
@@ -3993,7 +3998,7 @@ function DashChart({ orders, days, series }: { orders: any[]; days: number; seri
         </g>
       )}
       {labelIdx.map(i => (
-        <text key={i} x={x(i)} y={H - 8} textAnchor={i === days - 1 ? 'end' : i === 0 ? 'start' : 'middle'} fontSize="10" fontWeight="600" fill="#334155">{dateOf(i)}</text>
+        <text key={i} x={x(i)} y={H - 8} textAnchor={i === days - 1 ? 'end' : i === 0 ? 'start' : 'middle'} fontSize="9.5" fontWeight="600" fill="#334155">{dateOf(i)}</text>
       ))}
     </svg>
     </div>

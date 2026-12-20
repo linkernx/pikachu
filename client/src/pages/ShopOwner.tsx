@@ -2,6 +2,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BarChart3, Package, Plus, ShieldCheck, Store, Truck, Users, Wallet } from 'lucide-react';
 import { api } from '../lib/api';
+import { useSite } from '../lib/site';
 import Shops from './Shops';
 
 /* External shop owner panel (Huzaif 2026-12-20): FB/TikTok sellers with
@@ -29,6 +30,9 @@ export default function ShopOwner() {
   const [editId, setEditId] = useState<number | null>(null);
   const [entered, setEntered] = useState(false);
   const [dep, setDep] = useState({ amount: '1000', method: 'bkash', sender_number: '', trx_id: '' });
+  const [copiedDepNum, setCopiedDepNum] = useState(false);
+  const site = useSite();
+  const depositBkashNumber = site?.settings.payment_numbers?.bkash?.number || '';
   const load = () => api.get('/api/shop-owner/me').then(setData)
     .catch((e: any) => setErr(e?.status === 401 ? 'login' : (e?.message || 'Load হয়নি')));
   useEffect(() => { load(); }, []);
@@ -128,6 +132,26 @@ export default function ShopOwner() {
           Validation-এর অপেক্ষায় commission {tk(data.wallet?.awaiting_validation)}।
           Delivered-এর ৭ দিন পর validated commission এই wallet থেকে auto-deduct হবে; return হলে কাটবে না, validated-এর পর return হলে ফেরত আসবে।
         </p>
+        {/* Deposit instruction (2026-12-20 night): the form never said WHERE
+            to send the money, so an owner could not top up at all. Show the
+            live bKash number from site settings (same number as checkout
+            advance) with copy, step by step. bKash only — no Rocket number
+            is in Huzaif's hands right now. */}
+        <div className="mt-3 rounded-2xl bg-[#f4f7f7] px-4 py-3 text-[13px] font-semibold text-[#47665a]">
+          <p className="font-extrabold text-[#0b3436]">কীভাবে deposit করবেন</p>
+          <ol className="mt-1 list-decimal space-y-1 pl-5">
+            <li>নিজের bKash app থেকে এই নম্বরে Send Money করুন:{' '}
+              {depositBkashNumber ? (<>
+                <span className="break-all font-mono text-[16px] font-extrabold text-[#0b3436]">{depositBkashNumber}</span>{' '}
+                <button type="button" className="rounded-full bg-white px-2.5 py-0.5 text-[12px] font-extrabold text-[#087f72] ring-1 ring-[#cfe0dc]"
+                  onClick={async () => { try { await navigator.clipboard.writeText(depositBkashNumber); setCopiedDepNum(true); setTimeout(() => setCopiedDepNum(false), 2000); } catch { /* clipboard unavailable */ } }}>
+                  {copiedDepNum ? 'Copy হয়েছে' : 'Copy'}</button>
+              </>) : 'নম্বর load হচ্ছে…'}
+            </li>
+            <li>তারপর নিচে টাকার পরিমাণ, যে number থেকে পাঠিয়েছেন, আর TrxID দিয়ে Deposit request পাঠান।</li>
+            <li>RibhLife TrxID যাচাই করে wallet-এ যোগ করবে। Join fee নেই — deposit শুধু delivered order-এর commission-এর জন্য, বিক্রি না হলে খরচ নেই।</li>
+          </ol>
+        </div>
         <form className="mt-3 grid gap-2 sm:grid-cols-5" onSubmit={e => { e.preventDefault();
           act(() => api.post('/api/shop-owner/deposit-request',
             { amount: Number(dep.amount), method: dep.method, sender_number: dep.sender_number, trx_id: dep.trx_id }),
@@ -136,7 +160,7 @@ export default function ShopOwner() {
             placeholder="টাকা (কমপক্ষে ১০০)" className="rounded-2xl border border-[#cfe0dc] px-3.5 py-2.5 font-semibold outline-none focus:border-[#087f72]" />
           <select value={dep.method} onChange={e => setDep({ ...dep, method: e.target.value })}
             className="rounded-2xl border border-[#cfe0dc] px-3.5 py-2.5 font-semibold outline-none">
-            <option value="bkash">bKash</option><option value="rocket">Rocket</option></select>
+            <option value="bkash">bKash</option></select>
           <input required value={dep.sender_number} onChange={e => setDep({ ...dep, sender_number: e.target.value })}
             placeholder="যে number থেকে পাঠিয়েছেন" className="rounded-2xl border border-[#cfe0dc] px-3.5 py-2.5 font-semibold outline-none focus:border-[#087f72]" />
           <input required value={dep.trx_id} onChange={e => setDep({ ...dep, trx_id: e.target.value })}

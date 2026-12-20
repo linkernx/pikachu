@@ -36,11 +36,11 @@ export default function Cashback() {
   return (
     <div>
       <AdminHead title={t('a.cashback')} sub={lang === 'bn' ? 'ক্যাশব্যাক লেজার ও গ্রাহকের উত্তোলন — প্রতিটি লেনদেন অডিটেবল।' : 'Cashback ledger and customer withdrawals — every entry is auditable.'}
-        actions={tab === 'ledger' ? <button onClick={sync} className="flex items-center gap-1.5 rounded-xl bg-[#f08804] px-4 py-2.5 text-[12px] font-bold text-white"><RefreshCw size={13} /> {lang === 'bn' ? 'সেটেলমেন্ট চালান' : 'Run settlement'}</button> : undefined} />
+        actions={tab === 'ledger' ? <button onClick={sync} className="flex items-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-2.5 text-[12px] font-bold text-white"><RefreshCw size={13} /> {lang === 'bn' ? 'সেটেলমেন্ট চালান' : 'Run settlement'}</button> : undefined} />
 
       <div className="mb-4 flex flex-wrap gap-1.5">
         {tabs.map(([v, l]) => (
-          <button key={v} onClick={() => setTab(v)} className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${tab === v ? 'bg-[#f08804] text-white' : 'bg-white text-[#565959] ring-1 ring-[#d5d9d9]'}`}>{l}</button>
+          <button key={v} onClick={() => setTab(v)} className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${tab === v ? 'bg-[#087f72] text-white' : 'bg-white text-[#52666a] ring-1 ring-[#d9e3df]'}`}>{l}</button>
         ))}
       </div>
 
@@ -60,19 +60,19 @@ export default function Cashback() {
             <tbody>
               {list.map(x => (
                 <tr key={x.id}>
-                  <td className="text-[11px] text-[#767676]">{x.id}</td>
+                  <td className="text-[11px] text-[#6b7f83]">{x.id}</td>
                   <td>
-                    <p className="text-[12px] text-[#37475a]">{x.full_name}</p>
-                    <p className="text-[10px] text-[#767676]">{x.email}</p>
+                    <p className="text-[12px] text-[#0b3436]">{x.full_name}</p>
+                    <p className="text-[10px] text-[#6b7f83]">{x.email}</p>
                   </td>
-                  <td><span className={`chip ${x.source_type === 'direct' ? 'bg-[#edfdff] text-[#0f1111]' : x.source_type === 'affiliate' ? 'bg-[#fef8f2] text-[#c7511f]' : 'bg-[#eaeded] text-[#007185]'}`}>{x.source_type} #{x.source_id}</span></td>
+                  <td><span className={`chip ${x.source_type === 'direct' ? 'bg-[#e6f4f1] text-[#17323a]' : x.source_type === 'affiliate' ? 'bg-[#fef8f2] text-[#065f56]' : 'bg-[#eef4f3] text-[#087f72]'}`}>{x.source_type} #{x.source_id}</span></td>
                   <td><Money n={x.amount} /></td>
                   <td><StatusChip status={x.status} /></td>
-                  <td className="whitespace-nowrap text-[11px] text-[#767676]">{fmtDate(x.created_at, lang)}</td>
-                  <td className="max-w-[260px] text-[10.5px] leading-snug text-[#767676]">{x.note}</td>
+                  <td className="whitespace-nowrap text-[11px] text-[#6b7f83]">{fmtDate(x.created_at, lang)}</td>
+                  <td className="max-w-[260px] text-[10.5px] leading-snug text-[#6b7f83]">{x.note}</td>
                 </tr>
               ))}
-              {list.length === 0 && <tr><td colSpan={7} className="py-10 text-center text-[12px] text-[#767676]">—</td></tr>}
+              {list.length === 0 && <tr><td colSpan={7} className="py-10 text-center text-[12px] text-[#6b7f83]">—</td></tr>}
             </tbody>
           </table>
         </div>

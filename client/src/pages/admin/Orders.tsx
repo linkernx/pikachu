@@ -95,19 +95,19 @@ export default function Orders() {
             <tbody>
               {list.map(o => (
                 <tr key={o.id}>
-                  <td className="text-[12px] font-bold text-[#0f1111]">{o.code}</td>
+                  <td className="text-[12px] font-bold text-[#17323a]">{o.code}</td>
                   <td>
-                    <p className="text-[12px] text-[#37475a]">{o.full_name}</p>
-                    <p className="text-[10.5px] text-[#767676]">{o.ship_phone}</p>
+                    <p className="text-[12px] text-[#0b3436]">{o.full_name}</p>
+                    <p className="text-[10.5px] text-[#6b7f83]">{o.ship_phone}</p>
                   </td>
                   <td><Money n={o.total} /></td>
-                  <td className="text-[11.5px] uppercase text-[#565959]">{o.pay_method}{o.trx_id ? <span className="block font-mono text-[10px] text-[#767676]">{o.trx_id}</span> : null}</td>
-                  <td className="whitespace-nowrap text-[11px] text-[#767676]">{fmtDate(o.created_at, lang)}</td>
+                  <td className="text-[11.5px] uppercase text-[#52666a]">{o.pay_method}{o.trx_id ? <span className="block font-mono text-[10px] text-[#6b7f83]">{o.trx_id}</span> : null}</td>
+                  <td className="whitespace-nowrap text-[11px] text-[#6b7f83]">{fmtDate(o.created_at, lang)}</td>
                   <td><StatusChip status={o.status} /></td>
-                  <td><button onClick={() => open(o)} className="rounded-lg bg-[#edfdff] px-2.5 py-1.5 text-[11px] font-bold text-[#565959] hover:bg-[#d5d9d9]">{t('a.review')}</button></td>
+                  <td><button onClick={() => open(o)} className="rounded-lg bg-[#e6f4f1] px-2.5 py-1.5 text-[11px] font-bold text-[#52666a] hover:bg-[#d9e3df]">{t('a.review')}</button></td>
                 </tr>
               ))}
-              {list.length === 0 && <tr><td colSpan={7} className="py-10 text-center text-[12px] text-[#767676]">{t('admin.noOrdersMatch')}</td></tr>}
+              {list.length === 0 && <tr><td colSpan={7} className="py-10 text-center text-[12px] text-[#6b7f83]">{t('admin.noOrdersMatch')}</td></tr>}
             </tbody>
           </table>
         </div>
@@ -118,11 +118,11 @@ export default function Orders() {
           <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-2">
               <StatusChip status={detail.status} />
-              <span className="text-[11px] text-[#767676]">{detail.ship_name} · {detail.ship_phone}</span>
-              <span className="ml-auto text-[12px] font-extrabold text-[#0f1111]">{fmt(detail.total)}</span>
+              <span className="text-[11px] text-[#6b7f83]">{detail.ship_name} · {detail.ship_phone}</span>
+              <span className="ml-auto text-[12px] font-extrabold text-[#17323a]">{fmt(detail.total)}</span>
             </div>
 
-            <div className="rounded-xl bg-[#eaeded] p-3 text-[11.5px] text-[#565959]">
+            <div className="rounded-xl bg-[#eef4f3] p-3 text-[11.5px] text-[#52666a]">
               <p><b>{t('co.address')}:</b> {detail.ship_address} ({detail.ship_area})</p>
               {detail.customer_note && <p className="mt-1"><b>{t('c.note')}:</b> {detail.customer_note}</p>}
               <p className="mt-1"><b>{t('o.payMethod')}:</b> {detail.pay_method} {detail.trx_id && <> · <span className="font-mono">{detail.trx_id}</span></>}</p>
@@ -134,34 +134,34 @@ export default function Orders() {
                 <tbody>
                   {detail.items.map((it: any) => (
                     <tr key={it.id}>
-                      <td className="text-[11.5px]">{lang === 'bn' ? it.name_bn : it.name_en}{it.variant && <span className="block text-[10px] text-[#767676]">{Object.entries(JSON.parse(it.variant || '{}')).map(([k, v]) => `${k}: ${v}`).join(', ')}</span>}
+                      <td className="text-[11.5px]">{lang === 'bn' ? it.name_bn : it.name_en}{it.variant && <span className="block text-[10px] text-[#6b7f83]">{Object.entries(JSON.parse(it.variant || '{}')).map(([k, v]) => `${k}: ${v}`).join(', ')}</span>}
                         {it.supplier_url && (
-                          <a href={it.supplier_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#eaeded] px-2 py-1 text-[10.5px] font-bold text-[#007185] hover:bg-[#fdeeda]">
+                          <a href={it.supplier_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#eef4f3] px-2 py-1 text-[10.5px] font-bold text-[#087f72] hover:bg-[#fdeeda]">
                             {supplierLabel(it, lang) || (lang === 'bn' ? 'সাপ্লায়ারের পেজ খুলুন ↗' : 'Open supplier page ↗')}
                           </a>
                         )}
                       </td>
                       <td className="text-[12px]">{it.qty}</td>
                       <td className="text-[12px]"><Money n={it.price} /></td>
-                      <td className="text-[11.5px] text-[#007185]"><Money n={it.supplier_cost} /></td>
+                      <td className="text-[11.5px] text-[#087f72]"><Money n={it.supplier_cost} /></td>
                     </tr>
                   ))}
                 </tbody>
               </table>
             </div>
             <PrivateField label={`${lang === 'bn' ? 'ইন্টার্নাল প্রফিট (শুধু অ্যাডমিন)' : 'Internal profit (admin only)'}`}>
-              <p className="text-[13px] font-extrabold text-[#007185]">{fmt(profit)}</p>
+              <p className="text-[13px] font-extrabold text-[#087f72]">{fmt(profit)}</p>
             </PrivateField>
 
             {['payment_verification', 'pending_payment'].includes(detail.status) && detail.payments?.some((p: any) => p.status === 'pending') && (
-              <div className="rounded-xl border border-[#d5d9d9] bg-[#eaeded] p-3">
-                <p className="text-[12px] font-bold text-[#007185]">{t('a.verifyPayment')}</p>
-                <p className="mt-0.5 text-[11px] text-[#007185]">{lang === 'bn' ? 'ম্যানুয়ালি বিকাশ/রকেটে TrxID মিলিয়ে যাচাই করুন। কোনো অটো গেটওয়ে নেই।' : 'Manually confirm the TrxID in bKash/Rocket. No automated gateway is connected.'}</p>
+              <div className="rounded-xl border border-[#d9e3df] bg-[#eef4f3] p-3">
+                <p className="text-[12px] font-bold text-[#087f72]">{t('a.verifyPayment')}</p>
+                <p className="mt-0.5 text-[11px] text-[#087f72]">{lang === 'bn' ? 'ম্যানুয়ালি বিকাশ/রকেটে TrxID মিলিয়ে যাচাই করুন। কোনো অটো গেটওয়ে নেই।' : 'Manually confirm the TrxID in bKash/Rocket. No automated gateway is connected.'}</p>
                 {detail.payments.filter((p: any) => p.status === 'pending').map((p: any) => (
-                  <p key={p.id} className="mt-1 font-mono text-[11.5px] font-bold text-[#007185]">TrxID: {p.trx_id} · {fmt(p.amount)}</p>
+                  <p key={p.id} className="mt-1 font-mono text-[11.5px] font-bold text-[#087f72]">TrxID: {p.trx_id} · {fmt(p.amount)}</p>
                 ))}
                 <div className="mt-2 flex gap-2">
-                  <button onClick={() => verify(true)} className="rounded-lg bg-[#232f3e] px-3 py-1.5 text-[11.5px] font-bold text-white">{t('a.approve')}</button>
+                  <button onClick={() => verify(true)} className="rounded-lg bg-[#0b3436] px-3 py-1.5 text-[11.5px] font-bold text-white">{t('a.approve')}</button>
                   <button onClick={() => verify(false)} className="rounded-lg bg-red-500 px-3 py-1.5 text-[11.5px] font-bold text-white">{t('a.reject')}</button>
                 </div>
               </div>
@@ -191,11 +191,11 @@ export default function Orders() {
               </div>
             </div>
             <div className="flex justify-end gap-2">
-              <button onClick={closeDetail} className="rounded-xl border border-[#d5d9d9] px-4 py-2 text-[12px] font-bold text-[#565959]">{t('c.close')}</button>
-              <button onClick={update} className="rounded-xl bg-[#f08804] px-5 py-2 text-[12px] font-bold text-white">{t('c.save')}</button>
+              <button onClick={closeDetail} className="rounded-xl border border-[#d9e3df] px-4 py-2 text-[12px] font-bold text-[#52666a]">{t('c.close')}</button>
+              <button onClick={update} className="rounded-xl bg-[#087f72] px-5 py-2 text-[12px] font-bold text-white">{t('c.save')}</button>
             </div>
             {detail.wallet && (
-              <p className="text-[11px] text-[#767676]">Cashback ledger: {fmt(detail.wallet.amount)} ({detail.wallet.status})</p>
+              <p className="text-[11px] text-[#6b7f83]">Cashback ledger: {fmt(detail.wallet.amount)} ({detail.wallet.status})</p>
             )}
           </div>
         )}

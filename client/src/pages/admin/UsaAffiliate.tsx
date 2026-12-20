@@ -24,13 +24,13 @@ const empty = { name: '', category: '', section: 'amazon', affiliate_url: '', im
 type B = { id: number; title: string; subtitle: string; image_url: string; link_url: string; active: number; sort_order: number };
 const emptyBanner = { title: '', subtitle: '', image_url: '', link_url: '', active: true, sort_order: 0 };
 const CATS = ['Kitchen', 'Home', 'Beauty', 'Fashion'];
-const input = 'w-full rounded-xl border border-[#d5d9d9] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#007185]';
+const input = 'w-full rounded-xl border border-[#d9e3df] bg-white px-3 py-2.5 text-[13px] outline-none focus:border-[#087f72]';
 /* Direct product link for Pinterest pins (Huzaif 2026-12-18): pin
    destination = this link, customer lands on that exact product
    highlighted. Same slugify rule as client + server. */
 const slugifyUsa = (v: string) => v.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
 const directLink = (p: P) => `https://ribhlife.com/usa/p/${slugifyUsa(p.name)}`;
-const label = 'mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#565959]';
+const label = 'mb-1 block text-[11px] font-extrabold uppercase tracking-wide text-[#52666a]';
 
 export default function UsaAffiliate() {
   const { user } = useAuth();
@@ -58,8 +58,8 @@ export default function UsaAffiliate() {
   if (!owner) return (
     <div className="mx-auto max-w-md py-16 text-center">
       <p className="text-4xl">🔒</p>
-      <h1 className="mt-3 text-lg font-extrabold text-[#0f1111]">শুধু Owner-এর জন্য</h1>
-      <p className="mt-1 text-[12.5px] text-[#565959]">USA Affiliate শুধু Abu Huzaifa-র main admin account থেকে চালানো যাবে।</p>
+      <h1 className="mt-3 text-lg font-extrabold text-[#17323a]">শুধু Owner-এর জন্য</h1>
+      <p className="mt-1 text-[12.5px] text-[#52666a]">USA Affiliate শুধু Abu Huzaifa-র main admin account থেকে চালানো যাবে।</p>
     </div>
   );
   if (error && !data) return <LoadError error={error} onRetry={load} />;
@@ -150,7 +150,7 @@ export default function UsaAffiliate() {
     } finally { setSSaving(false); }
   };
   const uploadBtn = (apply: (url: string) => void) => (
-    <label className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2.5 text-[12px] font-bold text-white ${uploading ? 'bg-[#aab7b8]' : 'bg-[#f08804] hover:bg-[#c7511f]'}`}>
+    <label className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2.5 text-[12px] font-bold text-white ${uploading ? 'bg-[#b9cdc9]' : 'bg-[#087f72] hover:bg-[#065f56]'}`}>
       <Upload size={13} /> {uploading ? 'Upload হচ্ছে…' : 'ছবি upload করো'}
       <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" disabled={uploading}
         onChange={e => pickImage(e.target.files?.[0], apply)} />
@@ -170,13 +170,13 @@ export default function UsaAffiliate() {
         <KPI label="Product click — আজ" value={s.clicks_today ?? '…'} sub={`মোট ${s.clicks_total ?? '…'}`} tone="amber" />
         <KPI label="USA product" value={products.length} sub={`${products.filter(p => p.active).length}টা live`} />
       </div>
-      <p className="mt-2 flex items-center gap-3 text-[11px] text-[#565959]">
+      <p className="mt-2 flex items-center gap-3 text-[11px] text-[#52666a]">
         <span className="flex items-center gap-1"><Eye size={12} /> View = /usa page খোলা</span>
         <span className="flex items-center gap-1"><Users size={12} /> Visitor = আলাদা মানুষ (anonymous)</span>
         <span className="flex items-center gap-1"><MousePointerClick size={12} /> Click = product link-এ চাপ</span>
       </p>
 
-      <section className="mt-4 rounded-3xl border border-[#d5d9d9] bg-white p-4 shadow-card">
+      <section className="mt-4 rounded-3xl border border-[#d9e3df] bg-white p-4 shadow-card">
         <h2 className="text-[15px] font-extrabold">{editId ? 'Product edit করো' : 'নতুন USA product add করো'}</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div><label className={label}>Product-এর নাম *</label>
@@ -195,14 +195,14 @@ export default function UsaAffiliate() {
               placeholder="https://link.amazon/... বা AliExpress/Etsy link" /></div>
           <div className="sm:col-span-2"><label className={label}>Product-এর ছবি</label>
             <div className="flex flex-wrap items-center gap-2">
-              <label className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2.5 text-[12px] font-bold text-white ${uploading ? 'bg-[#aab7b8]' : 'bg-[#f08804] hover:bg-[#c7511f]'}`}>
+              <label className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2.5 text-[12px] font-bold text-white ${uploading ? 'bg-[#b9cdc9]' : 'bg-[#087f72] hover:bg-[#065f56]'}`}>
                 <Upload size={13} /> {uploading ? 'Upload হচ্ছে…' : 'ছবি upload করো'}
                 <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" disabled={uploading}
                   onChange={e => pickImage(e.target.files?.[0])} />
               </label>
               <input className={`${input} min-w-[200px] flex-1`} value={form.image_url}
                 onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="অথবা ছবির https:// link বসাও" />
-              {form.image_url && <img src={form.image_url} alt="Preview" className="h-14 w-14 rounded-xl border border-[#d5d9d9] object-contain" />}
+              {form.image_url && <img src={form.image_url} alt="Preview" className="h-14 w-14 rounded-xl border border-[#d9e3df] object-contain" />}
             </div></div>
           <div className="sm:col-span-2"><label className={label}>ছোট বর্ণনা (AliExpress/Etsy card-এ দেখায়)</label>
             <textarea className={input} rows={2} value={form.description}
@@ -214,17 +214,17 @@ export default function UsaAffiliate() {
             Live দেখাও (/usa page-এ)
           </label>
           <button onClick={save} disabled={saving}
-            className="ml-auto flex items-center gap-1.5 rounded-xl bg-[#232f3e] px-4 py-2.5 text-[13px] font-extrabold text-white disabled:bg-[#aab7b8]">
+            className="ml-auto flex items-center gap-1.5 rounded-xl bg-[#0b3436] px-4 py-2.5 text-[13px] font-extrabold text-white disabled:bg-[#b9cdc9]">
             <Plus size={14} /> {saving ? 'Save হচ্ছে…' : editId ? 'Update করো' : 'Product add করো'}
           </button>
           {editId && <button onClick={() => { setEditId(null); setForm(empty); }}
-            className="rounded-xl bg-[#edfdff] px-4 py-2.5 text-[13px] font-bold text-[#37475a]">বাতিল</button>}
+            className="rounded-xl bg-[#e6f4f1] px-4 py-2.5 text-[13px] font-bold text-[#0b3436]">বাতিল</button>}
         </div>
       </section>
 
-      <section className="mt-4 rounded-3xl border border-[#d5d9d9] bg-white p-4 shadow-card">
+      <section className="mt-4 rounded-3xl border border-[#d9e3df] bg-white p-4 shadow-card">
         <h2 className="flex items-center gap-2 text-[15px] font-extrabold"><ImageIcon size={16} /> {bEditId ? 'Banner edit করো' : 'নতুন banner add করো'}</h2>
-        <p className="mt-1 text-[12px] text-[#565959]">Banner /usa page-এর উপরের carousel-এ যাবে (প্রথম hero banner-এর পরে)। নিজের banner add করলে আগের তৈরি banner গুলোর বদলে এগুলোই দেখাবে; সব বন্ধ/delete করলে আগের গুলো ফিরে আসবে।</p>
+        <p className="mt-1 text-[12px] text-[#52666a]">Banner /usa page-এর উপরের carousel-এ যাবে (প্রথম hero banner-এর পরে)। নিজের banner add করলে আগের তৈরি banner গুলোর বদলে এগুলোই দেখাবে; সব বন্ধ/delete করলে আগের গুলো ফিরে আসবে।</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div><label className={label}>Banner title *</label>
             <input className={input} value={bForm.title} onChange={e => setBForm({ ...bForm, title: e.target.value })} placeholder="Find it here." /></div>
@@ -241,7 +241,7 @@ export default function UsaAffiliate() {
               {uploadBtn(url => setBForm((f: any) => ({ ...f, image_url: url })))}
               <input className={`${input} min-w-[200px] flex-1`} value={bForm.image_url}
                 onChange={e => setBForm({ ...bForm, image_url: e.target.value })} placeholder="অথবা ছবির https:// link বসাও" />
-              {bForm.image_url && <img src={bForm.image_url} alt="Banner preview" className="h-14 w-24 rounded-xl border border-[#d5d9d9] object-cover" />}
+              {bForm.image_url && <img src={bForm.image_url} alt="Banner preview" className="h-14 w-24 rounded-xl border border-[#d9e3df] object-cover" />}
             </div></div>
         </div>
         <div className="mt-3 flex flex-wrap items-center gap-3">
@@ -250,27 +250,27 @@ export default function UsaAffiliate() {
             Live দেখাও (carousel-এ)
           </label>
           <button onClick={saveBanner} disabled={bSaving}
-            className="ml-auto flex items-center gap-1.5 rounded-xl bg-[#232f3e] px-4 py-2.5 text-[13px] font-extrabold text-white disabled:bg-[#aab7b8]">
+            className="ml-auto flex items-center gap-1.5 rounded-xl bg-[#0b3436] px-4 py-2.5 text-[13px] font-extrabold text-white disabled:bg-[#b9cdc9]">
             <Plus size={14} /> {bSaving ? 'Save হচ্ছে…' : bEditId ? 'Banner update করো' : 'Banner add করো'}
           </button>
           {bEditId && <button onClick={() => { setBEditId(null); setBForm(emptyBanner); }}
-            className="rounded-xl bg-[#edfdff] px-4 py-2.5 text-[13px] font-bold text-[#37475a]">বাতিল</button>}
+            className="rounded-xl bg-[#e6f4f1] px-4 py-2.5 text-[13px] font-bold text-[#0b3436]">বাতিল</button>}
         </div>
         {banners.length > 0 && (
           <div className="mt-4 space-y-2">
             {banners.map(b => (
-              <article key={b.id} className={`flex items-center gap-3 rounded-2xl border border-[#d5d9d9] bg-[#eaeded] p-3 ${b.active ? '' : 'opacity-55'}`}>
+              <article key={b.id} className={`flex items-center gap-3 rounded-2xl border border-[#d9e3df] bg-[#eef4f3] p-3 ${b.active ? '' : 'opacity-55'}`}>
                 {b.image_url
                   ? <img src={b.image_url} alt={b.title} className="h-12 w-20 shrink-0 rounded-xl object-cover" loading="lazy" />
-                  : <span className="grid h-12 w-20 shrink-0 place-items-center rounded-xl bg-[#edfdff] text-[10px] font-bold text-[#767676]">ছবি নেই</span>}
+                  : <span className="grid h-12 w-20 shrink-0 place-items-center rounded-xl bg-[#e6f4f1] text-[10px] font-bold text-[#6b7f83]">ছবি নেই</span>}
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-[13.5px] font-extrabold">{b.title}{b.subtitle ? ` — ${b.subtitle}` : ''}</p>
-                  <p className="truncate text-[11px] text-[#565959]">{b.link_url || 'link নেই'} · নম্বর {b.sort_order}{b.active ? '' : ' · বন্ধ আছে'}</p>
+                  <p className="truncate text-[11px] text-[#52666a]">{b.link_url || 'link নেই'} · নম্বর {b.sort_order}{b.active ? '' : ' · বন্ধ আছে'}</p>
                 </div>
-                <button onClick={() => toggleBanner(b)} className="shrink-0 rounded-lg bg-white px-2.5 py-2 text-[11px] font-extrabold text-[#37475a]">
+                <button onClick={() => toggleBanner(b)} className="shrink-0 rounded-lg bg-white px-2.5 py-2 text-[11px] font-extrabold text-[#0b3436]">
                   {b.active ? 'বন্ধ করো' : 'Live করো'}
                 </button>
-                <button onClick={() => editBanner(b)} aria-label="Edit banner" className="shrink-0 rounded-lg bg-white p-2 text-[#37475a]"><Pencil size={14} /></button>
+                <button onClick={() => editBanner(b)} aria-label="Edit banner" className="shrink-0 rounded-lg bg-white p-2 text-[#0b3436]"><Pencil size={14} /></button>
                 <button onClick={() => removeBanner(b)} aria-label="Delete banner" className="shrink-0 rounded-lg bg-red-50 p-2 text-red-600"><Trash2 size={14} /></button>
               </article>
             ))}
@@ -279,9 +279,9 @@ export default function UsaAffiliate() {
       </section>
 
       {settings && (
-      <section className="mt-4 rounded-3xl border border-[#d5d9d9] bg-white p-4 shadow-card">
+      <section className="mt-4 rounded-3xl border border-[#d9e3df] bg-white p-4 shadow-card">
         <h2 className="flex items-center gap-2 text-[15px] font-extrabold"><Megaphone size={16} /> Page settings</h2>
-        <p className="mt-1 text-[12px] text-[#565959]">খালি রাখলে আগের লেখা/ছবিই থাকবে।</p>
+        <p className="mt-1 text-[12px] text-[#52666a]">খালি রাখলে আগের লেখা/ছবিই থাকবে।</p>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           <div><label className={label}>উপরের announcement লেখা</label>
             <input className={input} value={settings.announcement}
@@ -298,13 +298,13 @@ export default function UsaAffiliate() {
                 <input className={`${input} min-w-[200px] flex-1`} value={settings.category_images?.[cat] || ''}
                   onChange={e => setSettings({ ...settings, category_images: { ...settings.category_images, [cat]: e.target.value } })}
                   placeholder="অথবা ছবির https:// link বসাও" />
-                {settings.category_images?.[cat] && <img src={settings.category_images[cat]} alt={cat} className="h-12 w-16 rounded-xl border border-[#d5d9d9] object-cover" />}
+                {settings.category_images?.[cat] && <img src={settings.category_images[cat]} alt={cat} className="h-12 w-16 rounded-xl border border-[#d9e3df] object-cover" />}
               </div></div>
           ))}
         </div>
         <div className="mt-3 flex justify-end">
           <button onClick={saveSettings} disabled={sSaving}
-            className="rounded-xl bg-[#232f3e] px-4 py-2.5 text-[13px] font-extrabold text-white disabled:bg-[#aab7b8]">
+            className="rounded-xl bg-[#0b3436] px-4 py-2.5 text-[13px] font-extrabold text-white disabled:bg-[#b9cdc9]">
             {sSaving ? 'Save হচ্ছে…' : 'Settings save করো'}
           </button>
         </div>
@@ -317,29 +317,29 @@ export default function UsaAffiliate() {
           if (!rows.length) return null;
           return (
             <div key={sec.v}>
-              <h3 className="mb-2 text-[13px] font-extrabold uppercase tracking-wide text-[#565959]">{sec.label} ({rows.length})</h3>
+              <h3 className="mb-2 text-[13px] font-extrabold uppercase tracking-wide text-[#52666a]">{sec.label} ({rows.length})</h3>
               <div className="space-y-2">
                 {rows.map(p => (
-                  <article key={p.id} className={`flex items-center gap-3 rounded-2xl border border-[#d5d9d9] bg-white p-3 shadow-card ${p.active ? '' : 'opacity-55'}`}>
+                  <article key={p.id} className={`flex items-center gap-3 rounded-2xl border border-[#d9e3df] bg-white p-3 shadow-card ${p.active ? '' : 'opacity-55'}`}>
                     {p.image_url
                       ? <img src={p.image_url} alt={p.name} className="h-14 w-14 shrink-0 rounded-xl object-contain" loading="lazy" />
-                      : <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#edfdff] text-[10px] font-bold text-[#767676]">ছবি নেই</span>}
+                      : <span className="grid h-14 w-14 shrink-0 place-items-center rounded-xl bg-[#e6f4f1] text-[10px] font-bold text-[#6b7f83]">ছবি নেই</span>}
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-[13.5px] font-extrabold">{p.name}</p>
-                      <p className="truncate text-[11px] text-[#565959]">{p.category || '—'} · {p.affiliate_url}</p>
-                      <p className="mt-0.5 text-[11.5px] font-bold text-[#0f1111]">
+                      <p className="truncate text-[11px] text-[#52666a]">{p.category || '—'} · {p.affiliate_url}</p>
+                      <p className="mt-0.5 text-[11.5px] font-bold text-[#17323a]">
                         Click: আজ {p.clicks_today} · মোট {p.clicks_total}{p.active ? '' : ' · বন্ধ আছে'}
                       </p>
                       <p className="mt-1 flex items-center gap-1.5">
-                        <span className="min-w-0 truncate text-[11px] font-semibold text-[#007185]">Pin link: ribhlife.com/usa/p/{slugifyUsa(p.name)}</span>
+                        <span className="min-w-0 truncate text-[11px] font-semibold text-[#087f72]">Pin link: ribhlife.com/usa/p/{slugifyUsa(p.name)}</span>
                         <button onClick={async () => { try { await navigator.clipboard.writeText(directLink(p)); toast('Pin link copy হয়েছে — Pinterest pin-এ এই link দাও'); } catch { toast(directLink(p)); } }}
-                          className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#eaeded] px-1.5 py-0.5 text-[10px] font-extrabold text-[#007185]"><Copy size={11} /> Copy</button>
+                          className="inline-flex shrink-0 items-center gap-1 rounded-md bg-[#eef4f3] px-1.5 py-0.5 text-[10px] font-extrabold text-[#087f72]"><Copy size={11} /> Copy</button>
                       </p>
                     </div>
-                    <button onClick={() => toggle(p)} className="shrink-0 rounded-lg bg-[#edfdff] px-2.5 py-2 text-[11px] font-extrabold text-[#37475a]">
+                    <button onClick={() => toggle(p)} className="shrink-0 rounded-lg bg-[#e6f4f1] px-2.5 py-2 text-[11px] font-extrabold text-[#0b3436]">
                       {p.active ? 'বন্ধ করো' : 'Live করো'}
                     </button>
-                    <button onClick={() => edit(p)} aria-label="Edit" className="shrink-0 rounded-lg bg-[#edfdff] p-2 text-[#37475a]"><Pencil size={14} /></button>
+                    <button onClick={() => edit(p)} aria-label="Edit" className="shrink-0 rounded-lg bg-[#e6f4f1] p-2 text-[#0b3436]"><Pencil size={14} /></button>
                     <button onClick={() => remove(p)} aria-label="Delete" className="shrink-0 rounded-lg bg-red-50 p-2 text-red-600"><Trash2 size={14} /></button>
                   </article>
                 ))}
@@ -347,7 +347,7 @@ export default function UsaAffiliate() {
             </div>
           );
         })}
-        {data && !products.length && <p className="rounded-2xl bg-white p-6 text-center text-[13px] text-[#565959] shadow-card">কোনো USA product নেই — উপরে থেকে প্রথমটা add করো।</p>}
+        {data && !products.length && <p className="rounded-2xl bg-white p-6 text-center text-[13px] text-[#52666a] shadow-card">কোনো USA product নেই — উপরে থেকে প্রথমটা add করো।</p>}
       </section>
     </div>
   );

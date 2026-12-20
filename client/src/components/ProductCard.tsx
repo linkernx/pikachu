@@ -22,8 +22,8 @@ export interface Product {
 /* Awin palette everywhere: ink name/price, orange discount/cashback,
    primary-purple Add to Cart, white card on lilac line. */
 export const CARD_COLORS = [
-  { price: 'text-[#f08804]', pill: 'bg-orange-50 text-[#c7511f] ring-[#fbd8b4]', btn: 'from-[#087f72] to-[#075e59] shadow-[#087f72]/25', card: 'border-[#d5d9d9] bg-white hover:border-[#d5d9d9]', name: 'hover:text-[#087f72]' },
-  { price: 'text-[#f08804]', pill: 'bg-[#eaeded] text-[#232f3e] ring-[#d5d9d9]', btn: 'from-[#087f72] to-[#075e59] shadow-[#087f72]/25', card: 'border-[#d5d9d9] bg-white hover:border-[#d5d9d9]', name: 'hover:text-[#087f72]' },
+  { price: 'text-[#087f72]', pill: 'bg-orange-50 text-[#065f56] ring-[#fbd8b4]', btn: 'from-[#087f72] to-[#075e59] shadow-[#087f72]/25', card: 'border-[#d9e3df] bg-white hover:border-[#d9e3df]', name: 'hover:text-[#087f72]' },
+  { price: 'text-[#087f72]', pill: 'bg-[#eef4f3] text-[#0b3436] ring-[#d9e3df]', btn: 'from-[#087f72] to-[#075e59] shadow-[#087f72]/25', card: 'border-[#d9e3df] bg-white hover:border-[#d9e3df]', name: 'hover:text-[#087f72]' },
 ] as const;
 
 export default function ProductCard({ p, compact }: { p: Product; compact?: boolean }) {
@@ -71,14 +71,14 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
         </Link>
         {/* Orange discount badge top-left */}
         <div className="absolute left-2 top-2 flex flex-col gap-1">
-          {off > 0 && <span className="rounded-md bg-[#f08804] px-2 py-0.5 text-[12px] font-extrabold leading-tight text-white shadow-md">-{off}%</span>}
-          {out && <span className="rounded-md bg-[#0f1111] px-2 py-0.5 text-[11px] font-extrabold text-white">{t('c.outStock')}</span>}
+          {off > 0 && <span className="rounded-md bg-[#087f72] px-2 py-0.5 text-[12px] font-extrabold leading-tight text-white shadow-md">-{off}%</span>}
+          {out && <span className="rounded-md bg-[#17323a] px-2 py-0.5 text-[11px] font-extrabold text-white">{t('c.outStock')}</span>}
         </div>
         {/* FabriLife card: love icon bottom-right of the picture */}
         <button
           onClick={toggleWish}
           aria-label={t('nav.wishlist')}
-          className={`absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white shadow-md ring-1 ring-[#d5d9d9] transition active:scale-90 ${
+          className={`absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white shadow-md ring-1 ring-[#d9e3df] transition active:scale-90 ${
             wish.has(p.id) ? 'text-[#e8890c]' : 'text-[#0b3436]'
           }`}
         >
@@ -86,15 +86,15 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
         </button>
       </div>
       {zoom && (
-        <div className="fixed inset-0 z-[120] grid place-items-center bg-[#131921]/90 p-4" onClick={() => setZoom(false)} role="dialog" aria-modal="true">
-          <button aria-label="Close" className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white text-[#0f1111] shadow-lg"><X size={20} /></button>
+        <div className="fixed inset-0 z-[120] grid place-items-center bg-[#07272a]/90 p-4" onClick={() => setZoom(false)} role="dialog" aria-modal="true">
+          <button aria-label="Close" className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white text-[#17323a] shadow-lg"><X size={20} /></button>
           <figure className="max-h-full max-w-lg" onClick={(e) => e.stopPropagation()}>
             <img src={img} alt={pick(p, 'name')} className="max-h-[78vh] w-full rounded-2xl object-contain bg-white" />
             <figcaption className="mt-3 flex items-center justify-between gap-3 text-white">
               <span className="line-2 text-sm font-bold">{pick(p, 'name')}</span>
               {p.price > 0 && <span className="shrink-0 text-base font-extrabold">{fmt(p.price)}</span>}
             </figcaption>
-            <Link to={`/product/${p.slug}`} className="mt-3 block rounded-full bg-white py-2.5 text-center text-sm font-extrabold text-[#0f1111]">
+            <Link to={`/product/${p.slug}`} className="mt-3 block rounded-full bg-white py-2.5 text-center text-sm font-extrabold text-[#17323a]">
               {lang === 'bn' ? 'প্রোডাক্ট দেখুন' : 'View Product'}
             </Link>
           </figure>
@@ -102,7 +102,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
       )}
       {/* Card body: name, save badge, price row, full-width button. */}
       <div className="flex flex-1 flex-col gap-1.5 p-3.5">
-        <Link to={`/product/${p.slug}`} className={`line-2 min-h-[32px] text-[13px] font-medium leading-snug text-[#0f1111] ${c.name}`}>
+        <Link to={`/product/${p.slug}`} className={`line-2 min-h-[32px] text-[13px] font-medium leading-snug text-[#17323a] ${c.name}`}>
           {pick(p, 'name')}
         </Link>
         <div className="flex flex-wrap items-center gap-1.5">
@@ -111,31 +111,31 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
               <Tag size={11} fill="currentColor" />{lang === 'bn' ? 'ছাড়' : 'Off'} {off.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}%
             </span>
           )}
-          {isDirect && cashPct > 0 && <span className="text-[11px] font-extrabold text-[#f08804]">{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}% {t('c.cashback')}</span>}
-          {!isDirect && <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#007185]"><Store size={11} strokeWidth={2.5} />{p.merchant}</span>}
+          {isDirect && cashPct > 0 && <span className="text-[11px] font-extrabold text-[#087f72]">{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}% {t('c.cashback')}</span>}
+          {!isDirect && <span className="inline-flex items-center gap-0.5 text-[11px] font-bold text-[#087f72]"><Store size={11} strokeWidth={2.5} />{p.merchant}</span>}
         </div>
         <div className="flex flex-wrap items-baseline gap-x-1.5">
           {p.price > 0 ? (
             <>
-              <span className="text-[16px] font-extrabold leading-none text-[#0f1111]">{fmt(p.price)}</span>
-              {save > 0 && <span className="text-[11.5px] font-semibold text-[#767676] line-through">{fmt(p.old_price)}</span>}
-              {off > 0 && <span className="text-[11.5px] font-extrabold text-[#f08804]">-{off}%</span>}
+              <span className="text-[16px] font-extrabold leading-none text-[#17323a]">{fmt(p.price)}</span>
+              {save > 0 && <span className="text-[11.5px] font-semibold text-[#6b7f83] line-through">{fmt(p.old_price)}</span>}
+              {off > 0 && <span className="text-[11.5px] font-extrabold text-[#087f72]">-{off}%</span>}
             </>
           ) : <span className={`text-[12px] font-extrabold ${c.price}`}>{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
-          {isDirect && !out && (p.stock ?? 0) <= 5 && <span className="text-[10.5px] font-bold text-[#f08804]">{t('c.onlyLeft', { n: p.stock ?? 0 })}</span>}
+          {isDirect && !out && (p.stock ?? 0) <= 5 && <span className="text-[10.5px] font-bold text-[#087f72]">{t('c.onlyLeft', { n: p.stock ?? 0 })}</span>}
         </div>
         {isDirect ? (
           <button
             onClick={addCart}
             disabled={out}
-            className="dz-add mt-auto flex w-full items-center justify-center gap-1.5 rounded-full bg-[#087f72] py-2.5 text-[11.5px] font-extrabold text-white shadow-sm shadow-[#087f72]/25 transition hover:bg-[#075e59] active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-[#d5d9d9] disabled:shadow-none"
+            className="dz-add mt-auto flex w-full items-center justify-center gap-1.5 rounded-full bg-[#087f72] py-2.5 text-[11.5px] font-extrabold text-white shadow-sm shadow-[#087f72]/25 transition hover:bg-[#075e59] active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-[#d9e3df] disabled:shadow-none"
           >
             <ShoppingCart size={13} />{out ? t('c.outStock') : t('c.addToCart')}
           </button>
         ) : (
           <Link
             to={`/product/${p.slug}`}
-            className="dz-add mt-auto flex w-full items-center justify-center gap-1.5 rounded-full bg-[#f08804] py-2.5 text-[11.5px] font-extrabold text-white shadow-sm shadow-[#f08804]/25 transition hover:bg-[#c7511f] active:scale-[0.97]"
+            className="dz-add mt-auto flex w-full items-center justify-center gap-1.5 rounded-full bg-[#087f72] py-2.5 text-[11.5px] font-extrabold text-white shadow-sm shadow-[#087f72]/25 transition hover:bg-[#065f56] active:scale-[0.97]"
           >
             <ExternalLink size={12} />{t('c.shopAtPartner')}
           </Link>
@@ -161,7 +161,7 @@ export function ProductSkeletonGrid({ n = 8 }: { n?: number }) {
   return (
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4" aria-busy="true" aria-label="Loading products">
       {Array.from({ length: n }).map((_, i) => (
-        <div key={i} className="overflow-hidden rounded-2xl border border-[#d5d9d9] bg-white">
+        <div key={i} className="overflow-hidden rounded-2xl border border-[#d9e3df] bg-white">
           <div className="skeleton aspect-[4/5]" />
           <div className="space-y-2 p-3.5">
             <div className="skeleton h-3 w-4/5 rounded" />

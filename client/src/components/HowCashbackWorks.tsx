@@ -51,7 +51,7 @@ export default function HowCashbackWorks({
 
   if (variant === 'compact') {
     return (
-      <section className={`rounded-2xl border border-[#d5d9d9] bg-white p-5 shadow-card ${className}`}>
+      <section className={`rounded-2xl border border-[#d9e3df] bg-white p-5 shadow-card ${className}`}>
         <h2 className="mb-2 text-[13px] font-extrabold text-lilac-900">
           {lang === 'bn' ? 'ক্যাশব্যাক কীভাবে কাজ করে' : 'How cashback works'}
         </h2>
@@ -70,7 +70,7 @@ export default function HowCashbackWorks({
 
   return (
     <section className={`container-app mt-10 ${className}`}>
-      <div className="rounded-2xl border border-[#d5d9d9] bg-white p-6 shadow-card sm:p-8">
+      <div className="rounded-2xl border border-[#d9e3df] bg-white p-6 shadow-card sm:p-8">
         <div className="mb-1 flex flex-wrap items-baseline justify-between gap-2">
           <h2 className="text-[19px] font-extrabold text-forest-900 sm:text-[21px]">
             {lang === 'bn' ? 'ক্যাশব্যাক কীভাবে কাজ করে' : 'How cashback works'}
@@ -90,12 +90,12 @@ export default function HowCashbackWorks({
           {steps.map((st, i) => {
             const Icon = st.icon;
             return (
-              <li key={st.title_en} className="rounded-2xl border border-[#d5d9d9] bg-[#eaeded]/70 p-5">
+              <li key={st.title_en} className="rounded-2xl border border-[#d9e3df] bg-[#eef4f3]/70 p-5">
                 <div className="mb-2 flex items-center justify-between">
-                  <span className="grid h-9 w-9 place-items-center rounded-[14px] bg-[#232f3e] text-white">
+                  <span className="grid h-9 w-9 place-items-center rounded-[14px] bg-[#0b3436] text-white">
                     <Icon size={15} />
                   </span>
-                  <span className="grid h-6 w-6 place-items-center rounded-full bg-[#f0f2f2] text-[11px] font-extrabold text-[#232f3e]">
+                  <span className="grid h-6 w-6 place-items-center rounded-full bg-[#f4f7f7] text-[11px] font-extrabold text-[#0b3436]">
                     {i + 1}
                   </span>
                 </div>

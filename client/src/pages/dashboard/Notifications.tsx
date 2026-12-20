@@ -59,7 +59,7 @@ export default function Notifications() {
 
       {list === null ? <Spinner /> : shown.length === 0 ? (
         <p className="rounded-3xl border border-dashed border-[#dce8e6] bg-white py-14 text-center text-[13px] font-bold text-[#7d8f86]">
-          <Bell className="mx-auto mb-2 text-[#aab7b8]" size={26} />{t('dash.noNotifs')}
+          <Bell className="mx-auto mb-2 text-[#b9cdc9]" size={26} />{t('dash.noNotifs')}
         </p>
       ) : (
         <div className="space-y-2.5">

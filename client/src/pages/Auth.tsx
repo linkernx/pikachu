@@ -109,13 +109,13 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
 
   if (verify) {
     return (
-      <div className="flex min-h-[80vh] items-center justify-center bg-[#eaeded] px-4 py-10">
-        <div className="w-full max-w-md rounded-2xl border border-[#d5d9d9] bg-white p-6 shadow-lift sm:p-8">
+      <div className="flex min-h-[80vh] items-center justify-center bg-[#eef4f3] px-4 py-10">
+        <div className="w-full max-w-md rounded-2xl border border-[#d9e3df] bg-white p-6 shadow-lift sm:p-8">
           <div className="mb-5 flex justify-center"><Logo /></div>
-          <h1 className="text-center text-xl font-extrabold tracking-tight text-[#0f1111]">{t('auth.verifyTitle')}</h1>
-          <p className="mt-1 text-center text-[13px] text-[#565959]">{t('auth.verifySub')}</p>
+          <h1 className="text-center text-xl font-extrabold tracking-tight text-[#17323a]">{t('auth.verifyTitle')}</h1>
+          <p className="mt-1 text-center text-[13px] text-[#52666a]">{t('auth.verifySub')}</p>
           {verify.demo && verify.code && (
-            <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#fef8f2] p-3 text-[12px] font-medium text-[#c7511f]">
+            <div className="mt-4 flex items-start gap-2 rounded-xl bg-[#fef8f2] p-3 text-[12px] font-medium text-[#065f56]">
               <AlertTriangle size={15} className="mt-0.5 shrink-0" /> {t('auth.demoCode', { code: verify.code })}
             </div>
           )}
@@ -125,8 +125,8 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
             </Field>
             {err && <p className="text-[12px] font-semibold text-red-600">{err}</p>}
             <button onClick={submitVerify} disabled={busy || vcode.length !== 6}
-              className="w-full rounded-xl bg-[#f08804] py-3 text-sm font-bold text-white transition hover:bg-[#c7511f] disabled:opacity-50">{t('auth.verify')}</button>
-            <button onClick={() => nav(next.startsWith('/go/') ? next : '/dashboard')} className="w-full text-[12px] font-semibold text-[#767676] hover:text-[#565959]">
+              className="w-full rounded-xl bg-[#087f72] py-3 text-sm font-bold text-white transition hover:bg-[#065f56] disabled:opacity-50">{t('auth.verify')}</button>
+            <button onClick={() => nav(next.startsWith('/go/') ? next : '/dashboard')} className="w-full text-[12px] font-semibold text-[#6b7f83] hover:text-[#52666a]">
               {lang === 'bn' ? 'এখনই করে নিন — পরে যাচাই করুন' : 'Skip for now — verify later from your dashboard'}
             </button>
           </div>
@@ -179,12 +179,12 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
         <div className="p-6 sm:p-10">
           <div className="mb-5 md:hidden"><Logo /></div>
           {reason === 'affiliate_login' && (
-            <div className="mb-4 rounded-xl bg-[#fef8f2] p-3 text-[12px] font-medium leading-relaxed text-[#0f1111]">
+            <div className="mb-4 rounded-xl bg-[#fef8f2] p-3 text-[12px] font-medium leading-relaxed text-[#17323a]">
               🔒 {t('auth.affiliateLoginReason')}
             </div>
           )}
           {sp.get('admin') && (
-            <div className="mb-4 rounded-xl bg-[#f0f2f2] p-3 text-[12px] font-semibold text-[#0f1111]">🔒 {t('a.restricted')}</div>
+            <div className="mb-4 rounded-xl bg-[#f4f7f7] p-3 text-[12px] font-semibold text-[#17323a]">🔒 {t('a.restricted')}</div>
           )}
           <h1 className="text-center text-[24px] font-black tracking-tight text-[#0b3436]">
             {mode === 'login' ? (lang === 'bn' ? 'আপনার অ্যাকাউন্টে লগইন করুন' : 'Login to Your Account') : t('auth.registerTitle')}
@@ -210,20 +210,20 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
 
           {mode === 'login' ? (
             forgot ? (
-              <div className="mt-5 space-y-2 rounded-xl border border-[#d5d9d9] bg-[#eaeded]/60 p-3">
-                <h2 className="text-[15px] font-extrabold text-[#0f1111]">{t('auth.forgot')}</h2>
+              <div className="mt-5 space-y-2 rounded-xl border border-[#d9e3df] bg-[#eef4f3]/60 p-3">
+                <h2 className="text-[15px] font-extrabold text-[#17323a]">{t('auth.forgot')}</h2>
                 {forgotDone ? (
-                  <p className="text-[12px] font-semibold leading-relaxed text-[#c7511f]">{t('auth.resetDone')}</p>
+                  <p className="text-[12px] font-semibold leading-relaxed text-[#065f56]">{t('auth.resetDone')}</p>
                 ) : forgotSent ? (
                   <>
-                    <p className="text-[12px] font-semibold leading-relaxed text-[#c7511f]">{t('auth.forgotSent')}</p>
+                    <p className="text-[12px] font-semibold leading-relaxed text-[#065f56]">{t('auth.forgotSent')}</p>
                     <Field label={t('auth.resetCode')}><input className="input text-center font-mono text-lg tracking-[.4em]" inputMode="numeric" maxLength={6} value={forgotCode} onChange={e => setForgotCode(e.target.value.replace(/\D/g, ''))} /></Field>
                     <Field label={t('c.password')}><PasswordInput className="input" minLength={8} required autoComplete="new-password" value={forgotNext} onChange={e => setForgotNext(e.target.value)} /></Field>
                     <Field label={t('c.confirmPassword')}><PasswordInput className="input" minLength={8} required autoComplete="new-password" value={forgotConfirm} onChange={e => setForgotConfirm(e.target.value)} /></Field>
                     {forgotResetErr && <p className="text-[11.5px] font-semibold leading-relaxed text-red-600">{forgotResetErr}</p>}
                     <div className="flex items-center gap-3">
-                      <button type="button" onClick={submitForgotReset} disabled={forgotResetBusy || forgotCode.length !== 6 || !forgotNext} className="rounded-xl bg-[#232f3e] px-4 py-2 text-[12px] font-bold text-white disabled:opacity-60">{forgotResetBusy ? t('c.loading') : t('auth.resetSave')}</button>
-                      <button type="button" onClick={sendForgot} disabled={forgotBusy} className="text-[12px] font-semibold text-[#565959] hover:underline disabled:opacity-60">{t('auth.resend')}</button>
+                      <button type="button" onClick={submitForgotReset} disabled={forgotResetBusy || forgotCode.length !== 6 || !forgotNext} className="rounded-xl bg-[#0b3436] px-4 py-2 text-[12px] font-bold text-white disabled:opacity-60">{forgotResetBusy ? t('c.loading') : t('auth.resetSave')}</button>
+                      <button type="button" onClick={sendForgot} disabled={forgotBusy} className="text-[12px] font-semibold text-[#52666a] hover:underline disabled:opacity-60">{t('auth.resend')}</button>
                     </div>
                   </>
                 ) : (
@@ -231,12 +231,12 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
                     <Field label={t('auth.email')}><input className="input" type="email" required value={forgotEmail} onChange={e => setForgotEmail(e.target.value)} /></Field>
                     {forgotErr && <p className="text-[11.5px] font-semibold leading-relaxed text-red-600">{forgotErr}</p>}
                     <div className="flex items-center gap-3">
-                      <button type="button" onClick={sendForgot} disabled={forgotBusy || !forgotEmail} className="rounded-xl bg-[#232f3e] px-4 py-2 text-[12px] font-bold text-white disabled:opacity-60">{forgotBusy ? t('c.loading') : t('auth.forgotSend')}</button>
-                      <button type="button" onClick={() => setForgot(false)} className="text-[12px] font-semibold text-[#565959] hover:underline">{t('auth.forgotBack')}</button>
+                      <button type="button" onClick={sendForgot} disabled={forgotBusy || !forgotEmail} className="rounded-xl bg-[#0b3436] px-4 py-2 text-[12px] font-bold text-white disabled:opacity-60">{forgotBusy ? t('c.loading') : t('auth.forgotSend')}</button>
+                      <button type="button" onClick={() => setForgot(false)} className="text-[12px] font-semibold text-[#52666a] hover:underline">{t('auth.forgotBack')}</button>
                     </div>
                   </>
                 )}
-                <button type="button" onClick={() => setForgot(false)} className="text-[12px] font-semibold text-[#565959] hover:underline">{t('auth.forgotBack')}</button>
+                <button type="button" onClick={() => setForgot(false)} className="text-[12px] font-semibold text-[#52666a] hover:underline">{t('auth.forgotBack')}</button>
               </div>
             ) : (
             <form onSubmit={doLogin} className="mt-6 space-y-4">
@@ -284,9 +284,9 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
                   <PasswordInput className={`input ${errs.confirm_password ? 'input-err' : ''}`} minLength={8} required autoComplete="new-password" value={form.confirm_password} onChange={e => set('confirm_password', e.target.value)} />
                 </Field>
               </div>
-              <div className="rounded-xl border border-[#d5d9d9] bg-[#eaeded]/60 p-3">
-                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#565959]">{lang === 'bn' ? 'পেমেন্ট তথ্য (ঐচ্ছিক)' : 'Payment details (optional)'}</p>
-                <p className="mb-2 text-[11px] leading-relaxed text-[#767676]">{lang === 'bn' ? 'এখন না দিলে পরে প্রোফাইল থেকে বা উইথড্র করার সময় দিতে পারবেন।' : 'You can add this later from your profile or when you withdraw.'}</p>
+              <div className="rounded-xl border border-[#d9e3df] bg-[#eef4f3]/60 p-3">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-[#52666a]">{lang === 'bn' ? 'পেমেন্ট তথ্য (ঐচ্ছিক)' : 'Payment details (optional)'}</p>
+                <p className="mb-2 text-[11px] leading-relaxed text-[#6b7f83]">{lang === 'bn' ? 'এখন না দিলে পরে প্রোফাইল থেকে বা উইথড্র করার সময় দিতে পারবেন।' : 'You can add this later from your profile or when you withdraw.'}</p>
                 <div className="grid gap-2 sm:grid-cols-2">
                   <Field label={t('auth.payName')} error={errs.pay_number}><input className={`input ${errs.pay_number ? 'input-err' : ''}`} inputMode="tel" placeholder="01XXXXXXXXX" value={form.pay_number} onChange={e => set('pay_number', e.target.value)} /></Field>
                   <Field label={t('auth.confirmPay')} error={errs.confirm_pay_number}><input className={`input ${errs.confirm_pay_number ? 'input-err' : ''}`} inputMode="tel" placeholder="01XXXXXXXXX" value={form.confirm_pay_number} onChange={e => set('confirm_pay_number', e.target.value)} /></Field>
@@ -294,14 +294,14 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
                 <div className="mt-2 flex gap-2">
                   {(['bkash', 'rocket'] as const).map(v => (
                     <button type="button" key={v} onClick={() => set('pay_type', v)}
-                      className={`rounded-lg border px-3 py-1.5 text-[12px] font-bold capitalize ${form.pay_type === v ? 'border-[#232f3e] bg-white text-[#0f1111]' : 'border-[#d5d9d9] text-[#565959]'}`}>{v}</button>
+                      className={`rounded-lg border px-3 py-1.5 text-[12px] font-bold capitalize ${form.pay_type === v ? 'border-[#0b3436] bg-white text-[#17323a]' : 'border-[#d9e3df] text-[#52666a]'}`}>{v}</button>
                   ))}
                 </div>
               </div>
               <Field label={t('auth.referralOpt')} error={errs.referral_code}>
                 <input className={`input ${errs.referral_code ? 'input-err' : ''}`} value={form.referral_code} onChange={e => set('referral_code', e.target.value.trim())} placeholder="RibhLife123456" />
               </Field>
-              <p className="text-[11px] text-[#767676]">{t('auth.onePerMobile')}</p>
+              <p className="text-[11px] text-[#6b7f83]">{t('auth.onePerMobile')}</p>
               {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
               <button disabled={busy} className="w-full rounded-xl bg-[#0a9d58] py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#0a9d58]/25 transition hover:bg-[#087f72] disabled:opacity-60">
                 {busy ? t('c.loading') : t('nav.register')}
@@ -313,7 +313,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
               deployment, so the button only showed "setup required" and did
               nothing when clicked. Email + password sign-in is the way in. */}
 
-          <p className="mt-5 text-center text-[13px] text-[#565959]">
+          <p className="mt-5 text-center text-[13px] text-[#52666a]">
             {mode === 'login' ? t('auth.noAccount') : t('auth.haveAccount')}{' '}
             <Link to={`${mode === 'login' ? '/register' : '/login'}${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-extrabold text-[#087f72] underline underline-offset-2 hover:text-[#075e59]">
               {mode === 'login' ? (lang === 'bn' ? 'এখনই রেজিস্টার করুন' : 'Register Now') : t('nav.login')}

@@ -23,7 +23,6 @@ import Wishlist from './pages/Wishlist';
 import Legal from './pages/Legal';
 import Vouchers from './pages/Vouchers';
 import ReferralPublic from './pages/ReferralPublic';
-import HowItWorks from './pages/HowItWorks';
 import About from './pages/About';
 import Help from './pages/Help';
 import Collections from './pages/Collections';

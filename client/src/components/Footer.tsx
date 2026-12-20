@@ -30,10 +30,10 @@ export default function Footer() {
             TT
           </a>
         </div>
-        <p className="text-[12px] font-semibold text-[#767676]">
+        <p className="text-[12px] font-semibold text-[#6b7f83]">
           {`© RibhLife ${new Date().getFullYear()} · Shop. Share. Earn. · ${bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery'} · bKash · Rocket`}
         </p>
-        <nav className="flex items-center gap-4 text-[12px] font-semibold text-[#767676] sm:ml-auto" aria-label="Legal">
+        <nav className="flex items-center gap-4 text-[12px] font-semibold text-[#6b7f83] sm:ml-auto" aria-label="Legal">
           <Link to="/legal/terms" className="transition hover:text-white">{t('ft.terms')}</Link>
           <Link to="/legal/privacy" className="transition hover:text-white">{t('ft.privacy')}</Link>
           <Link to="/legal/returns" className="transition hover:text-white">{t('ft.returns')}</Link>

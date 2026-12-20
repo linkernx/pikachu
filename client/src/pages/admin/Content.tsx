@@ -109,11 +109,11 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
     <div>
       <AdminHead title={`${t('a.homepage')} · ${t('a.banners')} · ${t('a.vouchers')}`}
         sub={lang === 'bn' ? 'হোমপেজ সেকশন, ব্যানার ও ভাউচার সম্পূর্ণ ডাইনামিক — কোডে হার্ডকোড করা নেই।' : 'Homepage sections, banners and vouchers are fully dynamic — nothing promotional is hardcoded.'}
-        actions={<button onClick={() => { setF({}); setModal(tab === 'sections' ? 'section' : (tab === 'banners' ? 'banner' : 'voucher')); }} className="flex items-center gap-1.5 rounded-xl bg-[#f08804] px-4 py-2.5 text-[12px] font-bold text-white"><Plus size={14} /> {t('c.new')}</button>} />
+        actions={<button onClick={() => { setF({}); setModal(tab === 'sections' ? 'section' : (tab === 'banners' ? 'banner' : 'voucher')); }} className="flex items-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-2.5 text-[12px] font-bold text-white"><Plus size={14} /> {t('c.new')}</button>} />
 
       <div className="mb-3 flex gap-1.5">
         {[['sections', t('a.homepage')], ['banners', t('a.banners')], ['vouchers', t('a.vouchers')]].map(([v, l]) => (
-          <button key={v} onClick={() => setTab(v as any)} className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${tab === v ? 'bg-[#f08804] text-white' : 'bg-white text-[#565959] ring-1 ring-[#d5d9d9]'}`}>{l}</button>
+          <button key={v} onClick={() => setTab(v as any)} className={`rounded-lg px-3 py-2 text-[11.5px] font-bold ${tab === v ? 'bg-[#087f72] text-white' : 'bg-white text-[#52666a] ring-1 ring-[#d9e3df]'}`}>{l}</button>
         ))}
       </div>
 
@@ -125,34 +125,34 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
               {sections.map(s => (
                 <tr key={s.id} className={s.enabled ? '' : 'opacity-50'}>
                   <td>
-                    <p className="text-[12px] font-bold text-[#0f1111]">{s.title_en}</p>
-                    <p className="font-bangla text-[10px] text-[#767676]">{s.title_bn}</p>
+                    <p className="text-[12px] font-bold text-[#17323a]">{s.title_en}</p>
+                    <p className="font-bangla text-[10px] text-[#6b7f83]">{s.title_bn}</p>
                   </td>
-                  <td><span className="chip bg-[#edfdff] text-[#565959]">{s.kind}</span></td>
-                  <td className="text-[10.5px] text-[#767676]">
+                  <td><span className="chip bg-[#e6f4f1] text-[#52666a]">{s.kind}</span></td>
+                  <td className="text-[10.5px] text-[#6b7f83]">
                     {(() => {
                       let cfg: any = {};
                       try { cfg = typeof s.config === 'string' ? JSON.parse(s.config || '{}') : (s.config || {}); } catch { cfg = {}; }
-                      if (cfg.category) return <span className="chip bg-[#eaeded] text-[#007185]">{cfg.category}</span>;
-                      return <span className="text-[#aab7b8]">—</span>;
+                      if (cfg.category) return <span className="chip bg-[#eef4f3] text-[#087f72]">{cfg.category}</span>;
+                      return <span className="text-[#b9cdc9]">—</span>;
                     })()}
                   </td>
                   <td>
                     <div className="flex items-center gap-1">
-                      <button onClick={() => move(s, -1)} title={lang === 'bn' ? 'উপরে সরান' : 'Move up'} aria-label={lang === 'bn' ? 'উপরে সরান' : 'Move up'} className="rounded p-1 text-[#767676] hover:bg-[#edfdff]"><ChevronUp size={13} /></button>
-                      <span className="text-[11px] font-semibold text-[#565959]" title={lang === 'bn' ? 'অবস্থান' : 'Position'}>{s.sort_order + 1}</span>
-                      <button onClick={() => move(s, 1)} title={lang === 'bn' ? 'নিচে সরান' : 'Move down'} aria-label={lang === 'bn' ? 'নিচে সরান' : 'Move down'} className="rounded p-1 text-[#767676] hover:bg-[#edfdff]"><ChevronDown size={13} /></button>
+                      <button onClick={() => move(s, -1)} title={lang === 'bn' ? 'উপরে সরান' : 'Move up'} aria-label={lang === 'bn' ? 'উপরে সরান' : 'Move up'} className="rounded p-1 text-[#6b7f83] hover:bg-[#e6f4f1]"><ChevronUp size={13} /></button>
+                      <span className="text-[11px] font-semibold text-[#52666a]" title={lang === 'bn' ? 'অবস্থান' : 'Position'}>{s.sort_order + 1}</span>
+                      <button onClick={() => move(s, 1)} title={lang === 'bn' ? 'নিচে সরান' : 'Move down'} aria-label={lang === 'bn' ? 'নিচে সরান' : 'Move down'} className="rounded p-1 text-[#6b7f83] hover:bg-[#e6f4f1]"><ChevronDown size={13} /></button>
                     </div>
                   </td>
                   <td>
                     <button onClick={() => toggleSection(s, { enabled: !s.enabled })}
-                      className={`relative h-5 w-9 rounded-full transition ${s.enabled ? 'bg-[#eaeded]0' : 'bg-[#d5d9d9]'}`} aria-label="toggle">
+                      className={`relative h-5 w-9 rounded-full transition ${s.enabled ? 'bg-[#eef4f3]0' : 'bg-[#d9e3df]'}`} aria-label="toggle">
                       <span className={`absolute top-0.5 h-4 w-4 rounded-full bg-white transition ${s.enabled ? 'left-[18px]' : 'left-0.5'}`} />
                     </button>
                   </td>
                   <td>
                     <div className="flex items-center gap-1">
-                      <button onClick={() => editSection(s)} className="rounded-lg bg-[#eaeded] px-2 py-1.5 text-[11px] font-bold text-[#007185]">{lang === 'bn' ? 'সম্পাদনা' : 'Edit'}</button>
+                      <button onClick={() => editSection(s)} className="rounded-lg bg-[#eef4f3] px-2 py-1.5 text-[11px] font-bold text-[#087f72]">{lang === 'bn' ? 'সম্পাদনা' : 'Edit'}</button>
                       <button onClick={() => delSection(s)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-red-500 hover:bg-red-50 hover:text-red-700"><Trash2 size={12} /> {t('c.delete')}</button>
                     </div>
                   </td>
@@ -166,23 +166,23 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
       {tab === 'banners' && (
         <div className="grid gap-3 sm:grid-cols-2">
           {banners.map(b => (
-            <div key={b.id} className={`rounded-2xl border border-[#d5d9d9] bg-white p-3 shadow-card ${b.enabled ? '' : 'opacity-50'}`}>
+            <div key={b.id} className={`rounded-2xl border border-[#d9e3df] bg-white p-3 shadow-card ${b.enabled ? '' : 'opacity-50'}`}>
               {b.image && (
-                <img src={b.image} alt="" className="mb-2 h-24 w-full rounded-lg border border-[#d5d9d9] object-cover" />
+                <img src={b.image} alt="" className="mb-2 h-24 w-full rounded-lg border border-[#d9e3df] object-cover" />
               )}
-              <p className="text-[12.5px] font-bold text-[#0f1111]">
+              <p className="text-[12.5px] font-bold text-[#17323a]">
                 {b.title_en}
                 {b.layout === 'image' && (
-                  <span className="ml-1.5 rounded bg-[#eaeded] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#007185]">image only</span>
+                  <span className="ml-1.5 rounded bg-[#eef4f3] px-1.5 py-0.5 text-[9px] font-bold uppercase text-[#087f72]">image only</span>
                 )}
               </p>
-              <p className="font-bangla text-[11px] text-[#767676]">{b.title_bn}</p>
-              <p className="mt-1 line-2 text-[11px] text-[#565959]">{b.subtitle_en}</p>
-              <div className="mt-2 flex items-center justify-between text-[10.5px] text-[#767676]">
+              <p className="font-bangla text-[11px] text-[#6b7f83]">{b.title_bn}</p>
+              <p className="mt-1 line-2 text-[11px] text-[#52666a]">{b.subtitle_en}</p>
+              <div className="mt-2 flex items-center justify-between text-[10.5px] text-[#6b7f83]">
                 <span>{b.link} · {lang === 'bn' ? 'অবস্থান' : 'Position'} {b.sort_order + 1}</span>
                 <div className="flex gap-1">
-                  <button onClick={() => editBanner(b)} className="rounded-lg bg-[#eaeded] px-2 py-1 text-[10px] font-bold text-[#007185]">{lang === 'bn' ? 'সম্পাদনা' : 'Edit'}</button>
-                  <button onClick={() => toggleBanner(b)} className={`rounded-lg px-2 py-1 text-[10px] font-bold ${b.enabled ? 'bg-[#eaeded] text-[#007185]' : 'bg-[#eaeded] text-[#007185]'}`}>{b.enabled ? (lang === 'bn' ? 'নিষ্ক্রিয়' : 'Disable') : (lang === 'bn' ? 'সক্রিয়' : 'Enable')}</button>
+                  <button onClick={() => editBanner(b)} className="rounded-lg bg-[#eef4f3] px-2 py-1 text-[10px] font-bold text-[#087f72]">{lang === 'bn' ? 'সম্পাদনা' : 'Edit'}</button>
+                  <button onClick={() => toggleBanner(b)} className={`rounded-lg px-2 py-1 text-[10px] font-bold ${b.enabled ? 'bg-[#eef4f3] text-[#087f72]' : 'bg-[#eef4f3] text-[#087f72]'}`}>{b.enabled ? (lang === 'bn' ? 'নিষ্ক্রিয়' : 'Disable') : (lang === 'bn' ? 'সক্রিয়' : 'Enable')}</button>
                   <button onClick={() => delBanner(b)} className="rounded-lg bg-red-50 px-2 py-1 text-[10px] font-bold text-red-600">{t('c.delete')}</button>
                 </div>
               </div>
@@ -198,18 +198,18 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
             <tbody>
               {vouchers.map(v => (
                 <tr key={v.id}>
-                  <td className="font-mono text-[12px] font-extrabold text-[#007185]">{v.code}</td>
+                  <td className="font-mono text-[12px] font-extrabold text-[#087f72]">{v.code}</td>
                   <td>
-                    <p className="text-[12px] text-[#37475a]">{v.title_en}</p>
-                    <p className="font-bangla text-[10px] text-[#767676]">{v.title_bn}</p>
+                    <p className="text-[12px] text-[#0b3436]">{v.title_en}</p>
+                    <p className="font-bangla text-[10px] text-[#6b7f83]">{v.title_bn}</p>
                   </td>
                   <td className="text-[12px] font-bold">
                     {voucherValue(v)}
-                    {voucherKind(v) === 'pct' && v.max_discount ? <span className="font-normal text-[#767676]"> (max ৳{v.max_discount})</span> : null}
+                    {voucherKind(v) === 'pct' && v.max_discount ? <span className="font-normal text-[#6b7f83]"> (max ৳{v.max_discount})</span> : null}
                   </td>
                   <td className="text-[12px]">৳{v.min_spend}</td>
                   <td>
-                    <button onClick={() => toggleVoucher(v)} className={`chip ${v.active ? 'bg-[#eaeded] text-[#007185]' : 'bg-[#edfdff] text-[#565959]'}`}>{v.active ? t('a.statusActive') : t('a.statusHidden')}</button>
+                    <button onClick={() => toggleVoucher(v)} className={`chip ${v.active ? 'bg-[#eef4f3] text-[#087f72]' : 'bg-[#e6f4f1] text-[#52666a]'}`}>{v.active ? t('a.statusActive') : t('a.statusHidden')}</button>
                   </td>
                   <td><button onClick={() => delVoucher(v)} className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-[11px] font-bold text-red-500 hover:bg-red-50 hover:text-red-700"><Trash2 size={12} /> {t('c.delete')}</button></td>
                 </tr>
@@ -230,7 +230,7 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
                 {cats.map(c => <option key={c.slug} value={c.slug}>{c.name_en}</option>)}
               </select>
             </Field>
-            <button onClick={save} className="w-full rounded-xl bg-[#f08804] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
+            <button onClick={save} className="w-full rounded-xl bg-[#087f72] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
           </div>
         )}
         {modal === 'banner' && (
@@ -242,15 +242,15 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
             <Field label={lang === 'bn' ? 'হিরো ছবি' : 'Banner image'}>
               <div className="space-y-2">
                 <div className="flex flex-wrap items-center gap-2">
-                  <label className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-[11.5px] font-bold text-white ${uploading ? 'bg-[#aab7b8]' : 'bg-[#f08804] hover:bg-[#c7511f]'}`}>
+                  <label className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2 text-[11.5px] font-bold text-white ${uploading ? 'bg-[#b9cdc9]' : 'bg-[#087f72] hover:bg-[#065f56]'}`}>
                     <Upload size={13} /> {uploading ? (lang === 'bn' ? 'আপলোড হচ্ছে…' : 'Uploading…') : (lang === 'bn' ? 'ছবি আপলোড করুন' : 'Upload image')}
                     <input type="file" accept="image/png,image/jpeg,image/webp,image/gif" className="hidden" disabled={uploading}
                       onChange={e => { pickImage(e.target.files?.[0]); e.target.value = ''; }} />
                   </label>
-                  <span className="text-[10.5px] text-[#767676]">{lang === 'bn' ? 'PNG/JPG/WebP, সর্বোচ্চ ৫MB' : 'PNG / JPG / WebP · max 5 MB'}</span>
+                  <span className="text-[10.5px] text-[#6b7f83]">{lang === 'bn' ? 'PNG/JPG/WebP, সর্বোচ্চ ৫MB' : 'PNG / JPG / WebP · max 5 MB'}</span>
                 </div>
                 {f.image && (
-                  <div className="bg-white relative overflow-hidden rounded-xl border border-[#d5d9d9]">
+                  <div className="bg-white relative overflow-hidden rounded-xl border border-[#d9e3df]">
                     <img src={f.image} alt="" className="block max-h-40 w-full object-cover" />
                     <button type="button" onClick={() => setF({ ...f, image: '' })}
                       className="absolute right-1.5 top-1.5 rounded-full bg-black/50 p-1 text-white hover:bg-black/70" aria-label="Remove image">
@@ -273,7 +273,7 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
               <Field label="CTA (EN)"><input className="input" value={f.cta_en || ''} onChange={e => setF({ ...f, cta_en: e.target.value })} /></Field>
               <Field label="CTA (BN)"><input className="input font-bangla" value={f.cta_bn || ''} onChange={e => setF({ ...f, cta_bn: e.target.value })} /></Field>
             </div>
-            <button onClick={save} className="w-full rounded-xl bg-[#f08804] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
+            <button onClick={save} className="w-full rounded-xl bg-[#087f72] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
           </div>
         )}
         {modal === 'voucher' && (
@@ -292,7 +292,7 @@ export default function Content({ initialTab = 'sections' }: { initialTab?: 'sec
               <Field label="Min spend ৳"><input className="input" type="number" value={f.min_spend || ''} onChange={e => setF({ ...f, min_spend: e.target.value })} /></Field>
             </div>
             <Field label={lang === 'bn' ? 'মেয়াদ শেষ' : 'Expires at'}><input className="input" type="date" value={f.expires_at || ''} onChange={e => setF({ ...f, expires_at: e.target.value })} /></Field>
-            <button onClick={save} className="w-full rounded-xl bg-[#f08804] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
+            <button onClick={save} className="w-full rounded-xl bg-[#087f72] py-2.5 text-[12px] font-bold text-white">{t('c.save')}</button>
           </div>
         )}
         {err && <p className="mt-2 text-[11.5px] font-semibold text-red-600">{err}</p>}

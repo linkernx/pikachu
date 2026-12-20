@@ -23,9 +23,9 @@ export default function ReferralPublic() {
   return (
     <div className="container-app py-10">
       <div className="mx-auto max-w-3xl text-center">
-        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-[#232f3e] to-[#f08804] text-white"><Gift size={26} /></span>
-        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#0f1111] sm:text-3xl">{t('nav.referral')}</h1>
-        <p className="mx-auto mt-2 max-w-lg text-[13.5px] leading-relaxed text-[#565959]">{t('r.bonus', { n: bonus })}</p>
+        <span className="mx-auto grid h-14 w-14 place-items-center rounded-2xl bg-gradient-to-br from-[#0b3436] to-[#087f72] text-white"><Gift size={26} /></span>
+        <h1 className="mt-4 text-2xl font-extrabold tracking-tight text-[#17323a] sm:text-3xl">{t('nav.referral')}</h1>
+        <p className="mx-auto mt-2 max-w-lg text-[13.5px] leading-relaxed text-[#52666a]">{t('r.bonus', { n: bonus })}</p>
       </div>
 
       <div className="mx-auto mt-8 grid max-w-4xl gap-3 sm:grid-cols-3">
@@ -34,33 +34,33 @@ export default function ReferralPublic() {
           { icon: UserCheck, t: lang === 'bn' ? '২. বন্ধু সাইন আপ করে' : '2. Friend signs up', d: lang === 'bn' ? 'সাইন আপের সময় রেফারেল কোড দিন।' : 'They enter it when creating their account.' },
           { icon: Wallet, t: lang === 'bn' ? '৩. দুজনেই জিতুন' : '3. Everyone wins', d: lang === 'bn' ? `বন্ধু তার প্রথম অর্ডারে নিজের ক্যাশব্যাক পায়; ডেলিভারি হলে আপনার ওয়ালেটে ${fmt(bonus)} বোনাস যাবে।` : `Your friend earns their own cashback on their first order; once it is delivered, ${fmt(bonus)} goes to your wallet.` }
         ].map(({ icon: Icon, t: tk, d }) => (
-          <div key={tk} className="rounded-2xl border border-[#d5d9d9] bg-white p-4 text-center shadow-card">
-            <span className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-xl bg-[#f0f2f2] text-[#232f3e]"><Icon size={19} /></span>
-            <p className="text-[13px] font-bold text-[#0f1111]">{tk}</p>
-            <p className="mt-1 text-[11.5px] leading-relaxed text-[#565959]">{d}</p>
+          <div key={tk} className="rounded-2xl border border-[#d9e3df] bg-white p-4 text-center shadow-card">
+            <span className="mx-auto mb-2 grid h-10 w-10 place-items-center rounded-xl bg-[#f4f7f7] text-[#0b3436]"><Icon size={19} /></span>
+            <p className="text-[13px] font-bold text-[#17323a]">{tk}</p>
+            <p className="mt-1 text-[11.5px] leading-relaxed text-[#52666a]">{d}</p>
           </div>
         ))}
       </div>
 
-      <div className="mx-auto mt-6 max-w-md rounded-2xl border border-[#d5d9d9] bg-[#fef8f2]/60 p-4 text-center">
-        <p className="text-[11.5px] leading-relaxed text-[#c7511f]">
+      <div className="mx-auto mt-6 max-w-md rounded-2xl border border-[#d9e3df] bg-[#fef8f2]/60 p-4 text-center">
+        <p className="text-[11.5px] leading-relaxed text-[#065f56]">
           ⚖️ {t('r.eligibility')}
         </p>
       </div>
 
       <div className="mt-6 text-center">
         {user ? (
-          <div className="mx-auto flex max-w-sm items-center justify-between gap-2 rounded-2xl border border-[#d5d9d9] bg-white p-3 shadow-card">
+          <div className="mx-auto flex max-w-sm items-center justify-between gap-2 rounded-2xl border border-[#d9e3df] bg-white p-3 shadow-card">
             <div className="text-left">
-              <p className="text-[10px] font-bold uppercase tracking-wide text-[#767676]">{t('r.yourCode')}</p>
-              <p className="font-mono text-base font-extrabold tracking-widest text-[#0f1111]">{user.referral_code}</p>
+              <p className="text-[10px] font-bold uppercase tracking-wide text-[#6b7f83]">{t('r.yourCode')}</p>
+              <p className="font-mono text-base font-extrabold tracking-widest text-[#17323a]">{user.referral_code}</p>
             </div>
-            <button onClick={copy} className="rounded-xl bg-[#232f3e] px-4 py-2.5 text-[12px] font-bold text-white">{t('c.copy')}</button>
+            <button onClick={copy} className="rounded-xl bg-[#0b3436] px-4 py-2.5 text-[12px] font-bold text-white">{t('c.copy')}</button>
           </div>
         ) : (
-          <Link to="/register" className="inline-block rounded-xl bg-[#232f3e] px-6 py-3 text-sm font-bold text-white">{t('nav.register')}</Link>
+          <Link to="/register" className="inline-block rounded-xl bg-[#0b3436] px-6 py-3 text-sm font-bold text-white">{t('nav.register')}</Link>
         )}
-        {user && <Link to="/dashboard/referral" className="mt-3 block text-[12.5px] font-bold text-[#232f3e] hover:underline">{t('dash.referral')} →</Link>}
+        {user && <Link to="/dashboard/referral" className="mt-3 block text-[12.5px] font-bold text-[#0b3436] hover:underline">{t('dash.referral')} →</Link>}
       </div>
     </div>
   );

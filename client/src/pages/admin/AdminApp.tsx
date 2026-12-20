@@ -18,10 +18,7 @@ import Orders from './Orders';
 import BookRequests from './BookRequests';
 import Cashback from './Cashback';
 import Customers from './Customers';
-import Withdrawals from './Withdrawals';
 import Content from './Content';
-import SettingsPage from './Settings';
-import Logs from './Logs';
 import SupportCenter from './Support';
 import UsaAffiliate from './UsaAffiliate';
 import { AdminUsers, AdminCatalog, AdminCourier, AdminDisputes } from './AdminOps';
@@ -33,14 +30,14 @@ function AdminNotFound() {
   return (
     <div className="mx-auto max-w-md py-16 text-center">
       <p className="text-4xl">🧭</p>
-      <h1 className="mt-3 text-lg font-extrabold text-[#0f1111]">That admin page does not exist</h1>
-      <p className="mt-1 text-[12.5px] text-[#565959]">
+      <h1 className="mt-3 text-lg font-extrabold text-[#17323a]">That admin page does not exist</h1>
+      <p className="mt-1 text-[12.5px] text-[#52666a]">
         <span className="font-mono">{loc.pathname}</span> is not a real section.
       </p>
       <div className="mt-5 flex flex-wrap justify-center gap-2">
-        <Link to="/admin" className="rounded-xl bg-[#f08804] px-4 py-2 text-[12px] font-bold text-white">Back to Dashboard</Link>
-        <Link to="/admin/products" className="rounded-xl bg-[#edfdff] px-4 py-2 text-[12px] font-bold text-[#37475a]">Products</Link>
-        <Link to="/admin/content" className="rounded-xl bg-[#edfdff] px-4 py-2 text-[12px] font-bold text-[#37475a]">Homepage &amp; Vouchers</Link>
+        <Link to="/admin" className="rounded-xl bg-[#087f72] px-4 py-2 text-[12px] font-bold text-white">Back to Dashboard</Link>
+        <Link to="/admin/products" className="rounded-xl bg-[#e6f4f1] px-4 py-2 text-[12px] font-bold text-[#0b3436]">Products</Link>
+        <Link to="/admin/content" className="rounded-xl bg-[#e6f4f1] px-4 py-2 text-[12px] font-bold text-[#0b3436]">Homepage &amp; Vouchers</Link>
       </div>
     </div>
   );
@@ -104,59 +101,28 @@ export default function AdminApp() {
       <p className="mt-auto px-3 pt-6 text-[10.5px] font-semibold text-white/40">v1.0 Admin Console</p>
     </div>
   );
-  const sidebar = (
-    <div className="flex h-full flex-col">
-      <nav className="space-y-0.5">
-        {nav.map(({ to, end, icon: Icon, label, badge }: any) => (
-          <NavLink key={to} to={to} end={end} onClick={() => setOpen(false)}
-            className={({ isActive }) => `flex items-center gap-2.5 rounded-[9px] px-3 py-2 text-[12.5px] transition ${
-              isActive ? 'bg-[#fff4e0] font-bold text-[#b45309]' : 'font-medium text-[#5b6478] hover:bg-[#f4f5f9] hover:text-[#232f3e]'
-            }`}>
-            <Icon size={15} className="shrink-0" />
-            <span className="min-w-0 flex-1 truncate">{label}</span>
-            {badge != null && <span className="text-[11px] font-semibold text-[#8a93a6]">{badge}</span>}
-          </NavLink>
-        ))}
-      </nav>
-      <div className="mt-auto pt-8">
-        <div className="flex items-center gap-2.5 border-t border-[#eef0f5] pt-4">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#232f3e] text-[13px] font-extrabold text-white">
-            {user?.full_name?.charAt(0).toUpperCase() || 'R'}
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="block truncate text-[12.5px] font-bold text-[#232f3e]">{user?.full_name || 'Admin'}</span>
-            <span className="block text-[10.5px] text-[#8a93a6]">{lang === 'bn' ? 'স্টোর অ্যাডমিন' : 'Store Admin'}</span>
-          </span>
-        </div>
-        <p className="mt-3 flex items-start gap-1.5 text-[10px] leading-relaxed text-[#a4abc0]">
-          <Bell size={11} className="mt-0.5 shrink-0" />
-          {lang === 'bn' ? 'সব সংবেদনশীল অ্যাকশন অডিট লগে রেকর্ড হয়।' : 'All sensitive actions are recorded in audit logs.'}
-        </p>
-      </div>
-    </div>
-  );
 
   return (
-    <div className="min-h-screen w-full bg-[#f4f5f9] text-[#232f3e]">
+    <div className="min-h-screen w-full bg-[#f4f7f7] text-[#0b3436]">
       {/* slim white top bar (reference panel has no dark header) */}
-      <header className="sticky top-0 z-40 border-b border-[#e8eaf2] bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-40 border-b border-[#d9e3df] bg-white/95 backdrop-blur">
         <div className="mx-auto flex h-14 w-full max-w-[1440px] items-center gap-3 px-3 sm:px-5">
-          <button onClick={() => setOpen(true)} className="rounded-lg p-1.5 text-[#5b6478] hover:bg-[#f4f5f9] lg:hidden" aria-label={t('nav.menu')}><Menu size={19} /></button>
+          <button onClick={() => setOpen(true)} className="rounded-lg p-1.5 text-[#52666a] hover:bg-[#f4f7f7] lg:hidden" aria-label={t('nav.menu')}><Menu size={19} /></button>
           <Logo size="sm" />
-          <span className="hidden text-[13px] font-bold text-[#232f3e] min-[900px]:block">{isSupport ? 'Support Centre' : 'Seller Central'}</span>
-          <form className="ml-auto hidden w-full max-w-[300px] items-center gap-2 rounded-full bg-[#f4f5f9] px-3.5 py-2 sm:flex"
+          <span className="hidden text-[13px] font-bold text-[#0b3436] min-[900px]:block">{isSupport ? 'Support Centre' : 'RibhLife Admin'}</span>
+          <form className="ml-auto hidden w-full max-w-[300px] items-center gap-2 rounded-full bg-[#f4f7f7] px-3.5 py-2 sm:flex"
             onSubmit={e => { e.preventDefault(); navigate(`/admin/products?q=${encodeURIComponent(query)}`); }}>
-            <Search size={15} className="shrink-0 text-[#8a93a6]" />
+            <Search size={15} className="shrink-0 text-[#7d9296]" />
             <input value={query} onChange={e => setQuery(e.target.value)}
               placeholder={lang === 'bn' ? 'খুঁজুন' : 'Search'}
-              className="w-full bg-transparent text-[12.5px] text-[#232f3e] outline-none placeholder:text-[#a4abc0]" />
+              className="w-full bg-transparent text-[12.5px] text-[#0b3436] outline-none placeholder:text-[#93a8ab]" />
           </form>
           <div className="ml-auto flex items-center gap-2 text-[12px] sm:ml-0">
             <AdminBell />
-            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#232f3e] text-[12px] font-extrabold text-white">
+            <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0b3436] text-[12px] font-extrabold text-white">
               {user?.full_name?.charAt(0).toUpperCase() || 'R'}
             </span>
-            <Link to="/" className="shrink-0 whitespace-nowrap rounded-lg bg-[#f4f5f9] px-2.5 py-1.5 font-bold text-[#232f3e] hover:bg-[#eceef5]"><span className="hidden sm:inline">{lang === 'bn' ? 'সাইটে দেখুন' : 'View site'} </span>→</Link>
+            <Link to="/" className="shrink-0 whitespace-nowrap rounded-lg bg-[#f4f7f7] px-2.5 py-1.5 font-bold text-[#0b3436] hover:bg-[#e6f4f1]"><span className="hidden sm:inline">{lang === 'bn' ? 'সাইটে দেখুন' : 'View site'} </span>→</Link>
           </div>
         </div>
       </header>
@@ -168,13 +134,13 @@ export default function AdminApp() {
 
         {open && (
           <div className="fixed inset-0 z-50 lg:hidden">
-            <div className="absolute inset-0 bg-[#232f3e]/50" onClick={() => setOpen(false)} />
-            <div className="absolute inset-y-0 left-0 w-[80%] max-w-xs overflow-y-auto bg-white p-4">
+            <div className="absolute inset-0 bg-[#0b3436]/50" onClick={() => setOpen(false)} />
+            <div className="absolute inset-y-0 left-0 w-[80%] max-w-xs overflow-y-auto bg-[#0f2233] p-4">
               <div className="mb-4 flex items-center justify-between">
                 <Logo size="sm" />
-                <button onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-[#5b6478] hover:bg-[#f4f5f9]"><X size={18} /></button>
+                <button onClick={() => setOpen(false)} className="rounded-lg p-1.5 text-[#52666a] hover:bg-[#f4f7f7]"><X size={18} /></button>
               </div>
-              {sidebar}
+              {rail}
             </div>
           </div>
         )}

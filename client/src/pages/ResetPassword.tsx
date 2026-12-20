@@ -27,15 +27,15 @@ export default function ResetPassword() {
   };
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center bg-[#eaeded] px-4 py-10">
-      <div className="w-full max-w-md rounded-2xl border border-[#d5d9d9] bg-white p-6 shadow-lift sm:p-8">
+    <div className="flex min-h-[80vh] items-center justify-center bg-[#eef4f3] px-4 py-10">
+      <div className="w-full max-w-md rounded-2xl border border-[#d9e3df] bg-white p-6 shadow-lift sm:p-8">
         <div className="mb-5 flex justify-center"><Logo /></div>
-        <h1 className="text-center text-xl font-extrabold tracking-tight text-[#0f1111]">{t('auth.resetTitle')}</h1>
-        <p className="mt-1 text-center text-[13px] text-[#565959]">{t('auth.resetSub')}</p>
+        <h1 className="text-center text-xl font-extrabold tracking-tight text-[#17323a]">{t('auth.resetTitle')}</h1>
+        <p className="mt-1 text-center text-[13px] text-[#52666a]">{t('auth.resetSub')}</p>
         {done ? (
           <div className="mt-5 space-y-3 text-center">
-            <p className="rounded-lg bg-[#fef8f2] px-3 py-2 text-[12px] font-semibold text-[#c7511f]">{t('auth.resetDone')}</p>
-            <Link to="/login" className="inline-block rounded-xl bg-[#232f3e] px-5 py-2.5 text-[12px] font-bold text-white">{t('nav.login')}</Link>
+            <p className="rounded-lg bg-[#fef8f2] px-3 py-2 text-[12px] font-semibold text-[#065f56]">{t('auth.resetDone')}</p>
+            <Link to="/login" className="inline-block rounded-xl bg-[#0b3436] px-5 py-2.5 text-[12px] font-bold text-white">{t('nav.login')}</Link>
           </div>
         ) : (
           <form onSubmit={submit} className="mt-5 space-y-3">
@@ -44,11 +44,11 @@ export default function ResetPassword() {
             <Field label={t('c.password')}><PasswordInput className="input" minLength={8} required autoComplete="new-password" value={next} onChange={e => setNext(e.target.value)} /></Field>
             <Field label={t('c.confirmPassword')}><PasswordInput className="input" minLength={8} required autoComplete="new-password" value={confirm} onChange={e => setConfirm(e.target.value)} /></Field>
             {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
-            <button disabled={busy || code.length !== 6 || !email} className="w-full rounded-xl bg-[#f08804] py-3 text-sm font-bold text-white transition hover:bg-[#c7511f] disabled:opacity-60">{busy ? t('c.loading') : t('auth.resetSave')}</button>
+            <button disabled={busy || code.length !== 6 || !email} className="w-full rounded-xl bg-[#087f72] py-3 text-sm font-bold text-white transition hover:bg-[#065f56] disabled:opacity-60">{busy ? t('c.loading') : t('auth.resetSave')}</button>
           </form>
         )}
-        <p className="mt-5 text-center text-[13px] text-[#565959]">
-          <Link to="/login" className="font-bold text-[#232f3e] hover:underline">{t('auth.forgotBack')}</Link>
+        <p className="mt-5 text-center text-[13px] text-[#52666a]">
+          <Link to="/login" className="font-bold text-[#0b3436] hover:underline">{t('auth.forgotBack')}</Link>
         </p>
       </div>
     </div>

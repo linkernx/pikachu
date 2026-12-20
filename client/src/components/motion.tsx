@@ -182,5 +182,5 @@ export function AutoReveal() {
 export function ScrollProgress() {
   const { scrollYProgress } = useScroll();
   const scaleX = useSpring(scrollYProgress, { stiffness: 120, damping: 28, mass: 0.4 });
-  return <motion.div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-[#232f3e] via-[#007185] to-[#f08804]" style={{ scaleX }} />;
+  return <motion.div aria-hidden className="fixed inset-x-0 top-0 z-[60] h-[3px] origin-left bg-gradient-to-r from-[#0b3436] via-[#087f72] to-[#087f72]" style={{ scaleX }} />;
 }

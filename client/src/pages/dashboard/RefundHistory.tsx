@@ -124,7 +124,7 @@ export default function RefundHistory() {
                     <td className="max-w-[220px] truncate px-4 py-3 font-semibold">{bn && r.itemBn ? r.itemBn : r.item}</td>
                     <td className="px-4 py-3">{r.method}</td><td className="px-4 py-3">{fmtDate(r.date)}</td>
                     <td className="px-4 py-3 font-extrabold">{r.amount != null ? fmt(r.amount) : '—'}</td>
-                    <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${r.status === 'Credited' ? 'bg-[#e6f4ec] text-[#0a7a4b]' : 'bg-[#fdf3e3] text-[#b45309]'}`}>{r.status}</span></td>
+                    <td className="px-4 py-3"><span className={`rounded-full px-2 py-0.5 text-[11px] font-extrabold ${r.status === 'Credited' ? 'bg-[#e6f4ec] text-[#0a7a4b]' : 'bg-[#fdf3e3] text-[#065f56]'}`}>{r.status}</span></td>
                     <td className="px-4 py-3"><button onClick={() => receipt(r)} className="flex items-center gap-1 font-extrabold text-[#087f72] hover:underline"><Download size={13} /> {bn ? 'রসিদ' : 'Download Receipt'}</button></td>
                   </tr>))}
                 </tbody>
@@ -141,7 +141,7 @@ export default function RefundHistory() {
                     </div>
                     <div className="shrink-0 text-right">
                       <p className="font-black text-[#0b3436]">{r.amount != null ? fmt(r.amount) : '—'}</p>
-                      <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ${r.status === 'Credited' ? 'bg-[#e6f4ec] text-[#0a7a4b]' : 'bg-[#fdf3e3] text-[#b45309]'}`}>{r.status}</span>
+                      <span className={`rounded-full px-2 py-0.5 text-[10.5px] font-extrabold ${r.status === 'Credited' ? 'bg-[#e6f4ec] text-[#0a7a4b]' : 'bg-[#fdf3e3] text-[#065f56]'}`}>{r.status}</span>
                     </div>
                   </div>
                   <button onClick={() => receipt(r)} className="mt-2 flex items-center gap-1 text-[12px] font-extrabold text-[#087f72]"><Download size={13} /> {bn ? 'রসিদ ডাউনলোড' : 'Download Receipt'}</button>

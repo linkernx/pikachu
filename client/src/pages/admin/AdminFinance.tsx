@@ -85,7 +85,7 @@ function MobileBar({ title }: { title: string }) {
 }
 function Pill({ children, tone = 'slate' }: any) {
   const cls: any = {
-    green: 'bg-[#dcfce7] text-[#15803d]', amber: 'bg-[#fef3c7] text-[#b45309]',
+    green: 'bg-[#dcfce7] text-[#15803d]', amber: 'bg-[#fef3c7] text-[#065f56]',
     red: 'bg-[#fee2e2] text-[#b91c1c]', blue: 'bg-[#dbeafe] text-[#1d4ed8]',
     slate: 'bg-[#f1f5f9] text-[#475569]',
   };
@@ -253,7 +253,7 @@ export function AdminPayouts() {
                     <td className="py-2.5 pr-3"><p className="font-bold">{r.name}</p><p className={`max-w-[180px] truncate ${MUTED}`}>{r.sub}</p></td>
                     <td className="py-2.5 pr-3 font-extrabold">{money(r.amount)}</td>
                     <td className="py-2.5 pr-3">{r.status === 'pending'
-                      ? <span className="font-bold text-[#b45309]">Check manually</span>
+                      ? <span className="font-bold text-[#065f56]">Check manually</span>
                       : <span className="font-bold text-[#15803d]">Reviewed</span>}</td>
                     <td className="py-2.5 pr-3"><Pill tone={statusTone(r.status)}>{r.status}</Pill></td>
                     <td className="py-2.5">{actions(r)}</td>
@@ -486,7 +486,7 @@ export function AdminPromotions() {
                       <td className="py-2.5 pr-3"><Pill tone={v.active ? 'green' : 'slate'}>{v.active ? 'Active' : 'Paused'}</Pill></td>
                       <td className="py-2.5"><span className="flex gap-1.5">
                         <button onClick={() => edit(v)} className="rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#334155] ring-1 ring-[#cbd5e1]">Edit</button>
-                        <button onClick={() => toggle(v)} className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold ${v.active ? 'bg-[#fef3c7] text-[#b45309]' : GREEN}`}>{v.active ? 'Pause' : 'Activate'}</button>
+                        <button onClick={() => toggle(v)} className={`rounded-lg px-2.5 py-1.5 text-[11px] font-bold ${v.active ? 'bg-[#fef3c7] text-[#065f56]' : GREEN}`}>{v.active ? 'Pause' : 'Activate'}</button>
                       </span></td>
                     </tr>
                   ))}
@@ -507,7 +507,7 @@ export function AdminPromotions() {
                   </div>
                   <div className="mt-2.5 flex gap-2">
                     <button onClick={() => edit(v)} className="flex-1 rounded-lg bg-white py-2 text-[12px] font-bold text-[#334155] ring-1 ring-[#cbd5e1]">Edit</button>
-                    <button onClick={() => toggle(v)} className={`flex-1 rounded-lg py-2 text-[12px] font-bold ${v.active ? 'bg-[#fef3c7] text-[#b45309]' : GREEN}`}>{v.active ? 'Pause' : 'Activate'}</button>
+                    <button onClick={() => toggle(v)} className={`flex-1 rounded-lg py-2 text-[12px] font-bold ${v.active ? 'bg-[#fef3c7] text-[#065f56]' : GREEN}`}>{v.active ? 'Pause' : 'Activate'}</button>
                   </div>
                 </div>
               ))}

@@ -86,7 +86,7 @@ export default function AddressForm({ initial, editingId, onSaved, onCancel }: {
       {bn ? bnText : en}{req && <span className="text-red-500"> *</span>}
     </span>
   );
-  const inputCls = 'w-full rounded-[14px] border border-[#d5d9d9] bg-white px-4 py-3 text-[14px] text-[#0f1111] placeholder:text-[#767676] transition focus:border-[#007185] focus:outline-none focus:ring-4 focus:ring-[#007185]/15';
+  const inputCls = 'w-full rounded-[14px] border border-[#d9e3df] bg-white px-4 py-3 text-[14px] text-[#17323a] placeholder:text-[#6b7f83] transition focus:border-[#087f72] focus:outline-none focus:ring-4 focus:ring-[#087f72]/15';
 
   return (
     <div>
@@ -143,11 +143,11 @@ export default function AddressForm({ initial, editingId, onSaved, onCancel }: {
       {err && <p className="mt-3 rounded-[14px] bg-red-50 px-4 py-2.5 text-[12.5px] font-semibold text-red-600">{err}</p>}
 
       <button onClick={save} disabled={busy}
-        className="mt-6 w-full rounded-[14px] bg-[#232f3e] py-3.5 shadow-[0_16px_32px_-18px_rgba(91,33,182,.8)] text-[16px] font-bold text-white transition hover:bg-[#007185] disabled:opacity-60">
+        className="mt-6 w-full rounded-[14px] bg-[#0b3436] py-3.5 shadow-[0_16px_32px_-18px_rgba(91,33,182,.8)] text-[16px] font-bold text-white transition hover:bg-[#087f72] disabled:opacity-60">
         {busy ? (bn ? 'সেভ হচ্ছে…' : 'Saving…') : (bn ? 'সেভ করুন' : 'Save')}
       </button>
       {onCancel && (
-        <button onClick={onCancel} className="mt-2 w-full rounded-[14px] bg-white py-3 text-[14px] font-bold text-[#565959] ring-1 ring-[#d5d9d9] transition hover:bg-[#eaeded]">
+        <button onClick={onCancel} className="mt-2 w-full rounded-[14px] bg-white py-3 text-[14px] font-bold text-[#52666a] ring-1 ring-[#d9e3df] transition hover:bg-[#eef4f3]">
           {bn ? 'বাতিল' : 'Cancel'}
         </button>
       )}

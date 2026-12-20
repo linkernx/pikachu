@@ -14,7 +14,7 @@ export interface SiteSettings {
   affiliate_disclosure_en?: string; affiliate_disclosure_bn?: string;
   direct_cashback_note_en?: string; direct_cashback_note_bn?: string;
   return_period_days?: number;
-  piprapay_enabled?: boolean;
+  sms_auto_enabled?: boolean;
 }
 export interface SiteData { settings: SiteSettings; categories: Category[] }
 

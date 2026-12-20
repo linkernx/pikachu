@@ -614,10 +614,15 @@ addColumn('orders', 'trx_id', 'TEXT');
 addColumn('orders', 'sender_number', 'TEXT');
 addColumn('orders', 'advance_amount', 'REAL NOT NULL DEFAULT 0');
 addColumn('orders', 'payment_status', "TEXT NOT NULL DEFAULT 'pending_verification'");
-// PipraPay SMS-auto-verify: gateway reference on the payment row.
-addColumn('payments', 'pp_id', 'TEXT');
 addColumn('payments', 'gateway', 'TEXT');
-try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_pp_id ON payments(pp_id) WHERE pp_id IS NOT NULL'); } catch {}
+// Own SMS auto-verify (2026-12-20): payment SMS forwarded from Huzaif's
+// phone land here first; a TrxID can confirm exactly one order, once.
+try { db.exec(`CREATE TABLE IF NOT EXISTS sms_events (
+  id INTEGER PRIMARY KEY AUTOINCREMENT, method TEXT, trx_id TEXT, amount REAL,
+  sender_number TEXT, reference TEXT, balance REAL, raw_sender TEXT, raw_message TEXT,
+  status TEXT NOT NULL DEFAULT 'unmatched', order_id INTEGER,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')))`) } catch {}
+try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_sms_events_trx ON sms_events(method, trx_id) WHERE trx_id IS NOT NULL') } catch {}
 
 // Price sanity-check, budget collections, and real photo/video gallery fields on products
 addColumn('products', 'checked_price_bdt', 'REAL');

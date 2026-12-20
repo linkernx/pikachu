@@ -11,8 +11,10 @@ export default function Settings() {
   const { push } = useToast();
   const [s, setS] = useState<any | null>(null);
   const [saved, setSaved] = useState(false);
+  const [sms, setSms] = useState<any | null>(null);
+  const [smsSecret, setSmsSecret] = useState('');
 
-  useEffect(() => { api.get('/api/admin/settings').then(setS).catch(() => {}); }, []);
+  useEffect(() => { api.get('/api/admin/settings').then(setS).catch(() => {}); api.get('/api/admin/sms-verify').then(setSms).catch(() => setSms(null)); }, []);
 
   const save = async () => {
     setSaved(false);
@@ -93,6 +95,25 @@ export default function Settings() {
               </p>
             );
           })()}
+        </section>
+
+        <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
+          <h2 className="mb-2 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'SMS অটো-যাচাই (bKash/Rocket অ্যাডভান্স)' : 'SMS auto-verify (bKash/Rocket advance)'}</h2>
+          {sms ? (<>
+            <p className="text-[11.5px] leading-relaxed text-[#52666a]">
+              {sms.enabled
+                ? (lang === 'bn' ? 'চালু আছে। ক্রেতা Reference-এ অর্ডার কোড দিয়ে টাকা পাঠালে, তোমার ফোনের ফরওয়ার্ডার অ্যাপের পাঠানো SMS মিললেই অর্ডার অটোমেটিক নিশ্চিত হয়।' : 'Enabled. When the buyer pays with the order code as Reference, the SMS forwarded from your phone auto-confirms the order.')
+                : (lang === 'bn' ? 'এখনো চালু হয়নি — নিচের বোতামে গোপন কোড বানিয়ে ফোনের ফরওয়ার্ডার অ্যাপে বসালেই চালু হবে। ততদিন ম্যানুয়াল TrxID চলবে।' : 'Not enabled yet — generate the secret below and put it in the phone forwarder app. Manual TrxID works until then.')}
+            </p>
+            <p className="mt-2 break-all rounded-lg bg-[#eef4f3] px-2.5 py-2 font-mono text-[11px] text-[#0b3436]">POST {sms.endpoint}<br />Header: x-sms-secret: &lt;secret&gt;<br />Body: {'{"sender":"{sms_name}","message":"{sms_message}"}'}</p>
+            {sms.last && <p className="mt-2 text-[11px] text-[#52666a]">{lang === 'bn' ? 'শেষ SMS' : 'Last SMS'}: {sms.last.method} · ৳{sms.last.amount} · {sms.last.status} · {sms.last.created_at} · {lang === 'bn' ? 'মেলেনি' : 'unmatched'}: {sms.unmatched}</p>}
+            {smsSecret && <p className="mt-2 break-all rounded-lg bg-[#fff7e0] px-2.5 py-2 font-mono text-[11.5px] font-bold text-[#0b3436]">{smsSecret}<span className="block font-sans text-[10.5px] font-semibold text-[#52666a]">{lang === 'bn' ? 'এখনই কপি করে ফরওয়ার্ডার অ্যাপে বসাও — আবার দেখানো হবে না।' : 'Copy it into the forwarder app now — it will not be shown again.'}</span></p>}
+            <button type="button" className="mt-3 rounded-xl bg-[#087f72] px-4 py-2.5 text-[12px] font-bold text-white"
+              onClick={async () => { try { const r = await api.post<any>('/api/admin/sms-verify/rotate', {}); setSmsSecret(r.secret); setSms({ ...sms, enabled: true }); } catch (e: any) { push(e instanceof ApiError ? e.data?.error : t('c.error'), 'error'); } }}>
+              {sms.enabled ? (lang === 'bn' ? 'নতুন গোপন কোড বানাও' : 'Rotate secret') : (lang === 'bn' ? 'গোপন কোড বানিয়ে চালু করো' : 'Generate secret & enable')}
+            </button>
+            <p className="mt-2 text-[10.5px] leading-relaxed text-[#52666a]">{lang === 'bn' ? 'ফোন সেটআপ: MacroDroid (বা যেকোনো SMS ফরওয়ার্ডার) → SMS Received (bKash / 16216) → HTTP Request POST উপরের ঠিকানায়। ফোন বন্ধ থাকলে যাচাই আটকে থাকবে, তখন অ্যাডমিন ম্যানুয়ালি যাচাই করবে।' : 'Phone setup: MacroDroid (or any SMS forwarder) → SMS Received (bKash / 16216) → HTTP Request POST to the address above. If the phone is off, verification waits and admin can verify manually.'}</p>
+          </>) : <p className="text-[11.5px] text-[#52666a]">{lang === 'bn' ? 'শুধু মালিক অ্যাডমিন এই অংশ দেখতে পাবেন।' : 'Only the owner admin can see this section.'}</p>}
         </section>
 
         <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">

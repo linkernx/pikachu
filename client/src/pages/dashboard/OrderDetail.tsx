@@ -29,6 +29,13 @@ export default function OrderDetail() {
   const load = () => api.get(`/api/orders/${code}`).then(setO).catch(() => setErr(true));
 
   useEffect(() => { load(); }, [code]); // eslint-disable-line
+  useEffect(() => {
+    if (!o || !['payment_verification', 'pending_payment'].includes(o.status)) return;
+    const iv = setInterval(async () => {
+      try { const r = await api.post<any>(`/api/orders/${code}/verify-sms`, {}); if (r.status && r.status !== o.status) load(); } catch { /* keep waiting */ }
+    }, 8000);
+    return () => clearInterval(iv);
+  }, [o?.status, code]); // eslint-disable-line
 
   if (err) return <div className="py-16 text-center text-sm font-semibold text-[#5f7269]">{t('c.notFound')} · <Link to="/dashboard/orders" className="link">{t('dash.orders')}</Link></div>;
   if (!o) return <Spinner />;
@@ -186,11 +193,17 @@ export default function OrderDetail() {
                   {lang === 'bn' ? 'কপি' : 'Copy'}
                 </button>
               </p>
-              <p className="mt-1 text-[10.5px] text-[#5f7269]">
-                {lang === 'bn'
-                  ? 'TrxID ফরম্যাট: ৮–১২ অক্ষরের আলফানিউমেরিক কোড (যেমন: 8N7A2K9XYZ)।'
-                  : 'TrxID format: 8–12 alphanumeric characters (e.g. 8N7A2K9XYZ).'}
-              </p>
+              {['payment_verification', 'pending_payment'].includes(o.status) && (o.advance_amount || 0) > 0 ? (
+                <p className="mt-1 text-[11px] leading-relaxed text-[#47665a]">
+                  {lang === 'bn'
+                    ? <>Send Money করুন <b>{fmt(o.advance_amount)}</b>, Reference-এ লিখুন <b className="font-mono">{o.code}</b> — টাকা পৌঁছালে অর্ডার অটোমেটিক নিশ্চিত হবে। PIN শুধু নিজের অ্যাপে দেবেন।</>
+                    : <>Send Money <b>{fmt(o.advance_amount)}</b> with Reference <b className="font-mono">{o.code}</b> — the order confirms automatically when it arrives. PIN only in your own app.</>}
+                </p>
+              ) : (
+                <p className="mt-1 text-[10.5px] text-[#5f7269]">
+                  {lang === 'bn' ? 'TrxID ফরম্যাট: ৮–১২ অক্ষরের আলফানিউমেরিক কোড।' : 'TrxID format: 8–12 alphanumeric characters.'}
+                </p>
+              )}
             </div>
             {o.payments?.map((pm: any) => (
               <div key={pm.created_at} className="mt-1.5 flex items-center justify-between rounded-lg bg-[#eef6f1] px-2.5 py-1.5">

@@ -39,7 +39,7 @@ export default function Checkout() {
     }).catch(() => { /* checkout still works with the form */ });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [payMethod, setPayMethod] = useState<'bkash' | 'rocket' | 'cod' | 'piprapay'>('cod');
+  const [payMethod, setPayMethod] = useState<'bkash' | 'rocket' | 'cod'>('cod');
   const [trxId, setTrxId] = useState('');
   const [payNumber, setPayNumber] = useState(user?.pay_number || '');
   const [voucher, setVoucher] = useState('');
@@ -69,7 +69,9 @@ export default function Checkout() {
   const [note, setNote] = useState('');
   const [err, setErr] = useState('');
   const [busy, setBusy] = useState(false);
-  const [done, setDone] = useState<{ code: string; status: string } | null>(null);
+  const [done, setDone] = useState<{ code: string; status: string; advance?: number; method?: string; number?: string } | null>(null);
+  const [waitTrx, setWaitTrx] = useState('');
+  const smsAuto = !!site?.settings.sms_auto_enabled;
   // All gallery photos per checkout product, so the customer can see
   // exactly what they are ordering (Huzaif: checkout sob chobi gallery).
   const [galleries, setGalleries] = useState<Record<string, string[]>>({});
@@ -84,6 +86,42 @@ export default function Checkout() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart.items.map(i => i.slug).join(',')]);
+
+  // Waiting screen: poll until the payment SMS auto-confirms the order.
+  useEffect(() => {
+    if (!done || done.status !== 'payment_verification') return;
+    const iv = setInterval(async () => {
+      try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, {}); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* keep waiting */ }
+    }, 5000);
+    return () => clearInterval(iv);
+  }, [done?.code, done?.status]);
+
+  // Waiting screen: poll until the payment SMS auto-confirms the order.
+  useEffect(() => {
+    if (!done || done.status !== 'payment_verification') return;
+    const iv = setInterval(async () => {
+      try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, {}); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* keep waiting */ }
+    }, 5000);
+    return () => clearInterval(iv);
+  }, [done?.code, done?.status]);
+
+  // Waiting screen: poll until the payment SMS auto-confirms the order.
+  useEffect(() => {
+    if (!done || done.status !== 'payment_verification') return;
+    const iv = setInterval(async () => {
+      try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, {}); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* keep waiting */ }
+    }, 5000);
+    return () => clearInterval(iv);
+  }, [done?.code, done?.status]);
+
+  // Waiting screen: poll until the payment SMS auto-confirms the order.
+  useEffect(() => {
+    if (!done || done.status !== 'payment_verification') return;
+    const iv = setInterval(async () => {
+      try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, {}); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* keep waiting */ }
+    }, 5000);
+    return () => clearInterval(iv);
+  }, [done?.code, done?.status]);
 
   const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 0) : (site?.settings.delivery_outside ?? 0);
   const discount = voucherApplied?.discount || 0;
@@ -119,20 +157,19 @@ export default function Checkout() {
   const placeOrder = async () => {
     setErr('');
     if (!ship.name.trim() || !ship.phone.trim() || !ship.address.trim()) { setErr(lang === 'bn' ? 'ডেলিভারি তথ্য পূরণ করুন' : 'Please fill in delivery information'); return; }
-    if ((payMethod === 'bkash' || payMethod === 'rocket') && payNum && !trxId.trim()) { setErr(lang === 'bn' ? 'ট্রানজেকশন আইডি দিন' : 'Enter the transaction ID'); return; }
+    if ((payMethod === 'bkash' || payMethod === 'rocket') && payNum && !smsAuto && !trxId.trim()) { setErr(lang === 'bn' ? 'ট্রানজেকশন আইডি দিন' : 'Enter the transaction ID'); return; }
+    if ((payMethod === 'bkash' || payMethod === 'rocket') && smsAuto && !payNumber.trim()) { setErr(lang === 'bn' ? 'যে নম্বর থেকে টাকা পাঠাবেন সেটা দিন' : 'Enter the number you will pay from'); return; }
     setBusy(true);
     try {
-      const r = await api.post<{ order_code: string; status: string; payment_url?: string | null; payment_error?: string | null }>('/api/checkout', {
+      const r = await api.post<{ order_code: string; status: string; advance?: number }>('/api/checkout', {
         items: cart.items.map(i => ({ productId: i.productId, qty: i.qty, variant: i.variant })),
         ship: { name: ship.name, phone: ship.phone, address: ship.address, area: ship.area },
         pay_method: payMethod, trx_id: trxId || undefined, pay_number: payNumber || undefined,
         customer_note: note || undefined, voucher_code: voucherApplied?.code
       });
       cart.clear();
-      if (r.payment_url) { window.location.href = r.payment_url; return; }
-      if (r.payment_error) setErr(r.payment_error);
       try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* ignore */ }
-      setDone({ code: r.order_code, status: r.status });
+      setDone({ code: r.order_code, status: r.status, advance: r.advance ?? advance, method: payMethod, number: payNum });
     } catch (e: any) {
       setErr(e instanceof ApiError ? (e.data?.error || t('c.error')) : t('c.error'));
     } finally { setBusy(false); }
@@ -145,8 +182,28 @@ export default function Checkout() {
         <h1 className="mt-4 text-xl font-extrabold tracking-tight text-[#0b3436] sm:text-2xl">{t('co.success')}</h1>
         <p className="mt-1 text-sm text-[#52666a]">{t('co.successSub', { code: done.code })}</p>
         <p className="mt-3 max-w-md rounded-xl bg-[#e8f6f3] px-4 py-2.5 text-[12px] font-semibold text-[#087f72]">
-          {done.status === 'payment_verification' ? t('co.payVerifyNote') : t('co.codNote')}
+          {done.status === 'confirmed' && done.method && done.method !== 'cod'
+            ? (lang === 'bn' ? 'পেমেন্ট অটোমেটিক যাচাই হয়েছে — অর্ডার নিশ্চিত।' : 'Payment auto-verified — order confirmed.')
+            : done.status === 'payment_verification' ? t('co.payVerifyNote') : t('co.codNote')}
         </p>
+        {done.status === 'payment_verification' && done.method && done.method !== 'cod' && (
+          <div className="mt-4 w-full max-w-md rounded-2xl border border-[#d9e3df] bg-white p-4 text-left shadow-card">
+            <p className="text-[14px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'এখন অ্যাডভান্স পাঠান — অটোমেটিক যাচাই হবে' : 'Send the advance now — auto-verified'}</p>
+            <ol className="mt-2 list-decimal space-y-1.5 pl-5 text-[12.5px] leading-relaxed text-[#52666a]">
+              <li>{lang === 'bn' ? 'নিজের' : 'Open your'} {done.method === 'bkash' ? 'bKash' : 'Rocket'} {lang === 'bn' ? 'অ্যাপে Send Money করুন:' : 'app and Send Money:'} <b className="font-mono text-[#0b3436]">{done.number}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(done.number || '')} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
+              <li>{lang === 'bn' ? 'পরিমাণ ঠিক' : 'Amount exactly'} <b className="text-[#0b3436]">{fmt(done.advance || 0)}</b></li>
+              <li>{lang === 'bn' ? 'Reference-এ লিখুন:' : 'Reference:'} <b className="font-mono text-[#0b3436]">{done.code}</b> <button type="button" onClick={() => navigator.clipboard?.writeText(done.code)} className="ml-1 rounded bg-[#e8f6f3] px-2 py-0.5 text-[10.5px] font-bold text-[#087f72]">{lang === 'bn' ? 'কপি' : 'Copy'}</button></li>
+              <li>{lang === 'bn' ? 'টাকা পৌঁছালেই এই পেজ নিজে নিজে নিশ্চিত দেখাবে। PIN শুধু নিজের অ্যাপে দেবেন — আমরা কখনো PIN/OTP চাইবো না।' : 'This page confirms itself when the money arrives. Enter your PIN only in your own app — we never ask for PIN/OTP.'}</li>
+            </ol>
+            <p className="mt-3 flex items-center gap-2 text-[12px] font-bold text-[#087f72]"><Spinner /> {lang === 'bn' ? 'পেমেন্টের অপেক্ষায়…' : 'Waiting for payment…'}</p>
+            <div className="mt-3 flex gap-2">
+              <input className="input font-mono" value={waitTrx} onChange={e => setWaitTrx(e.target.value)} placeholder={lang === 'bn' ? 'TrxID (ঐচ্ছিক, দ্রুত যাচাই)' : 'TrxID (optional, faster)'} />
+              <button type="button" className="shrink-0 rounded-xl bg-[#087f72] px-3 text-[12px] font-bold text-white"
+                onClick={async () => { try { const r = await api.post<any>(`/api/orders/${done.code}/verify-sms`, { trx_id: waitTrx }); if (r.status) setDone(d => d ? { ...d, status: r.status } : d); } catch { /* ignore */ } }}>
+                {lang === 'bn' ? 'যাচাই' : 'Check'}</button>
+            </div>
+          </div>
+        )}
         <div className="mt-6 flex gap-2">
           <Link to={`/dashboard/orders/${done.code}`} className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">{t('dash.orders')}</Link>
           <Link to="/products" className="rounded-xl border border-[#d9e3df] px-5 py-2.5 text-sm font-bold text-[#52666a]">{t('cart.continue')}</Link>
@@ -166,9 +223,8 @@ export default function Checkout() {
   const addrFilled = ship.name.trim() && ship.phone.trim() && ship.address.trim();
   const payRows = [
     { v: 'cod' as const, label: t('co.cod'), sub: lang === 'bn' ? 'পণ্য হাতে পেয়ে টাকা দিন' : 'Pay when you receive', badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e8f6f3] text-[#087f72]"><Banknote size={20} /></span> },
-    { v: 'bkash' as const, label: t('co.bkash'), sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e2136e] text-[10px] font-extrabold text-white">bKash</span> },
-    { v: 'rocket' as const, label: t('co.rocket'), sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#8c3494] text-[9px] font-extrabold text-white">Rocket</span> },
-    ...(site?.settings.piprapay_enabled ? [{ v: 'piprapay' as const, label: lang === 'bn' ? 'অনলাইনে পেমেন্ট — bKash / Nagad / Rocket' : 'Pay online — bKash / Nagad / Rocket', sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)} • অটোমেটিক যাচাই, TrxID লাগবে না` : `Advance delivery charge ${fmt(delivery)} • auto-verified, no TrxID needed`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#087f72] text-[9px] font-extrabold text-white">Pay</span> }] : []),
+    { v: 'bkash' as const, label: t('co.bkash'), sub: (lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`) + (smsAuto ? (lang === 'bn' ? ' • অটোমেটিক যাচাই' : ' • auto-verified') : ''), badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e2136e] text-[10px] font-extrabold text-white">bKash</span> },
+    { v: 'rocket' as const, label: t('co.rocket'), sub: (lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`) + (smsAuto ? (lang === 'bn' ? ' • অটোমেটিক যাচাই' : ' • auto-verified') : ''), badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#8c3494] text-[9px] font-extrabold text-white">Rocket</span> },
   ].filter(r => delivery > 0 || r.v === 'cod');
 
   return (
@@ -345,9 +401,7 @@ export default function Checkout() {
             ))}
           </div>
 
-          {payMethod === 'piprapay' ? (
-            <p className="mt-2 rounded-xl bg-[#e8f6f3] p-3 text-[12px] leading-relaxed text-[#087f72]">{lang === 'bn' ? 'অর্ডার করার পর নিরাপদ পেমেন্ট পেজে যাবেন। সেখানে bKash, Nagad বা Rocket বেছে ডেলিভারি চার্জ পাঠালেই পেমেন্ট অটোমেটিক যাচাই হয়ে অর্ডার নিশ্চিত হবে — TrxID লিখতে হবে না। আমরা কখনো PIN/OTP চাইবো না; PIN শুধু নিজের অ্যাপেই দেবেন।' : 'After placing the order you will go to a secure payment page. Choose bKash, Nagad or Rocket and send the delivery charge — payment is verified automatically and your order is confirmed, no TrxID to type. We never ask for your PIN/OTP; enter your PIN only in your own app.'}</p>
-          ) : payMethod !== 'cod' ? (
+          {payMethod !== 'cod' ? (
             <div className="mt-2 space-y-3">
               {payNum ? (
                 <div className="rounded-xl bg-[#e8f6f3] p-3 text-[12px] leading-relaxed text-[#087f72]">
@@ -371,10 +425,12 @@ export default function Checkout() {
                 </div>
               )}
               <div className="grid gap-3 sm:grid-cols-2">
-                <Field label={t('co.trxId')}><input className="input font-mono" value={trxId} onChange={e => setTrxId(e.target.value)} placeholder="e.g. 8N7A2K9XYZ" /></Field>
-                <Field label={t('auth.payName') + ' (' + t('c.optional') + ')'}><input className="input" inputMode="tel" value={payNumber} onChange={e => setPayNumber(e.target.value)} /></Field>
+                <Field label={t('co.trxId') + (smsAuto ? ' (' + t('c.optional') + ')' : '')}><input className="input font-mono" value={trxId} onChange={e => setTrxId(e.target.value)} placeholder="e.g. 8N7A2K9XYZ" /></Field>
+                <Field label={smsAuto ? (lang === 'bn' ? 'যে নম্বর থেকে পাঠাবেন' : 'Number you will pay from') : t('auth.payName') + ' (' + t('c.optional') + ')'}><input className="input" inputMode="tel" value={payNumber} onChange={e => setPayNumber(e.target.value)} /></Field>
               </div>
-              <p className="text-[11px] text-[#087f72]">⚠ {lang === 'bn' ? 'পেমেন্ট ম্যানুয়ালি যাচাই করা হয়। কোনো স্বয়ংক্রিয় পেমেন্ট গেটওয়ে সংযুক্ত নেই।' : 'Payments are verified manually. No automated payment gateway is connected.'}</p>
+              {smsAuto
+                ? <p className="text-[11px] font-semibold text-[#087f72]">{lang === 'bn' ? 'অর্ডার করার পর নম্বর, পরিমাণ ও Reference দেখানো হবে। টাকা পাঠালেই পেমেন্ট অটোমেটিক যাচাই হয়ে অর্ডার নিশ্চিত হবে — TrxID লেখা বাধ্যতামূলক নয়।' : 'After placing the order you will see the number, amount and Reference. Send the money and payment auto-verifies — typing a TrxID is optional.'}</p>
+                : <p className="text-[11px] text-[#087f72]">⚠ {lang === 'bn' ? 'পেমেন্ট ম্যানুয়ালি যাচাই করা হয়।' : 'Payments are verified manually.'}</p>}
             </div>
           ) : (
             <p className="mt-2 rounded-xl bg-[#e8f6f3] p-3 text-[12px] text-[#087f72]">{t('co.codNote')}</p>

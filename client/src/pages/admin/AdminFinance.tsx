@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   AlertTriangle, ArrowLeft, Bell, Building2, Check, ChevronRight, CircleDollarSign,
@@ -562,8 +562,25 @@ export function AdminSettingsAudit() {
   const { data: logs, error: e2, loading: l2, reload: r2 } = useFetch<any[]>('/api/admin/audit-logs');
   const goto = (v: string) => {
     setTab(v);
-    requestAnimationFrame(() => document.getElementById('settings-' + v)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
+    /* SMS verify is what Huzaif comes here for — land right on it,
+       not at the top of System Configurations. The embedded settings
+       page loads async, so retry briefly until the section exists. */
+    const id = v === 'system' ? 'sms-verify' : 'settings-' + v;
+    let tries = 0;
+    const tick = () => {
+      const el = document.getElementById(id);
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      else if (++tries < 12) setTimeout(tick, 150);
+    };
+    setTimeout(tick, 60);
   };
+  /* Deep link: /admin/settings#sms (or ?tab=system) opens SMS verify. */
+  useEffect(() => {
+    const h = window.location.hash;
+    const q = new URLSearchParams(window.location.search).get('tab');
+    if (h === '#sms' || q === 'sms' || q === 'system') goto('system');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   const allLogs = logs || [];
   const shownLogs = allLogs.filter((l: any) => {
@@ -609,7 +626,7 @@ export function AdminSettingsAudit() {
   if ((e1 && !settings) || (e2 && !logs)) return <LoadError error={e1 || e2} onRetry={() => { r1(); r2(); }} />;
 
   return (
-    <div className="min-w-0">
+    <div className="min-w-0 max-w-full overflow-x-clip">
       <div className="-mx-3 -mt-3 mb-3 flex items-center justify-between border-b border-[#e2e8f0] bg-white px-3 py-3 sm:hidden">
         <p className={`text-[15px] font-extrabold ${INK}`}>Settings &amp; Audit Logs</p>
         <span className="flex gap-3 text-[#334155]"><Search size={18} /><Settings size={18} /></span>
@@ -617,25 +634,34 @@ export function AdminSettingsAudit() {
       <Head crumb="Settings & Audit Logs" title="Platform Settings & Access Control"
         sub="Configure platform-wide rules, role permissions, payment channels, and view the audit log. Customer cashback stays OFF from here — it cannot be switched on in settings." />
 
-      <div className="mb-4 overflow-x-auto border-b border-[#e2e8f0] [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-        <div className="flex min-w-max gap-5">
+      <button type="button" onClick={() => goto('system')}
+        className="mb-3 flex w-full items-center justify-between gap-3 rounded-2xl bg-[#087f72] px-4 py-3.5 text-left text-white shadow-card active:opacity-85">
+        <span className="min-w-0">
+          <span className="block text-[14px] font-extrabold">SMS অটো-যাচাই (SMS Verify)</span>
+          <span className="block text-[11.5px] font-semibold text-white/85">গোপন কোড বানাতে / কপি করতে এখানে চাপো — MacroDroid-এর জন্য</span>
+        </span>
+        <ChevronRight size={20} className="shrink-0" />
+      </button>
+
+      <div className="mb-4 border-b border-[#e2e8f0] pb-3 sm:pb-0">
+        <div className="grid grid-cols-2 gap-2 sm:flex sm:gap-5">
           {[['roles', 'Role Permissions (RBAC)'], ['gateways', 'Payment Gateways'],
-            ['system', 'System Configurations'], ['logs', 'Audit Logs']].map(([v, l]) => (
+            ['system', 'SMS / System'], ['logs', 'Audit Logs']].map(([v, l]) => (
             <button key={v} onClick={() => goto(v)}
-              className={`border-b-2 pb-2 text-[12.5px] font-bold ${tab === v ? 'border-[#059669] text-[#047857]' : 'border-transparent text-[#64748b]'}`}>{l}</button>
+              className={`rounded-xl px-2 py-2.5 text-center text-[12px] font-bold ring-1 sm:rounded-none sm:border-b-2 sm:px-0 sm:py-0 sm:pb-2 sm:text-left sm:text-[12.5px] sm:ring-0 ${tab === v ? 'bg-[#059669] text-white ring-[#059669] sm:border-[#059669] sm:bg-transparent sm:text-[#047857]' : 'bg-white text-[#64748b] ring-[#e2e8f0] sm:border-transparent sm:bg-transparent'}`}>{l}</button>
           ))}
         </div>
       </div>
 
-      <div className="grid items-start gap-4 xl:grid-cols-2">
-        <section id="settings-roles" className={`${CARD} scroll-mt-20 p-4 ${tab === 'gateways' ? 'hidden xl:block' : ''}`}>
+      <div className="grid grid-cols-1 items-start gap-4 xl:grid-cols-2">
+        <section id="settings-roles" className={`${CARD} min-w-0 max-w-full scroll-mt-20 p-3 sm:p-4 ${tab === 'gateways' ? 'hidden xl:block' : ''}`}>
           <h2 className={`mb-1 text-[14px] font-extrabold ${INK}`}>Role-Based Access Control (RBAC) Matrix</h2>
           <p className={`mb-3 text-[11.5px] ${MUTED}`}>
             You are signed in as <b>{user?.full_name || 'Admin'}</b> ({isOwnerUser(user) ? 'Owner' : user?.role || 'admin'}).
             Support staff never see cost, profit, wallet or payment numbers.
           </p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-[11.5px] sm:min-w-[420px] sm:text-[12px]">
+          <div className="max-w-full overflow-x-auto">
+            <table className="w-full text-left text-[11px] sm:min-w-[420px] sm:text-[12px]">
               <thead><tr className={`border-b border-[#e2e8f0] text-[10.5px] uppercase tracking-wide ${MUTED}`}>
                 <th className="w-[52%] py-2 pr-2">Permission / Capability</th><th className="py-2 pr-3 text-center">Owner</th>
                 <th className="py-2 pr-3 text-center">Admin</th><th className="py-2 text-center">Support</th>
@@ -663,25 +689,25 @@ export function AdminSettingsAudit() {
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <Link to="/admin/support" className="rounded-lg bg-white px-3.5 py-2 text-[12px] font-bold text-[#334155] ring-1 ring-[#cbd5e1]">+ Manage Support / Admin Access</Link>
-            <button onClick={() => goto('logs')} className={`ml-auto rounded-lg px-3.5 py-2 text-[12px] font-bold ${GREEN}`}>View Audit Logs</button>
+            <button onClick={() => goto('logs')} className={`w-full rounded-lg px-3.5 py-2 text-[12px] font-bold sm:ml-auto sm:w-auto ${GREEN}`}>View Audit Logs</button>
           </div>
         </section>
 
-        <section id="settings-gateways" className={`${CARD} scroll-mt-20 p-4 ${tab === 'roles' ? 'hidden xl:block' : ''}`}>
+        <section id="settings-gateways" className={`${CARD} min-w-0 max-w-full scroll-mt-20 p-3 sm:p-4 ${tab === 'roles' ? 'hidden xl:block' : ''}`}>
           <h2 className={`mb-3 text-[14px] font-extrabold ${INK}`}>Payment Channels &amp; Limits</h2>
           <div className="space-y-2.5">
             {gateways.map(g => (
-              <div key={g.name} className="flex items-center gap-3 rounded-xl border border-[#e2e8f0] p-3">
+              <div key={g.name} className="flex flex-wrap items-center gap-x-3 gap-y-2 rounded-xl border border-[#e2e8f0] p-3">
                 <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#f0fdf4] text-[#059669]">
                   {g.name === 'Cash on Delivery' ? <Landmark size={17} /> : g.name === 'Customer Cashback' ? <CircleDollarSign size={17} /> : <Building2 size={17} />}
                 </span>
-                <div className="min-w-0 flex-1">
+                <div className="min-w-[130px] flex-1">
                   <p className="text-[12.5px] font-extrabold">{g.name}</p>
-                  <p className={`truncate text-[11.5px] ${MUTED}`}>{g.note}</p>
+                  <p className={`break-words text-[11.5px] ${MUTED}`}>{g.note}</p>
                 </div>
                 <Pill tone={g.active ? 'green' : 'red'}>{g.active ? 'Active' : 'Off'}</Pill>
                 {g.name !== 'Customer Cashback' && (
-                  <button onClick={() => goto('system')} className="shrink-0 rounded-lg bg-white px-2.5 py-1.5 text-[11px] font-bold text-[#334155] ring-1 ring-[#cbd5e1]">
+                  <button onClick={() => goto('system')} className="w-full shrink-0 rounded-lg bg-[#eef4f3] px-2.5 py-2 text-[11.5px] font-bold text-[#0b3436] ring-1 ring-[#cbd5e1] sm:w-auto sm:bg-white sm:py-1.5 sm:text-[11px] sm:text-[#334155]">
                     {g.name === 'Cash on Delivery' ? 'Edit Rules' : 'Configure'}
                   </button>)}
               </div>
@@ -702,13 +728,13 @@ export function AdminSettingsAudit() {
       </div>
 
       {tab === 'system' && (
-        <section id="settings-system" className={`${CARD} mt-4 scroll-mt-20 p-4`}>
+        <section id="settings-system" className={`${CARD} mt-4 min-w-0 max-w-full scroll-mt-20 p-3 sm:p-4`}>
           <h2 className={`mb-3 text-[14px] font-extrabold ${INK}`}>System Configurations — payment numbers, contact &amp; disclosures</h2>
           <SettingsPage embedded />
         </section>
       )}
 
-      <section id="settings-logs" className={`${CARD} mt-4 scroll-mt-20 p-4`}>
+      <section id="settings-logs" className={`${CARD} mt-4 min-w-0 max-w-full scroll-mt-20 p-3 sm:p-4`}>
         <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
           <h2 className={`text-[14px] font-extrabold ${INK}`}>Platform Audit Logs</h2>
           <button onClick={() => downloadCsv('ribhlife-audit-log.csv',
@@ -718,10 +744,10 @@ export function AdminSettingsAudit() {
             <Download size={14} /> Export Audit Trail (CSV)</button>
         </div>
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="flex min-w-[220px] flex-1 items-center gap-2 rounded-lg border border-[#cbd5e1] px-3 py-2 sm:max-w-xs">
+          <span className="flex w-full min-w-0 flex-1 items-center gap-2 rounded-lg border border-[#cbd5e1] px-3 py-2 sm:w-auto sm:min-w-[220px] sm:max-w-xs">
             <Search size={14} className="shrink-0 text-[#94a3b8]" />
             <input value={query} onChange={e => setQuery(e.target.value)} placeholder="Search by actor, action, resource"
-              className="w-full bg-transparent text-[12.5px] outline-none" />
+              className="w-full min-w-0 bg-transparent text-[12.5px] outline-none" />
             {query && <button onClick={() => setQuery('')} aria-label="Clear search"><X size={14} /></button>}
           </span>
           <Filters value={logFilter} onChange={setLogFilter} items={[
@@ -757,7 +783,7 @@ export function AdminSettingsAudit() {
                 <p className="min-w-0 truncate text-[12.5px] font-extrabold">{l.admin_name}</p>
                 <Pill tone="green">Recorded</Pill>
               </div>
-              <p className="mt-0.5 font-mono text-[11px] font-bold text-[#475569]">{l.action}</p>
+              <p className="mt-0.5 break-all font-mono text-[11px] font-bold text-[#475569]">{l.action}</p>
               <p className={`text-[11.5px] ${MUTED}`}>{l.entity}{l.entity_id ? ` #${l.entity_id}` : ''} · {fmtDT(l.created_at)}</p>
               <p className={`mt-1 text-[11.5px] ${MUTED}`}>{detailText(l)}</p>
             </div>

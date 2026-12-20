@@ -48,8 +48,8 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
         </div>
       )}
 
-      <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        <section className="min-w-0 max-w-full rounded-2xl border border-[#d9e3df] bg-white p-3 shadow-card sm:p-4">
           <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'ডেলিভারি চার্জ' : 'Delivery charges'}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Field label={`${lang === 'bn' ? 'ঢাকা' : 'Dhaka'} (৳)`}><input className="input" type="number" value={s.delivery_dhaka} onChange={e => setS({ ...s, delivery_dhaka: e.target.value })} /></Field>
@@ -57,7 +57,7 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
+        <section className="min-w-0 max-w-full rounded-2xl border border-[#d9e3df] bg-white p-3 shadow-card sm:p-4">
           <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'ক্যাশব্যাক ও রেফারেল' : 'Cashback & referral'}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Field label={lang === 'bn' ? 'কাস্টমার ক্যাশব্যাক' : 'Customer cashback'} hint={lang === 'bn' ? 'Huzaif আবার চালু না করা পর্যন্ত বন্ধ' : 'Off until Huzaif re-enables it'}>
@@ -75,7 +75,7 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
           </div>
         </section>
 
-        <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
+        <section className="min-w-0 max-w-full rounded-2xl border border-[#d9e3df] bg-white p-3 shadow-card sm:p-4">
           <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'পেমেন্ট নম্বর (ম্যানুয়াল যাচাই)' : 'Payment numbers (manual verification)'}</h2>
           <div className="grid grid-cols-2 gap-3">
             <Field label="bKash"><input className="input" value={s.payment_numbers?.bkash?.number || ''} onChange={e => setS({ ...s, payment_numbers: { ...s.payment_numbers, bkash: { ...s.payment_numbers.bkash, number: e.target.value } } })} /></Field>
@@ -105,8 +105,8 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
           })()}
         </section>
 
-        <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
-          <h2 className="mb-2 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'SMS অটো-যাচাই (bKash/Rocket অ্যাডভান্স)' : 'SMS auto-verify (bKash/Rocket advance)'}</h2>
+        <section id="sms-verify" className="order-first min-w-0 max-w-full scroll-mt-24 rounded-2xl border-2 border-[#087f72]/50 bg-white p-3 shadow-card sm:p-4 lg:order-none">
+          <h2 className="mb-2 text-[14px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'SMS অটো-যাচাই (bKash/Rocket অ্যাডভান্স)' : 'SMS auto-verify (bKash/Rocket advance)'}</h2>
           {sms ? (<>
             <p className="text-[11.5px] leading-relaxed text-[#52666a]">
               {sms.enabled
@@ -139,7 +139,7 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
                 <span className="mt-1.5 block text-[10.5px] font-semibold text-[#52666a]">{lang === 'bn' ? 'বোতামে চাপ দিলেই কপি হবে। তারপর MacroDroid-এর Value ঘরে চেপে ধরে Paste করো। এই কোড আবার দেখানো হবে না।' : 'Tap the button to copy, then long-press MacroDroid Value and Paste. It will not be shown again.'}</span>
               </div>
             )}
-            <button type="button" className="mt-3 rounded-xl bg-[#087f72] px-4 py-2.5 text-[12px] font-bold text-white"
+            <button type="button" className="mt-3 w-full rounded-xl bg-[#087f72] px-4 py-3 text-[13px] font-extrabold text-white active:opacity-85 sm:w-auto sm:py-2.5 sm:text-[12px]"
               onClick={async () => { try { const r = await api.post<any>('/api/admin/sms-verify/rotate', {}); setSmsSecret(r.secret); setSmsCopied(false); setSms({ ...sms, enabled: true }); } catch (e: any) { push(e instanceof ApiError ? e.data?.error : t('c.error'), 'error'); } }}>
               {sms.enabled ? (lang === 'bn' ? 'নতুন গোপন কোড বানাও' : 'Rotate secret') : (lang === 'bn' ? 'গোপন কোড বানিয়ে চালু করো' : 'Generate secret & enable')}
             </button>
@@ -147,7 +147,7 @@ export default function Settings({ embedded = false }: { embedded?: boolean } = 
           </>) : <p className="text-[11.5px] text-[#52666a]">{lang === 'bn' ? 'শুধু মালিক অ্যাডমিন এই অংশ দেখতে পাবেন।' : 'Only the owner admin can see this section.'}</p>}
         </section>
 
-        <section className="rounded-2xl border border-[#d9e3df] bg-white p-4 shadow-card">
+        <section className="min-w-0 max-w-full rounded-2xl border border-[#d9e3df] bg-white p-3 shadow-card sm:p-4">
           <h2 className="mb-3 text-[13px] font-extrabold text-[#0b3436]">{lang === 'bn' ? 'কনটেন্ট ও ডিসক্লোজার' : 'Content & disclosure'}</h2>
           <div className="space-y-2">
             <div className="rounded-xl border border-[#d9e3df] bg-[#eef4f3]/40 p-3">

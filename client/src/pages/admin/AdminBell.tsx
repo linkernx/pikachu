@@ -33,7 +33,7 @@ export default function AdminBell() {
   return (
     <div className="relative">
       <button onClick={() => setOpen(o => !o)} aria-label={t('a.newOrders')}
-        className="relative rounded-lg bg-white/10 p-2 text-white hover:bg-white/20">
+        className="relative rounded-lg bg-[#f4f5f9] p-2 text-[#5b6478] hover:bg-[#eceef5] hover:text-[#232f3e]">
         <Bell size={17} />
         {unread > 0 && (
           <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold text-white ring-2 ring-[#0f1111]">

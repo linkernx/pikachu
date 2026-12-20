@@ -1937,7 +1937,13 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
   const affCashback = q("SELECT COALESCE(SUM(cashback_amount),0) s FROM daraz_order_submissions WHERE status IN ('cashback_approved','cashback_credited')");
   const walletRow = st => q(`SELECT COALESCE(SUM(amount),0) s FROM wallet_transactions WHERE status = ?`, st).s;
   const subs = db.prepare('SELECT status, COUNT(*) c FROM daraz_order_submissions GROUP BY status').all();
-  const recentOrders = db.prepare(`SELECT o.id,o.code,o.status,o.total,o.created_at,u.full_name FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 8`).all();
+  const recentOrders = db.prepare(`SELECT o.id,o.code,o.status,o.total,o.created_at,o.delivered_at,u.full_name,
+    (SELECT oi.name_en FROM order_items oi WHERE oi.order_id=o.id ORDER BY oi.id LIMIT 1) item_name_en,
+    (SELECT oi.name_bn FROM order_items oi WHERE oi.order_id=o.id ORDER BY oi.id LIMIT 1) item_name_bn,
+    (SELECT COALESCE(SUM(oi.qty),0) FROM order_items oi WHERE oi.order_id=o.id) item_qty,
+    (SELECT p.images FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=o.id ORDER BY oi.id LIMIT 1) item_images
+    FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 8`).all()
+    .map(o => ({ ...o, item_images: (() => { try { return JSON.parse(o.item_images || '[]'); } catch { return []; } })() }));
   const recentSubs = db.prepare(`SELECT s.id,s.daraz_order_id,s.status,s.submitted_at,u.full_name FROM daraz_order_submissions s JOIN users u ON u.id=s.user_id ORDER BY s.submitted_at DESC LIMIT 8`).all();
   const clicksToday = q("SELECT COUNT(*) c FROM daraz_clicks WHERE date(clicked_at) = date('now')").c;
   /* Visitor analytics — "today" is Asia/Dhaka (UTC+6), created_at is UTC. */
@@ -1952,7 +1958,70 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
     top_pages: db.prepare(`SELECT path, COUNT(*) views, COUNT(DISTINCT visitor_id) visitors
       FROM page_views WHERE ${dhakaToday} GROUP BY path ORDER BY views DESC LIMIT 8`).all()
   };
+  /* Reference-dashboard extras (real records only): 30-day sales series,
+     growth vs the previous 30 days, low-stock alerts, top products by the
+     stored sold count, and customer segments by order count. */
+  const dayKey = "date(created_at, '+6 hours')";
+  const seriesRows = db.prepare(`SELECT ${dayKey} d, COALESCE(SUM(subtotal),0) s, COUNT(*) c
+    FROM orders WHERE status='delivered' AND created_at >= datetime('now','-30 days')
+    GROUP BY d ORDER BY d`).all();
+  const byDay = new Map(seriesRows.map(r => [r.d, r]));
+  const salesSeries = [];
+  for (let i = 29; i >= 0; i--) {
+    const dt = new Date(Date.now() + 6 * 3600e3 - i * 86400e3);
+    const key = dt.toISOString().slice(0, 10);
+    const row = byDay.get(key);
+    salesSeries.push({ date: key, revenue: row ? row.s : 0, orders: row ? row.c : 0 });
+  }
+  const period = (from, to) => q(`SELECT COALESCE(SUM(subtotal),0) rev, COUNT(*) c FROM orders
+    WHERE status='delivered' AND created_at >= datetime('now',?) AND created_at < datetime('now',?)`, from, to);
+  const cur30 = period('-30 days', '+1 day');
+  const prev30 = period('-60 days', '-30 days');
+  const growth = (cur, prev) => prev > 0 ? Math.round(((cur - prev) / prev) * 1000) / 10 : null;
+  const custCur = q("SELECT COUNT(*) c FROM users WHERE role='customer' AND created_at >= datetime('now','-30 days')").c;
+  const custPrev = q("SELECT COUNT(*) c FROM users WHERE role='customer' AND created_at >= datetime('now','-60 days') AND created_at < datetime('now','-30 days')").c;
+  const inventoryAlerts = db.prepare(`SELECT id, slug, name_en, name_bn, images, price, stock FROM products
+    WHERE status='active' AND product_type='direct' AND stock <= 25 ORDER BY stock ASC, sold DESC LIMIT 3`).all()
+    .map(p => ({ ...p, images: (() => { try { return JSON.parse(p.images || '[]'); } catch { return []; } })() }));
+  const topProducts = db.prepare(`SELECT id, slug, name_en, name_bn, images, price, sold FROM products
+    WHERE status='active' AND product_type='direct' ORDER BY sold DESC, rating DESC LIMIT 5`).all()
+    .map(p => ({ ...p, images: (() => { try { return JSON.parse(p.images || '[]'); } catch { return []; } })() }));
+  const seg = q(`SELECT
+    COALESCE(SUM(CASE WHEN oc <= 1 THEN 1 ELSE 0 END),0) new_c,
+    COALESCE(SUM(CASE WHEN oc = 2 THEN 1 ELSE 0 END),0) returning_c,
+    COALESCE(SUM(CASE WHEN oc >= 3 THEN 1 ELSE 0 END),0) loyal_c
+    FROM (SELECT u.id, COUNT(o.id) oc FROM users u LEFT JOIN orders o ON o.user_id = u.id
+          WHERE u.role='customer' GROUP BY u.id)`);
+  const totalCustomers = q("SELECT COUNT(*) c FROM users WHERE role='customer'").c;
+  /* Seller-central reference cards: today vs yesterday (Asia/Dhaka). */
+  const dayOrders = offset => q(`SELECT COUNT(*) c, COALESCE(SUM(subtotal),0) s FROM orders
+    WHERE status NOT IN ('cancelled','returned')
+      AND date(created_at, '+6 hours') = date('now', '+6 hours', ?)`, offset);
+  const todayO = dayOrders('0 days');
+  const ydayO = dayOrders('-1 day');
+  const ratingRow = q("SELECT COALESCE(AVG(rating),0) avg_r, COUNT(*) c FROM reviews WHERE status='approved'");
+  const outOfStock = db.prepare(`SELECT id, slug, name_en, name_bn, images, price, stock FROM products
+    WHERE status='active' AND product_type='direct' ORDER BY stock ASC, sold DESC LIMIT 5`).all()
+    .map(p => ({ ...p, images: (() => { try { return JSON.parse(p.images || '[]'); } catch { return []; } })() }));
   res.json({
+    today: {
+      orders: todayO.c, orders_yesterday: ydayO.c, orders_pct: growth(todayO.c, ydayO.c),
+      sales: todayO.s, sales_yesterday: ydayO.s, sales_pct: growth(todayO.s, ydayO.s),
+      returns_refunds: q("SELECT COUNT(*) c FROM orders WHERE status IN ('returned','cancelled')").c,
+      support_open: q("SELECT COUNT(*) c FROM support_tickets WHERE status='open'").c,
+      rating_avg: Math.round(ratingRow.avg_r * 10) / 10, rating_count: ratingRow.c
+    },
+    out_of_stock: outOfStock,
+    sales_series: salesSeries,
+    growth: {
+      revenue_30d: cur30.rev, revenue_prev_30d: prev30.rev, revenue_pct: growth(cur30.rev, prev30.rev),
+      orders_30d: cur30.c, orders_prev_30d: prev30.c, orders_pct: growth(cur30.c, prev30.c),
+      customers_30d: custCur, customers_prev_30d: custPrev, customers_pct: growth(custCur, custPrev),
+      conversion_pct: visitors.total_unique > 0 ? Math.round((allOrders.c / visitors.total_unique) * 10000) / 100 : null
+    },
+    inventory_alerts: inventoryAlerts,
+    top_products: topProducts,
+    customer_segments: { total: totalCustomers, new: seg.new_c, returning: seg.returning_c, loyal: seg.loyal_c },
     revenue: {
       direct_delivered_revenue: directDelivered.s, direct_orders_delivered: directDelivered.c,
       total_orders: allOrders.c,

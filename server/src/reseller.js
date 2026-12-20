@@ -28,6 +28,25 @@ const SHOPS = [
 const STATUSES = ['new', 'call_confirmed', 'system_confirmed', 'supplier_ordered', 'shipped', 'delivered', 'returned', 'cancelled'];
 const CUSTOMER_CASHBACK_ENABLED = false; // temporary; reseller commission unchanged
 const money = v => Math.round(num(v) * 100) / 100;
+/* First product picture, whatever shape images were stored in:
+   JSON array (normal), plain URL string, or array of objects.
+   Top Performing Products must show the real picture (Huzaif
+   2026-12-20, reference 16971) — never fall back to an icon
+   while the product has a photo. */
+const firstImage = raw => {
+  if (!raw) return null;
+  if (Array.isArray(raw)) return firstImage(raw[0]);
+  if (typeof raw === 'object') return raw.url || raw.src || raw.image || null;
+  const s = String(raw).trim();
+  if (!s) return null;
+  try { const v = JSON.parse(s); if (v !== s) return firstImage(v); } catch { /* plain URL */ }
+  return s;
+};
+const productImageById = id => {
+  if (!id) return null;
+  try { return firstImage(db.prepare('SELECT images FROM products WHERE id=?').get(id)?.images); }
+  catch { return null; }
+};
 
 export function registerReseller(app, { requireUser, requireAdmin, publicProduct }) {
   db.exec(`
@@ -286,7 +305,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   const resellerOrder = o => ({
     id: o.id, code: o.code, shop_id: o.shop_id, product_id: o.product_id,
     product_name: o.product_name, qty: o.qty, sell_price: o.sell_price,
-    product_image: (() => { try { return JSON.parse(o.product_images || '[]')[0] || null; } catch { return null; } })(),
+    product_image: firstImage(o.product_images) || productImageById(o.product_id),
     commission: o.commission, coupon_discount: o.coupon_discount || 0,
     delivery_charge: o.delivery_charge, total: o.total,
     customer_name: o.customer_name, customer_phone: o.customer_phone,
@@ -607,7 +626,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   app.get('/api/reseller/ledger', requireUser, (req, res) => {
     releaseDueHolds(req.user.id);
     const entries = db.prepare(`SELECT l.id,l.order_id,l.payout_id,l.entry_type,l.amount,l.note,l.created_at,
-      o.code AS order_code FROM reseller_ledger l
+      o.code AS order_code, o.product_name AS product_name FROM reseller_ledger l
       LEFT JOIN reseller_orders o ON o.id=l.order_id
       WHERE l.reseller_id=? ORDER BY l.id DESC LIMIT 200`).all(req.user.id);
     res.json({ entries, earnings: earnings(req.user.id) });
@@ -657,10 +676,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       by_shop: group([...clickRows, ...orderRows], r => r.shop_id || 0, r => shopName(r.shop_id)),
       by_product: group([...clickRows.map(c => ({ ...c, product_name: c.product_id
           ? (db.prepare('SELECT name_en FROM products WHERE id=?').get(c.product_id)?.name_en || 'Product') : 'Product',
-          product_image: (() => { try { return JSON.parse(db.prepare('SELECT images FROM products WHERE id=?').get(c.product_id)?.images || '[]')[0] || null; } catch { return null; } })() })),
-        ...orderRows.map(o => ({ ...o, product_image: (() => { try { return JSON.parse(db.prepare('SELECT images FROM products WHERE id=?').get(o.product_id)?.images || '[]')[0] || null; } catch { return null; } })() }))],
+          product_image: productImageById(c.product_id) })),
+        ...orderRows.map(o => ({ ...o, product_image: productImageById(o.product_id) }))],
         r => r.product_id, r => r.product_name)
-        .map(g => ({ ...g, product_image: (() => { try { return JSON.parse(db.prepare('SELECT images FROM products WHERE id=?').get(g.key)?.images || '[]')[0] || null; } catch { return null; } })() })),
+        .map(g => ({ ...g, product_image: productImageById(g.key) })),
       by_link: group([...clickRows, ...orderRows].filter(r => r.product_id), r => r.product_id,
         r => '/r/' + (profileOf(uid)?.code || '') + '/' + (db.prepare('SELECT slug FROM products WHERE id=?').get(r.product_id)?.slug || '')),
       by_clickref: group([...clickRows, ...orderRows], r => r.sub_id || '(none)', r => r.sub_id || '(none)') });

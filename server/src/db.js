@@ -614,6 +614,10 @@ addColumn('orders', 'trx_id', 'TEXT');
 addColumn('orders', 'sender_number', 'TEXT');
 addColumn('orders', 'advance_amount', 'REAL NOT NULL DEFAULT 0');
 addColumn('orders', 'payment_status', "TEXT NOT NULL DEFAULT 'pending_verification'");
+// PipraPay SMS-auto-verify: gateway reference on the payment row.
+addColumn('payments', 'pp_id', 'TEXT');
+addColumn('payments', 'gateway', 'TEXT');
+try { db.exec('CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_pp_id ON payments(pp_id) WHERE pp_id IS NOT NULL'); } catch {}
 
 // Price sanity-check, budget collections, and real photo/video gallery fields on products
 addColumn('products', 'checked_price_bdt', 'REAL');

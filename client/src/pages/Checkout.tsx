@@ -39,7 +39,7 @@ export default function Checkout() {
     }).catch(() => { /* checkout still works with the form */ });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
-  const [payMethod, setPayMethod] = useState<'bkash' | 'rocket' | 'cod'>('cod');
+  const [payMethod, setPayMethod] = useState<'bkash' | 'rocket' | 'cod' | 'piprapay'>('cod');
   const [trxId, setTrxId] = useState('');
   const [payNumber, setPayNumber] = useState(user?.pay_number || '');
   const [voucher, setVoucher] = useState('');
@@ -89,7 +89,7 @@ export default function Checkout() {
   const discount = voucherApplied?.discount || 0;
   const total = Math.max(0, cart.subtotal - discount) + delivery;
   const advance = payMethod === 'cod' ? 0 : delivery;
-  const payNum = site?.settings.payment_numbers?.[payMethod === 'cod' ? 'bkash' : payMethod]?.number || '';
+  const payNum = (payMethod === 'bkash' || payMethod === 'rocket') ? (site?.settings.payment_numbers?.[payMethod]?.number || '') : '';
 
   const applyVoucher = async () => {
     setVoucherErr('');
@@ -119,16 +119,18 @@ export default function Checkout() {
   const placeOrder = async () => {
     setErr('');
     if (!ship.name.trim() || !ship.phone.trim() || !ship.address.trim()) { setErr(lang === 'bn' ? 'ডেলিভারি তথ্য পূরণ করুন' : 'Please fill in delivery information'); return; }
-    if (payMethod !== 'cod' && payNum && !trxId.trim()) { setErr(lang === 'bn' ? 'ট্রানজেকশন আইডি দিন' : 'Enter the transaction ID'); return; }
+    if ((payMethod === 'bkash' || payMethod === 'rocket') && payNum && !trxId.trim()) { setErr(lang === 'bn' ? 'ট্রানজেকশন আইডি দিন' : 'Enter the transaction ID'); return; }
     setBusy(true);
     try {
-      const r = await api.post<{ order_code: string; status: string }>('/api/checkout', {
+      const r = await api.post<{ order_code: string; status: string; payment_url?: string | null; payment_error?: string | null }>('/api/checkout', {
         items: cart.items.map(i => ({ productId: i.productId, qty: i.qty, variant: i.variant })),
         ship: { name: ship.name, phone: ship.phone, address: ship.address, area: ship.area },
         pay_method: payMethod, trx_id: trxId || undefined, pay_number: payNumber || undefined,
         customer_note: note || undefined, voucher_code: voucherApplied?.code
       });
       cart.clear();
+      if (r.payment_url) { window.location.href = r.payment_url; return; }
+      if (r.payment_error) setErr(r.payment_error);
       try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* ignore */ }
       setDone({ code: r.order_code, status: r.status });
     } catch (e: any) {
@@ -166,6 +168,7 @@ export default function Checkout() {
     { v: 'cod' as const, label: t('co.cod'), sub: lang === 'bn' ? 'পণ্য হাতে পেয়ে টাকা দিন' : 'Pay when you receive', badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e8f6f3] text-[#087f72]"><Banknote size={20} /></span> },
     { v: 'bkash' as const, label: t('co.bkash'), sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e2136e] text-[10px] font-extrabold text-white">bKash</span> },
     { v: 'rocket' as const, label: t('co.rocket'), sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)}` : `Advance delivery charge ${fmt(delivery)}`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#8c3494] text-[9px] font-extrabold text-white">Rocket</span> },
+    ...(site?.settings.piprapay_enabled ? [{ v: 'piprapay' as const, label: lang === 'bn' ? 'অনলাইনে পেমেন্ট — bKash / Nagad / Rocket' : 'Pay online — bKash / Nagad / Rocket', sub: lang === 'bn' ? `ডেলিভারি চার্জ অ্যাডভান্স ${fmt(delivery)} • অটোমেটিক যাচাই, TrxID লাগবে না` : `Advance delivery charge ${fmt(delivery)} • auto-verified, no TrxID needed`, badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#087f72] text-[9px] font-extrabold text-white">Pay</span> }] : []),
   ].filter(r => delivery > 0 || r.v === 'cod');
 
   return (
@@ -342,7 +345,9 @@ export default function Checkout() {
             ))}
           </div>
 
-          {payMethod !== 'cod' ? (
+          {payMethod === 'piprapay' ? (
+            <p className="mt-2 rounded-xl bg-[#e8f6f3] p-3 text-[12px] leading-relaxed text-[#087f72]">{lang === 'bn' ? 'অর্ডার করার পর নিরাপদ পেমেন্ট পেজে যাবেন। সেখানে bKash, Nagad বা Rocket বেছে ডেলিভারি চার্জ পাঠালেই পেমেন্ট অটোমেটিক যাচাই হয়ে অর্ডার নিশ্চিত হবে — TrxID লিখতে হবে না। আমরা কখনো PIN/OTP চাইবো না; PIN শুধু নিজের অ্যাপেই দেবেন।' : 'After placing the order you will go to a secure payment page. Choose bKash, Nagad or Rocket and send the delivery charge — payment is verified automatically and your order is confirmed, no TrxID to type. We never ask for your PIN/OTP; enter your PIN only in your own app.'}</p>
+          ) : payMethod !== 'cod' ? (
             <div className="mt-2 space-y-3">
               {payNum ? (
                 <div className="rounded-xl bg-[#e8f6f3] p-3 text-[12px] leading-relaxed text-[#087f72]">

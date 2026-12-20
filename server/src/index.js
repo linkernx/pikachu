@@ -15,6 +15,52 @@ bootstrapDb();
 /* Temporary (Huzaif 2026-12-19): customer cashback OFF. Existing balances stay; no new customer cashback is created/confirmed. Reseller commission unchanged. */
 const CUSTOMER_CASHBACK_ENABLED = false;
 
+/* PipraPay (free, self-hosted SMS auto-verify): buyer pays our own
+   bKash/Nagad/Rocket number on the PipraPay page; Huzaif's phone app
+   reads the payment SMS and PipraPay confirms. Enabled only when
+   PIPRAPAY_BASE_URL (e.g. https://pay.ribhlife.com/api) and
+   PIPRAPAY_API_KEY are set on Railway — otherwise checkout keeps the
+   manual TrxID flow and the online option stays hidden. */
+const PIPRAPAY_BASE = (process.env.PIPRAPAY_BASE_URL || '').replace(/\/$/, '');
+const PIPRAPAY_KEY = process.env.PIPRAPAY_API_KEY || '';
+const piprapayEnabled = () => !!(PIPRAPAY_BASE && PIPRAPAY_KEY);
+async function piprapayFetch(pathname, body) {
+  const r = await fetch(PIPRAPAY_BASE + pathname, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'MHS-PIPRAPAY-API-KEY': PIPRAPAY_KEY, 'mh-piprapay-api-key': PIPRAPAY_KEY },
+    body: JSON.stringify(body), signal: AbortSignal.timeout(20000)
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(`piprapay_${r.status}`);
+  return j;
+}
+/* Re-verify with PipraPay server-side (never trust webhook/return
+   alone), check amount + order metadata, then confirm. Idempotent. */
+async function piprapayVerifyAndConfirm(ppId) {
+  if (!piprapayEnabled() || !ppId) return { ok: false, reason: 'not_configured' };
+  const pay = db.prepare('SELECT * FROM payments WHERE pp_id = ?').get(String(ppId));
+  if (!pay) return { ok: false, reason: 'unknown_pp_id' };
+  if (pay.status === 'verified') return { ok: true, already: true };
+  const v = await piprapayFetch('/verify-payment', { pp_id: String(ppId) });
+  const status = String(v.status || '').toLowerCase();
+  if (!['completed', 'success', 'successful', 'paid'].includes(status)) return { ok: false, reason: 'status_' + (status || 'unknown') };
+  const paidAmount = num(v.amount ?? v.local_net_amount ?? v.total, 0);
+  if (paidAmount + 0.01 < pay.amount) return { ok: false, reason: 'amount_mismatch' };
+  let meta = v.metadata; if (typeof meta === 'string') { try { meta = JSON.parse(meta); } catch { meta = null; } }
+  if (meta && meta.order_id != null && num(meta.order_id) !== pay.order_id) return { ok: false, reason: 'order_mismatch' };
+  const o = db.prepare('SELECT * FROM orders WHERE id = ?').get(pay.order_id);
+  if (!o) return { ok: false, reason: 'order_missing' };
+  const trx = v.transaction_id ? String(v.transaction_id) : null;
+  const gateway = v.gateway ? String(v.gateway).slice(0, 60) : null;
+  db.transaction(() => {
+    db.prepare("UPDATE payments SET status='verified', trx_id=COALESCE(?,trx_id), gateway=COALESCE(?,gateway), verified_at=datetime('now') WHERE id=? AND status='pending'").run(trx, gateway, pay.id);
+    db.prepare("UPDATE orders SET trx_id=COALESCE(?,trx_id), status=CASE WHEN status IN ('payment_verification','pending_payment') THEN 'confirmed' ELSE status END, updated_at=datetime('now') WHERE id=?").run(trx, o.id);
+  })();
+  notify(o.user_id, 'Payment verified', 'পেমেন্ট যাচাই হয়েছে', `Advance payment for order ${o.code} is verified automatically. Your order is confirmed.`, `অর্ডার ${o.code} এর অ্যাডভান্স পেমেন্ট অটোমেটিক যাচাই হয়েছে। আপনার অর্ডার নিশ্চিত হয়েছে।`, `/dashboard/orders/${o.code}`);
+  emailCustomerOrder(o.id, 'confirmed');
+  return { ok: true, order_code: o.code };
+}
+
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const UPLOAD_DIR = path.join(__dirname, '..', 'uploads');
 const CLIENT_DIST = path.join(__dirname, '..', '..', 'client', 'dist');
@@ -901,6 +947,7 @@ app.get('/api/public/bootstrap', (_req, res) => {
   const pub = {};
   publicKeys.forEach(k => { if (s[k] !== undefined) pub[k] = s[k]; });
   pub.customer_cashback_enabled = CUSTOMER_CASHBACK_ENABLED;
+  pub.piprapay_enabled = piprapayEnabled();
   if (!CUSTOMER_CASHBACK_ENABLED) { pub.affiliate_cashback_pct = 0; pub.direct_cashback_note_en = ''; pub.direct_cashback_note_bn = ''; }
   /* Nagad removed (Huzaif): never expose it publicly even if an old
      settings row still contains it. bKash/Rocket only. */
@@ -1311,7 +1358,7 @@ function emailAdminsNewOrder({ code, ship, total, items, pay_method }) {
    a mail failure never blocks checkout or a status change. */
 const escHtml = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const taka = n => '৳' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const PAY_LABEL = { cod: 'Cash on Delivery', bkash: 'bKash (delivery charge advance)', rocket: 'Rocket (delivery charge advance)' };
+const PAY_LABEL = { cod: 'Cash on Delivery', bkash: 'bKash (delivery charge advance)', rocket: 'Rocket (delivery charge advance)', piprapay: 'Online bKash/Nagad/Rocket (delivery charge advance)' };
 function orderEmailContent(o, items, user, kind) {
   const discount = Math.max(0, Math.round((o.subtotal + o.delivery_charge - o.total) * 100) / 100);
   const dateStr = new Date(String(o.created_at).replace(' ', 'T') + 'Z')
@@ -1328,7 +1375,7 @@ function orderEmailContent(o, items, user, kind) {
     const pct = i.price > 0 ? Math.round((i.cashback_each / i.price) * 100) : 0;
     return { name: i.name_en, qty: i.qty, price: i.price, pct };
   });
-  const manageUrl = `${SITE_URL}/dashboard/orders/${o.code}`;
+  const manageUrl = `${(process.env.PUBLIC_URL || 'https://ribhlife.com').replace(/\/$/,'')}/dashboard/orders/${o.code}`;
   const text = [
     head.title, '', `Dear ${user.full_name},`, '', head.intro, '',
     'Delivery Details',
@@ -1456,13 +1503,14 @@ app.delete('/api/addresses/:id', requireUser, (req, res) => {
   res.json({ ok: true, addresses: listAddresses(req.user.id) });
 });
 
-app.post('/api/checkout', requireUser, (req, res) => {
+app.post('/api/checkout', requireUser, async (req, res) => {
   const { items, ship, pay_method, trx_id, pay_number, customer_note, voucher_code } = req.body || {};
   if (!Array.isArray(items) || !items.length) return res.status(400).json({ error: 'Your cart is empty' });
   if (!ship || !ship.name || !ship.phone || !ship.address) return res.status(400).json({ error: 'Delivery information is required' });
   if (!validPhone(ship.phone)) return res.status(400).json({ error: 'Invalid delivery phone number' });
   if (!['dhaka', 'outside'].includes(ship.area)) return res.status(400).json({ error: 'Select delivery area' });
-  if (!['bkash', 'rocket', 'cod'].includes(pay_method)) return res.status(400).json({ error: 'Select a payment method' });
+  if (!['bkash', 'rocket', 'cod', 'piprapay'].includes(pay_method)) return res.status(400).json({ error: 'Select a payment method' });
+  if (pay_method === 'piprapay' && !piprapayEnabled()) return res.status(400).json({ error: 'Online payment is not available right now. Choose bKash, Rocket or Cash on Delivery.' });
   const advanceDue = num(getSetting(ship.area === 'dhaka' ? 'delivery_dhaka' : 'delivery_outside', 0), 0);
   if ((pay_method === 'bkash' || pay_method === 'rocket') && advanceDue > 0 && !trx_id) return res.status(400).json({ error: 'Enter the advance payment transaction ID' });
 
@@ -1509,7 +1557,7 @@ app.post('/api/checkout', requireUser, (req, res) => {
     }
     if (advance > 0) {
       db.prepare("INSERT INTO payments(order_id,method,amount,trx_id,status) VALUES(?,?,?,?, 'pending')")
-        .run(o.lastInsertRowid, pay_method, advance, String(trx_id).trim());
+        .run(o.lastInsertRowid, pay_method, advance, trx_id ? String(trx_id).trim() : null);
     } else {
       db.prepare("INSERT INTO payments(order_id,method,amount,trx_id,status) VALUES(?,?,?,?, 'verified')")
         .run(o.lastInsertRowid, 'cod', 0, null);
@@ -1526,7 +1574,44 @@ app.post('/api/checkout', requireUser, (req, res) => {
   const result = place();
   emailAdminsNewOrder({ code: result.code, ship, total, pay_method, items: resolved.map(r => ({ name: r.p.name_en, qty: r.qty, price: r.p.price })) });
   emailCustomerOrder(result.id, status === 'confirmed' ? 'confirmed' : 'processing');
-  res.json({ ok: true, order_code: result.code, status, voucher_used: voucherUsed });
+  let paymentUrl = null, paymentError = null;
+  if (pay_method === 'piprapay' && advance > 0) {
+    try {
+      const charge = await piprapayFetch('/checkout/redirect', {
+        full_name: ship.name, email_address: req.user.email, mobile_number: ship.phone,
+        amount: String(advance), currency: 'BDT',
+        metadata: JSON.stringify({ order_id: result.id, order_code: result.code }),
+        return_url: `${(process.env.PUBLIC_URL || 'https://ribhlife.com').replace(/\/$/,'')}/dashboard/orders/${result.code}?payment=return`,
+        webhook_url: `${(process.env.PUBLIC_URL || 'https://ribhlife.com').replace(/\/$/,'')}/api/webhooks/piprapay`
+      });
+      if (!charge.pp_id || !charge.pp_url) throw new Error('piprapay_no_url');
+      db.prepare("UPDATE payments SET pp_id=? WHERE order_id=? AND method='piprapay' AND status='pending'").run(String(charge.pp_id), result.id);
+      paymentUrl = String(charge.pp_url);
+    } catch (e) { paymentError = 'Online payment page could not be opened. Your order is saved — pay the advance by bKash/Rocket and share the TrxID with support, or choose Cash on Delivery next time.'; }
+  }
+  res.json({ ok: true, order_code: result.code, status, voucher_used: voucherUsed, payment_url: paymentUrl, payment_error: paymentError });
+});
+
+
+/* PipraPay webhook: API-key header must match (timing-safe), then we
+   re-verify server-side before confirming — payload alone is never
+   trusted. Idempotent: retries are safe. */
+app.post('/api/webhooks/piprapay', async (req, res) => {
+  if (!piprapayEnabled()) return res.status(503).json({ ok: false });
+  const given = String(req.headers['mh-piprapay-api-key'] || req.headers['mhs-piprapay-api-key'] || '');
+  const a = Buffer.from(given), b = Buffer.from(PIPRAPAY_KEY);
+  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) return res.status(401).json({ ok: false });
+  try { const r = await piprapayVerifyAndConfirm(req.body?.pp_id); return res.json({ ok: !!r.ok }); }
+  catch { return res.status(502).json({ ok: false }); }
+});
+/* Buyer return from PipraPay page: owner can trigger re-verify. */
+app.post('/api/orders/:code/verify-piprapay', requireUser, async (req, res) => {
+  const o = db.prepare('SELECT * FROM orders WHERE code=? AND user_id=?').get(req.params.code, req.user.id);
+  if (!o) return res.status(404).json({ error: 'Order not found' });
+  const pay = db.prepare("SELECT pp_id FROM payments WHERE order_id=? AND method='piprapay' ORDER BY id DESC").get(o.id);
+  if (!pay?.pp_id) return res.json({ ok: false, status: o.status });
+  try { const r = await piprapayVerifyAndConfirm(pay.pp_id); const fresh = db.prepare('SELECT status FROM orders WHERE id=?').get(o.id); return res.json({ ok: !!r.ok, status: fresh.status }); }
+  catch { return res.status(502).json({ ok: false, status: o.status }); }
 });
 
 const ORDER_STATUSES = ['pending_payment', 'payment_verification', 'confirmed', 'processing', 'shipped', 'delivered', 'returned', 'cancelled'];

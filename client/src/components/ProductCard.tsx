@@ -1,6 +1,6 @@
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ExternalLink, Heart, ShoppingCart, Star, Store, Tag, Truck, X, ZoomIn } from 'lucide-react';
+import { ExternalLink, Heart, ShoppingCart, Store, Tag, X } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useCart, useToast, useWishlist } from '../lib/store';
 import { ImageWithFallback } from './ui';
@@ -22,8 +22,8 @@ export interface Product {
 /* Awin palette everywhere: ink name/price, orange discount/cashback,
    primary-purple Add to Cart, white card on lilac line. */
 export const CARD_COLORS = [
-  { price: 'text-[#f08804]', pill: 'bg-orange-50 text-[#c7511f] ring-[#fbd8b4]', btn: 'from-[#232f3e] to-[#007185] shadow-[#232f3e]/25', card: 'border-[#d5d9d9] bg-white hover:border-[#d5d9d9]', name: 'hover:text-[#232f3e]' },
-  { price: 'text-[#f08804]', pill: 'bg-[#eaeded] text-[#232f3e] ring-[#d5d9d9]', btn: 'from-[#232f3e] to-[#007185] shadow-[#232f3e]/25', card: 'border-[#d5d9d9] bg-white hover:border-[#d5d9d9]', name: 'hover:text-[#232f3e]' },
+  { price: 'text-[#f08804]', pill: 'bg-orange-50 text-[#c7511f] ring-[#fbd8b4]', btn: 'from-[#087f72] to-[#075e59] shadow-[#087f72]/25', card: 'border-[#d5d9d9] bg-white hover:border-[#d5d9d9]', name: 'hover:text-[#087f72]' },
+  { price: 'text-[#f08804]', pill: 'bg-[#eaeded] text-[#232f3e] ring-[#d5d9d9]', btn: 'from-[#087f72] to-[#075e59] shadow-[#087f72]/25', card: 'border-[#d5d9d9] bg-white hover:border-[#d5d9d9]', name: 'hover:text-[#087f72]' },
 ] as const;
 
 export default function ProductCard({ p, compact }: { p: Product; compact?: boolean }) {
@@ -65,7 +65,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
       
       transition={{ duration: 0.55, ease: APPLE_EASE }}
       className={`dz-card group relative flex h-full flex-col overflow-hidden rounded-2xl border shadow-[0_1px_2px_rgba(53,17,94,.05),0_16px_36px_-28px_rgba(91,33,182,.35)] transition-shadow hover:shadow-[0_20px_38px_-20px_rgba(91,33,182,.5)] ${c.card}`}>
-      <div className="dz-shine group/img relative aspect-[4/5] overflow-hidden bg-[#eaeded]">
+      <div className="dz-shine group/img relative aspect-[4/5] overflow-hidden bg-[#f4f7f7]">
         <Link to={`/product/${p.slug}`} className="block h-full w-full" aria-label={pick(p, 'name')}>
           <ImageWithFallback src={img} alt={pick(p, 'name')} className={img.startsWith('/logos/') ? "h-full w-full object-contain bg-white p-10" : "h-full w-full object-contain p-1 transition-transform duration-700 ease-out group-hover:scale-[1.03]"} />
         </Link>
@@ -74,25 +74,12 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
           {off > 0 && <span className="rounded-md bg-[#f08804] px-2 py-0.5 text-[12px] font-extrabold leading-tight text-white shadow-md">-{off}%</span>}
           {out && <span className="rounded-md bg-[#0f1111] px-2 py-0.5 text-[11px] font-extrabold text-white">{t('c.outStock')}</span>}
         </div>
-        {/* FabriLife card: dark zoom button top-right */}
-        <button
-          onClick={(e) => { e.preventDefault(); e.stopPropagation(); setZoom(true); }}
-          aria-label={lang === 'bn' ? 'বড় করে দেখুন' : 'Zoom'}
-          className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-[#0f1111]/85 text-white shadow-md transition hover:bg-[#232f3e] active:scale-90"
-        >
-          <ZoomIn size={16} />
-        </button>
-        {isDirect && !out && (
-          <span className="absolute bottom-2 left-2 inline-flex items-center gap-1 rounded-full bg-white/95 px-2 py-0.5 text-[9.5px] font-extrabold text-[#f08804] shadow-sm">
-            <Truck size={11} />{lang === 'bn' ? 'ফ্রি ডেলিভারি' : 'Free Delivery'}
-          </span>
-        )}
         {/* FabriLife card: love icon bottom-right of the picture */}
         <button
           onClick={toggleWish}
           aria-label={t('nav.wishlist')}
-          className={`absolute bottom-2 right-2 grid h-9 w-9 place-items-center rounded-full bg-white shadow-md ring-1 ring-[#d5d9d9] transition active:scale-90 ${
-            wish.has(p.id) ? 'text-[#f08804]' : 'text-[#0f1111]'
+          className={`absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-full bg-white shadow-md ring-1 ring-[#d5d9d9] transition active:scale-90 ${
+            wish.has(p.id) ? 'text-[#e8890c]' : 'text-[#0b3436]'
           }`}
         >
           <span key={String(wish.has(p.id))} className="dz-heart grid place-items-center"><Heart size={18} fill={wish.has(p.id) ? 'currentColor' : 'none'} /></span>
@@ -135,18 +122,13 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
               {off > 0 && <span className="text-[11.5px] font-extrabold text-[#f08804]">-{off}%</span>}
             </>
           ) : <span className={`text-[12px] font-extrabold ${c.price}`}>{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
-          {(p.sold ?? 0) > 0 && (
-            <span className="inline-flex items-center gap-0.5 text-[10.5px] font-semibold text-[#565959]">
-              <Star size={11} className="fill-amber-400 text-amber-400" />{p.rating?.toFixed(1)} ({p.sold})
-            </span>
-          )}
           {isDirect && !out && (p.stock ?? 0) <= 5 && <span className="text-[10.5px] font-bold text-[#f08804]">{t('c.onlyLeft', { n: p.stock ?? 0 })}</span>}
         </div>
         {isDirect ? (
           <button
             onClick={addCart}
             disabled={out}
-            className="dz-add mt-auto flex w-full items-center justify-center gap-1.5 rounded-full bg-[#232f3e] py-2.5 text-[11.5px] font-extrabold text-white shadow-sm shadow-[#232f3e]/25 transition hover:bg-[#007185] active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-[#d5d9d9] disabled:shadow-none"
+            className="dz-add mt-auto flex w-full items-center justify-center gap-1.5 rounded-full bg-[#087f72] py-2.5 text-[11.5px] font-extrabold text-white shadow-sm shadow-[#087f72]/25 transition hover:bg-[#075e59] active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-[#d5d9d9] disabled:shadow-none"
           >
             <ShoppingCart size={13} />{out ? t('c.outStock') : t('c.addToCart')}
           </button>

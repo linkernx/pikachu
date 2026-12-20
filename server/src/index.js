@@ -3143,7 +3143,7 @@ if (fs.existsSync(CLIENT_DIST)) {
         title: `${p.name_en} — ${money(p.price)} | RibhLife`,
         description: p.product_type === 'affiliate'
           ? `${desc} Partner deal via ${p.merchant || 'FabriLife'} — cashback is a share of the commission the merchant confirms, not a discount on the price.`
-          : `${desc} Cash on delivery with free delivery all over Bangladesh.`,
+          : `${desc} Cash on delivery all over Bangladesh. Delivery charge ৳60 inside Dhaka, ৳120 outside Dhaka.`,
         image: first,
         schema
       });

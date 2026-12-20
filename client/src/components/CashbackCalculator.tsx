@@ -92,8 +92,8 @@ export default function CashbackCalculator({
       </p>
       <p className="mt-1.5 text-[10.5px] leading-relaxed text-lilac-500">
         {bn
-          ? 'ফ্রি ডেলিভারি — আগে কিছুই পাঠাতে হবে না, পণ্য হাতে পেয়ে টাকা দিন।'
-          : 'Free delivery — pay nothing in advance, pay when you receive the product.'}
+          ? 'ডেলিভারি চার্জ ঢাকায় ৳৬০, বাইরে ৳১২০ — ক্যাশ অন ডেলিভারিতে পণ্য হাতে পেয়ে টাকা দিন।'
+          : 'Delivery ৳60 inside Dhaka, ৳120 outside — Cash on Delivery available.'}
       </p>
     </div>
   );

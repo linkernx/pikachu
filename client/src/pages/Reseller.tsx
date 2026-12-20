@@ -1274,7 +1274,7 @@ export default function Reseller() {
                     </div>
                     <div className="mt-4 grid grid-cols-3 gap-2.5">
                       {[
-                        ['Clicks', reports.summary.clicks], ['Orders', reports.summary.orders], ['Delivered', reports.summary.delivered],
+                        ['Clicks', reports.summary.clicks], ['Unique Clicks', reports.summary.unique_clicks ?? '—'], ['Orders', reports.summary.orders], ['Delivered', reports.summary.delivered],
                         ['Commission', tk(reports.summary.commission)],
                         ['Conversion', reports.summary.conversion_pct != null ? reports.summary.conversion_pct + '%' : '—'],
                         ['EPC', reports.summary.epc != null ? tk(reports.summary.epc) : '—'],
@@ -1309,7 +1309,7 @@ export default function Reseller() {
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <p className="flex items-center gap-2.5 text-[16px] font-extrabold text-[#0f1111]"><span className="grid h-9 w-9 place-items-center rounded-xl bg-[#fdeeda] text-[#f08804]"><ClipboardList size={17}/></span>Transactions</p>
                   <span className="flex gap-1">
-                    {[['', 'All'], ['pending', 'Pending'], ['confirmed', 'Confirmed'], ['declined', 'Declined']].map(([v, l]) => (
+                    {[['', 'All'], ['pending', 'Pending'], ['hold', 'Hold'], ['confirmed', 'Confirmed'], ['declined', 'Declined']].map(([v, l]) => (
                       <button key={v} onClick={() => setTxnFilter(v)}
                         className={`rounded-full px-3 py-1.5 text-[11.5px] font-extrabold transition ${txnFilter === v ? 'bg-[#0f1111] text-white' : 'bg-[#edfdff] text-[#37475a] hover:bg-[#fdeeda]'}`}>{l}</button>
                     ))}
@@ -1535,7 +1535,7 @@ export default function Reseller() {
                 <div className="rounded-3xl border border-[#ffe0cc] bg-[#fef8f2] p-4">
                   <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wide text-[#c7511f]"><Clock3 size={13}/>Pending</p>
                   <p className="mt-1 text-[21px] font-extrabold tracking-tight text-[#0f1111]"><AnimatedCounter value={Number(me.earnings.pending || 0)} format={v => tk(v)} /></p>
-                  <p className="text-[11px] font-semibold text-[#565959]">Delivery হলে যোগ হবে</p>
+                  <p className="text-[11px] font-semibold text-[#565959]">{Number(me.earnings.hold || 0) > 0 ? `Hold: ${tk(me.earnings.hold)} — delivery-র ৭ দিন পর approved` : 'Delivery-র ৭ দিন পর approved হবে'}</p>
                 </div>
               </div>
 

@@ -56,7 +56,7 @@ export function useSite() {
  * website and keep only the email, so phone/whatsapp are empty here too.
  */
 export const DEFAULT_SETTINGS: SiteSettings = {
-  site_name: 'RibhLife', delivery_dhaka: 80, delivery_outside: 130, affiliate_cashback_pct: 40,
+  site_name: 'RibhLife', delivery_dhaka: 60, delivery_outside: 120, affiliate_cashback_pct: 40,
   min_withdrawal: 500, referral_bonus: 30, demo_mode: false,
   payment_numbers: { bkash: { number: '', label: 'bKash' }, rocket: { number: '', label: 'Rocket' } },
   contact: {

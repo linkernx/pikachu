@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { IdCard, Save, Wallet } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { api, ApiError, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
@@ -32,30 +33,51 @@ export default function Profile() {
 
   return (
     <div className="space-y-4">
-      <h1 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1111]"><IdCard size={20} className="text-[#007185]" /> {t('dash.profile')}</h1>
+      <div>
+        <h1 className="text-xl font-black text-[#0b3436] sm:text-2xl">{lang === 'bn' ? 'প্রোফাইল ও অ্যাকাউন্ট সেটিংস' : 'Profile & Account Settings'}</h1>
+        <p className="mt-0.5 text-[12.5px] text-[#5f7269]">{lang === 'bn' ? 'ব্যক্তিগত তথ্য, ঠিকানা আর নিরাপত্তা আপডেট করুন।' : 'Update your personal details, delivery addresses and security options.'}</p>
+        <nav className="mt-3 flex flex-wrap gap-1.5 text-[12px] font-extrabold">
+          <span className="rounded-lg bg-[#0a9d6c] px-3.5 py-2 text-white">{lang === 'bn' ? 'ব্যক্তিগত তথ্য' : 'Personal Info'}</span>
+          <Link to="/dashboard/addresses" className="rounded-lg bg-white px-3.5 py-2 text-[#47665a] ring-1 ring-[#dce8e6] hover:bg-[#e8f6f3]">{lang === 'bn' ? 'ঠিকানা বই' : 'Address Book'}</Link>
+          <Link to="/dashboard/security" className="rounded-lg bg-white px-3.5 py-2 text-[#47665a] ring-1 ring-[#dce8e6] hover:bg-[#e8f6f3]">{lang === 'bn' ? 'নিরাপত্তা ও পাসওয়ার্ড' : 'Security & Password'}</Link>
+          <Link to="/dashboard/notifications" className="rounded-lg bg-white px-3.5 py-2 text-[#47665a] ring-1 ring-[#dce8e6] hover:bg-[#e8f6f3]">{lang === 'bn' ? 'নোটিফিকেশন' : 'Notifications'}</Link>
+        </nav>
+        <div className="mt-4 flex items-center gap-4 rounded-2xl border border-[#dce8e6] bg-white p-4 shadow-card">
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#0a9d6c] to-[#087f72] text-2xl font-black text-white">
+            {(user?.full_name || 'R').trim().charAt(0).toUpperCase()}
+          </span>
+          <div className="min-w-0">
+            <p className="truncate text-[16px] font-black text-[#0b3436]">{user?.full_name}</p>
+            <p className="text-[11.5px] text-[#5f7269]">{t('dash.joinDate')}: {fmtDate(user?.created_at || '', lang)}</p>
+            <p className="mt-1 text-[11.5px] font-bold text-[#087f72]">
+              {lang === 'bn' ? 'অ্যাকাউন্ট অবস্থা:' : 'Account Status:'} {user?.email_verified ? (lang === 'bn' ? 'যাচাই করা ✓' : 'Verified ✓') : (lang === 'bn' ? 'ইমেইল যাচাই বাকি' : 'Email not verified')}
+            </p>
+          </div>
+        </div>
+      </div>
 
       <div className="grid gap-4 lg:grid-cols-2">
-        <section className="rounded-2xl border border-[#d5d9d9] bg-white p-4 shadow-card sm:p-5">
-          <h2 className="mb-3 text-[14px] font-extrabold text-[#0f1111]">{t('dash.profile')}</h2>
+        <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card sm:p-5">
+          <h2 className="mb-3 text-[14px] font-extrabold text-[#0b2e23]">{t('dash.profile')}</h2>
           <form onSubmit={saveProfile} className="space-y-3">
             <Field label={t('auth.fullName')}><input className="input" value={profile.full_name} onChange={e => setProfile(p => ({ ...p, full_name: e.target.value }))} /></Field>
             <Field label={t('auth.email')} hint={user?.email_verified ? '✓ verified' : (lang === 'bn' ? 'যাচাই করা হয়নি' : 'Not verified')}>
               <input className="input" type="email" value={profile.email} onChange={e => setProfile(p => ({ ...p, email: e.target.value }))} />
             </Field>
             <Field label={t('auth.mobile')} hint={lang === 'bn' ? 'মোবাইল নম্বর পরিবর্তন সাপোর্টের মাধ্যমে' : 'Mobile number changes are handled via support'}>
-              <input className="input bg-[#eaeded]" value={user?.mobile || '—'} disabled />
+              <input className="input bg-[#eef6f1]" value={user?.mobile || '—'} disabled />
             </Field>
             <div className="flex items-center justify-between">
-              <p className="text-[11px] text-[#767676]">{t('dash.joinDate')}: {fmtDate(user?.created_at || '', lang)}</p>
-              <button className="flex items-center gap-1.5 rounded-xl bg-[#f08804] px-4 py-2 text-[12px] font-bold text-white"><Save size={13} /> {t('c.save')}</button>
+              <p className="text-[11px] text-[#7d8f86]">{t('dash.joinDate')}: {fmtDate(user?.created_at || '', lang)}</p>
+              <button className="flex items-center gap-1.5 rounded-xl bg-[#0a7a4b] px-4 py-2 text-[12px] font-bold text-white"><Save size={13} /> {t('c.save')}</button>
             </div>
-            {msg1 && <p className="text-[11.5px] font-semibold text-[#007185]">{msg1}</p>}
+            {msg1 && <p className="text-[11.5px] font-semibold text-[#0a7a4b]">{msg1}</p>}
           </form>
         </section>
 
-        <section className="rounded-2xl border border-[#d5d9d9] bg-white p-4 shadow-card sm:p-5">
-          <h2 className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0f1111]"><Wallet size={15} className="text-[#007185]" /> {t('dash.paymentNumbers')}</h2>
-          <p className="mb-3 rounded-xl bg-[#eaeded] p-2.5 text-[11px] leading-relaxed text-[#565959]">
+        <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card sm:p-5">
+          <h2 className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0b2e23]"><Wallet size={15} className="text-[#0a7a4b]" /> {t('dash.paymentNumbers')}</h2>
+          <p className="mb-3 rounded-xl bg-[#eef6f1] p-2.5 text-[11px] leading-relaxed text-[#5f7269]">
             {lang === 'bn' ? 'পেমেন্ট নম্বর পরিবর্তন লগ করা হয় এবং ক্যাশব্যাক উইথড্র এই নম্বরেই হয়।' : 'Payment-number changes are logged, and cashback withdrawals are paid to this number.'}
           </p>
           <form onSubmit={savePay} className="space-y-3">
@@ -64,11 +86,11 @@ export default function Profile() {
             <div className="flex gap-2">
               {(['bkash', 'rocket'] as const).map(v => (
                 <button type="button" key={v} onClick={() => setPay(p => ({ ...p, pay_type: v }))}
-                  className={`rounded-lg border px-3 py-1.5 text-[12px] font-bold capitalize ${pay.pay_type === v ? 'border-[#f08804] bg-[#edfdff] text-[#0f1111]' : 'border-[#d5d9d9] text-[#565959]'}`}>{v}</button>
+                  className={`rounded-lg border px-3 py-1.5 text-[12px] font-bold capitalize ${pay.pay_type === v ? 'border-[#0a7a4b] bg-[#e6f4ec] text-[#0b2e23]' : 'border-[#dce8df] text-[#5f7269]'}`}>{v}</button>
               ))}
             </div>
-            <button className="rounded-xl bg-[#f08804] px-4 py-2 text-[12px] font-bold text-white">{t('c.save')}</button>
-            {msg2 && <p className="text-[11.5px] font-semibold text-[#007185]">{msg2}</p>}
+            <button className="rounded-xl bg-[#0a7a4b] px-4 py-2 text-[12px] font-bold text-white">{t('c.save')}</button>
+            {msg2 && <p className="text-[11.5px] font-semibold text-[#0a7a4b]">{msg2}</p>}
             {err2 && <p className="text-[11.5px] font-semibold text-red-600">{err2}</p>}
           </form>
         </section>

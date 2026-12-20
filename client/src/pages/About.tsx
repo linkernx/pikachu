@@ -22,8 +22,8 @@ export default function About() {
           </h2>
           <p className="mt-1 text-[12.5px] leading-relaxed text-[#565959]">
             {lang === 'bn'
-              ? 'আমাদের নিজের স্টোর থেকে সরাসরি কিনুন — ক্যাশ অন ডেলিভারি, ঢাকায় ৳৮০ ও বাইরে ৳১৩০ ডেলিভারি চার্জ।'
-              : 'Buy from the separate shops in the Shop Directory — Cash on Delivery with free delivery all over Bangladesh.'}
+              ? 'আমাদের নিজের স্টোর থেকে সরাসরি কিনুন — ক্যাশ অন ডেলিভারি, ঢাকায় ৳৬০ ও বাইরে ৳১২০ ডেলিভারি চার্জ।'
+              : 'Buy from the separate shops in the Shop Directory — Cash on Delivery — delivery ৳60 inside Dhaka, ৳120 outside.'}
           </p>
         </div>
         <div className="rounded-2xl border border-[#d5d9d9] bg-white p-5 shadow-card">

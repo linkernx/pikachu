@@ -453,3 +453,22 @@ input[type=checkbox],input[type=radio]{accent-color:var(--amz-teal)}
 .dash-ui .input:focus{border-color:#0a7a4b;box-shadow:0 0 0 3px rgba(10,122,75,.14)}
 .dash-ui .btn-cta{background:#0a7a4b;color:#fff;border-color:#0a7a4b}
 .dash-ui .btn-cta:hover{background:#0e5c3f}
+
+/* ---- ChatGPT picture design (Huzaif 2026-12-20) ----
+   Teal #087F72 / deep #0B3436 / mint #E8F6F3 / bg #F4F7F7,
+   orange Earn accent. Overrides Amazon-era tokens sitewide. */
+:root{
+  --ink:#0b3436; --ink2:#0b3436; --primary:#087f72; --primary2:#075e59;
+  --cta:#e8890c; --cta-dark:#c96f04; --cta-tint:#fdf3e3; --cta-tint2:#fdeeda;
+  --canvas:#f4f7f7; --line:#dce8e6; --lilac:#eef5f4; --muted:#5b7377;
+}
+body{background:#f4f7f7}
+.btn-cta{background:#f4c542;color:#0b3436;box-shadow:0 14px 28px -16px rgba(244,197,66,.8)}
+.btn-cta:hover{background:#ffd166}
+.btn-primary{background:#087f72;box-shadow:0 14px 28px -16px rgba(8,127,114,.7)}
+.btn-primary:hover{background:#075e59}
+.rl-corporate-footer{background:#0b3436;color:#cfe3e0}
+.dz-flash-head{background:linear-gradient(90deg,#075e59,#087f72 60%,#e8890c)}
+.aff-head{background:linear-gradient(115deg,#0b3436 0%,#087f72 55%,#e8890c 130%)}
+.dz-nav-active{color:#087f72!important}
+::-webkit-scrollbar-thumb{background:#bcd6d2}

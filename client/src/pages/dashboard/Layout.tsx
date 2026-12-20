@@ -1,7 +1,7 @@
 import React from 'react';
 import { Link, NavLink, Outlet, useLocation } from 'react-router-dom';
 import {
-  Bell, BookOpen, ChevronLeft, Gift, HandCoins, Headset, Heart, Home, LayoutDashboard, MapPin, Package, Settings, ShieldCheck, Sparkles, TicketPercent, UserRound, Wallet
+  BadgeCheck, Bell, BookOpen, ChevronLeft, Gift, HandCoins, Headset, Heart, Home, LayoutDashboard, LogOut, MapPin, Package, Settings, ShieldCheck, Sparkles, RotateCcw, TicketPercent, UserRound, Wallet
 } from 'lucide-react';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
@@ -9,7 +9,7 @@ import { CUSTOMER_CASHBACK_ENABLED } from '../../lib/features';
 
 export default function DashboardLayout() {
   const { t, lang, fmt } = useLang();
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const { pathname } = useLocation();
   const isAdmin = user?.role === 'admin';
   const isSupport = user?.role === 'support';
@@ -37,6 +37,7 @@ export default function DashboardLayout() {
     { to: '/dashboard/book-requests', icon: BookOpen, color: 'violet', label: t('br.myRequests') },
     ...(CUSTOMER_CASHBACK_ENABLED ? [{ to: '/dashboard/wallet', icon: Wallet, color: 'gold', label: t('dash.wallet') }] : []),
     { to: '/dashboard/referral', icon: Gift, color: 'rose', label: t('dash.referral') },
+    { to: '/dashboard/refunds', icon: RotateCcw, color: 'rose', label: lang === 'bn' ? 'রিফান্ড ইতিহাস' : 'Refund History' },
     { to: '/dashboard/support', icon: Headset, color: 'teal', label: lang === 'bn' ? 'কাস্টমার সাপোর্ট' : 'Customer Support' }
   ];
 
@@ -57,18 +58,18 @@ export default function DashboardLayout() {
   const tile = (isActive: boolean) =>
     `group flex flex-col items-center justify-center gap-1.5 rounded-2xl px-1 py-3 text-center text-[11px] font-bold leading-tight transition-all duration-200 lg:flex-row lg:items-center lg:justify-start lg:gap-3 lg:whitespace-nowrap lg:px-3 lg:py-2.5 lg:text-left lg:text-[12.5px] ${
       isActive
-        ? 'bg-gradient-to-br from-[#f08804] to-[#c7511f] text-white shadow-[0_10px_24px_-10px_rgba(249,99,2,.8)] ring-1 ring-[#f08804]/60'
-        : 'bg-[#eaeded] text-[#565959] ring-1 ring-[#d5d9d9] hover:bg-[#edfdff] hover:text-[#232f3e] lg:bg-transparent lg:ring-0'
+        ? 'bg-[#0a9d58] text-white shadow-md shadow-[#0a9d58]/25 lg:bg-[#0a9d58] lg:text-white'
+        : 'bg-[#eef6f1] text-[#47665a] ring-1 ring-[#dce8df] hover:bg-[#e6f4ec] hover:text-[#0e5c3f] lg:bg-transparent lg:ring-0'
     }`;
   const CHIP: Record<string, string> = {
-    green: 'from-[#007185] to-[#232f3e]', gold: 'from-[#febd69] to-[#f08804]',
-    teal: 'from-[#37475a] to-[#232f3e]', sky: 'from-[#37475a] to-[#232f3e]',
-    rose: 'from-[#37475a] to-[#232f3e]', violet: 'from-[#37475a] to-[#232f3e]',
-    orange: 'from-[#febd69] to-[#f08804]',
+    green: 'from-[#e6f4ec] to-[#e6f4ec]', gold: 'from-[#e6f4ec] to-[#e6f4ec]',
+    teal: 'from-[#e6f4ec] to-[#e6f4ec]', sky: 'from-[#e6f4ec] to-[#e6f4ec]',
+    rose: 'from-[#e6f4ec] to-[#e6f4ec]', violet: 'from-[#e6f4ec] to-[#e6f4ec]',
+    orange: 'from-[#e6f4ec] to-[#e6f4ec]',
   };
   const tileIcon = (isActive: boolean, color = 'green') =>
-    `grid h-8 w-8 shrink-0 place-items-center rounded-full text-white shadow-md transition lg:h-7 lg:w-7 bg-gradient-to-br ${
-      isActive ? 'from-white/25 to-white/10 !text-white ring-1 ring-white/40' : (CHIP[color] || CHIP.green)
+    `grid h-8 w-8 shrink-0 place-items-center rounded-full text-[#0a7a4b] transition lg:h-7 lg:w-7 bg-gradient-to-br ${
+      isActive ? 'from-white/20 to-white/20 !text-white' : (CHIP[color] || CHIP.green)
     }`;
 
   const navItem = ({ to, end, icon: Icon, label, color }: any) => (
@@ -77,45 +78,30 @@ export default function DashboardLayout() {
         <>
           <span className={tileIcon(isActive, color)}><Icon size={15} /></span>
           <span>{label}</span>
-          {isActive && <span className="ml-auto hidden h-1.5 w-1.5 rounded-full bg-[#f08804] lg:block" />}
+          
         </>
       )}
     </NavLink>
   );
 
   return (
-    <div className={`container-app dash-ui mx-auto w-full py-5 text-[#0f1111] sm:py-8 max-w-[1100px]`}>
+    <div className={`container-app dash-ui mx-auto w-full py-5 text-[#0b2e23] sm:py-8 max-w-[1100px]`}>
       <div className={`mx-auto grid w-full min-w-0 justify-center gap-5 lg:grid-cols-[260px_minmax(0,1fr)]`}>
         <aside className="hidden min-w-0 lg:block">
-          <div className="overflow-hidden rounded-[24px] bg-white shadow-[0_18px_44px_-24px_rgba(33,17,51,.4)] ring-1 ring-[#d5d9d9]">
+          <div className="overflow-hidden rounded-[12px] bg-white shadow-[0_1px_3px_rgba(11,46,35,.07)] ring-1 ring-[#dce8df]">
             {/* Profile header — purple gradient with orange glow */}
-            <div className="relative overflow-hidden bg-gradient-to-br from-[#0f1111] via-[#232f3e] to-[#007185] px-4 pb-5 pt-6 text-white">
-              <span aria-hidden className="pointer-events-none absolute -right-8 -top-10 h-28 w-28 rounded-full bg-[#f08804]/25 blur-xl" />
-              <span aria-hidden className="pointer-events-none absolute -bottom-12 -left-6 h-24 w-24 rounded-full bg-[#f08804]/15 blur-xl" />
-              <div className="relative flex items-center gap-3">
-                <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#febd69] to-[#f08804] text-base font-extrabold text-white shadow-[0_6px_16px_-6px_rgba(249,99,2,.95)] ring-2 ring-white/70">
-                  {user?.full_name?.charAt(0).toUpperCase()}
+            <div className="relative border-b border-[#e3eee6] bg-white px-4 pb-5 pt-6 text-center text-[#0b2e23]">
+              <span className="mx-auto grid h-[72px] w-[72px] place-items-center rounded-full bg-gradient-to-br from-[#8fd0ae] to-[#0a9d58] text-[26px] font-black text-white ring-4 ring-[#e6f4ec]">
+                {user?.full_name?.charAt(0).toUpperCase()}
+              </span>
+              <p className="mt-3 truncate text-[16px] font-extrabold leading-tight">{user?.full_name}</p>
+              <p className="mt-1 text-[11.5px] font-semibold text-[#7d8f86]">
+                {isAdmin ? (lang === 'bn' ? 'অ্যাডমিন' : 'Admin') : isSupport ? (lang === 'bn' ? 'সাপোর্ট' : 'Support') : `${lang === 'bn' ? 'কাস্টমার আইডি' : 'Customer ID'}: RL-${String(user?.id || 0).padStart(4, '0')}`}
+              </p>
+              {user?.email_verified && (
+                <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-[#e6f4ec] px-2.5 py-1 text-[10.5px] font-extrabold text-[#0a7a4b]">
+                  <BadgeCheck size={12} /> {lang === 'bn' ? 'ভেরিফাইড মেম্বার' : 'Verify Member'}
                 </span>
-                <div className="min-w-0">
-                  <p className="truncate text-[14px] font-extrabold leading-tight">{user?.full_name}</p>
-                  <p className="truncate text-[11px] text-[#febd69]">{user?.email}</p>
-                  <span className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[9.5px] font-bold uppercase tracking-wider text-[#fdeeda] ring-1 ring-white/20">
-                    <Sparkles size={10} className="text-[#f08804]" />
-                    {isAdmin ? (lang === 'bn' ? 'অ্যাডমিন' : 'Admin') : isSupport ? (lang === 'bn' ? 'সাপোর্ট' : 'Support') : 'RibhLife'}
-                  </span>
-                </div>
-              </div>
-              {!isAdmin && CUSTOMER_CASHBACK_ENABLED && (
-                <div className="relative mt-4 grid grid-cols-2 gap-2">
-                  <div className="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-[#febd69]">{lang === 'bn' ? 'উপলব্ধ' : 'Available'}</p>
-                    <p className="mt-0.5 text-[15px] font-extrabold leading-tight">{fmt(user?.wallet?.available ?? 0)}</p>
-                  </div>
-                  <div className="rounded-2xl bg-white/10 p-3 ring-1 ring-white/15 backdrop-blur">
-                    <p className="text-[9px] font-bold uppercase tracking-wider text-[#febd69]">{t('c.pending')}</p>
-                    <p className="mt-0.5 text-[15px] font-extrabold leading-tight">{fmt(user?.wallet?.pending ?? 0)}</p>
-                  </div>
-                </div>
               )}
             </div>
 
@@ -123,18 +109,22 @@ export default function DashboardLayout() {
               {links.map(navItem)}
 
               <div className="col-span-3 mt-1 flex items-center gap-2 px-1 lg:mt-3 lg:px-2">
-                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#f08804]/50 to-transparent" />
-                <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#f08804]">
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#0a7a4b]/50 to-transparent" />
+                <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-[#0a7a4b]">
                   {lang === 'bn' ? 'অ্যাকাউন্ট' : 'Account'}
                 </p>
-                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#f08804]/50 to-transparent" />
+                <span className="h-px flex-1 bg-gradient-to-r from-transparent via-[#0a7a4b]/50 to-transparent" />
               </div>
               {accountLinks.map(navItem)}
+              <button onClick={async () => { await logout(); window.location.href = '/'; }}
+                className="mt-4 flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left text-[12.5px] font-bold text-[#47665a] transition hover:bg-red-50 hover:text-red-600">
+                <LogOut size={15} /> {lang === 'bn' ? 'লগ আউট' : 'Logout'}
+              </button>
             </nav>
           </div>
           {!isAdmin && CUSTOMER_CASHBACK_ENABLED && (
-            <div className="mt-3 hidden rounded-[20px] bg-white p-4 text-[11.5px] leading-relaxed text-[#565959] ring-1 ring-[#d5d9d9] lg:block">
-              <span className="mb-2 grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#007185] to-[#232f3e] text-white">
+            <div className="mt-3 hidden rounded-[12px] bg-white p-4 text-[11.5px] leading-relaxed text-[#5f7269] ring-1 ring-[#dce8df] lg:block">
+              <span className="mb-2 grid h-8 w-8 place-items-center rounded-full bg-gradient-to-br from-[#0a7a4b] to-[#0e5c3f] text-white">
                 <HandCoins size={16} />
               </span>
               {lang === 'bn'
@@ -145,7 +135,7 @@ export default function DashboardLayout() {
         </aside>
         <div className="mx-auto w-full min-w-0 max-w-[760px] lg:max-w-none">
           {customerPanel && !panelHome && (
-            <Link to="/dashboard" className="mb-3 inline-flex items-center gap-1 text-[13px] font-bold text-[#37475a] transition hover:text-[#0f1111]">
+            <Link to="/dashboard" className="mb-3 inline-flex items-center gap-1 text-[13px] font-bold text-[#47665a] transition hover:text-[#0b2e23]">
               <ChevronLeft size={18} /> {lang === 'bn' ? 'আমার প্রোফাইল' : 'My Profile'}
             </Link>
           )}

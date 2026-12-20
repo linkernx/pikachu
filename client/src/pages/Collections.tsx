@@ -12,7 +12,7 @@ interface CollectionDef {
 }
 
 export const BUDGET_COLLECTIONS: CollectionDef[] = [
-  { slug: 'free-delivery', title_en: 'Free Delivery', title_bn: 'ফ্রি ডেলিভারি', freeDelivery: true },
+  { slug: 'free-delivery', title_en: 'All Products', title_bn: 'সব পণ্য', freeDelivery: true },
   { slug: 'under-299', title_en: 'Under ৳299', title_bn: '৳২৯৯-এর নিচে', maxPrice: 299 },
   { slug: 'under-499', title_en: 'Under ৳499', title_bn: '৳৪৯৯-এর নিচে', maxPrice: 499 },
   { slug: 'winter-essentials-under-999', title_en: 'Winter Essentials Under ৳999', title_bn: '৳৯৯৯-এর নিচে শীতের প্রয়োজনীয়', maxPrice: 999 },

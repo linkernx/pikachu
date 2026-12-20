@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import { AlertTriangle, ShieldCheck } from 'lucide-react';
+import { AlertTriangle, ArrowRight, BadgeCheck, CheckCircle2, Headset, Lock, Mail, ShieldCheck, ShoppingBag, ShoppingCart, Store, User, Users, Zap } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { useLang } from '../i18n';
 import { useAuth } from '../lib/store';
@@ -16,7 +16,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   const reason = sp.get('reason');
 
   const [form, setForm] = useState({
-    full_name: '', email: '', mobile: '', password: '', confirm_password: '',
+    full_name: '', email: localStorage.getItem('lnx_remember_email') || '', mobile: '', password: '', confirm_password: '',
     pay_number: '', confirm_pay_number: '', pay_type: 'bkash', referral_code: sp.get('ref') || ''
   });
   const [errs, setErrs] = useState<Record<string, string>>({});
@@ -35,6 +35,10 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   const [forgotDone, setForgotDone] = useState(false);
   const [forgotResetErr, setForgotResetErr] = useState('');
   const [forgotResetBusy, setForgotResetBusy] = useState(false);
+  /* Login reference tabs (16928_0_njdp): one account, tab only picks
+     where you land — Customer dashboard or Reseller portal. */
+  const [roleTab, setRoleTab] = useState<'customer' | 'reseller'>('customer');
+  const [remember, setRemember] = useState(() => !!localStorage.getItem('lnx_remember_email'));
 
   const sendForgot = async () => {
     setForgotErr(''); setForgotBusy(true);
@@ -60,7 +64,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   useEffect(() => {
     if (user && !verify) {
       if (next.startsWith('/go/')) window.location.href = next;
-      else nav(next, { replace: true });
+      else nav(next !== '/' ? next : (mode === 'login' && roleTab === 'reseller' ? '/reseller' : next), { replace: true });
     }
   }, [user, verify]); // eslint-disable-line
 
@@ -69,6 +73,8 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   const doLogin = async (e: React.FormEvent) => {
     e.preventDefault(); setErr(''); setBusy(true);
     try {
+      if (remember) localStorage.setItem('lnx_remember_email', form.email);
+      else localStorage.removeItem('lnx_remember_email');
       await login(form.email, form.password);
     } catch (e: any) {
       setErr(e instanceof ApiError ? (e.data?.error || t('c.error')) : t('c.error'));
@@ -130,28 +136,47 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   }
 
   return (
-    <div className="flex min-h-[80vh] items-center justify-center bg-[#eaeded] px-4 py-8">
-      <div className="grid w-full max-w-4xl overflow-hidden rounded-3xl border border-[#d5d9d9] bg-white shadow-lift md:grid-cols-2">
-        <div className="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#0f1111] via-[#232f3e] to-[#007185] p-8 text-white md:flex">
-          <span aria-hidden="true" className="pointer-events-none absolute -right-10 top-0 h-full w-24 rotate-12 bg-[#f08804]/25" />
-          <Logo light />
-          <div className="relative">
-            <h2 className="text-2xl font-extrabold leading-tight tracking-tight">
-              {lang === 'bn' ? 'এক অ্যাকাউন্টে কেনাকাটা ও ট্র্যাকিং' : 'One account for shopping and tracking'}
-            </h2>
-            <ul className="relative mt-5 space-y-3 text-[13px] text-white/80">
-              {[
-                lang === 'bn' ? '✓ RibhLife shop ও reseller commission' : '✓ RibhLife Shops & reseller commission',
-                lang === 'bn' ? '✓ প্রতিটি অর্ডারের status দেখা যাবে' : '✓ Track every order status',
-                lang === 'bn' ? '✓ Reseller commission বিকাশে payment' : '✓ Reseller commission paid by bKash',
-                lang === 'bn' ? '✓ সব shop এক account-এ' : '✓ Every shop in one account'
-              ].map(x => <li key={x}>{x}</li>)}
-            </ul>
+    <div className="flex min-h-[80vh] items-center justify-center bg-[#f4f7f7] px-4 py-8 sm:py-12">
+      <div className="grid w-full max-w-5xl overflow-hidden rounded-[28px] border border-[#dce8e6] bg-white shadow-xl shadow-[#075e59]/10 md:grid-cols-2">
+        <div className="relative hidden flex-col items-center justify-center overflow-hidden bg-gradient-to-b from-[#eef8f4] to-[#e2f2ec] p-10 text-center md:flex">
+          {/* shop illustration (reference) — icons only, no face */}
+          <div className="relative" aria-hidden>
+            <div className="mx-auto grid h-44 w-36 place-items-center rounded-[28px] border-2 border-[#0b3436]/70 bg-white shadow-lg">
+              <div className="absolute -top-3 left-1/2 flex -translate-x-1/2 overflow-hidden rounded-t-xl">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <span key={i} className={`h-6 w-7 rounded-b-full ${i % 2 ? 'bg-white ring-1 ring-[#0b3436]/20' : 'bg-[#0a9d58]'}`} />
+                ))}
+              </div>
+              <ShoppingCart size={54} className="text-[#0b3436]" strokeWidth={1.6} />
+              <span className="mt-3 h-2.5 w-16 rounded-full bg-[#0a9d58]" />
+            </div>
+            <span className="absolute -left-16 bottom-2 grid h-14 w-12 place-items-center rounded-b-xl rounded-t-md bg-[#f4c542] text-[#0b3436] shadow"><ShoppingBag size={22} /></span>
+            <span className="absolute -right-14 bottom-2 grid h-14 w-12 place-items-center rounded-b-xl rounded-t-md bg-[#087f72] text-white shadow"><ShoppingBag size={22} /></span>
+            <span className="absolute -right-16 top-2 grid h-9 w-9 place-items-center rounded-full bg-[#f4c542] text-[15px] font-black text-[#0b3436] shadow">৳</span>
+            <span className="absolute -left-16 top-6 grid h-9 w-11 place-items-center rounded-xl bg-white text-[#0a9d58] shadow ring-1 ring-black/5"><BadgeCheck size={20} /></span>
           </div>
-          <p className="relative text-[11px] text-white/60">{lang === 'bn' ? 'পাসওয়ার্ড সবসময় হ্যাশড অবস্থায় সংরক্ষিত হয়।' : 'Passwords are always stored hashed.'}</p>
+          <h2 className="mt-10 text-[26px] font-black tracking-tight text-[#0b3436]">
+            {lang === 'bn' ? 'RibhLife-এ আবার স্বাগতম!' : 'Welcome Back to RibhLife!'}
+          </h2>
+          <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-[#33565a]">
+            {lang === 'bn'
+              ? 'নিজের কেনাকাটা, অর্ডার ট্র্যাকিং আর রিসেলার আয় — সব এক অ্যাকাউন্টে।'
+              : 'Access your personalized shopping experience, track orders, and explore reseller earnings.'}
+          </p>
+          <ul className="mt-6 space-y-2.5 text-left text-[13.5px] font-semibold text-[#0b3436]">
+            {[
+              { icon: ShieldCheck, text: lang === 'bn' ? 'নিরাপদ পাসওয়ার্ড (হ্যাশ করা)' : 'Secure hashed password' },
+              { icon: Headset, text: lang === 'bn' ? 'সাপোর্ট: ribhlife@gmail.com' : 'Support: ribhlife@gmail.com' },
+              { icon: Zap, text: lang === 'bn' ? 'দ্রুত ও নিরাপদ চেকআউট' : 'Fast & Secure Checkout' },
+            ].map(x => (
+              <li key={x.text} className="flex items-center gap-2.5">
+                <CheckCircle2 size={17} className="shrink-0 text-[#0a9d58]" />{x.text}
+              </li>
+            ))}
+          </ul>
         </div>
 
-        <div className="p-6 sm:p-8">
+        <div className="p-6 sm:p-10">
           <div className="mb-5 md:hidden"><Logo /></div>
           {reason === 'affiliate_login' && (
             <div className="mb-4 rounded-xl bg-[#fef8f2] p-3 text-[12px] font-medium leading-relaxed text-[#0f1111]">
@@ -161,8 +186,27 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
           {sp.get('admin') && (
             <div className="mb-4 rounded-xl bg-[#f0f2f2] p-3 text-[12px] font-semibold text-[#0f1111]">🔒 {t('a.restricted')}</div>
           )}
-          <h1 className="text-xl font-extrabold tracking-tight text-[#0f1111]">{mode === 'login' ? t('auth.loginTitle') : t('auth.registerTitle')}</h1>
-          <p className="mt-0.5 text-[13px] text-[#565959]">{mode === 'login' ? t('auth.loginSub') : t('auth.registerSub')}</p>
+          <h1 className="text-center text-[24px] font-black tracking-tight text-[#0b3436]">
+            {mode === 'login' ? (lang === 'bn' ? 'আপনার অ্যাকাউন্টে লগইন করুন' : 'Login to Your Account') : t('auth.registerTitle')}
+          </h1>
+          <p className="mt-1 text-center text-[13px] text-[#5b7377]">
+            {mode === 'login' ? (lang === 'bn' ? 'আবার স্বাগতম! নিচে আপনার তথ্য দিন' : 'Welcome back! Please enter your details below') : t('auth.registerSub')}
+          </p>
+          {mode === 'login' && !forgot && (
+            <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-[#dce8e6] bg-[#f4f7f7] p-1" role="tablist" aria-label="Login type">
+              {([
+                { k: 'customer', icon: User, label: lang === 'bn' ? 'কাস্টমার লগইন' : 'Customer Login' },
+                { k: 'reseller', icon: Users, label: lang === 'bn' ? 'রিসেলার লগইন' : 'Reseller Login' },
+              ] as const).map(x => (
+                <button key={x.k} type="button" role="tab" aria-selected={roleTab === x.k}
+                  onClick={() => setRoleTab(x.k)}
+                  className={`flex items-center justify-center gap-2 rounded-lg py-2.5 text-[13.5px] font-extrabold transition ${
+                    roleTab === x.k ? 'bg-[#0a9d58] text-white shadow' : 'text-[#33565a] hover:bg-white'}`}>
+                  <x.icon size={16} />{x.label}
+                </button>
+              ))}
+            </div>
+          )}
 
           {mode === 'login' ? (
             forgot ? (
@@ -195,15 +239,33 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
                 <button type="button" onClick={() => setForgot(false)} className="text-[12px] font-semibold text-[#565959] hover:underline">{t('auth.forgotBack')}</button>
               </div>
             ) : (
-            <form onSubmit={doLogin} className="mt-5 space-y-3">
-              <Field label={t('auth.email')}><input className="input" type="email" required autoComplete="email" value={form.email} onChange={e => set('email', e.target.value)} /></Field>
-              <Field label={t('c.password')}>
-                <PasswordInput className="input" required autoComplete="current-password" value={form.password} onChange={e => set('password', e.target.value)} />
+            <form onSubmit={doLogin} className="mt-6 space-y-4">
+              <Field label={lang === 'bn' ? 'ইমেইল ঠিকানা' : 'Email Address'}>
+                <div className="relative">
+                  <Mail size={16} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-[#5b7377]" />
+                  <input className="input !rounded-xl !py-3 !pl-10" type="email" required autoComplete="email"
+                    placeholder="e.g., customer@email.com" value={form.email} onChange={e => set('email', e.target.value)} />
+                </div>
               </Field>
-              <button type="button" onClick={() => { setForgotEmail(form.email); setForgotSent(false); setForgotErr(''); setForgotCode(''); setForgotNext(''); setForgotConfirm(''); setForgotDone(false); setForgotResetErr(''); setForgot(v => !v); }} className="text-[12px] font-semibold text-[#232f3e] hover:underline">{t('auth.forgot')}</button>
+              <Field label={t('c.password')}>
+                <div className="relative">
+                  <Lock size={16} className="pointer-events-none absolute left-3.5 top-1/2 z-10 -translate-y-1/2 text-[#5b7377]" />
+                  <PasswordInput className="input !rounded-xl !py-3 !pl-10" required autoComplete="current-password"
+                    placeholder={lang === 'bn' ? 'পাসওয়ার্ড দিন' : 'Enter password'} value={form.password} onChange={e => set('password', e.target.value)} />
+                </div>
+              </Field>
+              <div className="flex items-center justify-between gap-3">
+                <label className="flex cursor-pointer items-center gap-2 text-[13px] font-semibold text-[#33565a]">
+                  <input type="checkbox" checked={remember} onChange={e => setRemember(e.target.checked)}
+                    className="h-4 w-4 rounded accent-[#0a9d58]" />
+                  {lang === 'bn' ? 'মনে রাখুন' : 'Remember me'}
+                </label>
+                <button type="button" onClick={() => { setForgotEmail(form.email); setForgotSent(false); setForgotErr(''); setForgotCode(''); setForgotNext(''); setForgotConfirm(''); setForgotDone(false); setForgotResetErr(''); setForgot(v => !v); }}
+                  className="text-[13px] font-bold text-[#087f72] hover:underline">{t('auth.forgot')}</button>
+              </div>
               {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
-              <button disabled={busy} className="w-full rounded-xl bg-[#f08804] py-3 text-sm font-bold text-white transition hover:bg-[#c7511f] disabled:opacity-60">
-                {busy ? t('c.loading') : t('nav.login')}
+              <button disabled={busy} className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#0a9d58] py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#0a9d58]/25 transition hover:bg-[#087f72] active:scale-[.98] disabled:opacity-60">
+                {busy ? t('c.loading') : <>{lang === 'bn' ? 'লগইন করুন' : 'Log In'} <ArrowRight size={17} /></>}
               </button>
             </form>
             )
@@ -241,7 +303,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
               </Field>
               <p className="text-[11px] text-[#767676]">{t('auth.onePerMobile')}</p>
               {err && <p className="rounded-lg bg-red-50 px-3 py-2 text-[12px] font-semibold text-red-600">{err}</p>}
-              <button disabled={busy} className="w-full rounded-xl bg-[#f08804] py-3 text-sm font-bold text-white transition hover:bg-[#c7511f] disabled:opacity-60">
+              <button disabled={busy} className="w-full rounded-xl bg-[#0a9d58] py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#0a9d58]/25 transition hover:bg-[#087f72] disabled:opacity-60">
                 {busy ? t('c.loading') : t('nav.register')}
               </button>
             </form>
@@ -253,8 +315,8 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
 
           <p className="mt-5 text-center text-[13px] text-[#565959]">
             {mode === 'login' ? t('auth.noAccount') : t('auth.haveAccount')}{' '}
-            <Link to={`${mode === 'login' ? '/register' : '/login'}${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-bold text-[#232f3e] hover:underline">
-              {mode === 'login' ? t('nav.register') : t('nav.login')}
+            <Link to={`${mode === 'login' ? '/register' : '/login'}${next !== '/' ? `?next=${encodeURIComponent(next)}` : ''}`} className="font-extrabold text-[#087f72] underline underline-offset-2 hover:text-[#075e59]">
+              {mode === 'login' ? (lang === 'bn' ? 'এখনই রেজিস্টার করুন' : 'Register Now') : t('nav.login')}
             </Link>
           </p>
           <div className="mt-4"><TrustNote>{lang === 'bn' ? 'আপনার পাসওয়ার্ড scrypt দিয়ে হ্যাশ করা হয় — কখনো প্লেইনটেক্সটে সংরক্ষণ হয় না।' : 'Your password is hashed with scrypt — never stored in plaintext.'}</TrustNote></div>

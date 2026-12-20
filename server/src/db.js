@@ -1133,7 +1133,7 @@ export function migrateProductDataFixes() {
     }
   } catch(e) { console.error('migrateProductDataFixes error', e.message); }
 }
-export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); migrateProductDataFixes(); };
+export const bootstrapDb = () => { migrateSupportAccess(); seed(); migrateFreeDelivery(); migrateDelivery60120(); migrateBrand(); migrateFabriLife(); migrateAffiliatePrograms(); migrateEmailVerified(); migrateNagadToRocket(); migrateMensFashionVisible(); migrateSupportEmail(); migrateRemoveDaraz(); migrateRemoveSupportPhone(); migrateSupplierUrl(); migrateRenameSupplierShopBase(); migrateReferralCodeRibh(); migrateProductDataFixes(); };
 
 /* ------------------------------------------------------------------ */
 /* RENAME SUPPLIER (2026-12-08, Huzaif) — the seed supplier was named */
@@ -1500,6 +1500,18 @@ export function migrateFreeDelivery() {
     tx();
     console.log('migrateFreeDelivery: +80 folded into direct prices, delivery now free');
   } catch (e) { console.error('migrateFreeDelivery error', e.message); }
+}
+
+/* Delivery 60/120 everywhere (Huzaif 2026-12-20): direct orders now
+   match reseller/shop charges. One-time flag so admin can change later. */
+export function migrateDelivery60120() {
+  try {
+    if (getSetting('delivery_60_120_v1', false)) return;
+    setSetting('delivery_dhaka', 60);
+    setSetting('delivery_outside', 120);
+    setSetting('delivery_60_120_v1', true);
+    console.log('migrateDelivery60120: delivery Dhaka 60 / outside 120');
+  } catch (e) { console.error('migrateDelivery60120 error', e.message); }
 }
 
 /* Referral codes: RibhLife + digits only, not all-uppercase

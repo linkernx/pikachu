@@ -122,6 +122,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_shops', 'website_url', 'TEXT');
   addCol('reseller_shops', 'commission_note', 'TEXT');
   addCol('reseller_shops', 'owner_user_id', 'INTEGER');
+  addCol('reseller_clicks', 'visitor_hash', 'TEXT');
+  addCol('reseller_orders', 'guard_note', 'TEXT');
   addCol('reseller_payout_requests', 'admin_note', 'TEXT');
   addCol('reseller_payout_requests', 'decided_at', 'TEXT');
   db.exec(`
@@ -145,6 +147,23 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     status TEXT NOT NULL DEFAULT 'pending', shop_id INTEGER,
     created_at TEXT NOT NULL DEFAULT (datetime('now')), decided_at TEXT
   );
+  /* P0 (2026-12-20): immutable commission ledger. Entry types:
+     commission_hold (+, memo, return-period hold after delivery),
+     commission_release (+, payable after hold), commission_reversal
+     (-, payable, return after release), hold_cancel (-, memo),
+     payout (-, payable). Payable balance = release+reversal+payout.
+     Rows are never updated or deleted; corrections are new entries. */
+  CREATE TABLE IF NOT EXISTS reseller_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reseller_id INTEGER NOT NULL REFERENCES users(id),
+    order_id INTEGER REFERENCES reseller_orders(id),
+    payout_id INTEGER REFERENCES reseller_payouts(id),
+    entry_type TEXT NOT NULL, amount REAL NOT NULL,
+    note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS ix_reseller_ledger_user ON reseller_ledger(reseller_id, id);
+  CREATE INDEX IF NOT EXISTS ix_reseller_ledger_order ON reseller_ledger(order_id, entry_type);
+  CREATE INDEX IF NOT EXISTS ix_reseller_clicks_visitor ON reseller_clicks(reseller_id, visitor_hash);
   CREATE INDEX IF NOT EXISTS ix_reseller_clicks_click ON reseller_clicks(click_id);
   CREATE INDEX IF NOT EXISTS ix_reseller_events_order ON reseller_order_events(order_id, id);`);
   const logEvent = (orderId, actor, type, note) => {
@@ -194,16 +213,74 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       return_policy: 'Return হলে commission বাদ' };
   };
   const profileOf = userId => db.prepare('SELECT * FROM reseller_profiles WHERE user_id=?').get(userId);
-  const profileByCode = code => db.prepare(`SELECT rp.*, u.full_name FROM reseller_profiles rp
+  const profileByCode = code => db.prepare(`SELECT rp.*, u.full_name, u.mobile AS user_mobile FROM reseller_profiles rp
     JOIN users u ON u.id=rp.user_id WHERE rp.code=? COLLATE NOCASE AND rp.status='active'`).get(String(code || '').trim());
+  const HOLD_DAYS = 7; // return period: commission held this long after delivery
+  const ledgerAdd = (resellerId, orderId, payoutId, type, amount, note) => {
+    if (!money(amount)) return;
+    db.prepare(`INSERT INTO reseller_ledger(reseller_id,order_id,payout_id,entry_type,amount,note)
+      VALUES(?,?,?,?,?,?)`).run(resellerId, orderId || null, payoutId || null, type, money(amount), note || null);
+  };
+  /* One-time backfill so the ledger matches pre-ledger history:
+     already-confirmed commissions get hold+release, past payouts get a
+     payout entry, delivered-but-pending legacy orders enter hold. */
+  try {
+    db.exec(`INSERT INTO reseller_ledger(reseller_id,order_id,entry_type,amount,note)
+      SELECT reseller_id,id,'commission_hold',commission,'Backfill: delivered before ledger'
+      FROM reseller_orders WHERE commission_status='confirmed' AND commission>0
+        AND NOT EXISTS (SELECT 1 FROM reseller_ledger l WHERE l.order_id=reseller_orders.id AND l.entry_type='commission_hold');
+      INSERT INTO reseller_ledger(reseller_id,order_id,entry_type,amount,note)
+      SELECT reseller_id,id,'commission_release',commission,'Backfill: confirmed before ledger'
+      FROM reseller_orders WHERE commission_status='confirmed' AND commission>0
+        AND NOT EXISTS (SELECT 1 FROM reseller_ledger l WHERE l.order_id=reseller_orders.id AND l.entry_type='commission_release');
+      INSERT INTO reseller_ledger(reseller_id,payout_id,entry_type,amount,note)
+      SELECT reseller_id,id,'payout',-amount,'Backfill: payout before ledger'
+      FROM reseller_payouts WHERE status='paid'
+        AND NOT EXISTS (SELECT 1 FROM reseller_ledger l WHERE l.payout_id=reseller_payouts.id AND l.entry_type='payout');`);
+    const legacy = db.prepare(`SELECT * FROM reseller_orders WHERE status='delivered'
+      AND commission_status='pending'`).all();
+    for (const o of legacy) {
+      const due = new Date((o.delivered_at ? Date.parse(o.delivered_at.replace(' ', 'T') + 'Z') : Date.now())
+        + HOLD_DAYS * 86400000).toISOString();
+      db.prepare(`UPDATE reseller_orders SET commission_status='hold',validation_due_at=? WHERE id=?`).run(due, o.id);
+      ledgerAdd(o.reseller_id, o.id, null, 'commission_hold', o.commission, 'Delivered — return-period hold');
+    }
+  } catch (e) { console.error('reseller ledger backfill', e); }
+  /* Release holds whose return period is over. Guarded UPDATE first so a
+     double run (interval + lazy call) can never double-credit. */
+  const releaseDueHolds = (userId) => {
+    const rows = db.prepare(`SELECT * FROM reseller_orders WHERE commission_status='hold'
+      AND status='delivered' AND validation_due_at IS NOT NULL
+      AND datetime(validation_due_at) <= datetime('now') ${userId ? 'AND reseller_id=?' : ''}`)
+      .all(...(userId ? [userId] : []));
+    for (const o of rows) {
+      const info = db.prepare(`UPDATE reseller_orders SET commission_status='confirmed',updated_at=?
+        WHERE id=? AND commission_status='hold'`).run(nowISO(), o.id);
+      if (!info.changes) continue;
+      ledgerAdd(o.reseller_id, o.id, null, 'commission_release', o.commission,
+        `Return period (${HOLD_DAYS} days) complete`);
+      logEvent(o.id, 'system', 'commission_released', 'Commission approved after return period');
+      try { notify(o.reseller_id, 'Commission approved', 'Commission approved',
+        `${o.code}: commission is now withdrawable.`, `${o.code} — commission এখন withdraw করা যাবে।`, '/reseller'); } catch {}
+    }
+    return rows.length;
+  };
+  setInterval(() => { try { releaseDueHolds(); } catch {} }, 60000);
   const earnings = userId => {
+    releaseDueHolds(userId);
     const q = sql => money(db.prepare(sql).get(userId)?.s || 0);
     const pending = q(`SELECT SUM(commission) s FROM reseller_orders WHERE reseller_id=?
-      AND commission_status='pending' AND status NOT IN ('returned','cancelled')`);
-    const confirmed = q(`SELECT SUM(commission) s FROM reseller_orders WHERE reseller_id=?
-      AND commission_status='confirmed'`);
-    const paid = q(`SELECT SUM(amount) s FROM reseller_payouts WHERE reseller_id=? AND status='paid'`);
-    return { pending, confirmed, paid, payable: money(Math.max(0, confirmed - paid)) };
+      AND commission_status IN ('pending','hold') AND status NOT IN ('returned','cancelled')`);
+    const hold = q(`SELECT SUM(commission) s FROM reseller_orders WHERE reseller_id=?
+      AND commission_status='hold' AND status='delivered'`);
+    const confirmed = q(`SELECT SUM(amount) s FROM reseller_ledger WHERE reseller_id=?
+      AND entry_type IN ('commission_release','commission_reversal')`);
+    const paid = money(-q(`SELECT SUM(amount) s FROM reseller_ledger WHERE reseller_id=?
+      AND entry_type='payout'`));
+    /* balance can go negative if a return reverses commission that was
+       already paid out; payable (what can be withdrawn now) floors at 0. */
+    const balance = money(confirmed - paid);
+    return { pending, hold, confirmed, paid, balance, payable: money(Math.max(0, balance)) };
   };
   /* Reseller-safe order view: no buy_cost / profit / network_share. */
   const resellerOrder = o => ({
@@ -218,6 +295,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     click_id: o.click_id || null, sub_id: o.sub_id || null, source: o.source || 'link',
     courier_name: o.courier_name || null, tracking_code: o.tracking_code || null,
     validation_due_at: o.validation_due_at || null, delivered_at: o.delivered_at || null,
+    guard_note: o.guard_note || null,
     created_at: o.created_at, updated_at: o.updated_at
   });
 
@@ -316,18 +394,30 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const prof = profileByCode(req.params.code);
     const p = db.prepare("SELECT * FROM products WHERE slug=? AND status='active'").get(String(req.params.slug || ''));
     if (prof && p) {
-      const clickId = 'CLK' + crypto.randomBytes(6).toString('hex').toUpperCase();
       const subId = cleanSub(req.query.clickref || req.query.sub_id);
       const shop = shopForProduct(p);
-      try { db.prepare(`INSERT INTO reseller_clicks(reseller_id,product_id,click_id,shop_id,sub_id,referrer,user_agent)
-        VALUES(?,?,?,?,?,?,?)`).run(prof.user_id, p.id, clickId, shop?.id || null, subId,
-        String(req.headers.referer || '').slice(0, 300) || null,
-        String(req.headers['user-agent'] || '').slice(0, 300) || null); } catch {}
+      const ua = String(req.headers['user-agent'] || '').slice(0, 300);
+      /* Bot/preview crawlers and the reseller's own clicks never count. */
+      const isBot = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|slackbot|discordbot|headless/i.test(ua);
+      const isSelf = req.user && req.user.id === prof.user_id;
+      const disc = req.query.discount === '50' ? '&discount=50' : '';
+      const sub = subId ? `&clickref=${encodeURIComponent(subId)}` : '';
+      if (isBot || isSelf)
+        return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}${sub}${disc}`);
+      /* Unique visitor = hashed IP + user-agent (raw IP never stored). */
+      const ip = String(req.headers['x-forwarded-for'] || req.ip || '').split(',')[0].trim();
+      const visitorHash = crypto.createHash('sha256').update(ip + '|' + ua).digest('hex');
+      /* Same visitor re-clicking the same product within 60s is one click. */
+      const recent = db.prepare(`SELECT click_id FROM reseller_clicks WHERE reseller_id=?
+        AND product_id=? AND visitor_hash=? AND created_at >= datetime('now','-60 seconds')
+        ORDER BY id DESC LIMIT 1`).get(prof.user_id, p.id, visitorHash);
+      const clickId = recent?.click_id || 'CLK' + crypto.randomBytes(6).toString('hex').toUpperCase();
+      if (!recent) try { db.prepare(`INSERT INTO reseller_clicks(reseller_id,product_id,click_id,shop_id,sub_id,referrer,user_agent,visitor_hash)
+        VALUES(?,?,?,?,?,?,?,?)`).run(prof.user_id, p.id, clickId, shop?.id || null, subId,
+        String(req.headers.referer || '').slice(0, 300) || null, ua || null, visitorHash); } catch {}
       /* Last-click attribution cookie, 30 days (Awin-style cookie window). */
       res.setHeader('Set-Cookie',
         `rl_attr=${encodeURIComponent([prof.code, clickId, subId || ''].join('.'))}; Max-Age=${30 * 86400}; Path=/; SameSite=Lax`);
-      const disc = req.query.discount === '50' ? '&discount=50' : '';
-      const sub = subId ? `&clickref=${encodeURIComponent(subId)}` : '';
       return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}&click=${clickId}${sub}${disc}`);
     }
     return res.redirect(302, '/reseller');
@@ -350,11 +440,30 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (name.length < 3 || phone.replace(/\D/g, '').length < 11 || address.length < 8)
       return res.status(400).json({ error: 'নাম, সঠিক mobile number আর ঠিকানা দাও' });
     const shop = shopForProduct(p);
+    /* Duplicate guard: same click already ordered, or same phone ordered
+       the same product in the last 24h (still active) — likely a double
+       submit / repeat tap, not a second real order. */
+    const phoneKey = phone.replace(/\D/g, '').slice(-11);
+    const dupClick = String(b.click_id || '').trim()
+      ? db.prepare('SELECT code FROM reseller_orders WHERE click_id=?').get(String(b.click_id).trim()) : null;
+    if (dupClick) return res.status(409).json({ error: `এই link থেকে order হয়ে গেছে (${dupClick.code})`, code: dupClick.code });
+    const dup = db.prepare(`SELECT code, customer_phone FROM reseller_orders WHERE product_id=?
+      AND status NOT IN ('cancelled','returned') AND created_at >= datetime('now','-24 hours')
+      ORDER BY id DESC LIMIT 50`).all(p.id)
+      .find(o => o.customer_phone.replace(/\D/g, '').slice(-11) === phoneKey);
+    if (dup) return res.status(409).json({ error: `একই number থেকে এই product-এর order আছে (${dup.code}) — আবার order করতে চাইলে আগেরটা শেষ হোক বা আমাদের জানাও`, code: dup.code });
+    /* Self-order guard: reseller buying through own link/coupon (logged in
+       as themself, or buyer phone = own mobile/bKash) earns no commission.
+       The order itself is allowed; only the commission is zeroed. */
+    const selfPhones = [prof.user_mobile, prof.bkash_number]
+      .map(v => String(v || '').replace(/\D/g, '').slice(-11)).filter(v => v.length === 11);
+    const isSelfOrder = (req.user && req.user.id === prof.user_id) || selfPhones.includes(phoneKey);
+    const guardNote = isSelfOrder ? 'self_order: commission 0' : null;
     const sell = money(p.price * qty);
     const buy = p.supplier_cost == null ? null : money(p.supplier_cost * qty);
     const profit = buy == null ? 0 : money(Math.max(0, sell - buy));
     const share = shop ? shop.profit_share_pct : 60;
-    const baseCommission = money(profit * share / 100);
+    const baseCommission = isSelfOrder ? 0 : money(profit * share / 100);
     /* Buyer ৳50 coupon discount comes out of the reseller's own
        commission (e.g. 276 -> 226); capped so commission never < 0. */
     const couponDiscount = num(b.coupon_discount) === 50
@@ -376,18 +485,18 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (clickId && !db.prepare('SELECT 1 FROM reseller_clicks WHERE click_id=? AND reseller_id=?').get(clickId, prof.user_id)) {
       clickId = null; source = 'coupon';
     }
-    const validationDue = new Date(Date.now() + 7 * 86400000).toISOString();
+    const validationDue = null; // set on delivery: delivered_at + HOLD_DAYS
     const code = 'RLR' + crypto.randomBytes(4).toString('hex').toUpperCase();
     const info = db.prepare(`INSERT INTO reseller_orders(code,reseller_id,shop_id,product_id,product_name,
       qty,sell_price,buy_cost,profit,commission,network_share,delivery_charge,total,
       customer_name,customer_phone,customer_address,customer_area,coupon_discount,
-      click_id,sub_id,source,validation_due_at,customer_user_id,customer_cashback)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
+      click_id,sub_id,source,validation_due_at,customer_user_id,customer_cashback,guard_note)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
       p.name_bn || p.name_en, qty, sell, buy, money(profit - couponDiscount), commission, money(profit - baseCommission),
       delivery, money(sell - couponDiscount + delivery), name, phone, address, area, couponDiscount,
-      clickId, subId, source, validationDue, req.user?.id || null, customerCashback);
+      clickId, subId, source, validationDue, req.user?.id || null, customerCashback, guardNote);
     logEvent(Number(info.lastInsertRowid), 'buyer', 'order_created',
-      `Order created via ${source}${subId ? ' · clickref ' + subId : ''}`);
+      `Order created via ${source}${subId ? ' · clickref ' + subId : ''}${guardNote ? ' · ' + guardNote : ''}`);
     try { notify(prof.user_id, 'New reseller order', 'নতুন reseller order', `${code}: call the customer to confirm.`, `${code} — ক্রেতাকে কল করে confirm করো।`, '/reseller'); } catch {}
     res.status(201).json({ ok: true, code, total: money(sell - couponDiscount + delivery),
       coupon_discount: couponDiscount, customer_cashback: customerCashback, account_linked: !!req.user, id: Number(info.lastInsertRowid) });
@@ -410,6 +519,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const prof = profileOf(req.user.id);
     if (!prof) return res.json({ profile: null });
     const clicks = db.prepare('SELECT COUNT(*) c FROM reseller_clicks WHERE reseller_id=?').get(req.user.id).c;
+    const unique_clicks = db.prepare(`SELECT COUNT(DISTINCT visitor_hash) c FROM reseller_clicks
+      WHERE reseller_id=? AND visitor_hash IS NOT NULL`).get(req.user.id).c;
     const orders = db.prepare(`SELECT o.*, p.images AS product_images FROM reseller_orders o
       LEFT JOIN products p ON p.id=o.product_id WHERE o.reseller_id=? ORDER BY o.id DESC LIMIT 200`)
       .all(req.user.id).map(resellerOrder);
@@ -424,7 +535,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const referral_dates = db.prepare('SELECT created_at FROM users WHERE referred_by=? ORDER BY id DESC LIMIT 500')
       .all(req.user.id).map(r => r.created_at);
     const call_pending = db.prepare(`SELECT COUNT(*) c FROM reseller_orders WHERE reseller_id=? AND status IN ('new','call_confirmed') AND COALESCE(call_status,'pending')<>'confirmed'`).get(req.user.id).c;
-    res.json({ profile: prof, earnings: earnings(req.user.id), clicks, orders, call_pending, joined_shops,
+    res.json({ profile: prof, earnings: earnings(req.user.id), clicks, unique_clicks, orders, call_pending, joined_shops,
       channels, payout_requests, brand_applications, referral_dates });
   });
   /* Reseller calls the customer: confirmed / no_answer / refused.
@@ -481,14 +592,25 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
      pending -> confirmed (delivered) / declined (returned/cancelled). */
   const txnView = o => ({ ...resellerOrder(o),
     transaction_status: o.commission_status === 'confirmed' ? 'confirmed'
-      : o.commission_status === 'cancelled' ? 'declined' : 'pending' });
+      : o.commission_status === 'hold' ? 'hold'
+      : ['cancelled', 'reversed'].includes(o.commission_status) ? 'declined' : 'pending' });
   app.get('/api/reseller/transactions', requireUser, (req, res) => {
     let rows = db.prepare('SELECT * FROM reseller_orders WHERE reseller_id=? ORDER BY id DESC LIMIT 500')
       .all(req.user.id).map(txnView);
     const st = String(req.query.status || '');
-    if (['pending', 'confirmed', 'declined'].includes(st))
+    if (['pending', 'hold', 'confirmed', 'declined'].includes(st))
       rows = rows.filter(r => r.transaction_status === st);
     res.json({ transactions: rows });
+  });
+
+  /* Own commission ledger: hold / release / reversal / payout entries. */
+  app.get('/api/reseller/ledger', requireUser, (req, res) => {
+    releaseDueHolds(req.user.id);
+    const entries = db.prepare(`SELECT l.id,l.order_id,l.payout_id,l.entry_type,l.amount,l.note,l.created_at,
+      o.code AS order_code FROM reseller_ledger l
+      LEFT JOIN reseller_orders o ON o.id=l.order_id
+      WHERE l.reseller_id=? ORDER BY l.id DESC LIMIT 200`).all(req.user.id);
+    res.json({ entries, earnings: earnings(req.user.id) });
   });
 
   /* Reports: clicks / orders / delivered / commission / conversion / EPC
@@ -506,9 +628,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const commission = money(live.reduce((a, o) => a + o.commission, 0));
     const group = (rows, keyFn, labelFn) => {
       const m = new Map();
-      rows.forEach(r => { const k = keyFn(r); if (!m.has(k)) m.set(k, { key: k, label: labelFn(r), clicks: 0, orders: 0, delivered: 0, commission: 0 });
-        const g = m.get(k); g.clicks += r._c || 0; g.orders += r._o || 0; g.delivered += r._d || 0; g.commission = money(g.commission + (r._m || 0)); });
-      return [...m.values()].map(g => ({ ...g,
+      rows.forEach(r => { const k = keyFn(r); if (!m.has(k)) m.set(k, { key: k, label: labelFn(r), clicks: 0, orders: 0, delivered: 0, commission: 0, _visitors: new Set() });
+        const g = m.get(k); g.clicks += r._c || 0; g.orders += r._o || 0; g.delivered += r._d || 0; g.commission = money(g.commission + (r._m || 0));
+        if (r._c && r.visitor_hash) g._visitors.add(r.visitor_hash); });
+      return [...m.values()].map(g => ({ ...g, _visitors: undefined, unique_clicks: g._visitors.size,
         conversion_pct: g.clicks ? Math.round(g.orders / g.clicks * 1000) / 10 : null,
         epc: g.clicks ? money(g.commission / g.clicks) : null }))
         .sort((a, b) => b.orders - a.orders || b.clicks - a.clicks).slice(0, 30);
@@ -516,7 +639,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const shopName = id => id ? (db.prepare('SELECT name FROM reseller_shops WHERE id=?').get(id)?.name || 'Shop') : '—';
     const clickRows = clicks.map(c => ({ ...c, _c: 1 }));
     const orderRows = orders.map(o => ({ ...o, _o: 1, _d: o.status === 'delivered' ? 1 : 0, _m: ['returned','cancelled'].includes(o.status) ? 0 : o.commission }));
-    res.json({ days, summary: { clicks: clicks.length, prev_clicks: db.prepare(`SELECT COUNT(*) n FROM reseller_clicks WHERE reseller_id=? AND created_at<${since} AND created_at>=datetime('now', '-${days * 2} days')`).get(uid).n, orders: orders.length,
+    res.json({ days, summary: { clicks: clicks.length,
+        unique_clicks: new Set(clicks.map(c => c.visitor_hash).filter(Boolean)).size,
+        prev_unique_clicks: db.prepare(`SELECT COUNT(DISTINCT visitor_hash) n FROM reseller_clicks WHERE reseller_id=? AND visitor_hash IS NOT NULL AND created_at<${since} AND created_at>=datetime('now', '-${days * 2} days')`).get(uid).n, prev_clicks: db.prepare(`SELECT COUNT(*) n FROM reseller_clicks WHERE reseller_id=? AND created_at<${since} AND created_at>=datetime('now', '-${days * 2} days')`).get(uid).n, orders: orders.length,
         delivered: delivered.length, returned: orders.filter(o => o.status === 'returned').length,
         cancelled: orders.filter(o => o.status === 'cancelled').length,
         pending: orders.filter(o => !['delivered', 'returned', 'cancelled'].includes(o.status)).length,
@@ -695,8 +820,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       FROM reseller_shop_joins j JOIN users u ON u.id=j.user_id
       JOIN reseller_shops s ON s.id=j.shop_id WHERE j.status='pending' ORDER BY j.created_at DESC`).all();
     const clicks_total = db.prepare('SELECT COUNT(*) c FROM reseller_clicks').get().c;
-    res.json({ shops, orders, resellers, stats: { ...stats, clicks_total },
-      payout_requests, brand_applications, pending_joins });
+    const unique_clicks_total = db.prepare(`SELECT COUNT(DISTINCT reseller_id || ':' || visitor_hash) c
+      FROM reseller_clicks WHERE visitor_hash IS NOT NULL`).get().c;
+    const ledger = db.prepare(`SELECT l.*, u.full_name reseller_name, o.code order_code
+      FROM reseller_ledger l JOIN users u ON u.id=l.reseller_id
+      LEFT JOIN reseller_orders o ON o.id=l.order_id ORDER BY l.id DESC LIMIT 100`).all();
+    res.json({ shops, orders, resellers, stats: { ...stats, clicks_total, unique_clicks_total },
+      payout_requests, brand_applications, pending_joins, ledger });
   });
   app.put('/api/admin/reseller/shops/:id', requireAdmin, (req, res) => {
     const s = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(num(req.params.id));
@@ -718,13 +848,40 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (['system_confirmed', 'supplier_ordered', 'shipped', 'delivered'].includes(status)
         && o.call_status !== 'confirmed')
       return res.status(400).json({ error: 'আগে reseller-এর কল confirm লাগবে' });
+    /* Commission hold (P0): delivered -> 'hold' for HOLD_DAYS (return
+       period), then releaseDueHolds confirms it into the ledger.
+       Return/cancel during hold cancels the hold; after release it
+       writes a reversal entry (payable drops, even below zero balance).
+       Moving back out of delivered undoes hold/release the same way. */
     let commissionStatus = o.commission_status;
-    if (status === 'delivered') commissionStatus = 'confirmed';
-    if (['returned', 'cancelled'].includes(status)) commissionStatus = 'cancelled';
-    db.prepare(`UPDATE reseller_orders SET status=?,commission_status=?,admin_note=?,
-      delivered_at=CASE WHEN ?='delivered' THEN ? ELSE delivered_at END,updated_at=? WHERE id=?`)
+    let validationDue = o.validation_due_at || null;
+    const firstDelivery = status === 'delivered' && o.status !== 'delivered';
+    if (status === 'delivered' && ['pending', 'cancelled', 'reversed'].includes(o.commission_status)) {
+      commissionStatus = 'hold';
+      validationDue = new Date(Date.now() + HOLD_DAYS * 86400000).toISOString();
+      ledgerAdd(o.reseller_id, o.id, null, 'commission_hold', o.commission,
+        `Delivered — return-period hold (${HOLD_DAYS} days)`);
+    } else if (['returned', 'cancelled'].includes(status)) {
+      if (o.commission_status === 'hold') {
+        commissionStatus = 'cancelled';
+        ledgerAdd(o.reseller_id, o.id, null, 'hold_cancel', -o.commission, `Order ${status} during hold`);
+      } else if (o.commission_status === 'confirmed') {
+        commissionStatus = 'reversed';
+        ledgerAdd(o.reseller_id, o.id, null, 'commission_reversal', -o.commission, `Order ${status} after release`);
+      } else commissionStatus = 'cancelled';
+    } else if (status !== 'delivered') {
+      if (o.commission_status === 'hold') {
+        commissionStatus = 'pending'; validationDue = null;
+        ledgerAdd(o.reseller_id, o.id, null, 'hold_cancel', -o.commission, 'Moved back from delivered');
+      } else if (o.commission_status === 'confirmed') {
+        commissionStatus = 'pending'; validationDue = null;
+        ledgerAdd(o.reseller_id, o.id, null, 'commission_reversal', -o.commission, 'Moved back from delivered');
+      } else if (['cancelled', 'reversed'].includes(o.commission_status)) commissionStatus = 'pending';
+    }
+    db.prepare(`UPDATE reseller_orders SET status=?,commission_status=?,admin_note=?,validation_due_at=?,
+      delivered_at=CASE WHEN ? THEN ? ELSE delivered_at END,updated_at=? WHERE id=?`)
       .run(status, commissionStatus, String(req.body?.admin_note || o.admin_note || '').slice(0, 400) || null,
-        status, nowISO(), nowISO(), o.id);
+        validationDue, firstDelivery ? 1 : 0, nowISO(), nowISO(), o.id);
     if (CUSTOMER_CASHBACK_ENABLED && o.customer_user_id && num(o.customer_cashback) > 0) {
       const sid = -o.id;
       if (status === 'delivered' && !db.prepare("SELECT 1 FROM wallet_transactions WHERE user_id=? AND source_type='adjustment' AND source_id=?").get(o.customer_user_id, sid)) {
@@ -752,6 +909,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       VALUES(?,?,?,?,?)`).run(userId, amount, 'bkash',
       String(req.body?.number || prof.bkash_number || '').slice(0, 15) || null,
       String(req.body?.note || '').slice(0, 200) || null);
+    ledgerAdd(userId, null, Number(info.lastInsertRowid), 'payout', -amount,
+      String(req.body?.note || 'bKash payout').slice(0, 200));
     audit(req.user.id, 'reseller.payout', 'user', userId, { amount });
     res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), earnings: earnings(userId) });
   });

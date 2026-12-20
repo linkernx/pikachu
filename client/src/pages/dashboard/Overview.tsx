@@ -5,7 +5,7 @@ import {
   ArrowRight, BadgeCheck, Bell, BookOpen, ChartNoAxesColumnIncreasing, ChevronLeft, ChevronRight,
   CircleHelp, Copy, CreditCard, FileClock, Heart, LayoutDashboard, Link2, MailWarning, PackageCheck,
   MapPin, Pencil, RotateCcw, Settings, ShieldCheck, ShoppingBag, Sparkles, Star, TicketPercent, TrendingUp,
-  Truck, UserRound, Users, Wallet
+  Truck, UserRound, Users, Wallet, Gift, PackageSearch
 } from 'lucide-react';
 import { api, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
@@ -16,15 +16,15 @@ import { CUSTOMER_CASHBACK_ENABLED } from '../../lib/features';
 /* Purple gradient hero shared by admin view. */
 function Hero({ badge, title, sub, children }: any) {
   return (
-    <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-br from-[#0f1111] via-[#232f3e] to-[#007185] p-5 text-white shadow-[0_20px_44px_-24px_rgba(33,17,51,.65)] ring-1 ring-[#232f3e]/40 sm:p-7">
-      <span aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-[#f08804]/25 blur-2xl" />
-      <span aria-hidden className="pointer-events-none absolute -bottom-16 right-24 h-32 w-32 rounded-full bg-[#f08804]/15 blur-2xl" />
+    <div className="relative overflow-hidden rounded-[12px] bg-white p-5 text-[#0b2e23] shadow-[0_1px_3px_rgba(11,46,35,.07)] ring-1 ring-[#dce8df] sm:p-7">
+      <span aria-hidden className="pointer-events-none absolute -right-10 -top-14 h-44 w-44 rounded-full bg-[#0a7a4b]/25 blur-2xl" />
+      <span aria-hidden className="pointer-events-none absolute -bottom-16 right-24 h-32 w-32 rounded-full bg-[#0a7a4b]/15 blur-2xl" />
       <div className="relative">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#fdeeda] ring-1 ring-white/20">
-          <Sparkles size={11} className="text-[#f08804]" /> {badge}
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-[#e6f4ec] px-3 py-1 text-[10px] font-bold uppercase tracking-[0.14em] text-[#0a7a4b] ring-1 ring-[#cfe6d7]">
+          <Sparkles size={11} className="text-[#0a7a4b]" /> {badge}
         </span>
         <h1 className="mt-3 text-[22px] font-extrabold leading-tight tracking-tight sm:text-[28px]">{title}</h1>
-        <p className="mt-1.5 max-w-md text-[12.5px] leading-relaxed text-white/85">{sub}</p>
+        <p className="mt-1.5 max-w-md text-[12.5px] leading-relaxed text-[#5f7269]">{sub}</p>
         {children}
       </div>
     </div>
@@ -34,25 +34,25 @@ function Hero({ badge, title, sub, children }: any) {
 /* One tappable row inside a white list card (reference profile panel). */
 /* Daraz-style colorful option chips, anchored in RibhLife green + gold. */
 const CHIP = {
-  green: 'from-[#007185] to-[#232f3e]', gold: 'from-[#febd69] to-[#f08804]',
-  teal: 'from-[#37475a] to-[#232f3e]', sky: 'from-[#37475a] to-[#232f3e]',
-  rose: 'from-[#37475a] to-[#232f3e]', violet: 'from-[#37475a] to-[#232f3e]',
-  orange: 'from-[#febd69] to-[#f08804]',
+  green: 'from-[#e6f4ec] to-[#e6f4ec]', gold: 'from-[#e6f4ec] to-[#e6f4ec]',
+  teal: 'from-[#e6f4ec] to-[#e6f4ec]', sky: 'from-[#e6f4ec] to-[#e6f4ec]',
+  rose: 'from-[#e6f4ec] to-[#e6f4ec]', violet: 'from-[#e6f4ec] to-[#e6f4ec]',
+  orange: 'from-[#e6f4ec] to-[#e6f4ec]',
 } as const;
 function Row({ to, icon: Icon, title, sub, right, color = 'green' }: any) {
   const inner = (
     <>
-      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-gradient-to-br ${CHIP[color as keyof typeof CHIP] || CHIP.green} text-white shadow-md`}>
+      <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-gradient-to-br ${CHIP[color as keyof typeof CHIP] || CHIP.green} text-[#0a7a4b]`}>
         <Icon size={17} />
       </span>
       <span className="min-w-0 flex-1">
-        <span className="block truncate text-[13.5px] font-semibold text-[#0f1111]">{title}</span>
-        {sub && <span className="mt-0.5 block truncate text-[11.5px] text-[#767676]">{sub}</span>}
+        <span className="block truncate text-[13.5px] font-semibold text-[#0b2e23]">{title}</span>
+        {sub && <span className="mt-0.5 block truncate text-[11.5px] text-[#7d8f86]">{sub}</span>}
       </span>
-      {right ?? <ChevronRight size={17} className="shrink-0 text-[#aab7b8]" />}
+      {right ?? <ChevronRight size={17} className="shrink-0 text-[#b9ccc0]" />}
     </>
   );
-  const cls = 'flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-[#eaeded]/60';
+  const cls = 'flex w-full items-center gap-3 px-4 py-3.5 text-left transition hover:bg-[#eef6f1]/60';
   return to ? <Link to={to} className={cls}>{inner}</Link> : <div className={cls}>{inner}</div>;
 }
 
@@ -90,7 +90,7 @@ export default function Overview() {
   /* Real QR of the customer's own referral link — scan to refer. */
   useEffect(() => {
     if (!referralLink) return;
-    QRCode.toDataURL(referralLink, { width: 220, margin: 1, color: { dark: '#0f1111', light: '#ffffff' } })
+    QRCode.toDataURL(referralLink, { width: 220, margin: 1, color: { dark: '#0b2e23', light: '#ffffff' } })
       .then(setQr).catch(() => setQr(''));
   }, [referralLink]);
 
@@ -104,11 +104,11 @@ export default function Overview() {
           sub={bn ? 'তুমি অ্যাডমিন হিসেবে লগইন করেছো। অর্ডার, কাস্টমার, ক্যাশব্যাক — সব অ্যাডমিন প্যানেলে।' : 'You are signed in as admin. Orders, customers and cashback are all in the admin panel.'}
         >
           <div className="mt-5 flex flex-wrap gap-2.5">
-            <Link to="/admin" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#febd69] to-[#f08804] px-5 py-2.5 text-[12.5px] font-extrabold text-[#0f1111] shadow-[0_10px_24px_-10px_rgba(249,99,2,.95)] transition hover:brightness-105">
+            <Link to="/admin" className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#8fd0ae] to-[#0a7a4b] px-5 py-2.5 text-[12.5px] font-extrabold text-[#0b2e23] shadow-[0_1px_3px_rgba(11,46,35,.07)] transition hover:brightness-105">
               <LayoutDashboard size={15} /> {bn ? 'অ্যাডমিন প্যানেলে যান' : 'Go to Admin Panel'} <ArrowRight size={14} />
             </Link>
-            <Link to="/dashboard/security" className="inline-flex items-center gap-2 rounded-full bg-white/10 px-5 py-2.5 text-[12.5px] font-bold text-white ring-1 ring-white/25 backdrop-blur transition hover:bg-white/15">
-              <ShieldCheck size={15} className="text-[#febd69]" /> {t('dash.security')}
+            <Link to="/dashboard/security" className="inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[12.5px] font-bold text-[#0b2e23] ring-1 ring-[#dce8df] transition hover:bg-[#f4faf6]">
+              <ShieldCheck size={15} className="text-[#0a7a4b]" /> {t('dash.security')}
             </Link>
           </div>
         </Hero>
@@ -132,104 +132,160 @@ export default function Overview() {
 
   return (
     <div className="w-full">
-      {/* ---- top bar: back / My Profile / edit / bell ---- */}
-      <div className="flex items-center gap-2 pb-4">
-        <Link to="/" aria-label={bn ? 'হোমে ফিরুন' : 'Back to home'} className="grid h-9 w-9 place-items-center rounded-full text-[#37475a] transition hover:bg-[#eaeded]">
-          <ChevronLeft size={22} />
-        </Link>
-        <h1 className="flex-1 text-[19px] font-extrabold tracking-tight text-[#0f1111]">{bn ? 'আমার প্রোফাইল' : 'My Profile'}</h1>
-        <Link to="/dashboard/profile" aria-label={bn ? 'প্রোফাইল বদলান' : 'Edit profile'} className="grid h-9 w-9 place-items-center rounded-full text-[#37475a] transition hover:bg-[#eaeded]">
-          <Pencil size={18} />
-        </Link>
-        <Link to="/dashboard/notifications" aria-label={t('dash.notifications')} className="grid h-9 w-9 place-items-center rounded-full text-[#37475a] transition hover:bg-[#eaeded]">
-          <Bell size={19} />
-        </Link>
-      </div>
-
-      {/* ---- Member ID card (real user data) ---- */}
-      <div className="relative overflow-hidden rounded-[18px] bg-gradient-to-br from-[#0f1111] via-[#232f3e] to-[#007185] p-4 text-white shadow-[0_18px_38px_-20px_rgba(33,17,51,.75)] sm:p-5">
-        <span aria-hidden className="pointer-events-none absolute -bottom-20 -right-8 h-52 w-52 rounded-full bg-white/10" />
-        <span aria-hidden className="pointer-events-none absolute -bottom-28 right-16 h-52 w-52 rounded-full bg-[#f08804]/15" />
-        <div className="relative flex items-center justify-between gap-2">
-          <p className="flex items-center gap-1.5 text-[13px] font-bold">
-            <span className="grid h-6 w-6 place-items-center rounded-md bg-white p-0.5"><LogoMark className="h-full w-auto" /></span>
-            {bn ? 'RibhLife মেম্বার আইডি' : 'RibhLife Member ID'}
+      {/* ---- reference 16929: welcome + refer pill ---- */}
+      <div className="flex flex-wrap items-start justify-between gap-3 pb-4">
+        <div>
+          <h1 className="text-[22px] font-black tracking-tight text-[#0b2e23] sm:text-[26px]">
+            {bn ? `আবার স্বাগতম, ${user?.full_name?.split(' ')[0] || ''}!` : `Welcome back, ${user?.full_name?.split(' ')[0] || ''}!`} 👋
+          </h1>
+          <p className="mt-1 text-[13px] text-[#5f7269]">
+            {bn ? 'অর্ডার দেখুন, ডেলিভারি ট্র্যাক করুন আর রিসেলার আয় দেখুন।' : 'Manage your orders, track shipments, and earn reseller bonuses.'}
           </p>
-          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[10px] font-bold ring-1 ring-white/25">
-            <BadgeCheck size={11} className="text-[#febd69]" />
-            {bn ? 'মেম্বার · রেফারেল' : 'Member · Referral'}
-          </span>
+          <p className="mt-1 text-[11.5px] font-semibold text-[#7d8f86]">
+            ID: {memberId}
+            {user?.email_verified && <span className="ml-2 inline-flex items-center gap-1 font-extrabold text-[#0a7a4b]"><BadgeCheck size={12} />{bn ? 'ভেরিফাইড মেম্বার' : 'Verify Member'}</span>}
+          </p>
         </div>
-
-        <div className="relative mt-4 flex items-start gap-3.5">
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-gradient-to-br from-[#febd69] to-[#f08804] text-[22px] font-extrabold text-[#0f1111] ring-2 ring-white/80">
-            {user?.full_name?.charAt(0).toUpperCase() || 'R'}
-          </span>
-          <div className="min-w-0 flex-1 pt-1">
-            <p className="truncate text-[17px] font-extrabold leading-tight">{user?.full_name}</p>
-            <p className="mt-1 text-[11.5px] text-white/85">{bn ? 'মেম্বার আইডি' : 'Member ID'}: {memberId}</p>
-            <p className="text-[11.5px] text-white/85">
-              {bn ? 'যোগ দিয়েছেন' : 'Join Date'}: {user?.created_at ? `${bn ? '' : 'Since '}${new Date(user.created_at).toLocaleDateString(bn ? 'bn-BD' : 'en-US', { month: 'long', year: 'numeric' })}` : '—'}
-            </p>
-          </div>
-          {qr && (
-            <button onClick={() => copy(referralLink)} className="shrink-0 text-center" aria-label={bn ? 'রেফারেল লিংক কপি করুন' : 'Copy referral link'}>
-              <img src={qr} alt={bn ? 'রেফারেল QR কোড' : 'Referral QR code'} className="h-[76px] w-[76px] rounded-lg bg-white p-1" />
-              <span className="mt-1 block text-[9.5px] font-semibold text-white/85">{bn ? 'স্ক্যান করে রেফার' : 'Scan to Refer'}</span>
-            </button>
-          )}
-        </div>
-
-        <div className="relative mt-3.5">
-          {user?.email_verified ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1.5 text-[11px] font-bold ring-1 ring-white/25">
-              <BadgeCheck size={13} className="text-[#febd69]" /> {bn ? 'ভেরিফাইড ইউজার' : 'Verified User'}
-            </span>
-          ) : (
-            <Link to="/dashboard/security" className="inline-flex items-center gap-1.5 rounded-full bg-[#fef8f2] px-3 py-1.5 text-[11px] font-bold text-[#c7511f] ring-1 ring-[#febd69]">
-              <MailWarning size={13} /> {t('dash.verifyNeeded')} →
-            </Link>
-          )}
-        </div>
+        <Link to="/dashboard/referral"
+          className="inline-flex shrink-0 items-center gap-2 rounded-xl bg-[#0a9d58] px-4 py-2.5 text-[12.5px] font-extrabold text-white shadow-md shadow-[#0a9d58]/25 transition hover:bg-[#087f72]">
+          <Gift size={15} />
+          {referral?.bonus ? (bn ? `বন্ধুকে রেফার করে ৳${referral.bonus} পান!` : `Refer friends & get ৳${referral.bonus} reward!`) : (bn ? 'বন্ধুকে রেফার করুন!' : 'Refer friends!')}
+          <span className="underline underline-offset-2">{bn ? 'আমন্ত্রণ করুন' : 'Invite Now'}</span>
+        </Link>
       </div>
 
-      {/* ---- 3 stat cards (real wallet / referrals / orders) ---- */}
-      <div className="mt-3.5 grid grid-cols-3 gap-2.5">
-        {stats.map(s => (
-          <Link key={s.label} to={s.to} className="rounded-[14px] bg-white p-3.5 ring-1 ring-[#d5d9d9]/80 transition hover:ring-[#d5d9d9]">
-            <s.icon size={20} className="text-[#f08804]" />
-            <p className="mt-2 truncate text-[15px] font-extrabold tracking-tight text-[#0f1111]">{s.value}</p>
-            <p className="mt-0.5 text-[10.5px] leading-snug text-[#767676]">{s.label}</p>
+      {/* ---- 4 stat cards (real data; no fake cashback) ---- */}
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+        {[
+          { icon: ShoppingBag, label: bn ? 'মোট অর্ডার' : 'Total Orders', value: orders == null ? '—' : `${orders.length} ${bn ? 'টি অর্ডার' : 'Orders'}`,
+            sub: orders ? `${orders.filter(o => !['delivered','cancelled','returned'].includes(o.status)).length} ${bn ? 'টি চলমান' : 'active shipments'}` : '', to: '/dashboard/orders' },
+          { icon: TicketPercent, label: bn ? 'কুপন' : 'Coupons', value: voucherCount == null ? '—' : `${voucherCount}`,
+            sub: bn ? 'ব্যবহারযোগ্য ভাউচার' : 'available vouchers', to: '/dashboard/coupons' },
+          { icon: Heart, label: bn ? 'উইশলিস্ট' : 'Wishlist Items', value: `${wish.ids.length} ${bn ? 'টি' : 'Items'}`,
+            sub: bn ? 'সেভ করা পণ্য' : 'saved products', to: '/dashboard/wishlist' },
+          { icon: Gift, label: bn ? 'রেফারেল' : 'Referrals', value: friends == null ? '—' : `${friends}`,
+            sub: bn ? 'সফল রেফারেল' : 'successful referrals', to: '/dashboard/referral' },
+        ].map(x => (
+          <Link key={x.label} to={x.to} className="rounded-2xl bg-white p-4 ring-1 ring-[#dce8df] transition hover:ring-[#0a9d58]/50">
+            <x.icon size={20} className="text-[#47665a]" />
+            <p className="mt-3 text-[12px] font-semibold text-[#5f7269]">{x.label}</p>
+            <p className="mt-0.5 text-[19px] font-black tracking-tight text-[#0b2e23]">{x.value}</p>
+            <p className="mt-0.5 text-[11px] font-semibold text-[#7d8f86]">{x.sub}</p>
           </Link>
         ))}
       </div>
 
-      {/* ---- Wishlist / Vouchers counts (real) ---- */}
-      <div className="mt-3.5 grid grid-cols-2 gap-2.5">
-        <Link to="/dashboard/wishlist" className="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 ring-1 ring-[#d5d9d9]/80 transition hover:ring-[#d5d9d9]">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-gradient-to-br from-[#37475a] to-[#232f3e] text-white shadow-md"><Heart size={17} /></span>
-          <span className="text-[12.5px] font-bold text-[#0f1111]">
-            {wish.ids.length} {bn ? 'উইশলিস্ট' : 'Wishlist'}
-          </span>
-          <ChevronRight size={16} className="ml-auto shrink-0 text-[#aab7b8]" />
-        </Link>
-        <Link to="/dashboard/coupons" className="flex items-center gap-2.5 rounded-[14px] bg-white px-3.5 py-3 ring-1 ring-[#d5d9d9]/80 transition hover:ring-[#d5d9d9]">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-[11px] bg-gradient-to-br from-[#febd69] to-[#f08804] text-white shadow-md"><TicketPercent size={17} /></span>
-          <span className="text-[12.5px] font-bold text-[#0f1111]">
-            {voucherCount == null ? '—' : voucherCount} {bn ? 'ভাউচার' : 'Vouchers'}
-          </span>
-          <ChevronRight size={16} className="ml-auto shrink-0 text-[#aab7b8]" />
-        </Link>
+      {/* ---- current order tracking timeline (real latest active order) ---- */}
+      {(() => {
+        const active = (orders || []).find(o => !['delivered','cancelled','returned'].includes(o.status)) || (orders || [])[0];
+        if (!active) return null;
+        const steps = bn ? ['অর্ডার হয়েছে','নিশ্চিত','পাঠানো হয়েছে','ডেলিভারির পথে','ডেলিভারি হয়েছে']
+                         : ['Ordered','Confirmed','Shipped','Out for Delivery','Delivered'];
+        const idx = active.status === 'delivered' ? 4 : active.status === 'shipped' ? 3
+          : ['confirmed','processing'].includes(active.status) ? 1 : 0;
+        return (
+          <div className="mt-3.5 rounded-2xl bg-white p-4 ring-1 ring-[#dce8df] sm:p-5">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <h2 className="text-[14.5px] font-extrabold text-[#0b2e23]">
+                {bn ? 'বর্তমান অর্ডার ট্র্যাকিং' : 'Current Order Tracking'} — #{active.code}
+              </h2>
+              <Link to={`/dashboard/orders/${active.code}`}
+                className="rounded-lg border border-[#dce8df] px-3.5 py-2 text-[12px] font-extrabold text-[#0b2e23] transition hover:border-[#0a9d58] hover:text-[#0a7a4b]">
+                {bn ? 'ট্র্যাক করুন' : 'Track Shipment'}
+              </Link>
+            </div>
+            <div className="mt-5 flex items-start">
+              {steps.map((label, i) => (
+                <div key={label} className="relative flex-1 text-center">
+                  {i > 0 && <span aria-hidden className={`absolute right-1/2 top-[9px] h-[3px] w-full rounded ${i <= idx ? 'bg-[#0a9d58]' : 'bg-[#dce8df]'}`} />}
+                  <span className={`relative z-10 mx-auto grid h-[18px] w-[18px] place-items-center rounded-full ring-4 ring-white ${i <= idx ? 'bg-[#0a9d58] text-white' : 'bg-[#dce8df] text-white'}`}>
+                    {i < idx || idx === 4 ? <BadgeCheck size={11} /> : <span className="h-1.5 w-1.5 rounded-full bg-white" />}
+                  </span>
+                  <span className={`mt-2 block px-0.5 text-[9.5px] font-bold leading-tight sm:text-[10.5px] ${i <= idx ? 'text-[#0a7a4b]' : 'text-[#7d8f86]'}`}>{label}</span>
+                </div>
+              ))}
+            </div>
+            <p className="mt-4 text-[12px] font-semibold text-[#5f7269]">
+              {fmtDate(active.created_at, lang)} · {fmt(active.total)} · <StatusChip status={active.status} />
+            </p>
+          </div>
+        );
+      })()}
+
+      {/* ---- recent orders + switch to reseller (reference) ---- */}
+      <div className="mt-3.5 grid gap-3.5 lg:grid-cols-[1.5fr_1fr]">
+        <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#dce8df]">
+          <div className="flex items-center justify-between px-4 pt-4">
+            <h2 className="text-[14.5px] font-extrabold text-[#0b2e23]">{bn ? 'সাম্প্রতিক অর্ডার' : 'Recent Orders'}</h2>
+            <Link to="/dashboard/orders" className="text-[12px] font-extrabold text-[#0a7a4b] hover:underline">{bn ? 'সব দেখুন' : 'View All'}</Link>
+          </div>
+          {orders && orders.length ? (
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[430px] text-left text-[12.5px]">
+                <thead><tr className="border-b border-[#eef3f0] text-[11px] uppercase tracking-wide text-[#7d8f86]">
+                  <th className="px-4 py-3 font-bold">{bn ? 'অর্ডার আইডি' : 'Order ID'}</th>
+                  <th className="px-3 py-3 font-bold">{bn ? 'তারিখ' : 'Date'}</th>
+                  <th className="px-3 py-3 font-bold">{bn ? 'মোট' : 'Total'}</th>
+                  <th className="px-3 py-3 font-bold">{bn ? 'অবস্থা' : 'Status'}</th>
+                  <th className="px-4 py-3 font-bold">{bn ? 'কাজ' : 'Action'}</th>
+                </tr></thead>
+                <tbody>
+                  {orders.slice(0, 4).map(o => (
+                    <tr key={o.code} className="border-b border-[#f4f8f5] last:border-0">
+                      <td className="px-4 py-3 font-extrabold text-[#0b2e23]">#{o.code}</td>
+                      <td className="whitespace-nowrap px-3 py-3 text-[#5f7269]">{fmtDate(o.created_at, lang)}</td>
+                      <td className="px-3 py-3 font-bold text-[#0b2e23]">{fmt(o.total)}</td>
+                      <td className="px-3 py-3"><StatusChip status={o.status} /></td>
+                      <td className="px-4 py-3">
+                        <Link to={`/dashboard/orders/${o.code}`} className="whitespace-nowrap rounded-lg border border-[#dce8df] px-2.5 py-1.5 text-[11px] font-extrabold text-[#0b2e23] hover:border-[#0a9d58] hover:text-[#0a7a4b]">
+                          {bn ? 'বিস্তারিত' : 'View Details'}
+                        </Link>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <p className="px-4 py-8 text-center text-[13px] font-semibold text-[#7d8f86]">
+              {orders == null ? (bn ? 'লোড হচ্ছে…' : 'Loading…') : (bn ? 'এখনো কোনো অর্ডার নেই।' : 'No orders yet.')}
+            </p>
+          )}
+        </div>
+        <div className="flex flex-col gap-3.5">
+          <div className="rounded-2xl bg-white p-4 ring-1 ring-[#dce8df]">
+            <h2 className="text-[14.5px] font-extrabold text-[#0b2e23]">{bn ? 'রেফারেল লিংক' : 'Referral Link'}</h2>
+            <div className="mt-3 flex items-center gap-3">
+              {qr && <img src={qr} alt={bn ? 'রেফারেল QR কোড' : 'Referral QR code'} className="h-[72px] w-[72px] rounded-lg ring-1 ring-[#dce8df]" />}
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[12px] font-bold text-[#47665a]">{user?.referral_code}</p>
+                <button onClick={() => copy(referralLink)}
+                  className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-[#e6f4ec] px-3 py-2 text-[12px] font-extrabold text-[#0a7a4b] transition hover:bg-[#d3ecdd]">
+                  <Copy size={13} /> {bn ? 'লিংক কপি করুন' : 'Copy Link'}
+                </button>
+              </div>
+            </div>
+          </div>
+          <div className="flex flex-1 items-center gap-3 rounded-2xl bg-[#eef8f4] p-4 ring-1 ring-[#cfe6d7]">
+            <span className="grid h-11 w-11 shrink-0 place-items-center rounded-2xl bg-white text-[#0a9d58]"><TrendingUp size={20} /></span>
+            <p className="min-w-0 flex-1 text-[13.5px] font-extrabold leading-snug text-[#0b2e23]">
+              {bn ? 'রিসেলিং শুরু করে অতিরিক্ত আয় করুন' : 'Start Reselling & Earn Extra Income'}
+            </p>
+            <Link to="/reseller" className="shrink-0 rounded-lg bg-[#0a9d58] px-3.5 py-2.5 text-[12px] font-extrabold text-white shadow transition hover:bg-[#087f72]">
+              {bn ? 'রিসেলার প্যানেল' : 'Switch to Reseller'}
+            </Link>
+          </div>
+        </div>
       </div>
 
       {/* ---- My Orders by status (real counts, Daraz-style tiles) ---- */}
       <div className="mb-2 mt-6 flex items-center justify-between">
-        <h2 className="text-[15px] font-extrabold text-[#0f1111]">{bn ? 'আমার অর্ডার' : 'My Orders'}</h2>
-        <Link to="/dashboard/orders" className="flex items-center gap-0.5 text-[12px] font-bold text-[#f08804]">
+        <h2 className="text-[15px] font-extrabold text-[#0b2e23]">{bn ? 'আমার অর্ডার' : 'My Orders'}</h2>
+        <Link to="/dashboard/orders" className="flex items-center gap-0.5 text-[12px] font-bold text-[#0a7a4b]">
           {bn ? 'সব অর্ডার' : 'View All Orders'} <ChevronRight size={14} />
         </Link>
       </div>
-      <div className="rounded-[14px] bg-white px-2 py-3.5 ring-1 ring-[#d5d9d9]/80">
+      <div className="rounded-[10px] bg-white px-2 py-3.5 ring-1 ring-[#dce8df]/80">
         <div className="grid grid-cols-5">
           {[
             { icon: Wallet, color: 'orange', label: bn ? 'পেমেন্ট বাকি' : 'To Pay', filter: 'to_pay', statuses: ['pending_payment', 'payment_verification'] },
@@ -241,27 +297,27 @@ export default function Overview() {
             const n = orders == null ? 0 : orders.filter(o => s.statuses.includes(o.status)).length;
             return (
               <Link key={s.filter} to={`/dashboard/orders?filter=${s.filter}`} className="flex flex-col items-center gap-1.5 px-1 text-center">
-                <span className={`relative grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br ${CHIP[s.color as keyof typeof CHIP] || CHIP.green} text-white shadow-md`}>
+                <span className={`relative grid h-11 w-11 place-items-center rounded-2xl bg-gradient-to-br ${CHIP[s.color as keyof typeof CHIP] || CHIP.green} text-[#0a7a4b]`}>
                   <s.icon size={21} />
                   {n > 0 && (
-                    <span className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#f08804] px-1 text-[10px] font-extrabold text-[#0f1111] ring-2 ring-white">{n}</span>
+                    <span className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-[#0a7a4b] px-1 text-[10px] font-extrabold text-[#0b2e23] ring-2 ring-white">{n}</span>
                   )}
                 </span>
-                <span className="text-[10.5px] font-semibold leading-tight text-[#565959]">{s.label}</span>
+                <span className="text-[10.5px] font-semibold leading-tight text-[#5f7269]">{s.label}</span>
               </Link>
             );
           })}
         </div>
         {orders && orders.length > 0 && (
-          <Link to={`/dashboard/orders/${orders[0].code}`} className="mt-3.5 flex items-center gap-2.5 rounded-[10px] bg-[#eaeded] px-3 py-2.5 transition hover:bg-[#eaeded]/60">
+          <Link to={`/dashboard/orders/${orders[0].code}`} className="mt-3.5 flex items-center gap-2.5 rounded-[10px] bg-[#eef6f1] px-3 py-2.5 transition hover:bg-[#eef6f1]/60">
             <span className="min-w-0 flex-1">
-              <span className="block truncate text-[12.5px] font-bold text-[#0f1111]">
+              <span className="block truncate text-[12.5px] font-bold text-[#0b2e23]">
                 {bn ? 'সর্বশেষ অর্ডার' : 'Latest order'} {orders[0].code}
               </span>
-              <span className="block text-[11px] text-[#767676]">{fmtDate(orders[0].created_at, lang)} · {fmt(orders[0].total)}</span>
+              <span className="block text-[11px] text-[#7d8f86]">{fmtDate(orders[0].created_at, lang)} · {fmt(orders[0].total)}</span>
             </span>
             <StatusChip status={orders[0].status} />
-            <ChevronRight size={16} className="shrink-0 text-[#aab7b8]" />
+            <ChevronRight size={16} className="shrink-0 text-[#b9ccc0]" />
           </Link>
         )}
       </div>
@@ -270,8 +326,8 @@ export default function Overview() {
       {recent.length > 0 && (
         <>
           <div className="mb-2 mt-6 flex items-center justify-between">
-            <h2 className="text-[15px] font-extrabold text-[#0f1111]">{bn ? 'সম্প্রতি দেখা' : 'Recently Viewed'}</h2>
-            <Link to="/reseller" className="flex items-center gap-0.5 text-[12px] font-bold text-[#f08804]">
+            <h2 className="text-[15px] font-extrabold text-[#0b2e23]">{bn ? 'সম্প্রতি দেখা' : 'Recently Viewed'}</h2>
+            <Link to="/reseller" className="flex items-center gap-0.5 text-[12px] font-bold text-[#0a7a4b]">
               {bn ? 'আরও দেখুন' : 'View More'} <ChevronRight size={14} />
             </Link>
           </div>
@@ -279,18 +335,18 @@ export default function Overview() {
             {recent.map((p: any) => {
               const pct = p.price > 0 && p.cashback ? Math.round((p.cashback / p.price) * 100) : 0;
               return (
-                <Link key={p.id} to={`/product/${p.slug}`} className="w-[118px] shrink-0 overflow-hidden rounded-[14px] bg-white ring-1 ring-[#d5d9d9]/80 transition hover:ring-[#d5d9d9]">
-                  <span className="relative block aspect-square bg-[#eaeded]">
+                <Link key={p.id} to={`/product/${p.slug}`} className="w-[118px] shrink-0 overflow-hidden rounded-[10px] bg-white ring-1 ring-[#dce8df]/80 transition hover:ring-[#dce8df]">
+                  <span className="relative block aspect-square bg-[#eef6f1]">
                     {p.images?.[0] && <img src={p.images[0]} alt={pick(p, 'name')} loading="lazy" className="absolute inset-0 h-full w-full object-cover" />}
                     {CUSTOMER_CASHBACK_ENABLED && pct > 0 && (
-                      <span className="absolute left-1.5 top-1.5 rounded-md bg-[#f08804] px-1.5 py-0.5 text-[9.5px] font-extrabold text-white">{pct}% {bn ? 'ক্যাশব্যাক' : 'Cashback'}</span>
+                      <span className="absolute left-1.5 top-1.5 rounded-md bg-[#0a7a4b] px-1.5 py-0.5 text-[9.5px] font-extrabold text-white">{pct}% {bn ? 'ক্যাশব্যাক' : 'Cashback'}</span>
                     )}
                   </span>
                   <span className="block p-2.5">
-                    <span className="line-clamp-2 min-h-[28px] text-[11px] font-semibold leading-snug text-[#37475a]">{pick(p, 'name')}</span>
-                    <span className="mt-1 block text-[12.5px] font-extrabold text-[#f08804]">
+                    <span className="line-clamp-2 min-h-[28px] text-[11px] font-semibold leading-snug text-[#47665a]">{pick(p, 'name')}</span>
+                    <span className="mt-1 block text-[12.5px] font-extrabold text-[#0a7a4b]">
                       {p.price > 0 ? fmt(p.price) : (bn ? 'দাম পার্টনার সাইটে' : 'Price at partner')}
-                      {p.old_price > p.price && <span className="ml-1 text-[10px] font-semibold text-[#767676] line-through">{fmt(p.old_price)}</span>}
+                      {p.old_price > p.price && <span className="ml-1 text-[10px] font-semibold text-[#7d8f86] line-through">{fmt(p.old_price)}</span>}
                     </span>
                   </span>
                 </Link>
@@ -308,16 +364,16 @@ export default function Overview() {
           { icon: CreditCard, color: 'violet', label: bn ? 'পেমেন্ট অপশন' : 'Payment Options', to: '/dashboard/wallet' },
           { icon: TicketPercent, color: 'orange', label: bn ? 'কুপন' : 'Coupons', to: '/dashboard/coupons' }
         ].map(s => (
-          <Link key={s.label} to={s.to} className="flex flex-col items-center gap-1.5 rounded-[14px] bg-white px-1 py-3.5 text-center ring-1 ring-[#d5d9d9]/80 transition hover:ring-[#d5d9d9]">
-            <span className={`grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br ${CHIP[s.color as keyof typeof CHIP] || CHIP.green} text-white shadow-md`}><s.icon size={19} /></span>
-            <span className="text-[10.5px] font-semibold leading-tight text-[#565959]">{s.label}</span>
+          <Link key={s.label} to={s.to} className="flex flex-col items-center gap-1.5 rounded-[10px] bg-white px-1 py-3.5 text-center ring-1 ring-[#dce8df]/80 transition hover:ring-[#dce8df]">
+            <span className={`grid h-10 w-10 place-items-center rounded-2xl bg-gradient-to-br ${CHIP[s.color as keyof typeof CHIP] || CHIP.green} text-[#0a7a4b]`}><s.icon size={19} /></span>
+            <span className="text-[10.5px] font-semibold leading-tight text-[#5f7269]">{s.label}</span>
           </Link>
         ))}
       </div>
 
       {/* ---- My Earnings & Referrals ---- */}
-      <h2 className="mb-2 mt-6 text-[15px] font-extrabold text-[#0f1111]">{CUSTOMER_CASHBACK_ENABLED ? (bn ? 'আমার আয় ও রেফারেল' : 'My Earnings & Referrals') : (bn ? 'রেফারেল' : 'Referrals')}</h2>
-      <div className="divide-y divide-[#d5d9d9] overflow-hidden rounded-[14px] bg-white ring-1 ring-[#d5d9d9]/80">
+      <h2 className="mb-2 mt-6 text-[15px] font-extrabold text-[#0b2e23]">{CUSTOMER_CASHBACK_ENABLED ? (bn ? 'আমার আয় ও রেফারেল' : 'My Earnings & Referrals') : (bn ? 'রেফারেল' : 'Referrals')}</h2>
+      <div className="divide-y divide-[#dce8df] overflow-hidden rounded-[10px] bg-white ring-1 ring-[#dce8df]/80">
         {CUSTOMER_CASHBACK_ENABLED && <Row
           to="/dashboard/wallet"
           icon={Wallet} color="green"
@@ -329,7 +385,7 @@ export default function Overview() {
           title={bn ? 'রেফারেল কোড ও লিংক' : 'Referral Code & Link'}
           sub={`${user?.referral_code || ''} · ${referralLink.replace(/^https?:\/\//, '')}`}
           right={
-            <button onClick={() => copy(referralLink)} aria-label={bn ? 'রেফারেল লিংক কপি করুন' : 'Copy referral link'} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#767676] transition hover:bg-[#eaeded] hover:text-[#0f1111]">
+            <button onClick={() => copy(referralLink)} aria-label={bn ? 'রেফারেল লিংক কপি করুন' : 'Copy referral link'} className="grid h-9 w-9 shrink-0 place-items-center rounded-full text-[#7d8f86] transition hover:bg-[#eef6f1] hover:text-[#0b2e23]">
               <Copy size={17} />
             </button>
           }
@@ -343,7 +399,7 @@ export default function Overview() {
             : (bn ? 'এখনো যোগ করা হয়নি — ওয়ালেটে যোগ করুন' : 'Not set yet — add it in Wallet')}
           right={user?.pay_type
             ? <span className="shrink-0 rounded-md bg-[#e2136e] px-2 py-1 text-[10px] font-extrabold text-white">{user.pay_type}</span>
-            : <ChevronRight size={17} className="shrink-0 text-[#aab7b8]" />}
+            : <ChevronRight size={17} className="shrink-0 text-[#b9ccc0]" />}
         />}
         <Row
           to="/dashboard/referral"
@@ -353,8 +409,8 @@ export default function Overview() {
       </div>
 
       {/* ---- Account & Orders ---- */}
-      <h2 className="mb-2 mt-6 text-[15px] font-extrabold text-[#0f1111]">{bn ? 'অ্যাকাউন্ট ও অর্ডার' : 'Account & Orders'}</h2>
-      <div className="divide-y divide-[#d5d9d9] overflow-hidden rounded-[14px] bg-white ring-1 ring-[#d5d9d9]/80">
+      <h2 className="mb-2 mt-6 text-[15px] font-extrabold text-[#0b2e23]">{bn ? 'অ্যাকাউন্ট ও অর্ডার' : 'Account & Orders'}</h2>
+      <div className="divide-y divide-[#dce8df] overflow-hidden rounded-[10px] bg-white ring-1 ring-[#dce8df]/80">
         <Row to="/dashboard/profile" icon={UserRound} color="teal" title={bn ? 'ব্যক্তিগত তথ্য' : 'Personal Information'} />
         <Row to="/dashboard/wishlist" icon={Heart} color="rose" title={bn ? 'উইশলিস্ট' : 'Wishlist'} sub={`${wish.ids.length} ${bn ? 'পণ্য' : 'items'}`} />
         <Row to="/dashboard/coupons" icon={TicketPercent} color="orange" title={bn ? 'আমার কুপন' : 'My Coupons'} />
@@ -368,7 +424,7 @@ export default function Overview() {
 
       <button
         onClick={async () => { await logout(); navigate('/'); }}
-        className="mt-5 w-full rounded-[12px] bg-white py-3.5 text-[13.5px] font-bold text-red-600 ring-1 ring-[#d5d9d9] transition hover:bg-red-50"
+        className="mt-5 w-full rounded-[12px] bg-white py-3.5 text-[13.5px] font-bold text-red-600 ring-1 ring-[#dce8df] transition hover:bg-red-50"
       >
         {bn ? 'লগ আউট' : 'Log Out'}
       </button>

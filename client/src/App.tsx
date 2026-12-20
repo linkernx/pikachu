@@ -13,6 +13,7 @@ import { useLang } from './i18n';
 
 import Home from './pages/Home';
 import Shop from './pages/Shop';
+import ShopDetails from './pages/ShopDetails';
 import ProductPage from './pages/ProductPage';
 import CartPage from './pages/CartPage';
 import Checkout from './pages/Checkout';
@@ -46,6 +47,7 @@ import Security from './pages/dashboard/Security';
 import Addresses from './pages/dashboard/Addresses';
 import AccountSettings from './pages/dashboard/Settings';
 import CustomerSupport from './pages/dashboard/Support';
+import RefundHistory from './pages/dashboard/RefundHistory';
 
 /* admin (lazy so customers never download it). If the phone holds a stale
    cached shell pointing at a deleted hashed chunk, the import fails and
@@ -187,6 +189,7 @@ export default function App() {
           <Route path="/amazon-finds/p/:slug" element={<AmazonFinds />} />
           <Route path="/usa/amazon-finds" element={<Navigate to="/amazon-finds" replace />} />
           <Route path="/products" element={<Shop />} />
+          <Route path="/shop/:slug" element={<ShopDetails />} />
           <Route path="/category/:slug" element={<Shop categoryFromRoute />} />
           <Route path="/search" element={<Shop searchMode />} />
           <Route path="/product/:slug" element={<ProductPage />} />
@@ -237,6 +240,7 @@ export default function App() {
             <Route path="coupons" element={<Vouchers embedded />} />
             <Route path="settings" element={<AccountSettings />} />
             <Route path="support" element={<CustomerSupport />} />
+            <Route path="refunds" element={<RefundHistory />} />
           </Route>
 
           <Route path="/admin-denied" element={<AdminDenied />} />

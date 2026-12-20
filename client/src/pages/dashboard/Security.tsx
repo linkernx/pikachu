@@ -48,44 +48,44 @@ export default function Security() {
 
   return (
     <div className="space-y-4">
-      <h1 className="flex items-center gap-2 text-xl font-extrabold text-[#0f1111]"><ShieldCheck size={20} className="text-[#007185]" /> {t('dash.security')}</h1>
+      <h1 className="flex items-center gap-2 text-xl font-extrabold text-[#0b2e23]"><ShieldCheck size={20} className="text-[#0a7a4b]" /> {t('dash.security')}</h1>
 
       {!user?.email_verified && (
-        <section className="rounded-2xl border border-[#d5d9d9] bg-[#eaeded]/60 p-4">
-          <h2 className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-[#007185]"><MailCheck size={15} /> {t('auth.verifyTitle')}</h2>
+        <section className="rounded-2xl border border-[#dce8df] bg-[#eef6f1]/60 p-4">
+          <h2 className="flex items-center gap-1.5 text-[13.5px] font-extrabold text-[#0a7a4b]"><MailCheck size={15} /> {t('auth.verifyTitle')}</h2>
           <div className="mt-2 flex flex-wrap items-end gap-2">
             <input className="input max-w-[160px] text-center font-mono tracking-[.3em]" maxLength={6} value={code} onChange={e => setCode(e.target.value.replace(/\D/g, ''))} placeholder="000000" />
-            <button onClick={verify} disabled={code.length !== 6} className="rounded-xl bg-[#f08804] px-4 py-2.5 text-[12px] font-bold text-white disabled:opacity-50">{t('auth.verify')}</button>
-            <button onClick={resend} className="text-[11.5px] font-bold text-[#007185] hover:underline">{t('auth.resend')}</button>
+            <button onClick={verify} disabled={code.length !== 6} className="rounded-xl bg-[#0a7a4b] px-4 py-2.5 text-[12px] font-bold text-white disabled:opacity-50">{t('auth.verify')}</button>
+            <button onClick={resend} className="text-[11.5px] font-bold text-[#0a7a4b] hover:underline">{t('auth.resend')}</button>
           </div>
-          {demoCode && <p className="mt-2 text-[11px] font-semibold text-[#007185]">{t('auth.demoCode', { code: demoCode })}</p>}
-          {vMsg && <p className="mt-1 text-[11.5px] font-semibold text-[#007185]">{vMsg}</p>}
+          {demoCode && <p className="mt-2 text-[11px] font-semibold text-[#0a7a4b]">{t('auth.demoCode', { code: demoCode })}</p>}
+          {vMsg && <p className="mt-1 text-[11.5px] font-semibold text-[#0a7a4b]">{vMsg}</p>}
         </section>
       )}
 
-      <section className="rounded-2xl border border-[#d5d9d9] bg-white p-4 shadow-card sm:p-5">
-        <h2 className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0f1111]"><KeyRound size={15} className="text-[#007185]" /> {t('c.password')}</h2>
+      <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card sm:p-5">
+        <h2 className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0b2e23]"><KeyRound size={15} className="text-[#0a7a4b]" /> {t('c.password')}</h2>
         <form onSubmit={changePw} className="grid gap-3 sm:grid-cols-3">
           <Field label={lang === 'bn' ? 'বর্তমান পাসওয়ার্ড' : 'Current password'}><PasswordInput className="input" required value={pw.current} onChange={e => setPw(p => ({ ...p, current: e.target.value }))} /></Field>
           <Field label={lang === 'bn' ? 'নতুন পাসওয়ার্ড' : 'New password'}><PasswordInput className="input" minLength={8} required value={pw.next} onChange={e => setPw(p => ({ ...p, next: e.target.value }))} /></Field>
           <Field label={t('c.confirmPassword')}><PasswordInput className="input" minLength={8} required value={pw.confirm} onChange={e => setPw(p => ({ ...p, confirm: e.target.value }))} /></Field>
           <div className="sm:col-span-3">
-            <button disabled={busy} className="rounded-xl bg-[#f08804] px-5 py-2.5 text-[12px] font-bold text-white disabled:opacity-60">{busy ? t('c.loading') : t('c.save')}</button>
-            {pwMsg && <p className={`mt-2 text-[11.5px] font-semibold ${pwMsg.ok ? 'text-[#007185]' : 'text-red-600'}`}>{pwMsg.text}</p>}
+            <button disabled={busy} className="rounded-xl bg-[#0a7a4b] px-5 py-2.5 text-[12px] font-bold text-white disabled:opacity-60">{busy ? t('c.loading') : t('c.save')}</button>
+            {pwMsg && <p className={`mt-2 text-[11.5px] font-semibold ${pwMsg.ok ? 'text-[#0a7a4b]' : 'text-red-600'}`}>{pwMsg.text}</p>}
           </div>
         </form>
         <div className="mt-3"><TrustNote>{lang === 'bn' ? 'পাসওয়ার্ড scrypt দিয়ে হ্যাশ করা হয় এবং কখনো লগ বা ক্লায়েন্টে সংরক্ষণ হয় না।' : 'Passwords are hashed with scrypt and never logged or stored client-side.'}</TrustNote></div>
       </section>
 
       {user?.role === 'admin' && (
-        <section className="rounded-2xl border border-[#d5d9d9] bg-white p-4 shadow-card sm:p-5">
-          <h2 className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0f1111]"><KeyRound size={15} className="text-[#007185]" /> {lang === 'bn' ? 'অ্যাডমিন পাসওয়ার্ড বদলান (বর্তমান পাসওয়ার্ড ছাড়া)' : 'Change admin password (without current password)'}</h2>
+        <section className="rounded-2xl border border-[#dce8df] bg-white p-4 shadow-card sm:p-5">
+          <h2 className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0b2e23]"><KeyRound size={15} className="text-[#0a7a4b]" /> {lang === 'bn' ? 'অ্যাডমিন পাসওয়ার্ড বদলান (বর্তমান পাসওয়ার্ড ছাড়া)' : 'Change admin password (without current password)'}</h2>
           <form onSubmit={setOwnPw} className="grid gap-3 sm:grid-cols-2">
             <Field label={lang === 'bn' ? 'নতুন পাসওয়ার্ড' : 'New password'}><PasswordInput className="input" minLength={8} required value={adminPw.next} onChange={e => setAdminPw(p => ({ ...p, next: e.target.value }))} /></Field>
             <Field label={t('c.confirmPassword')}><PasswordInput className="input" minLength={8} required value={adminPw.confirm} onChange={e => setAdminPw(p => ({ ...p, confirm: e.target.value }))} /></Field>
             <div className="sm:col-span-2">
-              <button disabled={busy} className="rounded-xl bg-[#f08804] px-5 py-2.5 text-[12px] font-bold text-white disabled:opacity-60">{busy ? t('c.loading') : t('c.save')}</button>
-              {adminPwMsg && <p className={`mt-2 text-[11.5px] font-semibold ${adminPwMsg.ok ? 'text-[#007185]' : 'text-red-600'}`}>{adminPwMsg.text}</p>}
+              <button disabled={busy} className="rounded-xl bg-[#0a7a4b] px-5 py-2.5 text-[12px] font-bold text-white disabled:opacity-60">{busy ? t('c.loading') : t('c.save')}</button>
+              {adminPwMsg && <p className={`mt-2 text-[11.5px] font-semibold ${adminPwMsg.ok ? 'text-[#0a7a4b]' : 'text-red-600'}`}>{adminPwMsg.text}</p>}
             </div>
           </form>
         </section>

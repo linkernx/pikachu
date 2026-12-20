@@ -1,10 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import {
-  Bell, ChevronDown, Heart, LayoutGrid, LogOut, Menu, Search, User, X
+  Bell, ChevronDown, Heart, LayoutGrid, LogOut, Menu, Search, ShoppingCart, User, X
 } from 'lucide-react';
 import { useLang } from '../i18n';
-import { useAuth, useWishlist } from '../lib/store';
+import { useAuth, useCart, useWishlist } from '../lib/store';
 import { useSite } from '../lib/site';
 import { api } from '../lib/api';
 import { CategoryIcon, Logo } from './ui';
@@ -19,6 +19,7 @@ export default function Header() {
   const bn = lang === 'bn';
   const { user, logout } = useAuth();
   const wish = useWishlist();
+  const cart = useCart();
   const site = useSite();
   const nav = useNavigate();
 
@@ -75,12 +76,12 @@ export default function Header() {
         <input value={q} onChange={e => { setQ(e.target.value); setSearchOpen(true); }}
           onFocus={() => setSearchOpen(true)}
           placeholder={t('nav.searchPlaceholder')} aria-label={t('nav.searchPlaceholder')}
-          className="h-10 w-full rounded-[4px] border border-transparent bg-white pl-10 pr-[92px] text-sm text-[#0f1111] placeholder:text-[#565959] transition focus:border-[#e77600] focus:outline-none focus:ring-[3px] focus:ring-[#e77600]/50" />
+          className="h-11 w-full rounded-full border border-transparent bg-white pl-10 pr-[92px] text-sm text-[#0b3436] placeholder:text-[#5b7377] transition focus:border-[#f4c542] focus:outline-none focus:ring-[3px] focus:ring-[#f4c542]/50" />
         {q && (
           <button type="button" onClick={() => { setQ(''); setSugs([]); }} aria-label={t('c.close')}
             className="absolute right-[96px] top-1/2 z-10 -translate-y-1/2 rounded-full p-1 text-[#565959] hover:bg-[#eaeded]"><X size={14} /></button>
         )}
-        <button type="submit" aria-label={t('c.search')} className="absolute right-0 top-0 flex h-10 w-[52px] items-center justify-center rounded-r-[4px] bg-[#febd69] text-[#131921] transition hover:bg-[#f3a847]">
+        <button type="submit" aria-label={t('c.search')} className="absolute right-1 top-1 flex h-9 w-[52px] items-center justify-center rounded-full bg-[#087f72] text-white transition hover:bg-[#075e59]">
           <Search size={20} strokeWidth={2.4} />
         </button>
       </form>
@@ -113,9 +114,10 @@ export default function Header() {
 
   const navLinks = [
     { to: '/', label: bn ? 'হোম' : 'Home' },
-    { to: '/reseller', label: bn ? 'Shop Directory' : 'Shop Directory' },
+    { to: '/reseller', label: bn ? 'শপসমূহ' : 'Shops' },
     { to: '/products', label: bn ? 'সব পণ্য' : 'All Products' },
-    { to: '/vouchers', label: bn ? 'ভাউচার' : 'Vouchers' },
+    { to: '/register', label: bn ? 'রিসেলার হোন' : 'Reseller Program' },
+    { to: '/help', label: bn ? 'সাহায্য' : 'Help' },
     /* No USA link in nav at all (Huzaif 2026-12-20: USA only in admin
        panel, "ota to shudhu Amar jonno"). /usa page itself stays live
        for Pinterest/USA traffic; owner reaches it via Admin → USA. */
@@ -123,7 +125,7 @@ export default function Header() {
 
   return (
     <>
-      <header className="sticky top-0 z-40 bg-[#131921] text-white">
+      <header className="sticky top-0 z-40 bg-gradient-to-r from-[#075e59] via-[#087f72] to-[#075e59] text-white shadow-md shadow-[#075e59]/20">
         <div className="container-app flex h-[60px] items-center gap-2 py-2 sm:gap-3">
           <Logo light />
           <div className="hidden flex-1 md:block">{searchBar}</div>
@@ -178,14 +180,19 @@ export default function Header() {
                 Login
               </Link>
             )}
+            <Link to="/cart" aria-label={bn ? 'কার্ট' : 'Cart'}
+              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-white transition hover:bg-white/15">
+              <ShoppingCart size={21} />
+              {cart.count > 0 && <span className="dz-badge absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#f4c542] px-1 text-[9px] font-black text-[#0b3436]">{cart.count}</span>}
+            </Link>
             <Link to={user ? '/reseller' : '/register'}
-              className="ml-1 shrink-0 rounded-full border border-[#fcd200] bg-[#ffd814] px-3 py-2 text-[12px] font-bold text-[#0f1111] hover:bg-[#f7ca00] sm:px-4 sm:text-[13px]">
+              className="ml-1 shrink-0 rounded-full bg-[#f4c542] px-3 py-2 text-[12px] font-extrabold text-[#0b3436] shadow hover:bg-[#ffd166] sm:px-4 sm:text-[13px]">
               {user ? 'Reseller Portal' : 'Get started'}
             </Link>
           </div>
         </div>
         <div className="container-app pb-2.5 md:hidden">{searchBar}</div>
-        <nav className="bg-[#232f3e]" aria-label="Primary">
+        <nav className="bg-[#0b3436]/35" aria-label="Primary">
           <div className="container-app flex items-center gap-0.5 overflow-x-auto no-scrollbar">
             <button onClick={() => setMobileMenu(true)} aria-label={bn ? 'মেনু' : 'Menu'}
               className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-[3px] border border-transparent px-2 py-[7px] text-[13px] font-bold text-white hover:border-white lg:hidden">
@@ -209,7 +216,7 @@ export default function Header() {
         <div className="fixed inset-0 z-[70] lg:hidden" role="dialog" aria-modal="true" aria-label={bn ? 'মেনু' : 'Menu'}>
           <div className="absolute inset-0 bg-[#131921]/70 backdrop-blur-[2px]" onClick={() => setMobileMenu(false)} />
           <div className="rl-menu-sheet absolute inset-x-0 bottom-0 flex max-h-[94dvh] flex-col overflow-hidden rounded-t-[30px] bg-white shadow-2xl sm:inset-y-0 sm:left-0 sm:right-auto sm:max-h-none sm:w-[86%] sm:max-w-md sm:rounded-none">
-            <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#2a0a52] via-[#232f3e] to-[#37475a] px-6 pb-7 pt-6 text-white">
+            <div className="relative shrink-0 overflow-hidden bg-gradient-to-br from-[#075e59] via-[#087f72] to-[#0b3436] px-6 pb-7 pt-6 text-white">
               <span aria-hidden className="absolute -right-10 -top-20 h-56 w-28 rotate-[24deg] bg-[#f08804]" />
               <button onClick={() => setMobileMenu(false)} aria-label={t('c.close')}
                 className="absolute right-4 top-4 z-10 grid h-10 w-10 place-items-center rounded-full bg-white/15 text-white transition hover:bg-white/25"><X size={19} /></button>
@@ -245,7 +252,8 @@ export default function Header() {
                   links: [
                     { to: '/reseller', label: bn ? 'শপ ডিরেক্টরি' : 'Shop directory' },
                     { to: '/products', label: bn ? 'সব পণ্য' : 'All products' },
-                    { to: '/vouchers', label: bn ? 'ভাউচার' : 'Vouchers' },
+                    { to: '/register', label: bn ? 'রিসেলার হোন' : 'Reseller Program' },
+    { to: '/help', label: bn ? 'সাহায্য' : 'Help' },
                     ...(site?.categories || []).slice(0, 6).map(c => ({ to: `/category/${c.slug}`, label: pick(c, 'name') })),
                   ],
                 },

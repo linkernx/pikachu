@@ -7,7 +7,7 @@ import {
   ShoppingBag, ShoppingCart, Store, Tag, User, Wallet, FileText,
   Cpu, ChefHat, Home as HomeIcon, Flower2, Shirt, Baby, Dumbbell, Snowflake,
   TrendingUp, List, CheckCircle2, Sparkles, Percent, ArrowUpRight, Clock3, SlidersHorizontal, X,
-  Camera, Pencil, MapPin, Globe, Trash2, BadgeCheck, CalendarDays,
+  Camera, MapPin, Trash2, BadgeCheck, CalendarDays,
   Users, RefreshCw, BarChart3, Headphones, Gift, ChevronDown, Hand,
   MousePointer2, PackageCheck, Star, Clock, XCircle, Undo2, Box, Copy as CopyIcon, Plus,
   QrCode, MessageCircle, Facebook,
@@ -44,7 +44,7 @@ function ShopTile({ s }: { s: any; i?: number; size?: number }) {
   return <ShopLogo name={s.name} slug={s.slug} />;
 }
 
-/* Facebook-style picture handling: centre-crop + resize in the browser
+/* Profile picture handling: centre-crop + resize in the browser
    before upload (avatar square, cover wide), so a big phone photo still
    uploads fast and always fills its frame without stretching. */
 function cropImage(file: File, w: number, h: number): Promise<string> {
@@ -181,8 +181,9 @@ export default function Reseller() {
   const [reports, setReports] = useState<any>(null);
   const [orderDetail, setOrderDetail] = useState<Record<number, any>>({});
   const [acct, setAcct] = useState<any>(null);
-  /* Facebook-style profile edit */
-  const [editOpen, setEditOpen] = useState(false);
+  /* Profile & Settings tabs (reference 16956) */
+  const [profileTab, setProfileTab] = useState<'personal' | 'address' | 'security' | 'alerts'>('personal');
+  const [profileAlerts, setProfileAlerts] = useState<any[] | null>(null);
   const [dashRange, setDashRange] = useState(30);
   const [uploading, setUploading] = useState<'avatar' | 'cover' | null>(null);
   const avatarInput = useRef<HTMLInputElement>(null);
@@ -220,6 +221,10 @@ export default function Reseller() {
       channels: (me.channels || []).map((c: any) => c.url).join('\n'),
     });
   }, [tab, me]);
+  useEffect(() => {
+    if (tab === 'account' && profileTab === 'alerts' && user && profileAlerts === null)
+      api.get('/api/notifications').then(r => setProfileAlerts(Array.isArray(r) ? r : r.notifications || [])).catch(() => setProfileAlerts([]));
+  }, [tab, profileTab, user?.id]);
   useEffect(() => {
     if (tab !== 'store' || !me?.profile || storeForm) return;
     setStoreForm({
@@ -318,10 +323,10 @@ export default function Reseller() {
         channels: String(acct.channels || '').split('\n').map((u: string) => u.trim()).filter(Boolean)
           .map((url: string) => ({ channel_type: 'social', url })) });
       if (r.profile) setMe((m: any) => ({ ...m, profile: r.profile, channels: r.channels || m.channels }));
-      toast.push('Profile save হয়েছে'); setEditOpen(false); loadMe();
+      toast.push('Profile save হয়েছে'); loadMe();
     } catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
   };
-  /* Open Edit profile with fresh values from the saved profile. */
+  /* Open Profile & Settings with fresh values from the saved profile. */
   const openEditProfile = () => {
     if (me?.profile) setAcct({
       bkash_number: me.profile.bkash_number || '', display_name: me.profile.display_name || '',
@@ -331,7 +336,7 @@ export default function Reseller() {
       payout_threshold: me.profile.payout_threshold || 500,
       channels: (me.channels || []).map((c: any) => c.url).join('\n'),
     });
-    setEditOpen(true);
+    setProfileTab('personal'); setTab('account'); window.scrollTo({ top: 0 });
   };
   const uploadProfileImage = async (kind: 'avatar' | 'cover', file?: File | null) => {
     if (!file) return;
@@ -1736,17 +1741,17 @@ export default function Reseller() {
                           : <span className="rounded-md bg-[#f1f5f9] px-2 py-0.5 text-[11px] font-bold text-[#64748b]">Profit হিসাব নেই</span>}
                       </p>
                       <div className="mt-2 grid grid-cols-3 gap-1.5 lg:hidden">
-                        <button onClick={() => shareTo('facebook')}
-                          className="flex items-center justify-center gap-1 rounded-lg bg-[#1877f2] py-2 text-[11.5px] font-extrabold text-white active:scale-[.97]">
-                          <Facebook size={13} /> Facebook
+                        <button onClick={() => shareTo('facebook')} aria-label="Facebook-এ share করো"
+                          className="flex min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-lg bg-[#1877f2] px-1 py-2 text-[10.5px] font-extrabold text-white active:scale-[.97]">
+                          <Facebook size={16} className="shrink-0" />
                         </button>
-                        <button onClick={() => shareTo('whatsapp')}
-                          className="flex items-center justify-center gap-1 rounded-lg bg-[#25d366] py-2 text-[11.5px] font-extrabold text-white active:scale-[.97]">
-                          <MessageCircle size={13} /> WhatsApp
+                        <button onClick={() => shareTo('whatsapp')} aria-label="WhatsApp-এ share করো"
+                          className="flex min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-lg bg-[#25d366] px-1 py-2 text-[10.5px] font-extrabold text-white active:scale-[.97]">
+                          <MessageCircle size={16} className="shrink-0" />
                         </button>
-                        <button onClick={shareLink}
-                          className="flex items-center justify-center gap-1 rounded-lg border border-[#e2e8f0] bg-white py-2 text-[11.5px] font-extrabold text-[#334155] active:scale-[.97]">
-                          <Share2 size={13} /> Link
+                        <button onClick={shareLink} aria-label="Link share করো"
+                          className="flex min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-lg border border-[#e2e8f0] bg-white px-1 py-2 text-[10.5px] font-extrabold text-[#334155] active:scale-[.97]">
+                          <Share2 size={16} className="shrink-0" />
                         </button>
                       </div>
                       {/* desktop: margin slider calculator (reference) */}
@@ -3477,238 +3482,199 @@ export default function Reseller() {
       })()}
 
 
-      {/* ---------- publisher account (reference 16806, right phone) ---------- */}
-      {tab === 'account' && panelShell('', 'My Profile', 'My Profile', (
+      {/* ---------- Profile & Settings (reference 16956) ----------
+          Clean avatar centre, name, ID, verified, Personal/Address/
+          Security/Alerts tabs. Real fields only — no DOB/gender.
+          Cover/avatar/bio/location/payout all live in these tabs. */}
+      {tab === 'account' && panelShell('', 'Profile & Settings', 'Profile & Settings', (
         <div className="mx-auto w-full min-w-0 max-w-[560px] pt-3">
           {joinBox}
           {!user && <p className="py-6 text-[13.5px]"><Link className="font-bold" style={{ color: ORANGE }} to="/login?next=/reseller">Login করো</Link> — তারপর তোমার profile দেখবে।</p>}
           {user && !code && <p className="py-6 text-[13.5px] text-[#52666a]">আগে reseller join করো — উপরে bKash number দাও।</p>}
-          {code && me && (
+          {code && me && acct && (
             <>
-              {/* Facebook-style profile header: cover photo, round profile
-                  picture with camera badge, name, bio, Edit profile.
-                  Reseller edits their own profile (Huzaif 2026-12-20). */}
               <input ref={avatarInput} type="file" accept="image/*" className="hidden"
                 onChange={e => uploadProfileImage('avatar', e.target.files?.[0])} />
               <input ref={coverInput} type="file" accept="image/*" className="hidden"
                 onChange={e => uploadProfileImage('cover', e.target.files?.[0])} />
-              <div className="overflow-hidden rounded-3xl border border-[#d9e3df] bg-white shadow-[0_16px_38px_-30px_rgba(33,17,51,.5)]">
-                <div className="relative h-36 bg-gradient-to-br from-[#0b3436] via-[#0b3436] to-[#087f72] sm:h-44">
-                  {me.profile?.cover_url
-                    ? <img src={me.profile.cover_url} alt="Cover" className="h-full w-full object-cover" />
-                    : <div aria-hidden className="absolute -right-10 -top-16 h-44 w-44 rotate-12 rounded-[40px] bg-[#087f72]/80" />}
-                  <button onClick={() => coverInput.current?.click()} disabled={uploading === 'cover'}
-                    className="absolute bottom-3 right-3 flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-[12px] font-extrabold text-[#0b3436] shadow transition hover:bg-[#eef4f3] disabled:opacity-60">
-                    <Camera size={14} /> {uploading === 'cover' ? 'Save হচ্ছে…' : 'Edit cover photo'}
+              <div className="rounded-2xl border border-[#d9e3df] bg-white px-5 pb-5 pt-6 shadow-[0_12px_30px_-26px_rgba(33,17,51,.5)]">
+                <div className="relative mx-auto w-fit">
+                  {me.profile?.avatar_url
+                    ? <img src={me.profile.avatar_url} alt="Profile" className="h-[88px] w-[88px] rounded-full object-cover" />
+                    : <span className="grid h-[88px] w-[88px] place-items-center rounded-full bg-gradient-to-br from-[#0b3436] to-[#087f72] text-[32px] font-extrabold text-white">
+                        {(me.profile?.display_name || user?.full_name || 'R').slice(0, 1)}
+                      </span>}
+                  <button onClick={() => avatarInput.current?.click()} disabled={uploading === 'avatar'}
+                    aria-label="Profile ছবি বদলাও"
+                    className="absolute bottom-0 right-0 grid h-7 w-7 place-items-center rounded-full bg-[#087f72] text-white ring-2 ring-white disabled:opacity-60">
+                    <Camera size={13} />
                   </button>
                 </div>
-                <div className="px-5 pb-5">
-                  <div className="relative -mt-12 flex items-end justify-between sm:-mt-14">
-                    <div className="relative">
-                      {me.profile?.avatar_url
-                        ? <img src={me.profile.avatar_url} alt="Profile" className="h-24 w-24 rounded-full object-cover ring-4 ring-white sm:h-28 sm:w-28" />
-                        : <span className="grid h-24 w-24 place-items-center rounded-full bg-gradient-to-br from-[#0b3436] to-[#087f72] text-[34px] font-extrabold text-white ring-4 ring-white sm:h-28 sm:w-28">
-                            {(me.profile?.display_name || user?.full_name || 'R').slice(0, 1)}
-                          </span>}
-                      <button onClick={() => avatarInput.current?.click()} disabled={uploading === 'avatar'}
-                        aria-label="Profile ছবি বদলাও"
-                        className="absolute bottom-1 right-1 grid h-8 w-8 place-items-center rounded-full bg-[#e4e6eb] text-[#0b3436] ring-2 ring-white transition hover:bg-[#d8dadf] disabled:opacity-60">
-                        <Camera size={15} />
-                      </button>
-                    </div>
-                    {me.profile?.status === 'active' && (
-                      <span className="mb-1 flex shrink-0 items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
-                        <Check size={12} /> Verified
-                      </span>
-                    )}
-                  </div>
-                  <h2 className="mt-2.5 flex items-center gap-1.5 text-[24px] font-extrabold leading-tight tracking-tight text-[#0b3436]">
-                    {me.profile?.display_name || user?.full_name}
-                    {me.profile?.status === 'active' && <BadgeCheck size={19} className="shrink-0 text-[#087f72]" />}
-                  </h2>
-                  <p className="text-[12.5px] font-semibold text-[#52666a]">Publisher ID: #{code}</p>
-                  {me.profile?.bio && <p className="mt-1.5 whitespace-pre-line text-[14px] leading-snug text-[#0b3436]">{me.profile.bio}</p>}
-                  <p className="mt-2.5 flex flex-wrap gap-x-4 gap-y-1 text-[12.5px] font-semibold text-[#52666a]">
-                    <span><b className="text-[#0b3436]">{joinedSlugs.size}</b> Joined shops</span>
-                    <span><b className="text-[#0b3436]">{validatedSales}</b> Validated sales</span>
-                    <span><b className="text-[#0b3436]">{Number(me.clicks || 0).toLocaleString('en-IN')}</b> Link clicks</span>
+                <h2 className="mt-3 text-center text-[19px] font-extrabold leading-tight text-[#0b3436]">
+                  {me.profile?.display_name || user?.full_name}
+                </h2>
+                <p className="mt-0.5 text-center text-[12.5px] font-semibold text-[#52666a]">{code}</p>
+                {me.profile?.status === 'active' && (
+                  <p className="mt-2 text-center">
+                    <span className="inline-flex items-center gap-1 rounded-full bg-emerald-100 px-2.5 py-1 text-[11px] font-bold text-emerald-700">
+                      <BadgeCheck size={12} /> Verified Account
+                    </span>
                   </p>
-                  <div className="mt-4 flex flex-col gap-2.5 min-[360px]:flex-row">
-                    <button onClick={openEditProfile}
-                      className="saas-btn flex flex-1 items-center justify-center gap-2 rounded-xl bg-[#087f72] py-2.5 text-[14px] font-extrabold text-white shadow-[0_14px_28px_-16px_rgba(8,127,114,.55)]">
-                      <Pencil size={15} /> Edit profile
+                )}
+                <div className="mt-4 grid grid-cols-4 gap-1 rounded-xl bg-[#eef4f3] p-1" role="tablist" aria-label="Profile sections">
+                  {([['personal', 'Personal'], ['address', 'Address'], ['security', 'Security'], ['alerts', 'Alerts']] as const).map(([k, label]) => (
+                    <button key={k} role="tab" aria-selected={profileTab === k} onClick={() => setProfileTab(k)}
+                      className={`min-w-0 truncate rounded-lg px-1 py-2 text-[12px] font-extrabold transition ${profileTab === k ? 'bg-[#087f72] text-white shadow' : 'text-[#52666a]'}`}>
+                      {label}
                     </button>
-                    <button onClick={() => copy(`${window.location.origin}/reseller?ref=${code}`)}
-                      className="flex min-w-0 flex-1 items-center justify-center gap-1.5 truncate rounded-xl bg-[#e6f4f1] px-2 py-2.5 text-[12.5px] font-extrabold text-[#0b3436] transition hover:bg-[#d7ece6]">
-                      <Tag size={15} /> Coupon: {code} <Copy size={14} />
-                    </button>
-                  </div>
+                  ))}
                 </div>
-              </div>
 
-              {/* Intro — Facebook-style details, only what's filled in */}
-              <div className="mt-3 rounded-3xl border border-[#d9e3df] bg-white p-5 shadow-[0_12px_30px_-26px_rgba(33,17,51,.5)]">
-                <p className="flex items-center justify-between text-[16px] font-extrabold text-[#0b3436]">
-                  Intro
-                  <button onClick={openEditProfile} aria-label="Intro edit করো"
-                    className="grid h-8 w-8 place-items-center rounded-full bg-[#e4e6eb] text-[#0b3436] transition hover:bg-[#d8dadf]">
-                    <Pencil size={14} />
-                  </button>
-                </p>
-                <div className="mt-2.5 space-y-2 text-[13.5px] text-[#0b3436]">
-                  {me.profile?.location && (
-                    <p className="flex items-center gap-2.5"><MapPin size={16} className="shrink-0 text-[#52666a]" /> থাকে <b>{me.profile.location}</b></p>
-                  )}
-                  {me.profile?.website_url && (
-                    <p className="flex items-center gap-2.5"><Globe size={16} className="shrink-0 text-[#52666a]" />
-                      <a href={me.profile.website_url.startsWith('http') ? me.profile.website_url : `https://${me.profile.website_url}`}
-                        target="_blank" rel="noreferrer" className="truncate font-semibold text-[#087f72] hover:underline">{me.profile.website_url}</a></p>
-                  )}
-                  <p className="flex items-center gap-2.5"><Megaphone size={16} className="shrink-0 text-[#52666a]" />
-                    {({ social: 'Social media', website: 'Website / blog', video: 'Video', messaging: 'Messaging', other: 'Other' } as any)[me.profile?.promotional_type || 'social']} দিয়ে promote করে
-                    {(me.channels || []).length > 0 && <span className="font-semibold text-[#52666a]">· {(me.channels || []).length} channel</span>}
-                  </p>
-                  {me.profile?.created_at && (
-                    <p className="flex items-center gap-2.5"><CalendarDays size={16} className="shrink-0 text-[#52666a]" />
-                      Joined {new Date(String(me.profile.created_at).replace(' ', 'T') + 'Z')
-                        .toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}
+                {profileTab === 'personal' && (
+                  <div className="mt-4 space-y-3">
+                    <label className="block text-[12px] font-bold text-[#0b3436]">Full Name
+                      <input value={acct.display_name} onChange={e => setAcct({ ...acct, display_name: e.target.value })}
+                        placeholder={user?.full_name || 'Full name'} maxLength={80}
+                        className="mt-1 w-full rounded-lg border border-[#ccd0d5] px-3 py-2.5 text-[14px] font-normal outline-none transition focus:border-[#087f72]" /></label>
+                    <label className="block text-[12px] font-bold text-[#0b3436]">Email Address
+                      <input value={user?.email || ''} readOnly
+                        className="mt-1 w-full rounded-lg border border-[#e4e6eb] bg-[#f8fafc] px-3 py-2.5 text-[14px] font-normal text-[#52666a] outline-none" /></label>
+                    <label className="block text-[12px] font-bold text-[#0b3436]">Phone Number
+                      <input value={user?.mobile || ''} readOnly placeholder="—"
+                        className="mt-1 w-full rounded-lg border border-[#e4e6eb] bg-[#f8fafc] px-3 py-2.5 text-[14px] font-normal text-[#52666a] outline-none" /></label>
+                    <label className="block text-[12px] font-bold text-[#0b3436]">Bio
+                      <textarea value={acct.bio} onChange={e => setAcct({ ...acct, bio: e.target.value })} maxLength={160} rows={2}
+                        placeholder="নিজের সম্পর্কে এক লাইন"
+                        className="mt-1 w-full resize-none rounded-lg border border-[#ccd0d5] px-3 py-2.5 text-[14px] font-normal outline-none transition focus:border-[#087f72]" />
+                      <span className="mt-0.5 block text-right text-[11px] font-semibold text-[#6b7f83]">{String(acct.bio || '').length}/160</span></label>
+                    <label className="block text-[12px] font-bold text-[#0b3436]">Website / Facebook page link
+                      <input value={acct.website_url} onChange={e => setAcct({ ...acct, website_url: e.target.value })}
+                        placeholder="facebook.com/yourpage"
+                        className="mt-1 w-full rounded-lg border border-[#ccd0d5] px-3 py-2.5 text-[14px] font-normal outline-none transition focus:border-[#087f72]" /></label>
+                    <label className="block text-[12px] font-bold text-[#0b3436]">কীভাবে promote করো
+                      <select value={acct.promotional_type} onChange={e => setAcct({ ...acct, promotional_type: e.target.value })}
+                        className="mt-1 w-full rounded-lg border border-[#ccd0d5] bg-white px-3 py-2.5 text-[14px] font-normal outline-none transition focus:border-[#087f72]">
+                        <option value="social">Social media</option><option value="website">Website / blog</option>
+                        <option value="video">Video</option><option value="messaging">Messaging</option><option value="other">Other</option>
+                      </select></label>
+                    <label className="block text-[12px] font-bold text-[#0b3436]">Promoted channels — প্রতি লাইনে একটা link
+                      <textarea value={acct.channels} onChange={e => setAcct({ ...acct, channels: e.target.value })} rows={3}
+                        placeholder={'facebook.com/yourpage\ntiktok.com/@you'}
+                        className="mt-1 w-full rounded-lg border border-[#ccd0d5] px-3 py-2.5 text-[14px] font-normal outline-none transition focus:border-[#087f72]" /></label>
+                    <div>
+                      <p className="text-[12px] font-bold text-[#0b3436]">Cover photo</p>
+                      <div className="mt-1 h-24 overflow-hidden rounded-lg bg-gradient-to-br from-[#0b3436] to-[#087f72]">
+                        {me.profile?.cover_url && <img src={me.profile.cover_url} alt="Cover" className="h-full w-full object-cover" />}
+                      </div>
+                      <p className="mt-1.5 flex gap-4">
+                        <button onClick={() => coverInput.current?.click()} disabled={uploading === 'cover'}
+                          className="text-[12.5px] font-bold text-[#087f72] hover:underline disabled:opacity-60">
+                          {uploading === 'cover' ? 'Save হচ্ছে…' : 'Cover বদলাও'}</button>
+                        {me.profile?.cover_url && (
+                          <button onClick={() => removeProfileImage('cover')} className="flex items-center gap-1 text-[12.5px] font-bold text-red-600 hover:underline">
+                            <Trash2 size={12} /> Remove</button>)}
+                        {me.profile?.avatar_url && (
+                          <button onClick={() => removeProfileImage('avatar')} className="flex items-center gap-1 text-[12.5px] font-bold text-red-600 hover:underline">
+                            <Trash2 size={12} /> Profile ছবি সরাও</button>)}
+                      </p>
+                    </div>
+                    <p className="flex flex-wrap gap-x-4 gap-y-1 border-t border-[#eef4f3] pt-3 text-[12px] font-semibold text-[#52666a]">
+                      <span><b className="text-[#0b3436]">{joinedSlugs.size}</b> Joined shops</span>
+                      <span><b className="text-[#0b3436]">{validatedSales}</b> Validated sales</span>
+                      <span><b className="text-[#0b3436]">{Number(me.clicks || 0).toLocaleString('en-IN')}</b> Link clicks</span>
+                      {me.profile?.created_at && <span>Joined {new Date(String(me.profile.created_at).replace(' ', 'T') + 'Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</span>}
                     </p>
-                  )}
-                  {!me.profile?.bio && !me.profile?.location && (
-                    <button onClick={openEditProfile} className="text-[13px] font-bold text-[#087f72] hover:underline">
-                      Bio আর location যোগ করো — Edit profile
+                    <button onClick={() => copy(`${window.location.origin}/reseller?ref=${code}`)}
+                      className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#e6f4f1] py-2.5 text-[12.5px] font-extrabold text-[#0b3436]">
+                      <Tag size={14} /> Coupon: {code} <Copy size={13} />
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
+
+                {profileTab === 'address' && (
+                  <div className="mt-4 space-y-3">
+                    <label className="block text-[12px] font-bold text-[#0b3436]">Location (থাকে)
+                      <input value={acct.location} onChange={e => setAcct({ ...acct, location: e.target.value })}
+                        placeholder="যেমন: Gazipur, Dhaka" maxLength={80}
+                        className="mt-1 w-full rounded-lg border border-[#ccd0d5] px-3 py-2.5 text-[14px] font-normal outline-none transition focus:border-[#087f72]" /></label>
+                    {me.profile?.location && (
+                      <p className="flex items-center gap-2 rounded-lg bg-[#f8fafc] px-3 py-2.5 text-[13px] font-semibold text-[#0b3436]">
+                        <MapPin size={15} className="shrink-0 text-[#087f72]" /> {me.profile.location}
+                      </p>
+                    )}
+                    <p className="text-[12px] leading-relaxed text-[#52666a]">এই location তোমার reseller profile-এ দেখায়। Customer-এর delivery address order-এর সময় নেওয়া হয়।</p>
+                  </div>
+                )}
+
+                {profileTab === 'security' && (
+                  <div className="mt-4 space-y-3">
+                    <label className="block text-[12px] font-bold text-[#0b3436]">Email Address
+                      <input value={user?.email || ''} readOnly
+                        className="mt-1 w-full rounded-lg border border-[#e4e6eb] bg-[#f8fafc] px-3 py-2.5 text-[14px] font-normal text-[#52666a] outline-none" /></label>
+                    <p className="flex items-center gap-2 text-[12.5px] font-semibold text-[#52666a]">
+                      {user?.email_verified
+                        ? <><BadgeCheck size={14} className="text-[#087f72]" /> Email verified</>
+                        : 'Email verified নয়'}
+                    </p>
+                    <Link to="/login?next=/reseller"
+                      className="block rounded-lg border border-[#ccd0d5] py-2.5 text-center text-[13px] font-extrabold text-[#0b3436]">
+                      Password বদলাও (email code দিয়ে)
+                    </Link>
+                    <div className="border-t border-[#eef4f3] pt-3">
+                      <p className="text-[12px] font-bold text-[#0b3436]">Payout settings</p>
+                      <p className="mt-0.5 text-[12px] text-[#52666a]">Commission-এর টাকা এই bKash number-এ যাবে।</p>
+                      <label className="mt-2 block text-[12px] font-bold text-[#0b3436]">bKash number
+                        <input value={acct.bkash_number} onChange={e => setAcct({ ...acct, bkash_number: e.target.value })}
+                          placeholder="01XXXXXXXXX" inputMode="tel"
+                          className="mt-1 w-full rounded-lg border border-[#ccd0d5] px-3 py-2.5 text-[14px] font-normal outline-none transition focus:border-[#087f72]" /></label>
+                      <label className="mt-3 block text-[12px] font-bold text-[#0b3436]">Payout threshold (min BDT 500)
+                        <input value={acct.payout_threshold} inputMode="numeric"
+                          onChange={e => setAcct({ ...acct, payout_threshold: e.target.value })}
+                          className="mt-1 w-full rounded-lg border border-[#ccd0d5] px-3 py-2.5 text-[14px] font-normal outline-none transition focus:border-[#087f72]" /></label>
+                    </div>
+                  </div>
+                )}
+
+                {profileTab === 'alerts' && (
+                  <div className="mt-4 space-y-2">
+                    {profileAlerts === null && <p className="py-4 text-center text-[13px] font-semibold text-[#52666a]">Load হচ্ছে…</p>}
+                    {profileAlerts !== null && !profileAlerts.length && (
+                      <p className="py-4 text-center text-[13px] font-semibold text-[#52666a]">এখনো কোনো alert নেই।</p>)}
+                    {(profileAlerts || []).slice(0, 20).map((n: any) => (
+                      <div key={n.id} className={`rounded-lg px-3 py-2.5 ${n.is_read ? 'bg-[#f8fafc]' : 'bg-[#e6f4f1]'}`}>
+                        <p className="text-[13px] font-bold leading-snug text-[#0b3436]">{n.title || n.message || 'Notification'}</p>
+                        {n.body && <p className="mt-0.5 text-[12px] leading-snug text-[#52666a]">{n.body}</p>}
+                        {n.created_at && <p className="mt-0.5 text-[11px] font-semibold text-[#6b7f83]">{String(n.created_at).slice(0, 16)}</p>}
+                      </div>
+                    ))}
+                  </div>
+                )}
+
+                {profileTab !== 'alerts' && (
+                  <button onClick={saveAccount}
+                    className="mt-4 w-full rounded-lg bg-[#059669] py-3 text-[14.5px] font-extrabold text-white shadow-[0_14px_28px_-16px_rgba(5,150,105,.55)] active:scale-[.99]">
+                    Save Changes
+                  </button>
+                )}
               </div>
 
               <div className="mt-3 grid grid-cols-2 gap-3">
-                <div className="rounded-3xl border border-emerald-100 bg-emerald-50 p-4">
+                <div className="rounded-2xl border border-emerald-100 bg-emerald-50 p-4">
                   <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wide text-emerald-700"><Wallet size={13}/>Approved</p>
                   <p className="mt-1 text-[21px] font-extrabold tracking-tight text-[#0b3436]"><AnimatedCounter value={Number(me.earnings.payable || 0)} format={v => tk(v)} /></p>
                   <p className="text-[11px] font-semibold text-[#52666a]">Withdraw করা যাবে</p>
                 </div>
-                <div className="rounded-3xl border border-[#bfe3da] bg-[#eef7f4] p-4">
+                <div className="rounded-2xl border border-[#bfe3da] bg-[#eef7f4] p-4">
                   <p className="flex items-center gap-1.5 text-[10.5px] font-extrabold uppercase tracking-wide text-[#065f56]"><Clock3 size={13}/>Pending</p>
                   <p className="mt-1 text-[21px] font-extrabold tracking-tight text-[#0b3436]"><AnimatedCounter value={Number(me.earnings.pending || 0)} format={v => tk(v)} /></p>
                   <p className="text-[11px] font-semibold text-[#52666a]">{Number(me.earnings.hold || 0) > 0 ? `Hold: ${tk(me.earnings.hold)} — delivery-র ৭ দিন পর approved` : 'Delivery-র ৭ দিন পর approved হবে'}</p>
                 </div>
               </div>
-
-              {/* Edit profile sheet (Facebook-style): picture, cover, name,
-                  bio, details — plus payout settings in the same place. */}
-              {editOpen && acct && createPortal(
-                <div className="fixed inset-0 z-[70] flex items-end justify-center bg-black/55 sm:items-center sm:p-4"
-                  onClick={() => setEditOpen(false)}>
-                  <div className="max-h-[94dvh] w-full max-w-[560px] overflow-y-auto rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl"
-                    onClick={e => e.stopPropagation()}>
-                    <div className="sticky top-0 z-10 flex items-center justify-between border-b border-[#e4e6eb] bg-white px-5 py-3.5">
-                      <h3 className="text-[17px] font-extrabold text-[#0b3436]">Edit profile</h3>
-                      <button onClick={() => setEditOpen(false)} aria-label="বন্ধ করো"
-                        className="grid h-9 w-9 place-items-center rounded-full bg-[#e4e6eb] text-[#0b3436] transition hover:bg-[#d8dadf]">
-                        <X size={17} />
-                      </button>
-                    </div>
-                    <div className="space-y-6 px-5 py-4">
-                      <section>
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-[15px] font-extrabold text-[#0b3436]">Profile picture</h4>
-                          <span className="flex gap-3">
-                            <button onClick={() => avatarInput.current?.click()} disabled={uploading === 'avatar'}
-                              className="text-[13px] font-bold text-[#087f72] hover:underline disabled:opacity-60">
-                              {uploading === 'avatar' ? 'Save হচ্ছে…' : 'Edit'}</button>
-                            {me.profile?.avatar_url && (
-                              <button onClick={() => removeProfileImage('avatar')}
-                                className="flex items-center gap-1 text-[13px] font-bold text-red-600 hover:underline">
-                                <Trash2 size={13} /> Remove</button>
-                            )}
-                          </span>
-                        </div>
-                        <div className="mt-3 flex justify-center">
-                          {me.profile?.avatar_url
-                            ? <img src={me.profile.avatar_url} alt="Profile" className="h-36 w-36 rounded-full object-cover" />
-                            : <span className="grid h-36 w-36 place-items-center rounded-full bg-gradient-to-br from-[#0b3436] to-[#087f72] text-[48px] font-extrabold text-white">
-                                {(me.profile?.display_name || user?.full_name || 'R').slice(0, 1)}
-                              </span>}
-                        </div>
-                      </section>
-
-                      <section>
-                        <div className="flex items-center justify-between">
-                          <h4 className="text-[15px] font-extrabold text-[#0b3436]">Cover photo</h4>
-                          <span className="flex gap-3">
-                            <button onClick={() => coverInput.current?.click()} disabled={uploading === 'cover'}
-                              className="text-[13px] font-bold text-[#087f72] hover:underline disabled:opacity-60">
-                              {uploading === 'cover' ? 'Save হচ্ছে…' : 'Edit'}</button>
-                            {me.profile?.cover_url && (
-                              <button onClick={() => removeProfileImage('cover')}
-                                className="flex items-center gap-1 text-[13px] font-bold text-red-600 hover:underline">
-                                <Trash2 size={13} /> Remove</button>
-                            )}
-                          </span>
-                        </div>
-                        <div className="mt-3 h-32 overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b3436] via-[#0b3436] to-[#087f72]">
-                          {me.profile?.cover_url && <img src={me.profile.cover_url} alt="Cover" className="h-full w-full object-cover" />}
-                        </div>
-                      </section>
-
-                      <section className="space-y-3">
-                        <h4 className="text-[15px] font-extrabold text-[#0b3436]">Details</h4>
-                        <label className="block text-[12px] font-bold text-[#52666a]">নাম (profile-এ দেখাবে)
-                          <input value={acct.display_name} onChange={e => setAcct({ ...acct, display_name: e.target.value })}
-                            placeholder={user?.full_name || 'Display name'} maxLength={80}
-                            className="mt-1 w-full rounded-xl border border-[#ccd0d5] px-3.5 py-2.5 text-[14.5px] font-normal text-[#0b3436] outline-none transition focus:border-[#087f72]" /></label>
-                        <label className="block text-[12px] font-bold text-[#52666a]">Bio
-                          <textarea value={acct.bio} onChange={e => setAcct({ ...acct, bio: e.target.value })}
-                            placeholder="নিজের সম্পর্কে এক লাইন — যেমন: সারাদেশে ক্যাশ অন ডেলিভারিতে ভালো product পৌঁছে দিই"
-                            maxLength={160} rows={2}
-                            className="mt-1 w-full resize-none rounded-xl border border-[#ccd0d5] px-3.5 py-2.5 text-[14.5px] font-normal text-[#0b3436] outline-none transition focus:border-[#087f72]" />
-                          <span className="mt-0.5 block text-right text-[11px] font-semibold text-[#6b7f83]">{String(acct.bio || '').length}/160</span></label>
-                        <label className="block text-[12px] font-bold text-[#52666a]">Location (থাকে)
-                          <input value={acct.location} onChange={e => setAcct({ ...acct, location: e.target.value })}
-                            placeholder="যেমন: Gazipur, Dhaka" maxLength={80}
-                            className="mt-1 w-full rounded-xl border border-[#ccd0d5] px-3.5 py-2.5 text-[14.5px] font-normal text-[#0b3436] outline-none transition focus:border-[#087f72]" /></label>
-                        <label className="block text-[12px] font-bold text-[#52666a]">Website / Facebook page link
-                          <input value={acct.website_url} onChange={e => setAcct({ ...acct, website_url: e.target.value })}
-                            placeholder="facebook.com/yourpage"
-                            className="mt-1 w-full rounded-xl border border-[#ccd0d5] px-3.5 py-2.5 text-[14.5px] font-normal text-[#0b3436] outline-none transition focus:border-[#087f72]" /></label>
-                        <label className="block text-[12px] font-bold text-[#52666a]">কীভাবে promote করো
-                          <select value={acct.promotional_type} onChange={e => setAcct({ ...acct, promotional_type: e.target.value })}
-                            className="mt-1 w-full rounded-xl border border-[#ccd0d5] bg-white px-3.5 py-2.5 text-[14.5px] font-normal text-[#0b3436] outline-none transition focus:border-[#087f72]">
-                            <option value="social">Social media</option><option value="website">Website / blog</option>
-                            <option value="video">Video</option><option value="messaging">Messaging</option><option value="other">Other</option>
-                          </select></label>
-                        <label className="block text-[12px] font-bold text-[#52666a]">Promoted channels — প্রতি লাইনে একটা link
-                          <textarea value={acct.channels} onChange={e => setAcct({ ...acct, channels: e.target.value })}
-                            placeholder={'facebook.com/yourpage\ntiktok.com/@you'} rows={3}
-                            className="mt-1 w-full rounded-xl border border-[#ccd0d5] px-3.5 py-2.5 text-[14.5px] font-normal text-[#0b3436] outline-none transition focus:border-[#087f72]" /></label>
-                      </section>
-
-                      <section className="space-y-3 border-t border-[#e4e6eb] pt-4">
-                        <h4 className="text-[15px] font-extrabold text-[#0b3436]">Payout settings</h4>
-                        <p className="-mt-1.5 text-[12px] text-[#52666a]">Commission-এর টাকা এই bKash number-এ যাবে।</p>
-                        <label className="block text-[12px] font-bold text-[#52666a]">bKash number
-                          <input value={acct.bkash_number} onChange={e => setAcct({ ...acct, bkash_number: e.target.value })}
-                            placeholder="01XXXXXXXXX" inputMode="tel"
-                            className="mt-1 w-full rounded-xl border border-[#ccd0d5] px-3.5 py-2.5 text-[14.5px] font-normal text-[#0b3436] outline-none transition focus:border-[#087f72]" /></label>
-                        <label className="block text-[12px] font-bold text-[#52666a]">Payout threshold (min BDT 500)
-                          <input value={acct.payout_threshold} inputMode="numeric"
-                            onChange={e => setAcct({ ...acct, payout_threshold: e.target.value })}
-                            className="mt-1 w-full rounded-xl border border-[#ccd0d5] px-3.5 py-2.5 text-[14.5px] font-normal text-[#0b3436] outline-none transition focus:border-[#087f72]" /></label>
-                      </section>
-                    </div>
-                    <div className="sticky bottom-0 border-t border-[#e4e6eb] bg-white px-5 py-3.5">
-                      <button onClick={saveAccount}
-                        className="saas-btn w-full rounded-xl bg-[#087f72] py-3 text-[15px] font-extrabold text-white shadow-[0_14px_28px_-16px_rgba(8,127,114,.55)]">
-                        Save profile
-                      </button>
-                    </div>
-                  </div>
-                </div>, document.body)}
             </>
           )}
         </div>
-      ), <button onClick={openEditProfile} aria-label="Edit profile" className="text-[#0f172a]"><Settings size={20} /></button>, 'Profile')}
+      ), undefined, 'Profile')}
+
 
       {/* ---------- admin mobile (reference 16806, left phone) ---------- */}
       {tab === 'admin' && admin && (

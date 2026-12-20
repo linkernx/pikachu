@@ -45,7 +45,7 @@ export default function Notifications() {
           <button onClick={readAll} className="flex items-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-3.5 py-2 text-[12px] font-extrabold text-[#0b3436] hover:border-[#087f72]">
             <CheckCheck size={14} className="text-[#087f72]" /> {t('dash.markAllRead')}
           </button>
-          <Link to="/dashboard/settings" className="flex items-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-3.5 py-2 text-[12px] font-extrabold text-[#0b3436] hover:border-[#087f72]">
+          <Link to="/dashboard/profile" className="flex items-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-3.5 py-2 text-[12px] font-extrabold text-[#0b3436] hover:border-[#087f72]">
             <Settings size={14} /> {bn ? 'নোটিফিকেশন সেটিংস' : 'Notification Settings'}
           </Link>
         </div>

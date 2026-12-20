@@ -55,7 +55,6 @@ export default function DashboardLayout() {
     { to: '/dashboard/refunds', icon: RotateCcw, color: 'rose', label: lang === 'bn' ? 'রিফান্ড ইতিহাস' : 'Refund History' },
     { to: '/dashboard/book-requests', icon: BookOpen, color: 'violet', label: t('br.myRequests') },
     { to: '/dashboard/support', icon: Headset, color: 'teal', label: lang === 'bn' ? 'সাপোর্ট টিকিট' : 'Support Tickets' },
-    { to: '/dashboard/settings', icon: Settings, color: 'violet', label: lang === 'bn' ? 'সেটিংস' : 'Settings' },
     { to: '/dashboard/security', icon: ShieldCheck, color: 'rose', label: t('dash.security') }
   ];
 

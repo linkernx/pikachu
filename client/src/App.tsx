@@ -45,12 +45,10 @@ import OrderReturn from './pages/dashboard/Return';
 import BookRequests from './pages/dashboard/BookRequests';
 import Wallet from './pages/dashboard/Wallet';
 import Referral from './pages/dashboard/Referral';
-import Withdrawals from './pages/dashboard/Withdrawals';
 import Notifications from './pages/dashboard/Notifications';
 import Profile from './pages/dashboard/Profile';
 import Security from './pages/dashboard/Security';
 import Addresses from './pages/dashboard/Addresses';
-import AccountSettings from './pages/dashboard/Settings';
 import CustomerSupport from './pages/dashboard/Support';
 import RefundHistory from './pages/dashboard/RefundHistory';
 
@@ -349,7 +347,7 @@ export default function App() {
             <Route path="addresses" element={<Addresses />} />
             <Route path="wishlist" element={<Wishlist embedded />} />
             <Route path="coupons" element={<Vouchers embedded />} />
-            <Route path="settings" element={<AccountSettings />} />
+            <Route path="settings" element={<Navigate to="/dashboard/profile" replace />} />
             <Route path="support" element={<CustomerSupport />} />
             <Route path="refunds" element={<RefundHistory />} />
           </Route>

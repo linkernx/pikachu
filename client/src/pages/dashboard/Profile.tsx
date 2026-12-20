@@ -7,7 +7,7 @@ import { useAuth } from '../../lib/store';
 import { Field } from '../../components/ui';
 
 export default function Profile() {
-  const { t, lang, fmt } = useLang();
+  const { t, lang, setLang, fmt } = useLang();
   const { user, refresh, setUser } = useAuth();
   const [profile, setProfile] = useState({ full_name: user?.full_name || '', email: user?.email || '' });
   const [pay, setPay] = useState({ pay_number: user?.pay_number || '', confirm_pay_number: '', pay_type: (user?.pay_type as any) || 'bkash' });
@@ -72,7 +72,9 @@ export default function Profile() {
                 <input className="input bg-[#eef6f1]" value={user?.mobile || '—'} disabled />
               </Field>
               <Field label={lang === 'bn' ? 'ডিফল্ট ভাষা' : 'Default Language'}>
-                <input className="input bg-[#eef6f1]" value={lang === 'bn' ? 'বাংলা / English (EN)' : 'English (EN) / বাংলা'} disabled />
+                <select className="input" value={lang} onChange={e => setLang(e.target.value as any)}>
+                  <option value="bn">বাংলা</option><option value="en">English (EN)</option>
+                </select>
               </Field>
             </div>
             <div>

@@ -146,7 +146,7 @@ export default function OrderDetail() {
                     <ImageWithFallback src={it.images?.[0]} alt={pick(it, 'name')} className="h-full w-full object-contain" />
                   </Link>
                   <div className="min-w-0 flex-1">
-                    <p className="line-2 text-[12.5px] font-semibold text-[#47665a]">{pick(it, 'name')}</p>
+                    <Link to={`/product/${it.slug}`} className="line-2 block text-[12.5px] font-semibold text-[#087f72] underline decoration-[#087f72]/40 underline-offset-2">{pick(it, 'name')}</Link>
                     <p className="text-[11px] text-[#7d8f86]">{it.variant ? JSON.parse(it.variant) && Object.entries(JSON.parse(it.variant)).map(([k, v]) => `${k}: ${v}`).join(' · ') : ''} × {it.qty}</p>
                   </div>
                   <p className="text-[12.5px] font-bold text-[#47665a]">{fmt(it.price * it.qty)}</p>

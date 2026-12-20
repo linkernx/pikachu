@@ -77,6 +77,29 @@ export default function Orders() {
 
   const profit = detail ? detail.items.reduce((s: number, it: any) => s + (it.price - (it.supplier_cost || 0)) * it.qty, 0) : 0;
 
+  /* One-tap ordering: copy customer name/phone/address (and the full
+     order with product links) to paste into the supplier checkout. */
+  const copyText = async (text: string, msg: string) => {
+    try { await navigator.clipboard.writeText(text); }
+    catch {
+      const ta = document.createElement('textarea');
+      ta.value = text; document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+    }
+    push(msg, 'success');
+  };
+  const customerText = detail ? [
+    detail.ship_name || detail.full_name || '',
+    detail.ship_phone || '',
+    `${detail.ship_address || ''} (${detail.ship_area || ''})`,
+  ].filter(Boolean).join('\n') : '';
+  const orderText = detail ? [
+    `Order ${detail.code}`,
+    customerText,
+    ...detail.items.map((it: any) => `${it.name_en} x${it.qty}${it.variant ? ' ' + Object.entries(JSON.parse(it.variant || '{}')).map(([k, v]) => `${k}: ${v}`).join(', ') : ''}${it.slug ? `\nhttps://ribhlife.com/product/${it.slug}` : ''}${it.shop ? `\nShop: ${it.shop.name}` : ''}`),
+    `Total: ${detail.total}`,
+  ].join('\n') : '';
+
   return (
     <div>
       <AdminHead title={t('a.orders')} sub={lang === 'bn' ? 'ডিরেক্ট অর্ডার — পেমেন্ট যাচাই, সাপ্লায়ার, ডেলিভারি ও রিটার্ন।' : 'Direct orders — payment verification, supplier, delivery and returns.'} />
@@ -126,18 +149,41 @@ export default function Orders() {
               <p><b>{t('co.address')}:</b> {detail.ship_address} ({detail.ship_area})</p>
               {detail.customer_note && <p className="mt-1"><b>{t('c.note')}:</b> {detail.customer_note}</p>}
               <p className="mt-1"><b>{t('o.payMethod')}:</b> {detail.pay_method} {detail.trx_id && <> · <span className="font-mono">{detail.trx_id}</span></>}</p>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button onClick={() => copyText(customerText, lang === 'bn' ? '✓ নাম, ফোন, ঠিকানা কপি হয়েছে' : '✓ Name, phone, address copied')} className="rounded-lg bg-[#087f72] px-3 py-2 text-[11.5px] font-bold text-white">
+                  📋 {lang === 'bn' ? 'নাম, ফোন, ঠিকানা কপি' : 'Copy name, phone, address'}
+                </button>
+                <button onClick={() => copyText(orderText, lang === 'bn' ? '✓ পুরো অর্ডার কপি হয়েছে' : '✓ Full order copied')} className="rounded-lg border border-[#087f72] px-3 py-2 text-[11.5px] font-bold text-[#087f72]">
+                  📋 {lang === 'bn' ? 'পুরো অর্ডার কপি' : 'Copy full order'}
+                </button>
+                {detail.ship_phone && (
+                  <a href={`tel:${detail.ship_phone}`} className="rounded-lg bg-[#e6f4f1] px-3 py-2 text-[11.5px] font-bold text-[#0b3436]">📞 {detail.ship_phone}</a>
+                )}
+              </div>
             </div>
 
             <div className="table-wrap">
-              <table className="table min-w-[420px]">
+              <table className="table">
                 <thead><tr><th>Item</th><th>Qty</th><th>{t('c.price')}</th><th>🔒 Cost</th></tr></thead>
                 <tbody>
                   {detail.items.map((it: any) => (
                     <tr key={it.id}>
-                      <td className="text-[11.5px]">{lang === 'bn' ? it.name_bn : it.name_en}{it.variant && <span className="block text-[10px] text-[#6b7f83]">{Object.entries(JSON.parse(it.variant || '{}')).map(([k, v]) => `${k}: ${v}`).join(', ')}</span>}
+                      <td className="text-[11.5px]">
+                        {it.slug ? (
+                          <a href={`/product/${it.slug}`} target="_blank" rel="noreferrer" className="font-bold text-[#087f72] underline decoration-[#087f72]/40 underline-offset-2">
+                            {lang === 'bn' ? it.name_bn : it.name_en} ↗
+                          </a>
+                        ) : (lang === 'bn' ? it.name_bn : it.name_en)}
+                        {it.shop && (
+                          <span className="mt-0.5 block text-[10.5px] text-[#52666a]">
+                            {lang === 'bn' ? 'শপ: ' : 'Shop: '}
+                            <a href={`/shop/${it.shop.slug}`} target="_blank" rel="noreferrer" className="font-bold text-[#0b3436] underline decoration-[#0b3436]/30 underline-offset-2">{it.shop.name} ↗</a>
+                          </span>
+                        )}
+                        {it.variant && <span className="block text-[10px] text-[#6b7f83]">{Object.entries(JSON.parse(it.variant || '{}')).map(([k, v]) => `${k}: ${v}`).join(', ')}</span>}
                         {it.supplier_url && (
                           <a href={it.supplier_url} target="_blank" rel="noreferrer" className="mt-1 inline-flex items-center gap-1 rounded-lg bg-[#eef4f3] px-2 py-1 text-[10.5px] font-bold text-[#087f72] hover:bg-[#fdeeda]">
-                            {supplierLabel(it, lang) || (lang === 'bn' ? 'সাপ্লায়ারের পেজ খুলুন ↗' : 'Open supplier page ↗')}
+                            🔒 {supplierLabel(it, lang) || (lang === 'bn' ? 'সাপ্লায়ারের পেজ খুলুন ↗' : 'Open supplier page ↗')}
                           </a>
                         )}
                       </td>

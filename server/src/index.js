@@ -2323,8 +2323,9 @@ app.get('/api/admin/overview', requireAdmin, (_req, res) => {
     (SELECT oi.name_en FROM order_items oi WHERE oi.order_id=o.id ORDER BY oi.id LIMIT 1) item_name_en,
     (SELECT oi.name_bn FROM order_items oi WHERE oi.order_id=o.id ORDER BY oi.id LIMIT 1) item_name_bn,
     (SELECT COALESCE(SUM(oi.qty),0) FROM order_items oi WHERE oi.order_id=o.id) item_qty,
-    (SELECT p.images FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=o.id ORDER BY oi.id LIMIT 1) item_images
-    FROM orders o JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 8`).all()
+    (SELECT p.images FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=o.id ORDER BY oi.id LIMIT 1) item_images,
+    (SELECT p.slug FROM order_items oi JOIN products p ON p.id=oi.product_id WHERE oi.order_id=o.id ORDER BY oi.id LIMIT 1) item_slug
+    FROM orders o LEFT JOIN users u ON u.id=o.user_id ORDER BY o.created_at DESC LIMIT 8`).all()
     .map(o => ({ ...o, item_images: (() => { try { return JSON.parse(o.item_images || '[]'); } catch { return []; } })() }));
   const recentSubs = db.prepare(`SELECT s.id,s.daraz_order_id,s.status,s.submitted_at,u.full_name FROM daraz_order_submissions s JOIN users u ON u.id=s.user_id ORDER BY s.submitted_at DESC LIMIT 8`).all();
   const clicksToday = q("SELECT COUNT(*) c FROM daraz_clicks WHERE date(clicked_at) = date('now')").c;
@@ -2632,13 +2633,20 @@ app.get('/api/admin/orders', requireAdmin, (req, res) => {
   const where = ['1=1']; const args = [];
   if (status) { where.push('o.status = ?'); args.push(status); }
   if (q) { where.push('(o.code LIKE ? OR o.ship_phone LIKE ? OR u.full_name LIKE ? OR o.trx_id LIKE ?)'); const l = `%${q}%`; args.push(l, l, l, l); }
-  res.json(db.prepare(`SELECT o.*, u.full_name, u.email FROM orders o JOIN users u ON u.id=o.user_id WHERE ${where.join(' AND ')} ORDER BY o.created_at DESC LIMIT 200`).all(...args));
+  res.json(db.prepare(`SELECT o.*, u.full_name, u.email FROM orders o LEFT JOIN users u ON u.id=o.user_id WHERE ${where.join(' AND ')} ORDER BY o.created_at DESC LIMIT 200`).all(...args));
 });
 app.get('/api/admin/orders/:id', requireAdmin, (req, res) => {
-  const o = db.prepare('SELECT o.*, u.full_name, u.email, u.mobile FROM orders o JOIN users u ON u.id=o.user_id WHERE o.id=?').get(num(req.params.id));
+  const o = db.prepare('SELECT o.*, u.full_name, u.email, u.mobile FROM orders o LEFT JOIN users u ON u.id=o.user_id WHERE o.id=?').get(num(req.params.id));
   if (!o) return res.status(404).json({ error: 'Not found' });
-  o.items = db.prepare(`SELECT oi.*, p.supplier_cost, p.slug, p.supplier_url, s.name AS supplier_name
-    FROM order_items oi JOIN products p ON p.id=oi.product_id LEFT JOIN suppliers s ON s.id = p.supplier_id WHERE oi.order_id=?`).all(o.id);
+  /* Admin-only detail: live product slug, its shop (via category) and the
+     supplier link so Huzaif can open the exact product/shop/supplier page
+     to confirm the order. Never sent to customer/support endpoints. */
+  o.items = db.prepare(`SELECT oi.*, p.supplier_cost, p.slug, p.supplier_url, p.product_type,
+      c.slug AS category_slug, s.name AS supplier_name
+    FROM order_items oi JOIN products p ON p.id=oi.product_id
+    LEFT JOIN categories c ON c.id = p.category_id
+    LEFT JOIN suppliers s ON s.id = p.supplier_id WHERE oi.order_id=?`).all(o.id)
+    .map(it => ({ ...it, shop: it.product_type === 'direct' ? shopForCategory(it.category_slug) : null }));
   o.payments = db.prepare('SELECT * FROM payments WHERE order_id=?').all(o.id);
   o.wallet = db.prepare("SELECT amount,status FROM wallet_transactions WHERE source_type='direct' AND source_id=? AND user_id=?").get(o.id, o.user_id) || null;
   res.json(o);

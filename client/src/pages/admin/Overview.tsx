@@ -271,17 +271,19 @@ export default function Overview() {
                   {d.recent_orders.slice(0, 6).map((o: any) => (
                     <tr key={o.id} className="border-b border-[#f1f5f9] text-[12.5px] last:border-0">
                       <td className="px-2 py-3">
-                        <Link to={`/admin/orders?q=${o.code}`} className="flex items-center gap-2.5">
-                          <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#f1f5f9]">
+                        <span className="flex items-center gap-2.5">
+                          <a href={o.item_slug ? `/product/${o.item_slug}` : undefined} target="_blank" rel="noreferrer" className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-lg bg-[#f1f5f9]">
                             {o.item_images?.[0]
                               ? <img src={o.item_images[0]} alt="" className="h-full w-full object-contain" />
                               : <Package size={16} className="text-[#94a3b8]" />}
-                          </span>
+                          </a>
                           <span className="min-w-0 leading-tight">
-                            <span className={`block max-w-[220px] truncate font-bold ${INK}`}>{(bn ? o.item_name_bn : o.item_name_en) || o.code}</span>
-                            <span className={`block text-[11px] font-semibold ${MUTED}`}>Order #{o.code} · {fmtDT(o.created_at)}</span>
+                            {o.item_slug
+                              ? <a href={`/product/${o.item_slug}`} target="_blank" rel="noreferrer" className={`block max-w-[220px] truncate font-bold text-[#087f72] underline decoration-[#087f72]/40 underline-offset-2`}>{(bn ? o.item_name_bn : o.item_name_en) || o.code} ↗</a>
+                              : <span className={`block max-w-[220px] truncate font-bold ${INK}`}>{(bn ? o.item_name_bn : o.item_name_en) || o.code}</span>}
+                            <Link to={`/admin/orders?q=${o.code}`} className={`block text-[11px] font-semibold ${MUTED}`}>Order #{o.code} · {fmtDT(o.created_at)}</Link>
                           </span>
-                        </Link>
+                        </span>
                       </td>
                       <td className={`px-2 py-3 font-semibold ${MUTED}`}>— Direct</td>
                       <td className="px-2 py-3 font-semibold text-[#334155]">{o.full_name || '—'}</td>

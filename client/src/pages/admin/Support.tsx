@@ -143,7 +143,7 @@ export default function SupportCenter() {
             <div className="rounded-xl bg-[#eef4f3] p-3"><span className="text-[#52666a]">Payment</span><b className="block uppercase">{detail.pay_method}</b></div>
             <div className="rounded-xl bg-[#eef4f3] p-3"><span className="text-[#52666a]">Advance / Trx</span><b className="block">{money(detail.advance_amount)}{detail.trx_id ? ` · ${detail.trx_id}` : ''}</b></div>
           </div>
-          <div className="space-y-2">{(detail.items || []).map((i: any) => <div key={i.id} className="flex justify-between gap-3 rounded-xl border border-[#d9e3df] p-3 text-[12px]"><span><b>{i.name_en}</b>{i.variant ? <span className="block text-[#52666a]">{i.variant}</span> : null}</span><b>{money(i.price)} × {i.qty}</b></div>)}</div>
+          <div className="space-y-2">{(detail.items || []).map((i: any) => <div key={i.id} className="flex justify-between gap-3 rounded-xl border border-[#d9e3df] p-3 text-[12px]"><span>{i.slug ? <a href={`/product/${i.slug}`} target="_blank" rel="noreferrer" className="font-bold text-[#087f72] underline underline-offset-2">{i.name_en} ↗</a> : <b>{i.name_en}</b>}{i.variant ? <span className="block text-[#52666a]">{i.variant}</span> : null}</span><b>{money(i.price)} × {i.qty}</b></div>)}</div>
           {detail.customer_note && <p className="rounded-xl bg-[#eef4f3] p-3 text-[12px]"><b>Customer note:</b> {detail.customer_note}</p>}
           {detail.admin_note && <p className="whitespace-pre-wrap rounded-xl bg-[#eef4f3] p-3 text-[12px]"><b>Support note:</b><br />{detail.admin_note}</p>}
           <select className="input" value={orderStatus} onChange={e => setOrderStatus(e.target.value)}>

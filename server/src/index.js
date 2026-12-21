@@ -372,7 +372,78 @@ app.use((req, res, next) => {
 });
 
 app.use(express.json({ limit: '3mb' }));
-app.use((req,res,next)=>{res.setHeader('X-Content-Type-Options','nosniff');res.setHeader('X-Frame-Options','SAMEORIGIN');res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');if(req.secure||req.headers['x-forwarded-proto']==='https')res.setHeader('Strict-Transport-Security','max-age=31536000; includeSubDomains');next();});
+/* Security headers (2026-12-21): CSP keeps the existing GA4/fonts/product
+   images working while blocking injected scripts/objects; Permissions-
+   Policy turns off device APIs the shop never uses. */
+const CSP = [
+  "default-src 'self'",
+  "script-src 'self' 'unsafe-inline' https://www.googletagmanager.com",
+  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data: https://fonts.gstatic.com",
+  "img-src 'self' data: blob: https:",
+  "connect-src 'self' https://www.google-analytics.com https://*.google-analytics.com https://*.analytics.google.com https://www.googletagmanager.com https://translate.googleapis.com https://api.qrserver.com",
+  "media-src 'self' blob: https:",
+  "frame-src 'self' https://www.facebook.com https://www.youtube.com https://www.youtube-nocookie.com",
+  "worker-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+  "frame-ancestors 'self'"
+].join('; ');
+app.use((req,res,next)=>{
+  res.setHeader('X-Content-Type-Options','nosniff');
+  res.setHeader('X-Frame-Options','SAMEORIGIN');
+  res.setHeader('Referrer-Policy','strict-origin-when-cross-origin');
+  res.setHeader('Content-Security-Policy', CSP);
+  res.setHeader('Permissions-Policy','camera=(), microphone=(), geolocation=(), payment=(), usb=(), interest-cohort=()');
+  if(req.secure||req.headers['x-forwarded-proto']==='https')res.setHeader('Strict-Transport-Security','max-age=31536000; includeSubDomains');
+  next();
+});
+
+/* Public-endpoint rate limits (2026-12-21). In-memory sliding window per
+   IP (single Railway replica), generous limits so shared mobile-carrier
+   IPs and the 8-second payment-status polling are never blocked, while
+   spam/guessing loops are. Login keeps its stricter failure guard too. */
+const rateBuckets = new Map();
+const RATE_RULES = [
+  // [method, path pattern, max, windowMs, keyByPathParam]
+  ['POST', /^\/api\/auth\/register$/, 20, 3600e3],
+  ['POST', /^\/api\/auth\/login$/, 200, 900e3],
+  ['POST', /^\/api\/auth\/forgot-password$/, 10, 3600e3],
+  ['POST', /^\/api\/auth\/reset-password$/, 30, 3600e3],
+  ['POST', /^\/api\/newsletter$/, 20, 3600e3],
+  ['POST', /^\/api\/checkout$/, 60, 3600e3],
+  ['POST', /^\/api\/reseller\/orders$/, 60, 3600e3],
+  ['POST', /^\/api\/reseller\/track$/, 120, 600e3, 'code'],
+  ['POST', /^\/api\/(payment-sessions|orders)\/[^/]+\/verify-sms$/, 150, 600e3, 'path'],
+  ['POST', /^\/api\/analytics\/pageview$/, 600, 600e3],
+  ['POST', /^\/api\/webhooks\/sms-payment$/, 300, 600e3],
+  ['POST', /^\/api\/featured\/events$/, 120, 60e3],
+  ['GET', /^\/api\/email\/unsubscribe$/, 60, 3600e3],
+  ['GET', /^\/go\/usa\/\d+$/, 300, 600e3]
+];
+app.use((req, res, next) => {
+  const rule = RATE_RULES.find(r => r[0] === req.method && r[1].test(req.path));
+  if (!rule) return next();
+  const [, , max, windowMs, keyBy] = rule;
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown';
+  const extra = keyBy === 'code' ? String(req.body?.code || '').toUpperCase()
+    : keyBy === 'path' ? req.path : '';
+  const key = `${req.method} ${req.path.replace(/\/[^/]+\/verify-sms$/, '/:code/verify-sms')}|${ip}|${extra}`;
+  const now = Date.now();
+  const hits = (rateBuckets.get(key) || []).filter(t => now - t < windowMs);
+  if (hits.length >= max) {
+    const retry = Math.max(1, Math.ceil((hits[0] + windowMs - now) / 1000));
+    res.setHeader('Retry-After', String(retry));
+    return res.status(429).json({ error: 'Too many requests. Please try again later.', retry_after_seconds: retry });
+  }
+  hits.push(now); rateBuckets.set(key, hits);
+  if (rateBuckets.size > 20000) { // bound memory under attack
+    for (const [k, v] of rateBuckets) if (!v.some(t => now - t < 3600e3)) rateBuckets.delete(k);
+  }
+  next();
+});
 
 /* ================================================================== */
 /* AUTH INFRASTRUCTURE                                                 */
@@ -395,26 +466,45 @@ function cookieDomain(req) {
   const host = String(req?.get?.('host') || '').split(':')[0].toLowerCase();
   return host === 'ribhlife.com' || host.endsWith('.ribhlife.com') ? '; Domain=.ribhlife.com' : '';
 }
-function createSession(userId, res, req) {
-  const token = crypto.randomBytes(32).toString('hex');
-  const exp = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString().replace('T', ' ').slice(0, 19);
-  db.prepare('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)').run(token, userId, exp);
-  res.setHeader('Set-Cookie', `lnx_session=${token}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=${SESSION_DAYS * 86400}${cookieDomain(req)}`);
-  // Returned so the client can use an Authorization: Bearer token when the
-  // preview iframe blocks cookies (opaque origin / third-party storage).
-  return token;
-}
-function currentUser(req) {
+/* Sessions (2026-12-21): only the sha256 hash of the session token is
+   stored (prefixed 'h1:'), so a DB leak cannot replay live sessions.
+   The raw token exists only in the HttpOnly cookie; it is never sent in
+   a JSON response or kept in localStorage. Legacy plaintext rows are
+   hashed in place at startup so existing logins keep working. */
+const sessionKey = token => 'h1:' + crypto.createHash('sha256').update(String(token)).digest('hex');
+try {
+  const legacy = db.prepare("SELECT token FROM sessions WHERE token NOT LIKE 'h1:%'").all();
+  const upd = db.prepare('UPDATE sessions SET token=? WHERE token=?');
+  for (const r of legacy) { try { upd.run(sessionKey(r.token), r.token); } catch {} }
+  db.prepare("DELETE FROM sessions WHERE expires_at < datetime('now')").run();
+} catch (e) { console.error('session hash migration failed:', e.message); }
+function requestToken(req) {
   let token = parseCookies(req).lnx_session;
   if (!token) {
     const h = String(req.headers.authorization || '');
     if (h.startsWith('Bearer ')) token = h.slice(7).trim();
   }
   if (!token) token = String(req.headers['x-lnx-session'] || '').trim();
+  return token || null;
+}
+function createSession(userId, res, req) {
+  const token = crypto.randomBytes(32).toString('hex');
+  const exp = new Date(Date.now() + SESSION_DAYS * 864e5).toISOString().replace('T', ' ').slice(0, 19);
+  db.prepare('INSERT INTO sessions(token,user_id,expires_at) VALUES(?,?,?)').run(sessionKey(token), userId, exp);
+  res.setHeader('Set-Cookie', `lnx_session=${token}; Path=/; HttpOnly; SameSite=Lax; Secure; Max-Age=${SESSION_DAYS * 86400}${cookieDomain(req)}`);
+}
+function currentUser(req) {
+  const token = requestToken(req);
   if (!token) return null;
-  const row = db.prepare(`SELECT u.*, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`).get(token);
+  const row = db.prepare(`SELECT u.*, s.expires_at FROM sessions s JOIN users u ON u.id = s.user_id WHERE s.token = ?`).get(sessionKey(token));
   if (!row || row.expires_at < nowISO() || row.is_active === 0) return null;
   return row;
+}
+/* Sensitive account change guard: the current password must be re-entered
+   (a stolen session alone cannot move money or the login email). */
+function passwordOk(req) {
+  const u = db.prepare('SELECT password_hash FROM users WHERE id=?').get(req.user.id);
+  return !!u && verifyPassword(req.body?.current_password, u.password_hash);
 }
 function attachUser(req, _res, next) { req.user = currentUser(req); next(); }
 app.use(attachUser);
@@ -779,7 +869,7 @@ registerReseller(app, { requireUser, requireAdmin, publicProduct, mailer, siteUr
 /* ================================================================== */
 /* PUBLIC API                                                          */
 /* ================================================================== */
-app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'RibhLife API', time: nowISO(), mail_configured: !!mailer }));
+app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'RibhLife API', time: nowISO() }));
 
 /* Visitor analytics beacon (2026-12-17): the client sends one POST per
    public route change. Anonymous — visitor_id is a random browser id,
@@ -960,7 +1050,7 @@ const usaContent = () => ({
     category_images: getSetting('usa_category_images', {}) || {}
   }
 });
-app.get('/api/usa/products', (_req, res) => {
+app.get('/api/usa/products', requireOwner, (_req, res) => {
   const rows = db.prepare(`SELECT * FROM usa_affiliate_products WHERE active = 1
     ORDER BY section, sort_order, id`).all();
   res.json({ products: rows.map(usaPublic), ...usaContent() });
@@ -1372,10 +1462,9 @@ app.post('/api/auth/register', (req, res) => {
   // new accounts are verified at signup (no code is generated or sent).
   const info = db.prepare(`INSERT INTO users(full_name,email,mobile,password_hash,pay_number,pay_type,referral_code,referred_by,email_verified)
     VALUES(?,?,?,?,?,?,?,?,1)`).run(String(full_name).trim(), String(email).toLowerCase(), mobile, hashPassword(password), hasPay ? pay_number : null, hasPay ? pay_type : null, code, referredBy);
-  const registerToken = createSession(info.lastInsertRowid, res, req);
+  createSession(info.lastInsertRowid, res, req);
   notify(info.lastInsertRowid, 'Welcome to RibhLife', 'রিবহলাইফে স্বাগতম', 'Your account is ready. Start shopping or explore the Shop Directory.', 'আপনার অ্যাকাউন্ট প্রস্তুত। কেনাকাটা শুরু করুন বা Shop Directory দেখুন।', '/');
   res.json({
-    token: registerToken,
     user: publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(info.lastInsertRowid)),
     verification: { required: false }
   });
@@ -1396,16 +1485,13 @@ app.post('/api/auth/login', (req, res) => {
   }
   if (u.is_active === 0) return res.status(403).json({ error: 'This account access is disabled. Contact RibhLife support.' });
   loginFailures.delete(loginRateKey(req, cleanEmail));
-  const loginToken = createSession(u.id, res, req);
-  res.json({ token: loginToken, user: publicUser(u) });
+  createSession(u.id, res, req);
+  res.json({ user: publicUser(u) });
 });
 
 app.post('/api/auth/logout', (req, res) => {
-  let token = parseCookies(req).lnx_session;
-  const h = String(req.headers.authorization || '');
-  if (!token && h.startsWith('Bearer ')) token = h.slice(7).trim();
-  if (!token) token = String(req.headers['x-lnx-session'] || '').trim();
-  if (token) db.prepare('DELETE FROM sessions WHERE token = ?').run(token);
+  const token = requestToken(req);
+  if (token) db.prepare('DELETE FROM sessions WHERE token = ?').run(sessionKey(token));
   res.setHeader('Set-Cookie', `lnx_session=; Path=/; HttpOnly; SameSite=Lax; Max-Age=0${cookieDomain(req)}`);
   res.json({ ok: true });
 });
@@ -1443,6 +1529,7 @@ app.put('/api/auth/profile', requireUser, (req, res) => {
   if (!full_name || String(full_name).trim().length < 3) return res.status(400).json({ error: 'Enter your full name' });
   if (email && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return res.status(400).json({ error: 'Invalid email' });
   if (email && String(email).toLowerCase() !== req.user.email) {
+    if (!passwordOk(req)) return res.status(400).json({ error: 'Email বদলাতে বর্তমান password দিন / Enter your current password to change email' });
     const dup = db.prepare('SELECT id FROM users WHERE email = ? AND id != ?').get(String(email).toLowerCase(), req.user.id);
     if (dup) return res.status(409).json({ error: 'Email already in use' });
     // No email provider is connected, so changing the email must NOT
@@ -1459,6 +1546,8 @@ app.put('/api/auth/pay-number', requireUser, (req, res) => {
   if (!validPhone(pay_number)) return res.status(400).json({ error: 'Enter a valid bKash/Rocket number' });
   if (pay_number !== confirm_pay_number) return res.status(400).json({ error: 'Payment numbers do not match' });
   if (!['bkash', 'rocket'].includes(pay_type)) return res.status(400).json({ error: 'Select bKash or Rocket' });
+  if ((req.user.pay_number !== pay_number || req.user.pay_type !== pay_type) && !passwordOk(req))
+    return res.status(400).json({ error: 'Payment number বদলাতে বর্তমান password দিন / Enter your current password to change payment number' });
   if (req.user.pay_number !== pay_number) {
     db.prepare('INSERT INTO payment_number_changes(user_id,old_number,new_number) VALUES(?,?,?)').run(req.user.id, req.user.pay_number, pay_number);
   }
@@ -1473,20 +1562,11 @@ app.put('/api/auth/password', requireUser, (req, res) => {
   if (!next || String(next).length < 8) return res.status(400).json({ error: 'New password must be at least 8 characters' });
   if (next !== confirm) return res.status(400).json({ error: 'Passwords do not match' });
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), u.id);
-  res.json({ ok: true });
-});
-
-/* TEMPORARY admin password reset (2026-12-08): the admin forgot the
-   current password, so the normal change-password flow above (which
-   requires the current password) cannot be used. The admin session IS
-   the authorization here. REMOVE this endpoint and its Security-page
-   form once the admin has set a new password. */
-app.put('/api/admin/set-own-password', requireAdmin, (req, res) => {
-  const { next, confirm } = req.body || {};
-  if (!next || String(next).length < 8) return res.status(400).json({ error: 'New password must be at least 8 characters' });
-  if (next !== confirm) return res.status(400).json({ error: 'Passwords do not match' });
-  db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(next), req.user.id);
-  audit(req.user.id, 'admin.set-own-password', 'user', req.user.id, null);
+  /* Revoke every other session; the current one stays signed in. */
+  const cur = requestToken(req);
+  if (cur) db.prepare('DELETE FROM sessions WHERE user_id=? AND token<>?').run(u.id, sessionKey(cur));
+  else db.prepare('DELETE FROM sessions WHERE user_id=?').run(u.id);
+  audit(u.id, 'auth.password.change', 'user', u.id, {});
   res.json({ ok: true });
 });
 
@@ -1690,6 +1770,16 @@ try { db.exec(`CREATE TABLE IF NOT EXISTS email_broadcast_log (
   id INTEGER PRIMARY KEY AUTOINCREMENT, kind TEXT NOT NULL, ref_id INTEGER NOT NULL,
   email TEXT NOT NULL COLLATE NOCASE, status TEXT NOT NULL DEFAULT 'sent',
   created_at TEXT NOT NULL DEFAULT (datetime('now')), UNIQUE(kind, ref_id, email))`); } catch {}
+/* Subscriber unsubscribe tokens are HMACs keyed by a server secret kept
+   in settings (generated once), so knowing someone's email is not enough
+   to unsubscribe them. Old deterministic links stop working. */
+const unsubSecret = () => {
+  let v = getSetting('unsub_hmac_secret', null);
+  if (!v) { v = crypto.randomBytes(32).toString('hex'); setSetting('unsub_hmac_secret', v); }
+  return v;
+};
+const subscriberUnsubToken = email =>
+  crypto.createHmac('sha256', unsubSecret()).update('unsub:' + String(email).trim().toLowerCase()).digest('hex').slice(0, 48);
 const unsubTokenFor = user => {
   if (user.email_unsub_token) return user.email_unsub_token;
   const t = crypto.randomBytes(24).toString('hex');
@@ -1710,7 +1800,7 @@ function broadcastOfferEmail(kind, refId, { title_bn, desc_bn, code, discountLin
     for (const s of db.prepare('SELECT email FROM subscribers').all()) {
       const key = String(s.email || '').toLowerCase();
       if (key.includes('@') && !recipients.has(key))
-        recipients.set(key, { name: '', email: s.email, unsub: `${SITE_URL}/api/email/unsubscribe?e=${encodeURIComponent(s.email)}&t=${crypto.createHash('sha256').update('unsub:' + key).digest('hex').slice(0, 32)}` });
+        recipients.set(key, { name: '', email: s.email, unsub: `${SITE_URL}/api/email/unsubscribe?e=${encodeURIComponent(s.email)}&t=${subscriberUnsubToken(s.email)}` });
     }
   } catch {}
   const claim = db.prepare("INSERT OR IGNORE INTO email_broadcast_log(kind, ref_id, email) VALUES(?,?,?)");
@@ -1754,7 +1844,7 @@ app.get('/api/email/unsubscribe', (req, res) => {
       db.prepare('UPDATE users SET email_offers_opt_out=1 WHERE id=?').run(u);
       done = true;
     }
-  } else if (e && t === crypto.createHash('sha256').update('unsub:' + e).digest('hex').slice(0, 32)) {
+  } else if (e && t.length === 48 && crypto.timingSafeEqual(Buffer.from(t), Buffer.from(subscriberUnsubToken(e)))) {
     try { db.prepare('DELETE FROM subscribers WHERE lower(email)=?').run(e); } catch {}
     try { db.prepare('UPDATE users SET email_offers_opt_out=1 WHERE lower(email)=?').run(e); } catch {}
     done = true;
@@ -2431,6 +2521,8 @@ app.post('/api/withdrawals', requireUser, (req, res) => {
   const amt = Math.round(num(amount) * 100) / 100;
   if (!validPhone(pay_number)) return res.status(400).json({ error: 'Enter a valid bKash/Rocket number' });
   if (!['bkash', 'rocket'].includes(method)) return res.status(400).json({ error: 'Select bKash or Rocket' });
+  if (pay_number !== req.user.pay_number && !passwordOk(req))
+    return res.status(400).json({ error: 'নতুন payment number-এ withdrawal করতে বর্তমান password দিন / Enter your current password to withdraw to a new number' });
   if (amt < min) return res.status(400).json({ error: `Minimum withdrawal is ৳${min}` });
   const summary = walletSummary(req.user.id);
   if (amt > summary.available) return res.status(400).json({ error: 'Insufficient confirmed cashback. Pending cashback cannot be withdrawn.' });

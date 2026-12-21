@@ -4,7 +4,6 @@ import { AlertTriangle, ArrowRight, BadgeCheck, CheckCircle2, Headset, Lock, Mai
 import { api, ApiError } from '../lib/api';
 import { useLang } from '../i18n';
 import { useAuth } from '../lib/store';
-import { setToken } from '../lib/api';
 import { Field, Logo, PasswordInput, TrustNote } from '../components/ui';
 import { isResellerHost } from '../lib/host';
 
@@ -88,8 +87,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   const doRegister = async (e: React.FormEvent) => {
     e.preventDefault(); setErrs({}); setErr(''); setBusy(true);
     try {
-      const r = await api.post<{ user: any; token?: string; verification: { required: boolean; demo_mode: boolean; code?: string } }>('/api/auth/register', form);
-      if (r.token) setToken(r.token);
+      const r = await api.post<{ user: any; verification: { required: boolean; demo_mode: boolean; code?: string } }>('/api/auth/register', form);
       setUser(r.user);
       if (r.verification?.required) setVerify({ demo: r.verification.demo_mode, code: r.verification.code });
       else if (next.startsWith('/go/')) window.location.href = next;

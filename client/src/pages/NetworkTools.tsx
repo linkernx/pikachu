@@ -3,7 +3,7 @@ import {
   Copy, Download, ImagePlus, Inbox, Megaphone, MessageCircle,
   Search, ShieldCheck, Upload, UserPlus, Users,
 } from 'lucide-react';
-import { api, getToken } from '../lib/api';
+import { api } from '../lib/api';
 
 /* Five network systems (Huzaif 2026-12-21): brand creatives,
    brand->reseller messages, publisher directory/invites,
@@ -83,9 +83,7 @@ function QueryList({ queries, reload, canResolve, setMsg }: any) {
 
 async function downloadPdf(url: string, filename: string, setMsg: (m: string) => void) {
   try {
-    const token = getToken();
-    const r = await fetch(url, { credentials: 'include',
-      headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    const r = await fetch(url, { credentials: 'include' });
     if (!r.ok) {
       const j = await r.json().catch(() => null);
       throw new Error(j?.error || 'Statement download হয়নি');
@@ -809,10 +807,8 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
   };
   const downloadTemplate = async () => {
     try {
-      const token = getToken();
       const r = await fetch('/api/shop-owner/products/import-template', {
-        credentials: 'include',
-        headers: token ? { Authorization: `Bearer ${token}` } : {} });
+        credentials: 'include' });
       if (!r.ok) throw new Error('Template download হয়নি');
       const url = URL.createObjectURL(await r.blob());
       const a = document.createElement('a');

@@ -10,7 +10,7 @@
    Additive only: no existing table/route is changed.
    ================================================================== */
 import crypto from 'node:crypto';
-import { db, num, nowISO, audit, notify } from './db.js';
+import { db, num, nowISO, audit, notify, verifyPassword } from './db.js';
 import { approvalEmail, noticeEmail } from './emailTemplate.js';
 import { buildStatementPdf, pdfText } from './pdf.js';
 
@@ -1864,6 +1864,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const bkash = String(b.bkash_number ?? prof.bkash_number ?? '').replace(/[^\d+]/g, '').slice(0, 15);
     if (bkash && bkash.replace(/\D/g, '').length < 11)
       return res.status(400).json({ error: 'সঠিক bKash number দাও' });
+    if ((bkash || null) !== (prof.bkash_number || null)) {
+      const u = db.prepare('SELECT password_hash FROM users WHERE id=?').get(req.user.id);
+      if (!u || !verifyPassword(b.current_password, u.password_hash))
+        return res.status(400).json({ error: 'Payout number বদলাতে বর্তমান password দাও' });
+    }
     const threshold = Math.max(500, money(num(b.payout_threshold, prof.payout_threshold || 500)));
     const promo = ['social', 'website', 'video', 'messaging', 'other'].includes(b.promotional_type)
       ? b.promotional_type : (prof.promotional_type || 'social');
@@ -2037,6 +2042,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const method = req.body?.method === 'rocket' ? 'rocket' : 'bkash';
     const number = String(req.body?.number || prof.bkash_number || '').trim().slice(0, 15);
     if (!number) return res.status(400).json({ error: (method === 'rocket' ? 'Rocket' : 'bKash') + ' number দাও' });
+    if (number !== String(prof.bkash_number || '')) {
+      const u = db.prepare('SELECT password_hash FROM users WHERE id=?').get(req.user.id);
+      if (!u || !verifyPassword(req.body?.current_password, u.password_hash))
+        return res.status(400).json({ error: 'নতুন payout number-এ টাকা নিতে বর্তমান password দাও' });
+    }
     const info = db.prepare(`INSERT INTO reseller_payout_requests(reseller_id,amount,number,method)
       VALUES(?,?,?,?)`).run(req.user.id, amount, number, method);
     res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), method });

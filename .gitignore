@@ -9,3 +9,6 @@ deploy/backup-*.db
 server/data/*.db
 server/data/*.db-journal
 deploy/backup-*.json
+.env
+.env.*
+!.env.example

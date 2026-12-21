@@ -117,6 +117,7 @@ export default function Reseller() {
   const [cats, setCats] = useState<string[]>([]);
   const [bkash, setBkash] = useState('');
   const [payAmt, setPayAmt] = useState('');
+  const [payPw, setPayPw] = useState('');
   const [shopEdits, setShopEdits] = useState<Record<number, { name: string; share: string; active: boolean }>>({});
   /* Products tab filters */
   const [prodShop, setProdShop] = useState('');
@@ -430,7 +431,7 @@ export default function Reseller() {
   };
   const requestPayout = async () => {
     try {
-      await api.post('/api/reseller/payout-request', { amount: Number(payAmt), number: bkash || me?.profile?.bkash_number, method: payMethod });
+      await api.post('/api/reseller/payout-request', { amount: Number(payAmt), number: bkash || me?.profile?.bkash_number, method: payMethod, current_password: payPw });
       toast.push('Payout request পাঠানো হয়েছে'); setPayAmt(''); loadMe();
     } catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
   };
@@ -3104,6 +3105,12 @@ export default function Reseller() {
                       placeholder={me?.profile?.bkash_number || '01XXXXXXXXX'} aria-label="Account number"
                       className="mt-1.5 w-full rounded-lg border border-[#e2e8f0] px-3 py-2.5 text-[13.5px] font-bold outline-none focus:border-[#059669]" />
                   </label>
+                  {!!bkash && bkash !== (me?.profile?.bkash_number || '') && (
+                    <label className="mt-3.5 block text-[12px] font-bold text-[#334155]">বর্তমান password (নতুন payout number-এর জন্য)
+                      <input type="password" value={payPw} autoComplete="current-password" onChange={e => setPayPw(e.target.value)}
+                        className="mt-1.5 w-full rounded-lg border border-[#e2e8f0] px-3 py-2.5 text-[13.5px] font-bold outline-none focus:border-[#059669]" />
+                    </label>
+                  )}
                   <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
                     <p className="text-[12px] font-semibold text-[#64748b]">
                       <span className="block text-[13px] font-extrabold text-[#0f172a]">Estimated Payout: {money2(amt)}</span>
@@ -3687,6 +3694,10 @@ export default function Reseller() {
                       <label className="mt-2 block text-[12px] font-bold text-[#0b3436]">bKash number
                         <input value={acct.bkash_number} onChange={e => setAcct({ ...acct, bkash_number: e.target.value })}
                           placeholder="01XXXXXXXXX" inputMode="tel"
+                          className="mt-1 w-full rounded-lg border border-[#ccd0d5] px-3 py-2.5 text-[14px] font-normal outline-none transition focus:border-[#087f72]" /></label>
+                      <label className="mt-3 block text-[12px] font-bold text-[#0b3436]">বর্তমান password (payout number বদলালে লাগবে)
+                        <input type="password" value={acct.current_password || ''} autoComplete="current-password"
+                          onChange={e => setAcct({ ...acct, current_password: e.target.value })}
                           className="mt-1 w-full rounded-lg border border-[#ccd0d5] px-3 py-2.5 text-[14px] font-normal outline-none transition focus:border-[#087f72]" /></label>
                       <label className="mt-3 block text-[12px] font-bold text-[#0b3436]">Payout threshold (min BDT 500)
                         <input value={acct.payout_threshold} inputMode="numeric"

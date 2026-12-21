@@ -8,30 +8,14 @@ export class ApiError extends Error {
   }
 }
 
-/* ------------------------------------------------------------------ */
-/* SESSION TOKEN                                                       */
-/* The preview runs inside a sandboxed iframe where cookies can be     */
-/* blocked, so we mirror the session token and send it as a Bearer     */
-/* header. The HttpOnly cookie remains the primary transport when it   */
-/* is available; the server accepts either.                            */
-/* ------------------------------------------------------------------ */
-const TOKEN_KEY = 'lnx_token';
-
-export function getToken(): string | null {
-  try { return localStorage.getItem(TOKEN_KEY); } catch { return null; }
-}
-export function setToken(token: string | null) {
-  try {
-    if (token) localStorage.setItem(TOKEN_KEY, token);
-    else localStorage.removeItem(TOKEN_KEY);
-  } catch { /* storage unavailable — cookie transport still works */ }
-}
+/* Session (2026-12-21): the token lives ONLY in the HttpOnly cookie.
+   It is never returned in JSON or stored in localStorage, so page
+   scripts cannot read or leak it. Purge any legacy stored token. */
+try { localStorage.removeItem('lnx_token'); } catch { /* storage unavailable */ }
 
 async function request<T = any>(method: string, url: string, body?: any): Promise<T> {
   const headers: Record<string, string> = {};
   if (body !== undefined) headers['Content-Type'] = 'application/json';
-  const token = getToken();
-  if (token) headers['Authorization'] = `Bearer ${token}`;
 
   const res = await fetch(url, {
     method,
@@ -43,10 +27,6 @@ async function request<T = any>(method: string, url: string, body?: any): Promis
   let data: any = null;
   try { data = text ? JSON.parse(text) : null; } catch { data = text; }
 
-  if (res.status === 401) {
-    // session is gone/expired — drop the stale token so the UI can recover cleanly
-    if (!url.startsWith('/api/auth/login')) setToken(null);
-  }
   if (!res.ok) throw new ApiError(res.status, data || {});
   return data as T;
 }

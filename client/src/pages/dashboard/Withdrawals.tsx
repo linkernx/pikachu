@@ -4,14 +4,14 @@ import { api, ApiError, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
 import { useSite } from '../../lib/site';
-import { Field, Spinner, StatusChip } from '../../components/ui';
+import { Field, PasswordInput, Spinner, StatusChip } from '../../components/ui';
 
 export default function Withdrawals() {
   const { t, lang, fmt } = useLang();
   const { user, refresh } = useAuth();
   const site = useSite();
   const [list, setList] = useState<any[] | null>(null);
-  const [form, setForm] = useState({ amount: '', method: (user?.pay_type as any) || 'bkash', pay_number: user?.pay_number || '' });
+  const [form, setForm] = useState({ amount: '', method: (user?.pay_type as any) || 'bkash', pay_number: user?.pay_number || '', current_password: '' });
   const [msg, setMsg] = useState<{ type: 'ok' | 'err'; text: string } | null>(null);
   const [busy, setBusy] = useState(false);
   const min = site?.settings.min_withdrawal ?? 500;
@@ -23,7 +23,7 @@ export default function Withdrawals() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault(); setMsg(null); setBusy(true);
     try {
-      await api.post('/api/withdrawals', { amount: Number(form.amount), method: form.method, pay_number: form.pay_number });
+      await api.post('/api/withdrawals', { amount: Number(form.amount), method: form.method, pay_number: form.pay_number, current_password: form.current_password });
       setMsg({ type: 'ok', text: t('w.requested') });
       setForm(f => ({ ...f, amount: '' }));
       await refresh(); load();
@@ -53,6 +53,11 @@ export default function Withdrawals() {
           <Field label={t('w.number')}>
             <input className="input" inputMode="tel" required value={form.pay_number} onChange={e => setForm(f => ({ ...f, pay_number: e.target.value }))} />
           </Field>
+          {form.pay_number !== (user?.pay_number || '') && (
+            <Field label={lang === 'bn' ? 'বর্তমান পাসওয়ার্ড (নতুন নম্বরের জন্য)' : 'Current password (for a new number)'}>
+              <PasswordInput className="input" required value={form.current_password} onChange={e => setForm(f => ({ ...f, current_password: e.target.value }))} autoComplete="current-password" />
+            </Field>
+          )}
           <div className="sm:col-span-3">
             <button disabled={busy || available < min} className="rounded-xl bg-[#087f72] px-6 py-2.5 text-[13px] font-bold text-white disabled:opacity-50">
               {busy ? t('c.loading') : t('w.request')}

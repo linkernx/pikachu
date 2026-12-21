@@ -4,13 +4,13 @@ import { Link } from 'react-router-dom';
 import { api, ApiError, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
-import { Field } from '../../components/ui';
+import { Field, PasswordInput } from '../../components/ui';
 
 export default function Profile() {
   const { t, lang, setLang, fmt } = useLang();
   const { user, refresh, setUser } = useAuth();
-  const [profile, setProfile] = useState({ full_name: user?.full_name || '', email: user?.email || '' });
-  const [pay, setPay] = useState({ pay_number: user?.pay_number || '', confirm_pay_number: '', pay_type: (user?.pay_type as any) || 'bkash' });
+  const [profile, setProfile] = useState({ full_name: user?.full_name || '', email: user?.email || '', current_password: '' });
+  const [pay, setPay] = useState({ pay_number: user?.pay_number || '', confirm_pay_number: '', pay_type: (user?.pay_type as any) || 'bkash', current_password: '' });
   const [msg1, setMsg1] = useState('');
   const [msg2, setMsg2] = useState('');
   const [err2, setErr2] = useState('');
@@ -29,7 +29,7 @@ export default function Profile() {
     try {
       await api.put('/api/auth/pay-number', pay);
       await refresh();
-      setMsg2(t('c.saved')); setPay(p => ({ ...p, confirm_pay_number: '' }));
+      setMsg2(t('c.saved')); setPay(p => ({ ...p, confirm_pay_number: '', current_password: '' }));
     } catch (e: any) { setErr2(e instanceof ApiError ? e.data?.error : t('c.error')); }
   };
 
@@ -68,6 +68,9 @@ export default function Profile() {
               <Field label={t('auth.email')} hint={user?.email_verified ? '✓ verified' : (lang === 'bn' ? 'যাচাই করা হয়নি' : 'Not verified')}>
                 <input className="input" type="email" value={profile.email} onChange={e => setProfile(p => ({ ...p, email: e.target.value }))} />
               </Field>
+              <Field label={lang === 'bn' ? 'বর্তমান পাসওয়ার্ড (শুধু email বদলালে)' : 'Current password (only if changing email)'}>
+                <PasswordInput className="input" value={profile.current_password} onChange={e => setProfile(p => ({ ...p, current_password: e.target.value }))} autoComplete="current-password" />
+              </Field>
               <Field label={t('auth.mobile')} hint={lang === 'bn' ? 'মোবাইল নম্বর পরিবর্তন সাপোর্টের মাধ্যমে' : 'Mobile number changes are handled via support'}>
                 <input className="input bg-[#eef6f1]" value={user?.mobile || '—'} disabled />
               </Field>
@@ -99,7 +102,7 @@ export default function Profile() {
               </Link>
             </div>
             <div className="flex items-center justify-end gap-2 border-t border-[#eef3f0] pt-3">
-              <button type="button" onClick={() => setProfile({ full_name: user?.full_name || '', email: user?.email || '' })}
+              <button type="button" onClick={() => setProfile({ full_name: user?.full_name || '', email: user?.email || '', current_password: '' })}
                 className="rounded-xl px-4 py-2 text-[12px] font-bold text-[#47665a] hover:bg-[#eef6f1]">{lang === 'bn' ? 'বাতিল' : 'Cancel'}</button>
               <button className="flex items-center gap-1.5 rounded-xl bg-[#087f72] px-5 py-2.5 text-[12.5px] font-extrabold text-white"><Save size={13} /> {lang === 'bn' ? 'পরিবর্তন সেভ করুন' : 'Save Changes'}</button>
             </div>
@@ -115,6 +118,9 @@ export default function Profile() {
           <form onSubmit={savePay} className="space-y-3">
             <Field label={t('auth.payName')}><input className="input" inputMode="tel" value={pay.pay_number} onChange={e => setPay(p => ({ ...p, pay_number: e.target.value }))} required /></Field>
             <Field label={t('auth.confirmPay')}><input className="input" inputMode="tel" value={pay.confirm_pay_number} onChange={e => setPay(p => ({ ...p, confirm_pay_number: e.target.value }))} required /></Field>
+            <Field label={lang === 'bn' ? 'বর্তমান পাসওয়ার্ড (নম্বর বদলালে লাগবে)' : 'Current password (required to change number)'}>
+              <PasswordInput className="input" value={pay.current_password} onChange={e => setPay(p => ({ ...p, current_password: e.target.value }))} autoComplete="current-password" />
+            </Field>
             <div className="flex gap-2">
               {(['bkash', 'rocket'] as const).map(v => (
                 <button type="button" key={v} onClick={() => setPay(p => ({ ...p, pay_type: v }))}

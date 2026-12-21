@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { api, ApiError, getToken, setToken } from './api';
+import { api, ApiError } from './api';
 
 /* ------------------------------------------------------------------ */
 /* TOASTS                                                              */
@@ -61,18 +61,17 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(r.user);
     } catch (e: any) {
       // 401 = genuinely signed out; anything else (offline/transient) keeps state
-      if (e instanceof ApiError && e.status === 401) { setUser(null); setToken(null); }
+      if (e instanceof ApiError && e.status === 401) { setUser(null); }
     } finally { setLoading(false); }
   }, []);
   useEffect(() => { refresh(); }, [refresh]);
   const login = async (email: string, password: string) => {
-    const r = await api.post<{ user: User; token?: string }>('/api/auth/login', { email, password });
-    if (r.token) setToken(r.token);
+    const r = await api.post<{ user: User }>('/api/auth/login', { email, password });
     setUser(r.user); return r.user;
   };
   const logout = async () => {
     try { await api.post('/api/auth/logout'); } catch { /* ignore */ }
-    setToken(null); setUser(null);
+    setUser(null);
   };
   return <AuthCtx.Provider value={{ user, loading, refresh, login, logout, setUser }}>{children}</AuthCtx.Provider>;
 }

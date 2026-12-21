@@ -18,12 +18,9 @@ cd client && npm install && npm run dev      # http://localhost:5173
 The database is created and seeded automatically on first start at `server/data/linkernx.db`
 (`better-sqlite3`). Seeding is skipped if data exists, so your data is never wiped.
 
-## Demo accounts
+## Accounts
 
-| Role | Email | Password |
-|---|---|---|
-| Admin | abuhuzaifasnote@gmail.com | @Link-7x@ |
-| Customer | customer@demo.linkernx.com | Demo@1234 |
+No demo accounts are seeded and no credentials are stored in this repo. The owner admin is created only from server environment variables; customers register normally.
 
 ## Feature highlights
 

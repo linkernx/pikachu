@@ -50,6 +50,87 @@ const productImageById = id => {
   catch { return null; }
 };
 
+/* Featured-slot order attribution (Huzaif 2026-12-21). Called from
+   direct checkout (COD + payment-first session), reseller orders.
+   Measurement only: never changes price, commission, deposit or
+   validation. A slot counts only when the ordered product really is
+   the featured product, or belongs to the featured shop, and the
+   click marker is fresh (slot started, ended at most 7 days ago —
+   the rl_feat cookie lifetime). No customer data is stored. */
+export function recordFeaturedOrder({ slotId, orderType, orderId, orderCode, productIds }) {
+  try {
+    const id = Math.floor(num(slotId));
+    if (!id || !orderId || !Array.isArray(productIds) || !productIds.length) return false;
+    const slot = db.prepare('SELECT * FROM featured_slots WHERE id=?').get(id);
+    if (!slot || slot.status !== 'approved') return false;
+    const today = new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10);
+    const weekAgo = new Date(Date.now() + 6 * 3600000 - 7 * 86400000).toISOString().slice(0, 10);
+    if (slot.starts_on > today || slot.ends_on < weekAgo) return false;
+    let productId = null;
+    if (slot.target_type === 'product') {
+      if (!productIds.map(Number).includes(slot.product_id)) return false;
+      productId = slot.product_id;
+    } else {
+      const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(slot.shop_id);
+      if (!shop) return false;
+      const cats = JSON.parse(shop.category_slugs || '[]');
+      for (const pid of productIds) {
+        const p = db.prepare(`SELECT p.shop_id, c.slug AS cat_slug FROM products p
+          LEFT JOIN categories c ON c.id=p.category_id WHERE p.id=?`).get(Number(pid));
+        if (!p) continue;
+        const belongs = (shop.type || 'internal') === 'external'
+          ? p.shop_id === shop.id
+          : cats.includes(p.cat_slug);
+        if (belongs) { productId = Number(pid); break; }
+      }
+      if (!productId) return false;
+    }
+    const info = db.prepare(`INSERT OR IGNORE INTO featured_order_attributions
+      (slot_id,shop_id,product_id,order_type,order_id,order_code)
+      VALUES(?,?,?,?,?,?)`).run(slot.id, slot.shop_id, productId,
+      orderType === 'reseller' ? 'reseller' : 'direct', orderId, orderCode || null);
+    return info.changes > 0;
+  } catch { return false; }
+}
+
+/* Placement booking order attribution (storefront featured card
+   click marker). Measurement only, same rules as featured slots. */
+export function recordPlacementOrder({ bookingId, orderType, orderId, orderCode, productIds }) {
+  try {
+    const id = Math.floor(num(bookingId));
+    if (!id || !orderId || !Array.isArray(productIds) || !productIds.length) return false;
+    const bk = db.prepare('SELECT * FROM placement_bookings WHERE id=?').get(id);
+    if (!bk || !['accepted', 'scheduled', 'posted', 'verified'].includes(bk.status))
+      return false;
+    const today = new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10);
+    const weekAgo = new Date(Date.now() + 6 * 3600000 - 7 * 86400000).toISOString().slice(0, 10);
+    if (bk.starts_on > today || bk.ends_on < weekAgo) return false;
+    let productId = null;
+    if (bk.target_type === 'product') {
+      if (!productIds.map(Number).includes(bk.product_id)) return false;
+      productId = bk.product_id;
+    } else {
+      const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(bk.shop_id);
+      if (!shop) return false;
+      const cats = JSON.parse(shop.category_slugs || '[]');
+      for (const pid of productIds) {
+        const p = db.prepare(`SELECT p.shop_id, c.slug AS cat_slug FROM products p
+          LEFT JOIN categories c ON c.id=p.category_id WHERE p.id=?`).get(Number(pid));
+        if (!p) continue;
+        const belongs = (shop.type || 'internal') === 'external'
+          ? p.shop_id === shop.id : cats.includes(p.cat_slug);
+        if (belongs) { productId = Number(pid); break; }
+      }
+      if (!productId) return false;
+    }
+    const info = db.prepare(`INSERT OR IGNORE INTO placement_order_attributions
+      (booking_id,shop_id,product_id,order_type,order_id,order_code)
+      VALUES(?,?,?,?,?,?)`).run(bk.id, bk.shop_id, productId,
+      orderType === 'reseller' ? 'reseller' : 'direct', orderId, orderCode || null);
+    return info.changes > 0;
+  } catch { return false; }
+}
+
 export function registerReseller(app, { requireUser, requireAdmin, publicProduct, mailer = null, siteUrl = 'https://ribhlife.com' }) {
   db.exec(`
   CREATE TABLE IF NOT EXISTS reseller_shops (
@@ -421,6 +502,151 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     ON fraud_alerts(dedupe_key) WHERE status='open';
   CREATE INDEX IF NOT EXISTS ix_fraud_alerts_status
     ON fraud_alerts(status,severity,id);
+  /* Featured homepage slots (Huzaif 2026-12-21: "Featured slot system
+     বানাও, এখন free রাখো"). Max 4 overlapping active slots, one
+     pending/active slot per shop, manual admin approval, automatic
+     expiry + auto-hide when the product/shop stops being eligible.
+     fee_mode/fee_amount/extra_commission_pct are stored for a future
+     paid mode only: charging is NOT implemented and nothing is ever
+     deducted from deposit or commission in this build. */
+  CREATE TABLE IF NOT EXISTS featured_slots (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    shop_id INTEGER NOT NULL REFERENCES reseller_shops(id),
+    owner_user_id INTEGER REFERENCES users(id),
+    target_type TEXT NOT NULL DEFAULT 'shop'
+      CHECK (target_type IN ('shop','product')),
+    product_id INTEGER REFERENCES products(id),
+    status TEXT NOT NULL DEFAULT 'pending'
+      CHECK (status IN ('pending','approved','rejected','cancelled','ended')),
+    starts_on TEXT NOT NULL, ends_on TEXT NOT NULL,
+    duration_days INTEGER NOT NULL DEFAULT 7,
+    position INTEGER NOT NULL DEFAULT 0,
+    fee_mode TEXT NOT NULL DEFAULT 'free',
+    fee_amount REAL NOT NULL DEFAULT 0,
+    extra_commission_pct REAL NOT NULL DEFAULT 0,
+    requested_by TEXT NOT NULL DEFAULT 'owner'
+      CHECK (requested_by IN ('owner','admin')),
+    reject_reason TEXT, decided_by INTEGER, decided_at TEXT,
+    auto_hidden_at TEXT, auto_hide_reason TEXT,
+    expired_notified_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS ix_featured_slots_status
+    ON featured_slots(status,starts_on,ends_on);
+  CREATE INDEX IF NOT EXISTS ix_featured_slots_shop
+    ON featured_slots(shop_id,status,ends_on);
+  /* Anonymous aggregate measurement only: hashed visitor, one row per
+     visitor/slot/event/day (unique index = dedupe + anti-inflation).
+     No raw IP, no customer name/phone/address anywhere here. */
+  CREATE TABLE IF NOT EXISTS featured_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slot_id INTEGER NOT NULL REFERENCES featured_slots(id),
+    event_type TEXT NOT NULL CHECK (event_type IN ('impression','click')),
+    visitor_hash TEXT NOT NULL,
+    event_date TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_featured_event_dedupe
+    ON featured_events(slot_id,event_type,visitor_hash,event_date);
+  CREATE INDEX IF NOT EXISTS ix_featured_events_slot
+    ON featured_events(slot_id,event_type,event_date);
+  /* Order attribution: which featured slot a real order came from.
+     Delivered counts join back to orders/reseller_orders status. */
+  CREATE TABLE IF NOT EXISTS featured_order_attributions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    slot_id INTEGER NOT NULL REFERENCES featured_slots(id),
+    shop_id INTEGER NOT NULL,
+    product_id INTEGER,
+    order_type TEXT NOT NULL CHECK (order_type IN ('direct','reseller')),
+    order_id INTEGER NOT NULL,
+    order_code TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_featured_order
+    ON featured_order_attributions(order_type,order_id);
+  CREATE INDEX IF NOT EXISTS ix_featured_order_slot
+    ON featured_order_attributions(slot_id,created_at);
+  /* Publisher Placement Marketplace (Huzaif 2026-12-21, Awin model:
+     brand featured on the publisher's own place). Reseller offers
+     placements (own RibhLife storefront automated, or FB/TikTok/
+     Instagram/WhatsApp post with proof URL); admin approves offers;
+     brand requests, reseller accepts/declines. FREE now: fee fields
+     are future-only, charging is NOT implemented, nothing is
+     deducted from deposit/commission. Audience counts are
+     self-declared by the reseller and labelled unverified. */
+  CREATE TABLE IF NOT EXISTS placement_offers (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reseller_id INTEGER NOT NULL REFERENCES users(id),
+    place_type TEXT NOT NULL
+      CHECK (place_type IN ('storefront','facebook','tiktok','instagram','whatsapp')),
+    title TEXT NOT NULL, description TEXT,
+    categories TEXT NOT NULL DEFAULT '[]',
+    audience_count INTEGER NOT NULL DEFAULT 0,
+    duration_days INTEGER NOT NULL DEFAULT 7,
+    fee_amount REAL NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'pending'
+      CHECK (status IN ('pending','approved','rejected','hidden','paused')),
+    reject_reason TEXT, decided_by INTEGER, decided_at TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS ix_placement_offers_status
+    ON placement_offers(status,place_type,id);
+  CREATE INDEX IF NOT EXISTS ix_placement_offers_reseller
+    ON placement_offers(reseller_id,status);
+  CREATE TABLE IF NOT EXISTS placement_bookings (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    offer_id INTEGER NOT NULL REFERENCES placement_offers(id),
+    reseller_id INTEGER NOT NULL REFERENCES users(id),
+    shop_id INTEGER NOT NULL REFERENCES reseller_shops(id),
+    owner_user_id INTEGER REFERENCES users(id),
+    target_type TEXT NOT NULL DEFAULT 'shop'
+      CHECK (target_type IN ('shop','product')),
+    product_id INTEGER REFERENCES products(id),
+    creative_id INTEGER,
+    message TEXT,
+    starts_on TEXT NOT NULL, ends_on TEXT NOT NULL,
+    duration_days INTEGER NOT NULL DEFAULT 7,
+    status TEXT NOT NULL DEFAULT 'requested'
+      CHECK (status IN ('requested','accepted','scheduled','posted',
+        'verified','declined','expired','cancelled')),
+    decline_reason TEXT,
+    proof_url TEXT, proof_submitted_at TEXT,
+    verified_by INTEGER, verified_at TEXT,
+    auto_hidden_at TEXT, auto_hide_reason TEXT,
+    fee_mode TEXT NOT NULL DEFAULT 'free',
+    agreed_fee REAL NOT NULL DEFAULT 0,
+    ribhlife_cut_pct REAL NOT NULL DEFAULT 0,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS ix_placement_bookings_offer
+    ON placement_bookings(offer_id,status,starts_on,ends_on);
+  CREATE INDEX IF NOT EXISTS ix_placement_bookings_shop
+    ON placement_bookings(shop_id,status,id);
+  CREATE INDEX IF NOT EXISTS ix_placement_bookings_reseller
+    ON placement_bookings(reseller_id,status,id);
+  CREATE TABLE IF NOT EXISTS placement_events (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    booking_id INTEGER NOT NULL REFERENCES placement_bookings(id),
+    event_type TEXT NOT NULL CHECK (event_type IN ('impression','click')),
+    visitor_hash TEXT NOT NULL,
+    event_date TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_placement_event_dedupe
+    ON placement_events(booking_id,event_type,visitor_hash,event_date);
+  CREATE TABLE IF NOT EXISTS placement_order_attributions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    booking_id INTEGER NOT NULL REFERENCES placement_bookings(id),
+    shop_id INTEGER NOT NULL, product_id INTEGER,
+    order_type TEXT NOT NULL CHECK (order_type IN ('direct','reseller')),
+    order_id INTEGER NOT NULL, order_code TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_placement_order
+    ON placement_order_attributions(order_type,order_id);
   `);
   const logEvent = (orderId, actor, type, note) => {
     try { db.prepare('INSERT INTO reseller_order_events(order_id,actor,event_type,note) VALUES(?,?,?,?)')
@@ -661,6 +887,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       cookie_days: s.cookie_days ?? 30, validation_days: s.validation_days ?? 7,
       join_approval: s.join_approval || 'auto', program_terms: s.program_terms || null,
       product_count: count,
+      /* Featured homepage slot badge (label only, no money data). */
+      featured: featuredSets().shopIds.has(s.id),
       delivery_days: '2–3', delivery_charge_dhaka: 60, delivery_charge_outside: 120,
       return_policy: 'সহজ রিটার্ন নীতি' };
     if (isResellerReq(req)) {
@@ -948,6 +1176,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       ? { category: { slug: p.cat_slug, name_en: p.cat_name_en, name_bn: p.cat_name_bn } } : {}),
     sku: 'RL' + p.id, shop_id: shop?.id || null, shop_slug: shop?.slug || null,
     shop_name: shop?.name || null, shop_icon: shop?.icon || null,
+    /* Featured homepage slot: product-target label + shop-target label. */
+    featured: featuredSets().productIds.has(p.id),
+    featured_shop: !!(shop && featuredSets().shopIds.has(shop.id)),
     ...(isResellerReq(req) ? { profit_share_pct: shop?.profit_share_pct ?? null } : {}),
     commission_tk: null, // exact pre-sale commission would reveal buy cost
     commission_range: isResellerReq(req) ? commissionRange(p, shop, req.user.id) : null,
@@ -978,7 +1209,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         WHERE p.status='active' AND p.shop_id=? ${req.query.in_stock === '1' ? 'AND p.stock>0' : ''}
         ${q0 ? 'AND (p.name_bn LIKE ? OR p.name_en LIKE ?)' : ''} ORDER BY p.sold DESC, p.id DESC LIMIT 120`)
         .all(extShop.id, ...(q0 ? [`%${q0}%`, `%${q0}%`] : []));
-      return res.json({ products: rows0.map(p => productView(p, extShop, req)), total: rows0.length });
+      const mapped0 = rows0.map(p => productView(p, extShop, req));
+      return res.json({ products: [...mapped0.filter(p => p.featured),
+        ...mapped0.filter(p => !p.featured)], total: rows0.length });
     }
     if (!cats.length) return res.json({ products: [], total: 0 });
     const where = ["p.status='active'", "p.product_type='direct'",
@@ -1023,6 +1256,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       out = [...ext.map(p => productView(p, shopMap.get(p.ext_shop_id), req)), ...out];
       totalAll += ext.length;
     }
+    /* Featured products surface first in the reseller catalog. */
+    out = [...out.filter(p => p.featured), ...out.filter(p => !p.featured)];
     res.json({ products: out, total: totalAll });
   });
   /* Join one shop program. Internal shops approve instantly;
@@ -1145,7 +1380,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       FROM products p JOIN categories c ON c.id=p.category_id
       WHERE p.status='active' AND p.product_type='direct' AND c.slug IN (${ph})
       ORDER BY p.sold DESC, p.id DESC LIMIT 120`).all(...cats) : [];
-    res.json({ shop: publicShop(shop, undefined, req), products: rows.map(p => productView(p, shop, req)) });
+    const mapped = rows.map(p => productView(p, shop, req));
+    res.json({ shop: publicShop(shop, undefined, req),
+      products: [...mapped.filter(p => p.featured), ...mapped.filter(p => !p.featured)] });
   });
 
   /* Tracking link: /r/<code>/<product-slug> -> product page, click counted. */
@@ -1349,6 +1586,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       (ruleApplied.rule ? ` · commission rule: ${ruleApplied.rule.name}` : ''));
     checkOrderFraud({ orderId: Number(info.lastInsertRowid), shopId: shop?.id || null,
       resellerId: prof.user_id, phoneKey, address, isSelfOrder, couponDiscount });
+    /* Featured-slot attribution (measurement only; commission and
+       reseller tracking above are untouched). */
+    recordFeaturedOrder({ slotId: num(b.featured_slot_id) || num(parseCookie(req, 'rl_feat')),
+      orderType: 'reseller', orderId: Number(info.lastInsertRowid),
+      orderCode: code, productIds: [p.id] });
+    recordPlacementOrder({ bookingId: num(b.placement_booking_id) || num(parseCookie(req, 'rl_place')),
+      orderType: 'reseller', orderId: Number(info.lastInsertRowid),
+      orderCode: code, productIds: [p.id] });
     try { notify(prof.user_id, 'New reseller order', 'নতুন reseller order', `${code}: call the customer to confirm.`, `${code} — ক্রেতাকে কল করে confirm করো।`, '/reseller'); } catch {}
     if (isExternal && shop.owner_user_id) {
       try { notify(shop.owner_user_id, 'New shop order', 'আপনার shop-এ নতুন order',
@@ -3594,6 +3839,1199 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     res.json({ ok: true, status: hidden ? 'hidden' : 'active' });
   });
 
+
+  /* ==================================================================
+     FEATURED HOMEPAGE SLOTS (Huzaif 2026-12-21: "Featured slot system
+     বানাও, এখন free রাখো")
+     - Homepage shows max 4 active slots above জনপ্রিয় পণ্য, each card
+       labelled Featured; popular products + shops stay below.
+     - Approved external owner requests own shop OR one own product;
+       admin approves manually (start/end/position), rejects with
+       reason, ends early, or features an internal shop/product.
+     - Hard cap 4 overlapping on any day; one pending/active slot
+       per shop; eligibility re-checked on every read, so stock-out /
+       hidden product / deactivated shop auto-hides immediately and
+       frees capacity. Expiry is a date check, no cron.
+     - FREE now: fee fields are stored for a future paid mode only.
+       Charging is NOT implemented — no payment collection, no
+       deposit deduction, no extra commission anywhere in this build.
+     - Measurement is anonymous aggregate (hashed visitor, deduped
+       per visitor/slot/day); reports carry no customer data.
+     ================================================================== */
+  const FEAT_MAX_ACTIVE = 4;
+  const FEAT_DEFAULT_DAYS = 7;
+  const FEAT_MAX_DAYS = 30;
+  const todayDhaka = () =>
+    new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10);
+  const addDays = (dateStr, n) => {
+    const d = new Date(dateStr + 'T00:00:00Z');
+    d.setUTCDate(d.getUTCDate() + n);
+    return d.toISOString().slice(0, 10);
+  };
+  const featuredSettings = () => {
+    let s = {};
+    try {
+      const row = db.prepare("SELECT value FROM settings WHERE key='featured_slots'").get();
+      if (row) s = JSON.parse(row.value) || {};
+    } catch {}
+    return { fee_mode: 'free', charging_enabled: false,
+      fee_amount: money(s.fee_amount || 0),
+      extra_commission_pct: Math.min(50, Math.max(0, num(s.extra_commission_pct))),
+      max_active: FEAT_MAX_ACTIVE, default_days: FEAT_DEFAULT_DAYS,
+      max_days: FEAT_MAX_DAYS,
+      note_bn: 'এখন Free, কোনো fee কাটা হবে না। Fee চালু করার system এখনো বানানো হয়নি — এই setting শুধু ভবিষ্যতের জন্য রাখা।' };
+  };
+  const shopInStockCount = shop => {
+    if ((shop.type || 'internal') === 'external')
+      return db.prepare(`SELECT COUNT(*) c FROM products WHERE shop_id=?
+        AND status='active' AND stock>0 AND price>0
+        AND images IS NOT NULL AND images NOT IN ('','[]')`).get(shop.id).c;
+    const cats = JSON.parse(shop.category_slugs || '[]');
+    if (!cats.length) return 0;
+    return db.prepare(`SELECT COUNT(*) c FROM products p
+      JOIN categories c ON c.id=p.category_id
+      WHERE p.status='active' AND p.product_type='direct' AND p.stock>0
+      AND p.price>0 AND p.images IS NOT NULL AND p.images NOT IN ('','[]')
+      AND c.slug IN (${cats.map(() => '?').join(',')})`).get(...cats).c;
+  };
+  const productBelongsToShop = (p, shop) => {
+    if ((shop.type || 'internal') === 'external') return p.shop_id === shop.id;
+    const cat = p.category_id
+      ? db.prepare('SELECT slug FROM categories WHERE id=?').get(p.category_id) : null;
+    return !!cat && JSON.parse(shop.category_slugs || '[]').includes(cat.slug);
+  };
+  /* Server-side eligibility, checked at request, approval and on
+     every read (auto-hide). Returns { ok } or { ok:false, reason }. */
+  const featuredEligibility = (shop, targetType, productId) => {
+    if (!shop || !shop.active)
+      return { ok: false, reason: 'Shop বন্ধ (deactivated) আছে' };
+    if (targetType === 'product') {
+      const p = db.prepare('SELECT * FROM products WHERE id=?').get(num(productId));
+      if (!p) return { ok: false, reason: 'Product পাওয়া যায়নি' };
+      if (!productBelongsToShop(p, shop))
+        return { ok: false, reason: 'এই product এই shop-এর নয়' };
+      if (p.status !== 'active')
+        return { ok: false, reason: 'Product লুকানো/বন্ধ আছে' };
+      if ((p.stock ?? 0) <= 0)
+        return { ok: false, reason: 'Product-এর stock শেষ' };
+      if (!firstImage(p.images))
+        return { ok: false, reason: 'Product-এর আসল ছবি নেই' };
+      if (!(p.price > 0))
+        return { ok: false, reason: 'Product-এর দাম ঠিক নেই' };
+      return { ok: true, product: p };
+    }
+    if (shopInStockCount(shop) < 1)
+      return { ok: false, reason: 'Shop-এ stock-সহ active product নেই' };
+    return { ok: true };
+  };
+  const slotDisplayStatus = s => {
+    const today = todayDhaka();
+    if (s.status !== 'approved') return s.status; // pending/rejected/cancelled/ended
+    if (s.auto_hidden_at) return 'auto_hidden';
+    if (today < s.starts_on) return 'approved'; // scheduled
+    if (today > s.ends_on) return 'expired';
+    return 'active';
+  };
+  const slotReport = slotId => {
+    const ev = db.prepare(`SELECT
+      SUM(CASE WHEN event_type='impression' THEN 1 ELSE 0 END) impressions,
+      SUM(CASE WHEN event_type='click' THEN 1 ELSE 0 END) clicks
+      FROM featured_events WHERE slot_id=?`).get(slotId);
+    const ord = db.prepare(`SELECT COUNT(*) orders,
+      SUM(CASE WHEN o.status='delivered' OR ro.status='delivered' THEN 1 ELSE 0 END) delivered
+      FROM featured_order_attributions a
+      LEFT JOIN orders o ON a.order_type='direct' AND o.id=a.order_id
+      LEFT JOIN reseller_orders ro ON a.order_type='reseller' AND ro.id=a.order_id
+      WHERE a.slot_id=?`).get(slotId);
+    return { impressions: ev.impressions || 0, clicks: ev.clicks || 0,
+      orders: ord.orders || 0, delivered: ord.delivered || 0 };
+  };
+  const slotView = (s, withReport = true) => {
+    const shop = db.prepare('SELECT id,slug,name,niche_bn,icon,logo_url,type,active FROM reseller_shops WHERE id=?')
+      .get(s.shop_id);
+    const product = s.product_id
+      ? db.prepare('SELECT id,slug,name_en,name_bn,images,price,old_price,stock,status FROM products WHERE id=?')
+          .get(s.product_id) : null;
+    return { id: s.id, shop_id: s.shop_id,
+      shop: shop ? { id: shop.id, slug: shop.slug, name: shop.name,
+        niche_bn: shop.niche_bn, icon: shop.icon, logo_url: shop.logo_url,
+        type: shop.type || 'internal', active: !!shop.active } : null,
+      target_type: s.target_type, product_id: s.product_id || null,
+      product: product ? { id: product.id, slug: product.slug,
+        name_en: product.name_en, name_bn: product.name_bn,
+        image: firstImage(product.images), price: product.price,
+        old_price: product.old_price, stock: product.stock,
+        status: product.status } : null,
+      status: s.status, display_status: slotDisplayStatus(s),
+      starts_on: s.starts_on, ends_on: s.ends_on,
+      duration_days: s.duration_days, position: s.position,
+      fee_mode: 'free', fee_amount: 0, extra_commission_pct: 0,
+      requested_by: s.requested_by, reject_reason: s.reject_reason || null,
+      auto_hide_reason: s.auto_hide_reason || null,
+      created_at: s.created_at, decided_at: s.decided_at,
+      ...(withReport ? { report: slotReport(s.id) } : {}) };
+  };
+  /* Lazy maintenance on every featured read: expiry notification
+     (once) + auto-hide when eligibility is lost (once, permanent —
+     owner renews with a new request; capacity frees immediately). */
+  const refreshFeaturedSlots = () => {
+    try {
+      const today = todayDhaka();
+      const approved = db.prepare(
+        "SELECT * FROM featured_slots WHERE status='approved'").all();
+      for (const s of approved) {
+        if (!s.auto_hidden_at && s.ends_on >= today) {
+          const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(s.shop_id);
+          const el = featuredEligibility(shop, s.target_type, s.product_id);
+          if (!el.ok) {
+            db.prepare(`UPDATE featured_slots SET auto_hidden_at=?,auto_hide_reason=?,
+              updated_at=? WHERE id=? AND auto_hidden_at IS NULL`)
+              .run(nowISO(), el.reason, nowISO(), s.id);
+            const label = s.target_type === 'product' ? 'Featured product' : 'Featured shop';
+            if (s.owner_user_id) try { notify(s.owner_user_id,
+              'Featured slot hidden', 'Featured slot লুকানো হয়েছে',
+              `${label} homepage থেকে লুকানো হয়েছে: ${el.reason}। ঠিক করে নতুন request করুন — এখন Free, কোনো fee কাটা হয়নি।`,
+              `${label} homepage থেকে লুকানো হয়েছে: ${el.reason}। ঠিক করে নতুন request করুন — এখন Free, কোনো fee কাটা হয়নি।`,
+              '/shop-owner'); } catch {}
+            notifyAdminsLocal('Featured slot auto-hidden',
+              `${shop?.name || 'Shop'} #${s.id}: ${el.reason} — slot লুকানো হয়েছে, জায়গা খালি হয়েছে।`,
+              '/admin/network-tools');
+            audit(null, 'featured.auto_hide', 'featured_slot', s.id, { reason: el.reason });
+            continue;
+          }
+        }
+        if (s.ends_on < today && !s.expired_notified_at && !s.auto_hidden_at) {
+          db.prepare('UPDATE featured_slots SET expired_notified_at=?,updated_at=? WHERE id=?')
+            .run(nowISO(), nowISO(), s.id);
+          if (s.owner_user_id) try { notify(s.owner_user_id,
+            'Featured slot expired', 'Featured slot-এর মেয়াদ শেষ',
+            `আপনার Featured slot (${s.starts_on} — ${s.ends_on}) শেষ হয়েছে। আবার চাইলে নতুন request করুন — এখন Free, কোনো fee কাটা হবে না।`,
+            `আপনার Featured slot (${s.starts_on} — ${s.ends_on}) শেষ হয়েছে। আবার চাইলে নতুন request করুন — এখন Free, কোনো fee কাটা হবে না।`,
+            '/shop-owner'); } catch {}
+        }
+      }
+    } catch (e) { console.error('featured refresh failed', e.message); }
+  };
+  const activeFeaturedSlots = () => {
+    refreshFeaturedSlots();
+    const today = todayDhaka();
+    return db.prepare(`SELECT * FROM featured_slots
+      WHERE status='approved' AND auto_hidden_at IS NULL
+      AND starts_on<=? AND ends_on>=?
+      ORDER BY position ASC, id ASC LIMIT ?`).all(today, today, FEAT_MAX_ACTIVE)
+      .filter(s => {
+        const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(s.shop_id);
+        return featuredEligibility(shop, s.target_type, s.product_id).ok;
+      });
+  };
+  /* Cached id sets for catalog/program badges (10s; homepage and all
+     featured endpoints always read fresh). */
+  let featSetCache = { at: 0, productIds: new Set(), shopIds: new Set() };
+  const featuredSets = () => {
+    if (Date.now() - featSetCache.at > 10000) {
+      const slots = activeFeaturedSlots();
+      featSetCache = { at: Date.now(),
+        productIds: new Set(slots.filter(s => s.target_type === 'product')
+          .map(s => s.product_id)),
+        shopIds: new Set(slots.map(s => s.shop_id)) };
+    }
+    return featSetCache;
+  };
+  const shopHasOpenSlot = (shopId, excludeId = 0) => !!db.prepare(
+    `SELECT id FROM featured_slots WHERE shop_id=? AND id<>?
+     AND (status='pending' OR (status='approved' AND auto_hidden_at IS NULL
+       AND ends_on>=?)) LIMIT 1`).get(shopId, excludeId, todayDhaka());
+  /* Highest number of approved slots live on any single day of the
+     range — the hard cap is per-day overlap, not range overlap. */
+  const maxOverlap = (starts, ends, excludeId = 0) => {
+    const rows = db.prepare(`SELECT starts_on,ends_on FROM featured_slots
+      WHERE status='approved' AND auto_hidden_at IS NULL AND id<>?
+      AND starts_on<=? AND ends_on>=?`).all(excludeId, ends, starts);
+    let max = 0;
+    for (let d = starts; d <= ends; d = addDays(d, 1)) {
+      const c = rows.filter(r => r.starts_on <= d && r.ends_on >= d).length;
+      if (c > max) max = c;
+    }
+    return max;
+  };
+  const parseFeaturedRange = (body, fallbackStart) => {
+    const today = todayDhaka();
+    const parsedStart = validDateOnly(body?.starts_on);
+    if (parsedStart === undefined) return { error: 'শুরুর তারিখ ঠিক নেই' };
+    const starts = parsedStart || fallbackStart || today;
+    let duration = Math.floor(num(body?.duration_days, FEAT_DEFAULT_DAYS));
+    if (!body?.duration_days && body?.ends_on) {
+      const ends0 = validDateOnly(body.ends_on);
+      if (ends0 === undefined || ends0 < starts)
+        return { error: 'শেষ তারিখ ঠিক নেই' };
+      duration = Math.round((Date.parse(ends0) - Date.parse(starts)) / 86400000) + 1;
+    }
+    if (duration < 1 || duration > FEAT_MAX_DAYS)
+      return { error: `মেয়াদ ১–${FEAT_MAX_DAYS} দিনের মধ্যে রাখুন (default ${FEAT_DEFAULT_DAYS} দিন)` };
+    return { starts, ends: addDays(starts, duration - 1), duration };
+  };
+
+  /* Customer card product: public view minus cashback fields
+     (cashback OFF — no cashback wording on customer surfaces). */
+  const featuredCardProduct = product => {
+    const view = publicProduct(product,
+      { category: product.cat_slug
+        ? { slug: product.cat_slug, name_en: product.cat_name_en,
+            name_bn: product.cat_name_bn } : null });
+    delete view.cashback;
+    delete view.cashback_eligible;
+    delete view.affiliate_cashback_pct;
+    view.featured = true;
+    return view;
+  };
+  /* ---------- public: homepage Featured section ---------- */
+  app.get('/api/featured', (_req, res) => {
+    const slots = activeFeaturedSlots();
+    res.json({ featured: slots.map(s => {
+      const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(s.shop_id);
+      const product = s.target_type === 'product'
+        ? db.prepare(`SELECT p.*, c.slug AS cat_slug, c.name_en AS cat_name_en,
+            c.name_bn AS cat_name_bn FROM products p
+            LEFT JOIN categories c ON c.id=p.category_id WHERE p.id=?`).get(s.product_id)
+        : null;
+      return { slot_id: s.id, label: 'Featured', target_type: s.target_type,
+        position: s.position,
+        href: product ? `/product/${product.slug}` : `/shop/${shop.slug}`,
+        shop: { id: shop.id, slug: shop.slug, name: shop.name,
+          niche_bn: shop.niche_bn, icon: shop.icon, logo_url: shop.logo_url,
+          type: shop.type || 'internal' },
+        product: product ? featuredCardProduct(product) : null };
+    }) });
+  });
+  /* Impression/click measurement: anonymous, hashed, deduped per
+     visitor+slot+day, bots excluded, rate-limited per IP. A click
+     also sets the rl_feat marker cookie (7 days) so a later order
+     can be attributed without touching reseller attribution. */
+  const featEventHits = new Map();
+  app.post('/api/featured/events', (req, res) => {
+    const ua = String(req.headers['user-agent'] || '');
+    if (/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless/i.test(ua))
+      return res.json({ ok: true, counted: 0 });
+    const ipKey = hashKey(String(req.ip || req.socket?.remoteAddress || ''));
+    const now = Date.now();
+    const hits = (featEventHits.get(ipKey) || []).filter(t => now - t < 60000);
+    if (hits.length >= 60)
+      return res.status(429).json({ error: 'একটু পরে আবার চেষ্টা করুন' });
+    hits.push(now); featEventHits.set(ipKey, hits);
+    const type = req.body?.type === 'click' ? 'click' : 'impression';
+    const ids = (Array.isArray(req.body?.slot_ids) ? req.body.slot_ids
+      : [req.body?.slot_id]).map(v => Math.floor(num(v))).filter(v => v > 0)
+      .slice(0, FEAT_MAX_ACTIVE);
+    if (!ids.length) return res.status(400).json({ error: 'slot_id লাগবে' });
+    const visitor = hashKey(String(req.body?.visitor_id || '').slice(0, 80)
+      || (String(req.ip || '') + '|' + ua));
+    const activeIds = new Set(activeFeaturedSlots().map(s => s.id));
+    let counted = 0;
+    for (const id of ids) {
+      if (!activeIds.has(id)) continue;
+      const info = db.prepare(`INSERT OR IGNORE INTO featured_events
+        (slot_id,event_type,visitor_hash,event_date) VALUES(?,?,?,?)`)
+        .run(id, type, visitor, todayDhaka());
+      counted += info.changes;
+    }
+    if (type === 'click' && activeIds.has(ids[0])) {
+      const secure = req.secure
+        || String(req.headers['x-forwarded-proto'] || '') === 'https';
+      res.setHeader('Set-Cookie',
+        `rl_feat=${ids[0]}; Path=/; SameSite=Lax; Max-Age=${7 * 86400}${secure ? '; Secure' : ''}`);
+    }
+    res.json({ ok: true, counted });
+  });
+
+  /* ---------- external shop owner ---------- */
+  app.get('/api/shop-owner/featured', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res);
+    if (!shop) return;
+    refreshFeaturedSlots();
+    const slots = db.prepare(
+      'SELECT * FROM featured_slots WHERE shop_id=? ORDER BY id DESC LIMIT 50')
+      .all(shop.id).map(s => slotView(s));
+    res.json({ slots, settings: featuredSettings(),
+      free_note_bn: 'এখন Free, কোনো fee কাটা হবে না।',
+      can_request: !shopHasOpenSlot(shop.id) });
+  });
+  app.post('/api/shop-owner/featured', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res);
+    if (!shop) return;
+    refreshFeaturedSlots();
+    if (shopHasOpenSlot(shop.id))
+      return res.status(409).json({ error: 'আপনার shop-এর একটা Featured request/slot ইতিমধ্যে চলছে — একসঙ্গে একটাই থাকতে পারে। শেষ বা cancel হলে আবার request করুন।' });
+    const targetType = req.body?.target_type === 'product' ? 'product' : 'shop';
+    const productId = targetType === 'product' ? Math.floor(num(req.body?.product_id)) : null;
+    if (targetType === 'product' && !productId)
+      return res.status(400).json({ error: 'কোন product Featured হবে বেছে নিন' });
+    const el = featuredEligibility(shop, targetType, productId);
+    if (!el.ok) return res.status(400).json({ error: el.reason });
+    const range = parseFeaturedRange(req.body || {});
+    if (range.error) return res.status(400).json({ error: range.error });
+    const today = todayDhaka();
+    if (range.starts < today || range.starts > addDays(today, 60))
+      return res.status(400).json({ error: 'শুরুর তারিখ আজ থেকে আগামী ৬০ দিনের মধ্যে রাখুন' });
+    const info = db.prepare(`INSERT INTO featured_slots(shop_id,owner_user_id,
+      target_type,product_id,status,starts_on,ends_on,duration_days,position,
+      fee_mode,fee_amount,extra_commission_pct,requested_by)
+      VALUES(?,?,?,?,'pending',?,?,?,50,'free',0,0,'owner')`)
+      .run(shop.id, req.user.id, targetType, productId,
+        range.starts, range.ends, range.duration);
+    const slot = db.prepare('SELECT * FROM featured_slots WHERE id=?')
+      .get(Number(info.lastInsertRowid));
+    audit(req.user.id, 'featured.request', 'featured_slot', slot.id,
+      { shop_id: shop.id, target_type: targetType, product_id: productId });
+    notifyAdminsLocal('নতুন Featured request',
+      `${shop.name}: ${targetType === 'product' ? 'product' : 'shop'} Featured চায় (${range.starts} — ${range.ends})। এখন Free।`,
+      '/admin/network-tools');
+    res.status(201).json({ ok: true, slot: slotView(slot),
+      note_bn: 'Request পাঠানো হয়েছে। Admin approve করলেই homepage-এ Featured দেখাবে। এখন Free, কোনো fee কাটা হবে না।' });
+  });
+  app.post('/api/shop-owner/featured/:id/cancel', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res);
+    if (!shop) return;
+    const slot = db.prepare('SELECT * FROM featured_slots WHERE id=? AND shop_id=?')
+      .get(num(req.params.id), shop.id);
+    if (!slot) return res.status(404).json({ error: 'Featured slot পাওয়া যায়নি' });
+    if (!['pending', 'approved'].includes(slot.status)
+      || slotDisplayStatus(slot) === 'expired')
+      return res.status(400).json({ error: 'এই slot এখন cancel করা যাবে না' });
+    db.prepare("UPDATE featured_slots SET status='cancelled',updated_at=? WHERE id=?")
+      .run(nowISO(), slot.id);
+    audit(req.user.id, 'featured.owner_cancel', 'featured_slot', slot.id, {});
+    res.json({ ok: true, status: 'cancelled' });
+  });
+
+  /* ---------- admin (support role excluded: requireAdmin) ---------- */
+  app.get('/api/admin/featured', requireAdmin, (_req, res) => {
+    refreshFeaturedSlots();
+    const slots = db.prepare(`SELECT * FROM featured_slots
+      ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END,
+      id DESC LIMIT 200`).all().map(s => slotView(s));
+    const shops = db.prepare(`SELECT id,slug,name,type,active FROM reseller_shops
+      ORDER BY type DESC, sort_order`).all()
+      .map(s => ({ ...s, type: s.type || 'internal', active: !!s.active }));
+    const today = todayDhaka();
+    res.json({ slots, shops, settings: featuredSettings(),
+      active_count: slots.filter(s => s.display_status === 'active').length,
+      pending_count: slots.filter(s => s.display_status === 'pending').length,
+      today });
+  });
+  app.get('/api/admin/featured/products', requireAdmin, (req, res) => {
+    const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?')
+      .get(num(req.query.shop_id));
+    if (!shop) return res.status(404).json({ error: 'Shop পাওয়া যায়নি' });
+    const q = String(req.query.q || '').trim();
+    let rows;
+    if ((shop.type || 'internal') === 'external') {
+      rows = db.prepare(`SELECT id,slug,name_en,name_bn,images,price,stock
+        FROM products WHERE shop_id=? AND status='active' AND stock>0 AND price>0
+        ${q ? 'AND (name_bn LIKE ? OR name_en LIKE ?)' : ''}
+        ORDER BY sold DESC, id DESC LIMIT 50`)
+        .all(shop.id, ...(q ? [`%${q}%`, `%${q}%`] : []));
+    } else {
+      const cats = JSON.parse(shop.category_slugs || '[]');
+      if (!cats.length) return res.json({ products: [] });
+      rows = db.prepare(`SELECT p.id,p.slug,p.name_en,p.name_bn,p.images,p.price,p.stock
+        FROM products p JOIN categories c ON c.id=p.category_id
+        WHERE p.status='active' AND p.product_type='direct' AND p.stock>0 AND p.price>0
+        AND c.slug IN (${cats.map(() => '?').join(',')})
+        ${q ? 'AND (p.name_bn LIKE ? OR p.name_en LIKE ?)' : ''}
+        ORDER BY p.sold DESC, p.id DESC LIMIT 50`)
+        .all(...cats, ...(q ? [`%${q}%`, `%${q}%`] : []));
+    }
+    res.json({ products: rows.filter(p => firstImage(p.images)).map(p => ({
+      id: p.id, slug: p.slug, name_en: p.name_en, name_bn: p.name_bn,
+      image: firstImage(p.images), price: p.price, stock: p.stock })) });
+  });
+  const approveFeatured = (req, res, slot, body) => {
+    refreshFeaturedSlots();
+    const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(slot.shop_id);
+    const el = featuredEligibility(shop, slot.target_type, slot.product_id);
+    if (!el.ok) return res.status(400).json({ error: el.reason });
+    if (shopHasOpenSlot(slot.shop_id, slot.id))
+      return res.status(409).json({ error: 'এই shop-এর আরেকটা Featured slot ইতিমধ্যে চলছে — একসঙ্গে একটাই।' });
+    const today = todayDhaka();
+    const fallback = slot.starts_on < today ? today : slot.starts_on;
+    const range = parseFeaturedRange(
+      { ...body, duration_days: body?.duration_days || slot.duration_days }, fallback);
+    if (range.error) return res.status(400).json({ error: range.error });
+    if (range.starts < today)
+      return res.status(400).json({ error: 'শুরুর তারিখ আজ বা তার পরে রাখুন' });
+    if (maxOverlap(range.starts, range.ends, slot.id) >= FEAT_MAX_ACTIVE)
+      return res.status(409).json({ error: `ওই সময়ে ইতিমধ্যে ${FEAT_MAX_ACTIVE}টা Featured slot ভরা — অন্য তারিখ বেছে নিন বা একটা শেষ হলে approve করুন।` });
+    const position = Math.min(99, Math.max(1,
+      Math.floor(num(body?.position, slot.position || 50))));
+    const settings = featuredSettings();
+    db.prepare(`UPDATE featured_slots SET status='approved',starts_on=?,ends_on=?,
+      duration_days=?,position=?,fee_mode='free',fee_amount=0,
+      extra_commission_pct=0,auto_hidden_at=NULL,auto_hide_reason=NULL,
+      expired_notified_at=NULL,decided_by=?,decided_at=?,updated_at=?
+      WHERE id=?`).run(range.starts, range.ends, range.duration, position,
+      req.user.id, nowISO(), nowISO(), slot.id);
+    audit(req.user.id, 'featured.approve', 'featured_slot', slot.id,
+      { starts_on: range.starts, ends_on: range.ends, position,
+        fee_mode: settings.fee_mode });
+    if (slot.owner_user_id) try { notify(slot.owner_user_id,
+      'Featured approved', 'Featured approve হয়েছে',
+      `আপনার Featured slot approve হয়েছে: ${range.starts} — ${range.ends}। Homepage-এ Featured লেবেলে দেখাবে। এখন Free, কোনো fee কাটা হবে না।`,
+      `আপনার Featured slot approve হয়েছে: ${range.starts} — ${range.ends}। Homepage-এ Featured লেবেলে দেখাবে। এখন Free, কোনো fee কাটা হবে না।`,
+      '/shop-owner'); } catch {}
+    featSetCache.at = 0;
+    return res.json({ ok: true, slot: slotView(
+      db.prepare('SELECT * FROM featured_slots WHERE id=?').get(slot.id)) });
+  };
+  app.post('/api/admin/featured', requireAdmin, (req, res) => {
+    const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?')
+      .get(num(req.body?.shop_id));
+    if (!shop) return res.status(404).json({ error: 'Shop পাওয়া যায়নি' });
+    refreshFeaturedSlots();
+    if (shopHasOpenSlot(shop.id))
+      return res.status(409).json({ error: 'এই shop-এর একটা Featured request/slot ইতিমধ্যে চলছে — একসঙ্গে একটাই।' });
+    const targetType = req.body?.target_type === 'product' ? 'product' : 'shop';
+    const productId = targetType === 'product'
+      ? Math.floor(num(req.body?.product_id)) : null;
+    if (targetType === 'product' && !productId)
+      return res.status(400).json({ error: 'Product বেছে নিন' });
+    const el = featuredEligibility(shop, targetType, productId);
+    if (!el.ok) return res.status(400).json({ error: el.reason });
+    const range = parseFeaturedRange(req.body || {});
+    if (range.error) return res.status(400).json({ error: range.error });
+    if (range.starts < todayDhaka())
+      return res.status(400).json({ error: 'শুরুর তারিখ আজ বা তার পরে রাখুন' });
+    if (maxOverlap(range.starts, range.ends) >= FEAT_MAX_ACTIVE)
+      return res.status(409).json({ error: `ওই সময়ে ইতিমধ্যে ${FEAT_MAX_ACTIVE}টা Featured slot ভরা — অন্য তারিখ বেছে নিন।` });
+    const info = db.prepare(`INSERT INTO featured_slots(shop_id,owner_user_id,
+      target_type,product_id,status,starts_on,ends_on,duration_days,position,
+      fee_mode,fee_amount,extra_commission_pct,requested_by)
+      VALUES(?,?,?,?,'pending',?,?,?,50,'free',0,0,'admin')`)
+      .run(shop.id, shop.owner_user_id || null, targetType, productId,
+        range.starts, range.ends, range.duration);
+    const slot = db.prepare('SELECT * FROM featured_slots WHERE id=?')
+      .get(Number(info.lastInsertRowid));
+    audit(req.user.id, 'featured.admin_create', 'featured_slot', slot.id,
+      { shop_id: shop.id, target_type: targetType, product_id: productId });
+    return approveFeatured(req, res, slot, req.body || {});
+  });
+  app.post('/api/admin/featured/:id/approve', requireAdmin, (req, res) => {
+    const slot = db.prepare('SELECT * FROM featured_slots WHERE id=?')
+      .get(num(req.params.id));
+    if (!slot) return res.status(404).json({ error: 'Featured slot পাওয়া যায়নি' });
+    if (slot.status !== 'pending')
+      return res.status(400).json({ error: 'শুধু pending request approve করা যাবে' });
+    return approveFeatured(req, res, slot, req.body || {});
+  });
+  app.post('/api/admin/featured/:id/reject', requireAdmin, (req, res) => {
+    const slot = db.prepare('SELECT * FROM featured_slots WHERE id=?')
+      .get(num(req.params.id));
+    if (!slot) return res.status(404).json({ error: 'Featured slot পাওয়া যায়নি' });
+    if (slot.status !== 'pending')
+      return res.status(400).json({ error: 'শুধু pending request reject করা যাবে' });
+    const reason = cleanText(req.body?.reason, 300);
+    if (reason.length < 3)
+      return res.status(400).json({ error: 'Reject-এর কারণ লিখুন — owner এই কারণ দেখতে পাবে' });
+    db.prepare(`UPDATE featured_slots SET status='rejected',reject_reason=?,
+      decided_by=?,decided_at=?,updated_at=? WHERE id=?`)
+      .run(reason, req.user.id, nowISO(), nowISO(), slot.id);
+    audit(req.user.id, 'featured.reject', 'featured_slot', slot.id, { reason });
+    if (slot.owner_user_id) try { notify(slot.owner_user_id,
+      'Featured request rejected', 'Featured request reject হয়েছে',
+      `কারণ: ${reason}। ঠিক করে আবার request করতে পারবেন — এখন Free।`,
+      `কারণ: ${reason}। ঠিক করে আবার request করতে পারবেন — এখন Free।`,
+      '/shop-owner'); } catch {}
+    res.json({ ok: true, status: 'rejected' });
+  });
+  app.post('/api/admin/featured/:id/end', requireAdmin, (req, res) => {
+    const slot = db.prepare('SELECT * FROM featured_slots WHERE id=?')
+      .get(num(req.params.id));
+    if (!slot) return res.status(404).json({ error: 'Featured slot পাওয়া যায়নি' });
+    if (!['pending', 'approved'].includes(slot.status))
+      return res.status(400).json({ error: 'এই slot এখন শেষ করা যাবে না' });
+    const next = slot.status === 'pending' ? 'cancelled' : 'ended';
+    db.prepare('UPDATE featured_slots SET status=?,updated_at=? WHERE id=?')
+      .run(next, nowISO(), slot.id);
+    audit(req.user.id, 'featured.admin_end', 'featured_slot', slot.id, { next });
+    if (slot.owner_user_id) try { notify(slot.owner_user_id,
+      'Featured slot ended', 'Featured slot শেষ করা হয়েছে',
+      'Admin আপনার Featured slot আগেই শেষ করেছেন। আবার চাইলে নতুন request করুন — এখন Free, কোনো fee কাটা হয়নি।',
+      'Admin আপনার Featured slot আগেই শেষ করেছেন। আবার চাইলে নতুন request করুন — এখন Free, কোনো fee কাটা হয়নি।',
+      '/shop-owner'); } catch {}
+    featSetCache.at = 0;
+    res.json({ ok: true, status: next });
+  });
+  /* Fee setting is visible for the future, but charging is disabled:
+     fee_mode can only stay 'free' in this build. */
+  app.put('/api/admin/featured/settings', requireAdmin, (req, res) => {
+    if (req.body?.fee_mode && req.body.fee_mode !== 'free')
+      return res.status(400).json({ error: 'Fee চালু করার system এখনো বানানো হয়নি — Featured এখন Free-ই থাকবে, কোনো fee কাটা হবে না।' });
+    const feeAmount = Math.max(0, money(req.body?.fee_amount));
+    const extraPct = Math.min(50, Math.max(0, num(req.body?.extra_commission_pct)));
+    db.prepare(`INSERT INTO settings(key,value) VALUES('featured_slots',?)
+      ON CONFLICT(key) DO UPDATE SET value=excluded.value`)
+      .run(JSON.stringify({ fee_mode: 'free', fee_amount: feeAmount,
+        extra_commission_pct: extraPct }));
+    audit(req.user.id, 'featured.settings', 'settings', 'featured_slots',
+      { fee_mode: 'free', fee_amount: feeAmount, extra_commission_pct: extraPct });
+    res.json({ ok: true, settings: featuredSettings() });
+  });
+
+  /* ==================================================================
+     PUBLISHER PLACEMENT MARKETPLACE (Huzaif 2026-12-21)
+     Awin model: brand featured on the publisher's own place.
+     Reseller offers placements; admin approves offers manually;
+     brand requests booking; reseller accepts/declines. Storefront
+     placement is automated (Featured card on /store/<slug> linking
+     through the reseller's tracking link). Social placement needs
+     a proof URL + brand/admin verification. FREE now — fee fields
+     are future-only, charging NOT implemented, no deduction.
+     No reseller phone/email is exposed to brands; audience counts
+     are self-declared and labelled unverified. No fake views.
+     ================================================================== */
+  const PLACE_TYPES = ['storefront', 'facebook', 'tiktok', 'instagram', 'whatsapp'];
+  const PLACE_LABELS = { storefront: 'RibhLife Storefront', facebook: 'Facebook post',
+    tiktok: 'TikTok video/post', instagram: 'Instagram post/reel',
+    whatsapp: 'WhatsApp channel/status' };
+  const placementSettings = () => {
+    let s = {};
+    try {
+      const row = db.prepare("SELECT value FROM settings WHERE key='placements'").get();
+      if (row) s = JSON.parse(row.value) || {};
+    } catch {}
+    return { fee_mode: 'free', charging_enabled: false,
+      future_ribhlife_cut_pct: Math.min(90, Math.max(0, num(s.future_ribhlife_cut_pct))),
+      note_bn: 'এখন Free, কোনো fee কাটা হবে না। ভবিষ্যতে (এখনো বানানো হয়নি): verified placement-এর পর brand deposit থেকে reseller পাবে, RibhLife একটা অংশ রাখবে।' };
+  };
+  const offerView = (o, forBrand = false) => {
+    const prof = profileOf(o.reseller_id);
+    const user = db.prepare('SELECT full_name FROM users WHERE id=?').get(o.reseller_id);
+    return { id: o.id, place_type: o.place_type,
+      place_label: PLACE_LABELS[o.place_type] || o.place_type,
+      title: o.title, description: o.description || null,
+      categories: (() => { try { return JSON.parse(o.categories || '[]'); } catch { return []; } })(),
+      audience_count: o.audience_count,
+      audience_label: 'নিজে জানানো (unverified)',
+      duration_days: o.duration_days,
+      fee_amount: money(o.fee_amount), fee_mode: 'free',
+      fee_label: 'এখন Free',
+      status: o.status, reject_reason: o.reject_reason || null,
+      /* Publisher identity: display name + code + storefront only.
+         Phone/email never leave the server here. */
+      publisher: { name: prof?.display_name || prof?.store_name || user?.full_name || 'Reseller',
+        code: prof?.code || null, store_slug: prof?.store_slug || null,
+        store_url: prof?.store_slug ? `/store/${prof.store_slug}` : null },
+      ...(forBrand ? {} : { reseller_id: o.reseller_id }),
+      created_at: o.created_at, updated_at: o.updated_at };
+  };
+  const bookingReport = bookingId => {
+    const ev = db.prepare(`SELECT
+      SUM(CASE WHEN event_type='impression' THEN 1 ELSE 0 END) impressions,
+      SUM(CASE WHEN event_type='click' THEN 1 ELSE 0 END) clicks
+      FROM placement_events WHERE booking_id=?`).get(bookingId);
+    const ord = db.prepare(`SELECT COUNT(*) orders,
+      SUM(CASE WHEN o.status='delivered' OR ro.status='delivered' THEN 1 ELSE 0 END) delivered
+      FROM placement_order_attributions a
+      LEFT JOIN orders o ON a.order_type='direct' AND o.id=a.order_id
+      LEFT JOIN reseller_orders ro ON a.order_type='reseller' AND ro.id=a.order_id
+      WHERE a.booking_id=?`).get(bookingId);
+    return { impressions: ev.impressions || 0, clicks: ev.clicks || 0,
+      orders: ord.orders || 0, delivered: ord.delivered || 0 };
+  };
+  const bookingView = (b, withReport = true) => {
+    const offer = db.prepare('SELECT * FROM placement_offers WHERE id=?').get(b.offer_id);
+    const shop = db.prepare('SELECT id,slug,name,type FROM reseller_shops WHERE id=?').get(b.shop_id);
+    const product = b.product_id
+      ? db.prepare('SELECT id,slug,name_en,name_bn,images,price,old_price,stock,status FROM products WHERE id=?')
+          .get(b.product_id) : null;
+    const prof = profileOf(b.reseller_id);
+    return { id: b.id, offer_id: b.offer_id,
+      place_type: offer?.place_type || null,
+      place_label: offer ? PLACE_LABELS[offer.place_type] : null,
+      offer_title: offer?.title || null,
+      publisher: { name: prof?.display_name || prof?.store_name || 'Reseller',
+        code: prof?.code || null, store_slug: prof?.store_slug || null },
+      shop: shop ? { id: shop.id, slug: shop.slug, name: shop.name } : null,
+      target_type: b.target_type, product_id: b.product_id || null,
+      product: product ? { id: product.id, slug: product.slug,
+        name_en: product.name_en, name_bn: product.name_bn,
+        image: firstImage(product.images), price: product.price,
+        stock: product.stock, status: product.status } : null,
+      creative_id: b.creative_id || null, message: b.message || null,
+      starts_on: b.starts_on, ends_on: b.ends_on,
+      duration_days: b.duration_days, status: b.status,
+      decline_reason: b.decline_reason || null,
+      proof_url: b.proof_url || null,
+      proof_submitted_at: b.proof_submitted_at,
+      verified_at: b.verified_at,
+      auto_hide_reason: b.auto_hide_reason || null,
+      fee_mode: 'free', agreed_fee: 0, fee_label: 'এখন Free',
+      created_at: b.created_at,
+      ...(withReport ? { report: bookingReport(b.id) } : {}) };
+  };
+  /* Lazy transitions: scheduled -> accepted when the day arrives;
+     unfinished bookings expire after ends_on; storefront bookings
+     auto-hide when the featured product/shop stops being eligible. */
+  const refreshPlacements = () => {
+    try {
+      const today = todayDhaka();
+      db.prepare(`UPDATE placement_bookings SET status='accepted',updated_at=?
+        WHERE status='scheduled' AND starts_on<=? AND ends_on>=?`)
+        .run(nowISO(), today, today);
+      const expiring = db.prepare(`SELECT * FROM placement_bookings
+        WHERE status IN ('requested','accepted','scheduled','posted')
+        AND ends_on<?`).all(today);
+      for (const b of expiring) {
+        db.prepare("UPDATE placement_bookings SET status='expired',updated_at=? WHERE id=?")
+          .run(nowISO(), b.id);
+        try { notify(b.reseller_id, 'Placement expired', 'Placement-এর মেয়াদ শেষ',
+          `Booking #${b.id} (${b.starts_on} — ${b.ends_on}) শেষ হয়েছে।`,
+          `Booking #${b.id} (${b.starts_on} — ${b.ends_on}) শেষ হয়েছে।`,
+          '/reseller?tab=network'); } catch {}
+        if (b.owner_user_id) try { notify(b.owner_user_id,
+          'Placement expired', 'Placement-এর মেয়াদ শেষ',
+          `Booking #${b.id} (${b.starts_on} — ${b.ends_on}) শেষ হয়েছে। এখন Free ছিল, কোনো fee কাটা হয়নি।`,
+          `Booking #${b.id} (${b.starts_on} — ${b.ends_on}) শেষ হয়েছে। এখন Free ছিল, কোনো fee কাটা হয়নি।`,
+          '/shop-owner'); } catch {}
+      }
+      const live = db.prepare(`SELECT b.* FROM placement_bookings b
+        JOIN placement_offers o ON o.id=b.offer_id
+        WHERE o.place_type='storefront' AND b.status IN ('accepted','scheduled')
+        AND b.auto_hidden_at IS NULL AND b.ends_on>=?`).all(today);
+      for (const b of live) {
+        const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(b.shop_id);
+        const el = featuredEligibility(shop, b.target_type, b.product_id);
+        if (!el.ok) {
+          db.prepare(`UPDATE placement_bookings SET auto_hidden_at=?,auto_hide_reason=?,
+            updated_at=? WHERE id=? AND auto_hidden_at IS NULL`)
+            .run(nowISO(), el.reason, nowISO(), b.id);
+          if (b.owner_user_id) try { notify(b.owner_user_id,
+            'Storefront placement hidden', 'Storefront placement লুকানো হয়েছে',
+            `Booking #${b.id}: ${el.reason} — card লুকানো হয়েছে।`,
+            `Booking #${b.id}: ${el.reason} — card লুকানো হয়েছে।`, '/shop-owner'); } catch {}
+          try { notify(b.reseller_id, 'Storefront placement hidden',
+            'Storefront placement লুকানো হয়েছে',
+            `Booking #${b.id}: ${el.reason} — card লুকানো হয়েছে।`,
+            `Booking #${b.id}: ${el.reason} — card লুকানো হয়েছে।`,
+            '/reseller?tab=network'); } catch {}
+        }
+      }
+    } catch (e) { console.error('placement refresh failed', e.message); }
+  };
+  const bookingConflict = (offerId, starts, ends, excludeId = 0) => !!db.prepare(
+    `SELECT id FROM placement_bookings WHERE offer_id=? AND id<>?
+     AND status IN ('accepted','scheduled','posted')
+     AND starts_on<=? AND ends_on>=? LIMIT 1`).get(offerId, excludeId, ends, starts);
+  const cleanOfferInput = (body, prof) => {
+    const placeType = PLACE_TYPES.includes(body?.place_type) ? body.place_type : null;
+    if (!placeType) return { error: 'Placement-এর জায়গা বেছে নিন' };
+    if (placeType === 'storefront' && !prof.store_slug)
+      return { error: 'আগে নিজের storefront slug সেট করুন (Store Settings), তারপর storefront placement offer দিন' };
+    const title = cleanText(body?.title, 120);
+    if (title.length < 3) return { error: 'Offer-এর title দিন' };
+    const description = cleanText(body?.description, 1000) || null;
+    if (hasCashbackPromise(title, description))
+      return { error: 'Cashback-এর প্রতিশ্রুতি লেখা যাবে না — cashback এখন বন্ধ' };
+    if (hasContactLeak(title, description))
+      return { error: 'Title/description-এ phone/email লেখা যাবে না' };
+    const categories = (Array.isArray(body?.categories) ? body.categories
+      : String(body?.categories || '').split(','))
+      .map(c => cleanText(c, 40)).filter(Boolean).slice(0, 8);
+    const audience = Math.min(100000000, Math.max(0, Math.floor(num(body?.audience_count))));
+    const duration = Math.floor(num(body?.duration_days, FEAT_DEFAULT_DAYS));
+    if (duration < 1 || duration > FEAT_MAX_DAYS)
+      return { error: `মেয়াদ ১–${FEAT_MAX_DAYS} দিনের মধ্যে রাখুন` };
+    const fee = Math.min(1000000, Math.max(0, money(body?.fee_amount)));
+    return { placeType, title, description, categories, audience, duration, fee };
+  };
+
+  /* ---------- reseller (publisher) offers + incoming bookings ---------- */
+  app.get('/api/reseller/placements', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res);
+    if (!prof) return;
+    refreshPlacements();
+    const offers = db.prepare(
+      'SELECT * FROM placement_offers WHERE reseller_id=? ORDER BY id DESC LIMIT 100')
+      .all(req.user.id).map(o => offerView(o));
+    const bookings = db.prepare(
+      'SELECT * FROM placement_bookings WHERE reseller_id=? ORDER BY id DESC LIMIT 100')
+      .all(req.user.id).map(b => bookingView(b));
+    res.json({ offers, bookings, settings: placementSettings(),
+      store_slug: prof.store_slug || null, code: prof.code,
+      free_note_bn: 'এখন Free, কোনো fee কাটা হবে না।',
+      instruction_bn: 'Social post-এ নিজের tracking link/coupon আর সৎ disclosure (এটা প্রচার/affiliate post) অবশ্যই দেবেন। Fake views/follower কেনা যাবে না। Post-এর পর proof URL জমা দিলেই verified হবে — proof না দিলে verified হবে না।' });
+  });
+  app.post('/api/reseller/placements/offers', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res);
+    if (!prof) return;
+    const v = cleanOfferInput(req.body || {}, prof);
+    if (v.error) return res.status(400).json({ error: v.error });
+    if (v.placeType === 'storefront' && db.prepare(
+      `SELECT id FROM placement_offers WHERE reseller_id=? AND place_type='storefront'
+       AND status IN ('pending','approved','paused') LIMIT 1`).get(req.user.id))
+      return res.status(409).json({ error: 'আপনার একটা storefront placement offer ইতিমধ্যে আছে — ওটাই edit/pause করুন।' });
+    const info = db.prepare(`INSERT INTO placement_offers(reseller_id,place_type,
+      title,description,categories,audience_count,duration_days,fee_amount,status)
+      VALUES(?,?,?,?,?,?,?,?,'pending')`).run(req.user.id, v.placeType, v.title,
+      v.description, JSON.stringify(v.categories), v.audience, v.duration, v.fee);
+    const offer = db.prepare('SELECT * FROM placement_offers WHERE id=?')
+      .get(Number(info.lastInsertRowid));
+    audit(req.user.id, 'placement.offer.create', 'placement_offer', offer.id,
+      { place_type: v.placeType });
+    notifyAdminsLocal('নতুন placement offer',
+      `${prof.display_name || prof.code}: ${PLACE_LABELS[v.placeType]} — "${v.title}"। Approve করলে brand-রা booking চাইতে পারবে।`,
+      '/admin/network-tools');
+    res.status(201).json({ ok: true, offer: offerView(offer),
+      note_bn: 'Offer পাঠানো হয়েছে। Admin approve করলেই brand-রা দেখতে পাবে। এখন Free।' });
+  });
+  app.put('/api/reseller/placements/offers/:id', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res);
+    if (!prof) return;
+    const offer = db.prepare('SELECT * FROM placement_offers WHERE id=? AND reseller_id=?')
+      .get(num(req.params.id), req.user.id);
+    if (!offer) return res.status(404).json({ error: 'Offer পাওয়া যায়নি' });
+    const v = cleanOfferInput({ ...req.body, place_type: offer.place_type }, prof);
+    if (v.error) return res.status(400).json({ error: v.error });
+    /* Editing an approved offer sends it back for manual approval. */
+    db.prepare(`UPDATE placement_offers SET title=?,description=?,categories=?,
+      audience_count=?,duration_days=?,fee_amount=?,status='pending',
+      reject_reason=NULL,updated_at=? WHERE id=?`).run(v.title, v.description,
+      JSON.stringify(v.categories), v.audience, v.duration, v.fee, nowISO(), offer.id);
+    audit(req.user.id, 'placement.offer.update', 'placement_offer', offer.id, {});
+    res.json({ ok: true, offer: offerView(
+      db.prepare('SELECT * FROM placement_offers WHERE id=?').get(offer.id)),
+      note_bn: 'Edit হয়েছে — আবার admin approval লাগবে।' });
+  });
+  app.post('/api/reseller/placements/offers/:id/pause', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res);
+    if (!prof) return;
+    const offer = db.prepare('SELECT * FROM placement_offers WHERE id=? AND reseller_id=?')
+      .get(num(req.params.id), req.user.id);
+    if (!offer) return res.status(404).json({ error: 'Offer পাওয়া যায়নি' });
+    const pause = req.body?.paused !== false;
+    if (pause && offer.status !== 'approved')
+      return res.status(400).json({ error: 'শুধু approved offer pause করা যাবে' });
+    if (!pause && offer.status !== 'paused')
+      return res.status(400).json({ error: 'Offer pause করা নেই' });
+    db.prepare('UPDATE placement_offers SET status=?,updated_at=? WHERE id=?')
+      .run(pause ? 'paused' : 'approved', nowISO(), offer.id);
+    audit(req.user.id, 'placement.offer.' + (pause ? 'pause' : 'resume'),
+      'placement_offer', offer.id, {});
+    res.json({ ok: true, status: pause ? 'paused' : 'approved' });
+  });
+  app.post('/api/reseller/placements/bookings/:id/accept', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res);
+    if (!prof) return;
+    refreshPlacements();
+    const b = db.prepare('SELECT * FROM placement_bookings WHERE id=? AND reseller_id=?')
+      .get(num(req.params.id), req.user.id);
+    if (!b) return res.status(404).json({ error: 'Booking পাওয়া যায়নি' });
+    if (b.status !== 'requested')
+      return res.status(400).json({ error: 'শুধু requested booking accept করা যাবে' });
+    if (bookingConflict(b.offer_id, b.starts_on, b.ends_on, b.id))
+      return res.status(409).json({ error: 'ওই তারিখে এই offer-এ আরেকটা booking চলছে — তারিখ বদলাতে brand-কে বলুন বা decline করুন।' });
+    const offer = db.prepare('SELECT * FROM placement_offers WHERE id=?').get(b.offer_id);
+    if (offer.place_type === 'storefront') {
+      const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(b.shop_id);
+      const el = featuredEligibility(shop, b.target_type, b.product_id);
+      if (!el.ok) return res.status(400).json({ error: el.reason });
+    }
+    const today = todayDhaka();
+    const next = b.starts_on > today ? 'scheduled' : 'accepted';
+    db.prepare('UPDATE placement_bookings SET status=?,updated_at=? WHERE id=?')
+      .run(next, nowISO(), b.id);
+    audit(req.user.id, 'placement.booking.accept', 'placement_booking', b.id, { next });
+    if (b.owner_user_id) try { notify(b.owner_user_id,
+      'Placement accepted', 'Placement accept হয়েছে',
+      `Booking #${b.id} (${PLACE_LABELS[offer.place_type]}, ${b.starts_on} — ${b.ends_on}) accept হয়েছে। এখন Free, কোনো fee কাটা হবে না।`,
+      `Booking #${b.id} (${PLACE_LABELS[offer.place_type]}, ${b.starts_on} — ${b.ends_on}) accept হয়েছে। এখন Free, কোনো fee কাটা হবে না।`,
+      '/shop-owner'); } catch {}
+    res.json({ ok: true, booking: bookingView(
+      db.prepare('SELECT * FROM placement_bookings WHERE id=?').get(b.id)) });
+  });
+  app.post('/api/reseller/placements/bookings/:id/decline', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res);
+    if (!prof) return;
+    const b = db.prepare('SELECT * FROM placement_bookings WHERE id=? AND reseller_id=?')
+      .get(num(req.params.id), req.user.id);
+    if (!b) return res.status(404).json({ error: 'Booking পাওয়া যায়নি' });
+    if (b.status !== 'requested')
+      return res.status(400).json({ error: 'শুধু requested booking decline করা যাবে' });
+    const reason = cleanText(req.body?.reason, 300) || null;
+    db.prepare(`UPDATE placement_bookings SET status='declined',decline_reason=?,
+      updated_at=? WHERE id=?`).run(reason, nowISO(), b.id);
+    audit(req.user.id, 'placement.booking.decline', 'placement_booking', b.id, { reason });
+    if (b.owner_user_id) try { notify(b.owner_user_id,
+      'Placement declined', 'Placement decline হয়েছে',
+      `Booking #${b.id} decline হয়েছে${reason ? ': ' + reason : ''}। অন্য publisher-এর offer দেখুন।`,
+      `Booking #${b.id} decline হয়েছে${reason ? ': ' + reason : ''}। অন্য publisher-এর offer দেখুন।`,
+      '/shop-owner'); } catch {}
+    res.json({ ok: true, status: 'declined' });
+  });
+  const PROOF_HOSTS = { facebook: /(^|\.)(facebook\.com|fb\.watch|fb\.com)$/i,
+    tiktok: /(^|\.)tiktok\.com$/i, instagram: /(^|\.)instagram\.com$/i,
+    whatsapp: /(^|\.)(whatsapp\.com|wa\.me)$/i };
+  app.post('/api/reseller/placements/bookings/:id/proof', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res);
+    if (!prof) return;
+    refreshPlacements();
+    const b = db.prepare('SELECT * FROM placement_bookings WHERE id=? AND reseller_id=?')
+      .get(num(req.params.id), req.user.id);
+    if (!b) return res.status(404).json({ error: 'Booking পাওয়া যায়নি' });
+    const offer = db.prepare('SELECT * FROM placement_offers WHERE id=?').get(b.offer_id);
+    if (offer.place_type === 'storefront')
+      return res.status(400).json({ error: 'Storefront placement automatic — proof লাগে না' });
+    if (!['accepted', 'scheduled'].includes(b.status))
+      return res.status(400).json({ error: 'আগে booking accept হতে হবে, তারপর post করে proof দিন' });
+    let url;
+    try { url = new URL(String(req.body?.proof_url || '').trim()); } catch {
+      return res.status(400).json({ error: 'সঠিক proof URL দিন' }); }
+    if (url.protocol !== 'https:' || !PROOF_HOSTS[offer.place_type]?.test(url.hostname))
+      return res.status(400).json({ error: `${PLACE_LABELS[offer.place_type]}-এর আসল post-এর https link দিন` });
+    db.prepare(`UPDATE placement_bookings SET status='posted',proof_url=?,
+      proof_submitted_at=?,updated_at=? WHERE id=?`)
+      .run(url.href.slice(0, 500), nowISO(), nowISO(), b.id);
+    audit(req.user.id, 'placement.booking.proof', 'placement_booking', b.id, {});
+    if (b.owner_user_id) try { notify(b.owner_user_id,
+      'Placement proof submitted', 'Placement proof জমা হয়েছে',
+      `Booking #${b.id}-এর post proof এসেছে — দেখে verify করুন।`,
+      `Booking #${b.id}-এর post proof এসেছে — দেখে verify করুন।`, '/shop-owner'); } catch {}
+    notifyAdminsLocal('Placement proof জমা হয়েছে',
+      `Booking #${b.id} (${PLACE_LABELS[offer.place_type]}) proof verify বাকি।`,
+      '/admin/network-tools');
+    res.json({ ok: true, booking: bookingView(
+      db.prepare('SELECT * FROM placement_bookings WHERE id=?').get(b.id)) });
+  });
+  app.post('/api/reseller/placements/bookings/:id/cancel', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res);
+    if (!prof) return;
+    const b = db.prepare('SELECT * FROM placement_bookings WHERE id=? AND reseller_id=?')
+      .get(num(req.params.id), req.user.id);
+    if (!b) return res.status(404).json({ error: 'Booking পাওয়া যায়নি' });
+    if (!['accepted', 'scheduled'].includes(b.status))
+      return res.status(400).json({ error: 'এই booking এখন cancel করা যাবে না' });
+    db.prepare("UPDATE placement_bookings SET status='cancelled',updated_at=? WHERE id=?")
+      .run(nowISO(), b.id);
+    audit(req.user.id, 'placement.booking.reseller_cancel', 'placement_booking', b.id, {});
+    if (b.owner_user_id) try { notify(b.owner_user_id,
+      'Placement cancelled', 'Placement cancel হয়েছে',
+      `Booking #${b.id} publisher cancel করেছেন। কোনো fee কাটা হয়নি।`,
+      `Booking #${b.id} publisher cancel করেছেন। কোনো fee কাটা হয়নি।`, '/shop-owner'); } catch {}
+    res.json({ ok: true, status: 'cancelled' });
+  });
+
+  /* ---------- brand owner: browse offers + book ---------- */
+  app.get('/api/shop-owner/placements/offers', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res);
+    if (!shop) return;
+    refreshPlacements();
+    const type = PLACE_TYPES.includes(req.query.type) ? req.query.type : null;
+    const category = String(req.query.category || '').trim().toLowerCase();
+    let offers = db.prepare(`SELECT * FROM placement_offers
+      WHERE status='approved' ${type ? 'AND place_type=?' : ''}
+      ORDER BY id DESC LIMIT 200`).all(...(type ? [type] : []))
+      .map(o => offerView(o, true));
+    if (category) offers = offers.filter(o =>
+      o.categories.some(c => c.toLowerCase().includes(category)));
+    res.json({ offers, settings: placementSettings(),
+      free_note_bn: 'এখন Free, কোনো fee কাটা হবে না। Audience সংখ্যা publisher-এর নিজে জানানো (unverified)।' });
+  });
+  app.get('/api/shop-owner/placements/bookings', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res);
+    if (!shop) return;
+    refreshPlacements();
+    const bookings = db.prepare(
+      'SELECT * FROM placement_bookings WHERE shop_id=? ORDER BY id DESC LIMIT 100')
+      .all(shop.id).map(b => bookingView(b));
+    res.json({ bookings, settings: placementSettings(),
+      free_note_bn: 'এখন Free, কোনো fee কাটা হবে না।' });
+  });
+  app.post('/api/shop-owner/placements/bookings', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res);
+    if (!shop) return;
+    refreshPlacements();
+    const offer = db.prepare("SELECT * FROM placement_offers WHERE id=? AND status='approved'")
+      .get(num(req.body?.offer_id));
+    if (!offer) return res.status(404).json({ error: 'Offer পাওয়া যায়নি বা approved নয়' });
+    const prof = profileOf(offer.reseller_id);
+    if (!prof || prof.status !== 'active')
+      return res.status(400).json({ error: 'Publisher এখন active নেই' });
+    if (offer.place_type === 'storefront' && !prof.store_slug)
+      return res.status(400).json({ error: 'Publisher-এর storefront এখন নেই' });
+    const targetType = req.body?.target_type === 'product' ? 'product' : 'shop';
+    const productId = targetType === 'product'
+      ? Math.floor(num(req.body?.product_id)) : null;
+    if (targetType === 'product' && !productId)
+      return res.status(400).json({ error: 'কোন product Featured হবে বেছে নিন' });
+    const el = featuredEligibility(shop, targetType, productId);
+    if (!el.ok) return res.status(400).json({ error: el.reason });
+    let creativeId = Math.floor(num(req.body?.creative_id)) || null;
+    if (creativeId && !db.prepare(
+      'SELECT id FROM brand_creatives WHERE id=? AND shop_id=?').get(creativeId, shop.id))
+      return res.status(400).json({ error: 'Creative আপনার shop-এর নয়' });
+    const range = parseFeaturedRange(
+      { starts_on: req.body?.starts_on,
+        duration_days: req.body?.duration_days || offer.duration_days });
+    if (range.error) return res.status(400).json({ error: range.error });
+    const today = todayDhaka();
+    if (range.starts < today || range.starts > addDays(today, 60))
+      return res.status(400).json({ error: 'শুরুর তারিখ আজ থেকে আগামী ৬০ দিনের মধ্যে রাখুন' });
+    const message = cleanText(req.body?.message, 500) || null;
+    if (hasCashbackPromise(message))
+      return res.status(400).json({ error: 'Cashback-এর প্রতিশ্রুতি লেখা যাবে না — cashback এখন বন্ধ' });
+    if (hasContactLeak(message))
+      return res.status(400).json({ error: 'Message-এ phone/email লেখা যাবে না' });
+    if (db.prepare(`SELECT id FROM placement_bookings WHERE offer_id=? AND shop_id=?
+      AND status IN ('requested','accepted','scheduled','posted')
+      AND starts_on<=? AND ends_on>=? LIMIT 1`)
+      .get(offer.id, shop.id, range.ends, range.starts))
+      return res.status(409).json({ error: 'এই offer-এ আপনার একটা booking ইতিমধ্যে চলছে ওই তারিখে।' });
+    if (bookingConflict(offer.id, range.starts, range.ends))
+      return res.status(409).json({ error: 'ওই তারিখে এই offer-এ আরেকটা booking চলছে — অন্য তারিখ বেছে নিন।' });
+    const settings = placementSettings();
+    const info = db.prepare(`INSERT INTO placement_bookings(offer_id,reseller_id,
+      shop_id,owner_user_id,target_type,product_id,creative_id,message,
+      starts_on,ends_on,duration_days,status,fee_mode,agreed_fee,ribhlife_cut_pct)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,'requested','free',0,?)`)
+      .run(offer.id, offer.reseller_id, shop.id, req.user.id, targetType,
+        productId, creativeId, message, range.starts, range.ends,
+        range.duration, settings.future_ribhlife_cut_pct);
+    const booking = db.prepare('SELECT * FROM placement_bookings WHERE id=?')
+      .get(Number(info.lastInsertRowid));
+    audit(req.user.id, 'placement.booking.request', 'placement_booking', booking.id,
+      { offer_id: offer.id, shop_id: shop.id });
+    try { notify(offer.reseller_id, 'New placement request', 'নতুন placement request',
+      `${shop.name} আপনার ${PLACE_LABELS[offer.place_type]} offer-এ booking চায় (${range.starts} — ${range.ends})। Accept/decline করুন। এখন Free।`,
+      `${shop.name} আপনার ${PLACE_LABELS[offer.place_type]} offer-এ booking চায় (${range.starts} — ${range.ends})। Accept/decline করুন। এখন Free।`,
+      '/reseller?tab=network'); } catch {}
+    res.status(201).json({ ok: true, booking: bookingView(booking),
+      note_bn: 'Booking request পাঠানো হয়েছে। Publisher accept করলেই placement শুরু হবে। এখন Free, কোনো fee কাটা হবে না।' });
+  });
+  app.post('/api/shop-owner/placements/bookings/:id/cancel', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res);
+    if (!shop) return;
+    const b = db.prepare('SELECT * FROM placement_bookings WHERE id=? AND shop_id=?')
+      .get(num(req.params.id), shop.id);
+    if (!b) return res.status(404).json({ error: 'Booking পাওয়া যায়নি' });
+    if (!['requested', 'accepted', 'scheduled'].includes(b.status))
+      return res.status(400).json({ error: 'এই booking এখন cancel করা যাবে না' });
+    db.prepare("UPDATE placement_bookings SET status='cancelled',updated_at=? WHERE id=?")
+      .run(nowISO(), b.id);
+    audit(req.user.id, 'placement.booking.brand_cancel', 'placement_booking', b.id, {});
+    try { notify(b.reseller_id, 'Placement cancelled', 'Placement cancel হয়েছে',
+      `Booking #${b.id} brand cancel করেছে।`, `Booking #${b.id} brand cancel করেছে।`,
+      '/reseller?tab=network'); } catch {}
+    res.json({ ok: true, status: 'cancelled' });
+  });
+  const verifyPlacement = (req, res, b) => {
+    if (b.status !== 'posted')
+      return res.status(400).json({ error: 'শুধু proof জমা হওয়া (posted) booking verify করা যাবে' });
+    db.prepare(`UPDATE placement_bookings SET status='verified',verified_by=?,
+      verified_at=?,updated_at=? WHERE id=?`).run(req.user.id, nowISO(), nowISO(), b.id);
+    audit(req.user.id, 'placement.booking.verify', 'placement_booking', b.id, {});
+    try { notify(b.reseller_id, 'Placement verified', 'Placement verified হয়েছে',
+      `Booking #${b.id}-এর proof verified হয়েছে। এখন Free, কোনো fee কাটা হয়নি।`,
+      `Booking #${b.id}-এর proof verified হয়েছে। এখন Free, কোনো fee কাটা হয়নি।`,
+      '/reseller?tab=network'); } catch {}
+    if (b.owner_user_id && b.owner_user_id !== req.user.id) try {
+      notify(b.owner_user_id, 'Placement verified', 'Placement verified হয়েছে',
+        `Booking #${b.id}-এর proof verified হয়েছে।`,
+        `Booking #${b.id}-এর proof verified হয়েছে।`, '/shop-owner'); } catch {}
+    return res.json({ ok: true, booking: bookingView(
+      db.prepare('SELECT * FROM placement_bookings WHERE id=?').get(b.id)) });
+  };
+  app.post('/api/shop-owner/placements/bookings/:id/verify', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res);
+    if (!shop) return;
+    const b = db.prepare('SELECT * FROM placement_bookings WHERE id=? AND shop_id=?')
+      .get(num(req.params.id), shop.id);
+    if (!b) return res.status(404).json({ error: 'Booking পাওয়া যায়নি' });
+    return verifyPlacement(req, res, b);
+  });
+
+  /* ---------- public: storefront Featured cards + events ---------- */
+  const activeStorefrontBookings = resellerId => {
+    refreshPlacements();
+    const today = todayDhaka();
+    return db.prepare(`SELECT b.* FROM placement_bookings b
+      JOIN placement_offers o ON o.id=b.offer_id
+      WHERE o.place_type='storefront' AND b.reseller_id=?
+      AND b.status IN ('accepted','scheduled') AND b.auto_hidden_at IS NULL
+      AND b.starts_on<=? AND b.ends_on>=?
+      ORDER BY b.id ASC LIMIT 4`).all(resellerId, today, today)
+      .filter(b => {
+        const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(b.shop_id);
+        return featuredEligibility(shop, b.target_type, b.product_id).ok;
+      });
+  };
+  app.get('/api/store/:slug/featured', (req, res) => {
+    const prof = db.prepare(`SELECT * FROM reseller_profiles
+      WHERE store_slug=? AND status='active'`).get(String(req.params.slug || ''));
+    if (!prof) return res.status(404).json({ error: 'Store পাওয়া যায়নি' });
+    const bookings = activeStorefrontBookings(prof.user_id);
+    res.json({ featured: bookings.map(b => {
+      const shop = db.prepare('SELECT * FROM reseller_shops WHERE id=?').get(b.shop_id);
+      const product = b.target_type === 'product'
+        ? db.prepare(`SELECT p.*, c.slug AS cat_slug, c.name_en AS cat_name_en,
+            c.name_bn AS cat_name_bn FROM products p
+            LEFT JOIN categories c ON c.id=p.category_id WHERE p.id=?`).get(b.product_id)
+        : null;
+      return { booking_id: b.id, label: 'Featured', target_type: b.target_type,
+        /* Product card goes through this reseller's tracking link so
+           normal commission attribution applies. Shop card goes to
+           the shop page; coupon code keeps attribution possible. */
+        href: product ? `/r/${prof.code}/${product.slug}` : `/shop/${shop.slug}`,
+        coupon_code: prof.code,
+        shop: { id: shop.id, slug: shop.slug, name: shop.name,
+          niche_bn: shop.niche_bn, icon: shop.icon, logo_url: shop.logo_url },
+        product: product ? featuredCardProduct(product) : null };
+    }) });
+  });
+  const placeEventHits = new Map();
+  app.post('/api/placements/events', (req, res) => {
+    const ua = String(req.headers['user-agent'] || '');
+    if (/bot|crawl|spider|slurp|preview|facebookexternalhit|whatsapp|telegram|headless/i.test(ua))
+      return res.json({ ok: true, counted: 0 });
+    const ipKey = hashKey(String(req.ip || req.socket?.remoteAddress || ''));
+    const now = Date.now();
+    const hits = (placeEventHits.get(ipKey) || []).filter(t => now - t < 60000);
+    if (hits.length >= 60)
+      return res.status(429).json({ error: 'একটু পরে আবার চেষ্টা করুন' });
+    hits.push(now); placeEventHits.set(ipKey, hits);
+    const type = req.body?.type === 'click' ? 'click' : 'impression';
+    const ids = (Array.isArray(req.body?.booking_ids) ? req.body.booking_ids
+      : [req.body?.booking_id]).map(v => Math.floor(num(v))).filter(v => v > 0)
+      .slice(0, 4);
+    if (!ids.length) return res.status(400).json({ error: 'booking_id লাগবে' });
+    const visitor = hashKey(String(req.body?.visitor_id || '').slice(0, 80)
+      || (String(req.ip || '') + '|' + ua));
+    const today = todayDhaka();
+    let counted = 0, clickOk = false;
+    for (const id of ids) {
+      const b = db.prepare(`SELECT b.* FROM placement_bookings b
+        JOIN placement_offers o ON o.id=b.offer_id
+        WHERE b.id=? AND o.place_type='storefront'
+        AND b.status IN ('accepted','scheduled') AND b.auto_hidden_at IS NULL
+        AND b.starts_on<=? AND b.ends_on>=?`).get(id, today, today);
+      if (!b) continue;
+      const info = db.prepare(`INSERT OR IGNORE INTO placement_events
+        (booking_id,event_type,visitor_hash,event_date) VALUES(?,?,?,?)`)
+        .run(id, type, visitor, today);
+      counted += info.changes;
+      if (id === ids[0]) clickOk = true;
+    }
+    if (type === 'click' && clickOk) {
+      const secure = req.secure
+        || String(req.headers['x-forwarded-proto'] || '') === 'https';
+      res.setHeader('Set-Cookie',
+        `rl_place=${ids[0]}; Path=/; SameSite=Lax; Max-Age=${7 * 86400}${secure ? '; Secure' : ''}`);
+    }
+    res.json({ ok: true, counted });
+  });
+
+  /* ---------- admin oversight (support excluded) ---------- */
+  app.get('/api/admin/placements', requireAdmin, (_req, res) => {
+    refreshPlacements();
+    const offers = db.prepare(`SELECT * FROM placement_offers
+      ORDER BY CASE status WHEN 'pending' THEN 0 WHEN 'approved' THEN 1 ELSE 2 END,
+      id DESC LIMIT 200`).all().map(o => offerView(o));
+    const bookings = db.prepare(
+      'SELECT * FROM placement_bookings ORDER BY id DESC LIMIT 200')
+      .all().map(b => bookingView(b));
+    res.json({ offers, bookings, settings: placementSettings(),
+      pending_offers: offers.filter(o => o.status === 'pending').length });
+  });
+  app.post('/api/admin/placements/offers/:id/approve', requireAdmin, (req, res) => {
+    const offer = db.prepare('SELECT * FROM placement_offers WHERE id=?')
+      .get(num(req.params.id));
+    if (!offer) return res.status(404).json({ error: 'Offer পাওয়া যায়নি' });
+    if (!['pending', 'hidden'].includes(offer.status))
+      return res.status(400).json({ error: 'শুধু pending/hidden offer approve করা যাবে' });
+    const prof = profileOf(offer.reseller_id);
+    if (!prof || prof.status !== 'active')
+      return res.status(400).json({ error: 'Publisher active নয়' });
+    if (offer.place_type === 'storefront' && !prof.store_slug)
+      return res.status(400).json({ error: 'Publisher-এর storefront slug নেই' });
+    db.prepare(`UPDATE placement_offers SET status='approved',reject_reason=NULL,
+      decided_by=?,decided_at=?,updated_at=? WHERE id=?`)
+      .run(req.user.id, nowISO(), nowISO(), offer.id);
+    audit(req.user.id, 'placement.offer.approve', 'placement_offer', offer.id, {});
+    try { notify(offer.reseller_id, 'Placement offer approved',
+      'Placement offer approve হয়েছে',
+      `"${offer.title}" (${PLACE_LABELS[offer.place_type]}) approve হয়েছে — এখন brand-রা booking চাইতে পারবে। এখন Free।`,
+      `"${offer.title}" (${PLACE_LABELS[offer.place_type]}) approve হয়েছে — এখন brand-রা booking চাইতে পারবে। এখন Free।`,
+      '/reseller?tab=network'); } catch {}
+    res.json({ ok: true, offer: offerView(
+      db.prepare('SELECT * FROM placement_offers WHERE id=?').get(offer.id)) });
+  });
+  app.post('/api/admin/placements/offers/:id/reject', requireAdmin, (req, res) => {
+    const offer = db.prepare('SELECT * FROM placement_offers WHERE id=?')
+      .get(num(req.params.id));
+    if (!offer) return res.status(404).json({ error: 'Offer পাওয়া যায়নি' });
+    if (offer.status !== 'pending')
+      return res.status(400).json({ error: 'শুধু pending offer reject করা যাবে' });
+    const reason = cleanText(req.body?.reason, 300);
+    if (reason.length < 3)
+      return res.status(400).json({ error: 'Reject-এর কারণ লিখুন — publisher এই কারণ দেখতে পাবে' });
+    db.prepare(`UPDATE placement_offers SET status='rejected',reject_reason=?,
+      decided_by=?,decided_at=?,updated_at=? WHERE id=?`)
+      .run(reason, req.user.id, nowISO(), nowISO(), offer.id);
+    audit(req.user.id, 'placement.offer.reject', 'placement_offer', offer.id, { reason });
+    try { notify(offer.reseller_id, 'Placement offer rejected',
+      'Placement offer reject হয়েছে',
+      `কারণ: ${reason}। ঠিক করে আবার offer দিন।`,
+      `কারণ: ${reason}। ঠিক করে আবার offer দিন।`, '/reseller?tab=network'); } catch {}
+    res.json({ ok: true, status: 'rejected' });
+  });
+  app.post('/api/admin/placements/offers/:id/hide', requireAdmin, (req, res) => {
+    const offer = db.prepare('SELECT * FROM placement_offers WHERE id=?')
+      .get(num(req.params.id));
+    if (!offer) return res.status(404).json({ error: 'Offer পাওয়া যায়নি' });
+    const hide = req.body?.hidden !== false;
+    if (hide && !['approved', 'paused'].includes(offer.status))
+      return res.status(400).json({ error: 'শুধু approved/paused offer hide করা যাবে' });
+    if (!hide && offer.status !== 'hidden')
+      return res.status(400).json({ error: 'Offer hidden নয়' });
+    db.prepare('UPDATE placement_offers SET status=?,updated_at=? WHERE id=?')
+      .run(hide ? 'hidden' : 'pending', nowISO(), offer.id);
+    audit(req.user.id, 'placement.offer.' + (hide ? 'hide' : 'unhide'),
+      'placement_offer', offer.id, {});
+    res.json({ ok: true, status: hide ? 'hidden' : 'pending' });
+  });
+  app.post('/api/admin/placements/bookings/:id/cancel', requireAdmin, (req, res) => {
+    const b = db.prepare('SELECT * FROM placement_bookings WHERE id=?')
+      .get(num(req.params.id));
+    if (!b) return res.status(404).json({ error: 'Booking পাওয়া যায়নি' });
+    if (!['requested', 'accepted', 'scheduled', 'posted'].includes(b.status))
+      return res.status(400).json({ error: 'এই booking এখন cancel করা যাবে না' });
+    db.prepare("UPDATE placement_bookings SET status='cancelled',updated_at=? WHERE id=?")
+      .run(nowISO(), b.id);
+    audit(req.user.id, 'placement.booking.admin_cancel', 'placement_booking', b.id, {});
+    try { notify(b.reseller_id, 'Placement cancelled', 'Placement cancel হয়েছে',
+      `Booking #${b.id} admin cancel করেছেন।`, `Booking #${b.id} admin cancel করেছেন।`,
+      '/reseller?tab=network'); } catch {}
+    if (b.owner_user_id) try { notify(b.owner_user_id,
+      'Placement cancelled', 'Placement cancel হয়েছে',
+      `Booking #${b.id} admin cancel করেছেন। কোনো fee কাটা হয়নি।`,
+      `Booking #${b.id} admin cancel করেছেন। কোনো fee কাটা হয়নি।`, '/shop-owner'); } catch {}
+    res.json({ ok: true, status: 'cancelled' });
+  });
+  app.post('/api/admin/placements/bookings/:id/verify', requireAdmin, (req, res) => {
+    const b = db.prepare('SELECT * FROM placement_bookings WHERE id=?')
+      .get(num(req.params.id));
+    if (!b) return res.status(404).json({ error: 'Booking পাওয়া যায়নি' });
+    return verifyPlacement(req, res, b);
+  });
+  app.put('/api/admin/placements/settings', requireAdmin, (req, res) => {
+    if (req.body?.fee_mode && req.body.fee_mode !== 'free')
+      return res.status(400).json({ error: 'Fee চালু করার system এখনো বানানো হয়নি — placement এখন Free-ই থাকবে, কোনো fee কাটা হবে না।' });
+    const cut = Math.min(90, Math.max(0, num(req.body?.future_ribhlife_cut_pct)));
+    db.prepare(`INSERT INTO settings(key,value) VALUES('placements',?)
+      ON CONFLICT(key) DO UPDATE SET value=excluded.value`)
+      .run(JSON.stringify({ fee_mode: 'free', future_ribhlife_cut_pct: cut }));
+    audit(req.user.id, 'placement.settings', 'settings', 'placements',
+      { fee_mode: 'free', future_ribhlife_cut_pct: cut });
+    res.json({ ok: true, settings: placementSettings() });
+  });
 
   /* ---------- admin: full control, cost visible here only ---------- */
   app.get('/api/admin/reseller', requireAdmin, (_req, res) => {

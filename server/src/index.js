@@ -9,7 +9,7 @@ import {
   makeOrderCode, makeReferralCode, makeClickCode, audit, notify, nowISO,
   voucherIsExpired, voucherDiscountFor, voucherLabel
 } from './db.js';
-import { registerReseller } from './reseller.js';
+import { registerReseller, recordFeaturedOrder, recordPlacementOrder } from './reseller.js';
 import { offerEmail } from './emailTemplate.js';
 
 bootstrapDb();
@@ -113,6 +113,17 @@ function createOrderFromPaymentSession(sess, ev) {
     result = { ok: true, order_code: code, order_id: orderId, payment_code: fresh.code, payload, user_id: fresh.user_id };
   })();
   if (result?.ok) {
+    /* Featured-slot attribution from the payment-session payload. */
+    recordFeaturedOrder({
+      slotId: result.payload?.attribution?.featured_slot_id,
+      orderType: 'direct', orderId: result.order_id,
+      orderCode: result.order_code,
+      productIds: (result.payload?.items || []).map(i => i.productId) });
+    recordPlacementOrder({
+      bookingId: result.payload?.attribution?.placement_booking_id,
+      orderType: 'direct', orderId: result.order_id,
+      orderCode: result.order_code,
+      productIds: (result.payload?.items || []).map(i => i.productId) });
     try {
       if (result.user_id) notify(result.user_id, 'Order confirmed', 'অর্ডার confirm হয়েছে',
         `Advance received. Your order ${result.order_code} is confirmed.`,
@@ -1874,6 +1885,16 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
         for (const k of Object.keys(attribution)) delete attribution[k];
     }
   } catch { for (const k of Object.keys(attribution)) delete attribution[k]; }
+  /* Featured homepage slot marker (measurement only): from the click
+     cookie or client body; survives the payment session payload and
+     never changes price/commission. Added after the reseller wipe
+     above so a bad reseller code cannot erase it. */
+  const featuredSlotId = num(req.body?.featured_slot_id)
+    || num(parseCookies(req).rl_feat);
+  if (featuredSlotId) attribution.featured_slot_id = String(Math.floor(featuredSlotId));
+  const placementBookingId = num(req.body?.placement_booking_id)
+    || num(parseCookies(req).rl_place);
+  if (placementBookingId) attribution.placement_booking_id = String(Math.floor(placementBookingId));
 
   if (pay_method === 'bkash' && advance > 0) {
     // PAYMENT-FIRST: no order, no stock held. Only a temporary payment
@@ -1928,6 +1949,12 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
     return { code, id: o.lastInsertRowid };
   });
   const result = place();
+  recordFeaturedOrder({ slotId: featuredSlotId, orderType: 'direct',
+    orderId: Number(result.id), orderCode: result.code,
+    productIds: resolved.map(r => r.p.id) });
+  recordPlacementOrder({ bookingId: placementBookingId, orderType: 'direct',
+    orderId: Number(result.id), orderCode: result.code,
+    productIds: resolved.map(r => r.p.id) });
   emailAdminsNewOrder({ code: result.code, ship, total, pay_method, items: resolved.map(r => ({ name: r.p.name_en, qty: r.qty, price: r.p.price })) });
   emailCustomerOrder(result.id, 'confirmed');
   res.json({ ok: true, order_code: result.code, status, voucher_used: voucherUsed, advance, pay_method });

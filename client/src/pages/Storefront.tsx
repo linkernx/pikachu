@@ -20,6 +20,31 @@ export default function Storefront() {
   const [data, setData] = useState<any>(null);
   const [failed, setFailed] = useState(false);
   const [q, setQ] = useState('');
+  const [featured, setFeatured] = useState<any[]>([]);
+
+  /* Publisher placement: brand Featured cards on this storefront.
+     Impressions/clicks are anonymous + deduped server-side; the
+     card link goes through this reseller's tracking link. */
+  useEffect(() => {
+    if (!slug) return;
+    api.get(`/api/store/${encodeURIComponent(slug)}/featured`).then(r => {
+      const cards = r.featured || [];
+      setFeatured(cards);
+      if (cards.length) {
+        let vid = '';
+        try {
+          vid = localStorage.getItem('ribhlife_vid') || '';
+          if (!vid) {
+            vid = Math.random().toString(36).slice(2) + Date.now().toString(36);
+            localStorage.setItem('ribhlife_vid', vid);
+          }
+        } catch { /* ignore */ }
+        api.post('/api/placements/events', { type: 'impression',
+          booking_ids: cards.map((c: any) => c.booking_id),
+          visitor_id: vid }).catch(() => {});
+      }
+    }).catch(() => setFeatured([]));
+  }, [slug]);
 
   const load = (query = '') => {
     api.get(`/api/store/${encodeURIComponent(slug || '')}${query ? `?q=${encodeURIComponent(query)}` : ''}`)
@@ -94,6 +119,49 @@ export default function Storefront() {
           </p>
         </div>
       </section>
+
+      {featured.length > 0 && (
+        <section className="mt-4" aria-label="Featured">
+          <h2 className="mb-2.5 text-[16px] font-black tracking-tight text-[#0b3436]">Featured</h2>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+            {featured.map((c: any) => {
+              const p = c.product;
+              const click = () => {
+                let vid = '';
+                try { vid = localStorage.getItem('ribhlife_vid') || ''; } catch { /* ignore */ }
+                api.post('/api/placements/events', { type: 'click',
+                  booking_id: c.booking_id, visitor_id: vid }).catch(() => {});
+              };
+              return (
+                <article key={c.booking_id}
+                  className="relative flex min-w-0 flex-col rounded-2xl border border-[#f0d9ae] bg-white p-2.5">
+                  <span className="absolute left-2 top-2 z-10 rounded-full bg-[#e8890c] px-2 py-0.5 text-[10.5px] font-black uppercase tracking-wide text-white shadow">
+                    Featured
+                  </span>
+                  <Link to={c.href} onClick={click} className="block"
+                    aria-label={p ? (p.name_bn || p.name_en) : c.shop.name}>
+                    {p?.images?.[0]
+                      ? <img src={p.images[0]} alt={p.name_bn || p.name_en} loading="lazy"
+                          className="aspect-[4/3] w-full rounded-xl bg-white object-contain" />
+                      : <span className="grid aspect-[4/3] w-full place-items-center rounded-xl bg-gradient-to-br from-[#087f72] to-[#0b3436] px-3 text-center text-[15px] font-black text-white">
+                          {c.shop.name}
+                        </span>}
+                  </Link>
+                  <p className="mt-2 line-clamp-2 min-h-[34px] text-[12.5px] font-bold leading-snug text-[#0f172a]">
+                    {p ? (p.name_bn || p.name_en) : c.shop.name}
+                  </p>
+                  <p className="truncate text-[11.5px] font-bold text-[#087f72]">{c.shop.name}</p>
+                  {p && <p className="mt-0.5 text-[15px] font-extrabold text-[#0f172a]">{tk(p.price)}</p>}
+                  <Link to={c.href} onClick={click}
+                    className="mt-2 rounded-lg bg-[#059669] py-2.5 text-center text-[12px] font-extrabold text-white">
+                    {p ? 'Buy Now' : 'শপ দেখুন'}
+                  </Link>
+                </article>
+              );
+            })}
+          </div>
+        </section>
+      )}
 
       <div className="mt-4 flex items-center gap-2 rounded-full border border-[#d9e3df] bg-white px-4 py-2.5">
         <Search size={16} className="shrink-0 text-[#7d9296]" />

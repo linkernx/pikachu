@@ -16,6 +16,27 @@ interface Shop {
   product_count: number;
 }
 
+interface FeaturedSlot {
+  slot_id: number; label: string; target_type: 'shop' | 'product';
+  href: string;
+  shop: { id: number; slug: string; name: string; niche_bn: string;
+    icon: string; logo_url?: string | null };
+  product: (Product & { images: string[] }) | null;
+}
+
+/* Anonymous visitor id shared with page-view analytics; the server
+   hashes it and dedupes Featured impressions per visitor/day. */
+function visitorId() {
+  try {
+    let v = localStorage.getItem('ribhlife_vid');
+    if (!v) {
+      v = Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem('ribhlife_vid', v);
+    }
+    return v;
+  } catch { return ''; }
+}
+
 /* RibhLife home — ChatGPT picture design (Huzaif 2026-12-20:
    "ei picture er moto ui design koro"): teal header, mint hero
    "Shop. Share. Earn.", Shop by Category tiles, Featured Shops,
@@ -44,15 +65,29 @@ function SectionHead({ title, to, linkLabel }: { title: string; to: string; link
 }
 
 export default function Home() {
-  const { lang, pick } = useLang();
+  const { lang, pick, fmt } = useLang();
   const bn = lang === 'bn';
   const site = useSite();
   const [shops, setShops] = useState<Shop[]>([]);
   const [products, setProducts] = useState<Product[] | null>(null);
+  const [featured, setFeatured] = useState<FeaturedSlot[]>([]);
 
   useEffect(() => {
     api.get('/api/reseller/shops').then(r => setShops(r.shops || [])).catch(() => setShops([]));
-    api.get<Product[]>('/api/products?type=direct&limit=60')
+    /* Featured slots (max 4, admin-approved). Empty = section hidden,
+       never a fake/empty box. Impressions are anonymous + deduped
+       server-side per visitor per day. */
+    api.get('/api/featured').then(r => {
+      const slots: FeaturedSlot[] = r.featured || [];
+      setFeatured(slots);
+      if (slots.length) api.post('/api/featured/events', {
+        type: 'impression', slot_ids: slots.map(s => s.slot_id),
+        visitor_id: visitorId() }).catch(() => {});
+    }).catch(() => setFeatured([]));
+    /* Seeded random per page load (Huzaif 2026-12-21: "Home page e
+       sobsomoy ek product thake kno") — each visit shows different
+       in-stock products first; same seed would stay stable. */
+    api.get<Product[]>(`/api/products?type=direct&limit=60&sort=random&seed=${Math.floor(Math.random() * 1000000000)}`)
       .then(r => setProducts((Array.isArray(r) ? r : (r as any).products || [])
         .filter((p: Product) => (p.stock ?? 0) > 0 && p.images?.[0])))
       .catch(() => setProducts([]));
@@ -168,9 +203,85 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---------- Featured Shops ---------- */}
+      {/* ---------- Featured slots (max 4, admin-approved; hidden
+          completely when none is active — no empty box, no fake) ---------- */}
+      {featured.length > 0 && (
+        <section className="container-app pb-9 sm:pb-12" aria-label="Featured">
+          <SectionHead title="Featured" to="/shops"
+            linkLabel={bn ? 'শপ দেখুন' : 'Explore Shops'} />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+            {featured.map(s => {
+              const p = s.product;
+              const off = p?.old_price && p.old_price > p.price
+                ? Math.round((1 - p.price / p.old_price) * 100) : 0;
+              const click = () => api.post('/api/featured/events', {
+                type: 'click', slot_id: s.slot_id, visitor_id: visitorId(),
+              }).catch(() => {});
+              return (
+                <Link key={s.slot_id} to={s.href} onClick={click}
+                  className="group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border border-[#f0d9ae] bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-xl hover:shadow-[#075e59]/10">
+                  <span className="absolute left-2.5 top-2.5 z-10 rounded-full bg-[#e8890c] px-2.5 py-1 text-[11px] font-black uppercase tracking-wide text-white shadow">
+                    Featured
+                  </span>
+                  {p ? (
+                    <>
+                      <span className="block aspect-[4/5] bg-[#f4f7f7] p-2">
+                        <img src={p.images?.[0] || ''} alt={pick(p, 'name')}
+                          loading="lazy"
+                          className="h-full w-full object-contain transition-transform duration-700 group-hover:scale-[1.03]" />
+                      </span>
+                      <span className="flex flex-1 flex-col gap-1 p-3.5">
+                        <span className="line-2 min-h-[32px] text-[13px] font-medium leading-snug text-[#0b3436]">
+                          {pick(p, 'name')}
+                        </span>
+                        <span className="truncate text-[11.5px] font-bold text-[#087f72]">
+                          {s.shop.name}
+                        </span>
+                        <span className="mt-auto flex flex-wrap items-baseline gap-x-1.5 pt-1">
+                          <span className="text-[16px] font-extrabold leading-none text-[#0b3436]">
+                            {fmt(p.price)}
+                          </span>
+                          {off > 0 && (
+                            <>
+                              <span className="text-[11.5px] font-semibold text-[#6b7f83] line-through">
+                                {fmt(p.old_price)}
+                              </span>
+                              <span className="text-[11.5px] font-extrabold text-[#087f72]">
+                                -{off}%
+                              </span>
+                            </>
+                          )}
+                        </span>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="flex aspect-[4/5] flex-col items-center justify-center gap-3 bg-gradient-to-br from-[#087f72] to-[#0b3436] p-4 text-center">
+                        <ShopLogo name={s.shop.name} slug={s.shop.slug} size="lg" />
+                        <span className="text-[15px] font-black leading-tight text-white">
+                          {s.shop.name}
+                        </span>
+                        <span className="text-[12px] font-semibold text-white/80">
+                          {s.shop.niche_bn}
+                        </span>
+                      </span>
+                      <span className="p-3.5">
+                        <span className="inline-block rounded-full bg-[#e8f6f3] px-2.5 py-1 text-[11px] font-extrabold text-[#075e59]">
+                          {bn ? 'শপ দেখুন' : 'View shop'}
+                        </span>
+                      </span>
+                    </>
+                  )}
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+      )}
+
+      {/* ---------- Our Shops ---------- */}
       <section className="container-app pb-9 sm:pb-12">
-        <SectionHead title={bn ? 'আমাদের শপসমূহ' : 'Featured Shops'} to="/shops" linkLabel={bn ? 'শপ দেখুন' : 'Explore Shops'} />
+        <SectionHead title={bn ? 'আমাদের শপসমূহ' : 'Our Shops'} to="/shops" linkLabel={bn ? 'শপ দেখুন' : 'Explore Shops'} />
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-5">
           {shops.map(sh => (
             <Link key={sh.id} to={`/shop/${sh.slug}`}
@@ -194,9 +305,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* ---------- Trending Products ---------- */}
+      {/* ---------- Products For You (rotating random picks, honest
+          heading — not claimed as most-sold/trending) ---------- */}
       <section className="container-app pb-9 sm:pb-12">
-        <SectionHead title={bn ? 'জনপ্রিয় পণ্য' : 'Trending Products'} to="/products" linkLabel={bn ? 'সব দেখুন' : 'View All'} />
+        <SectionHead title={bn ? 'আপনার জন্য পণ্য' : 'Products For You'} to="/products" linkLabel={bn ? 'সব দেখুন' : 'View All'} />
         {products === null
           ? <ProductSkeletonGrid n={6} />
           : trending.length

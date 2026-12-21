@@ -1534,7 +1534,7 @@ export default function Reseller() {
                       <ShopTile s={s} i={i} size={19} />
                       <div className="min-w-0 flex-1">
                         <p className="truncate text-[13.5px] font-extrabold text-[#0b3436]">{s.name}
-                          {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}</p>
+                          {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}{s.featured && <span className="ml-2 rounded bg-[#e8890c] px-1.5 py-0.5 text-[10px] font-extrabold text-white">Featured</span>}</p>
                         <p className="truncate text-[11.5px] text-[#52666a]">{nicheEn(s)} · {s.product_count} Items · {s.profit_share_pct}% Net Profit · Delivery 2–3 days</p>
                       </div>
                       <button onClick={() => viewProducts(s.slug)} className="saas-btn shrink-0 rounded-lg border border-[#f4c542] px-3 py-2 text-[12px] font-extrabold text-[#0b3436]">Products</button>
@@ -1566,7 +1566,7 @@ export default function Reseller() {
                           {s.type === 'external' ? 'Commission per sale · 70–80% tier share' : `Up to ${s.profit_share_pct}% of Net Profit`}
                         </span>
                         <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{s.product_count} Items • {s.type === 'external' ? 'External Brand' : 'Internal'}{s.metrics ? ` · EPC ${s.metrics.epc == null ? '—' : '৳' + s.metrics.epc} · Conversion ${s.metrics.conversion_pct == null ? '—' : s.metrics.conversion_pct + '%'} · Approval ${s.metrics.approval_pct == null ? '—' : s.metrics.approval_pct + '%'}` : ''}{s.my_tier ? ` · My tier ${s.my_tier}` : ''}{s.match_score != null ? ` · Match ${s.match_score}/100` : ''}</span>
-                        {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}
+                        {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}{s.featured && <span className="ml-2 rounded bg-[#e8890c] px-1.5 py-0.5 text-[10px] font-extrabold text-white">Featured</span>}
                       </p>
                       <div className="mt-3 grid grid-cols-2 gap-2.5">
                         <button onClick={() => viewProducts(s.slug)}
@@ -1598,7 +1598,7 @@ export default function Reseller() {
                         {s.type === 'external' ? 'Commission per sale · 70–80% tier share' : `Up to ${s.profit_share_pct}% of Net Profit`}
                       </span>
                       <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{s.product_count} Items • {s.type === 'external' ? 'External Brand' : 'Internal'}{s.metrics ? ` · EPC ${s.metrics.epc == null ? '—' : '৳' + s.metrics.epc} · Conversion ${s.metrics.conversion_pct == null ? '—' : s.metrics.conversion_pct + '%'} · Approval ${s.metrics.approval_pct == null ? '—' : s.metrics.approval_pct + '%'}` : ''}{s.my_tier ? ` · My tier ${s.my_tier}` : ''}{s.match_score != null ? ` · Match ${s.match_score}/100` : ''}</span>
-                      {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}
+                      {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}{s.featured && <span className="ml-2 rounded bg-[#e8890c] px-1.5 py-0.5 text-[10px] font-extrabold text-white">Featured</span>}
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-2.5">
                       <button onClick={() => viewProducts(s.slug)}
@@ -1781,6 +1781,7 @@ export default function Reseller() {
                     <button onClick={() => setOffer(p)} className="relative block w-full bg-[#f8fafc] text-left" aria-label={p.name_bn || p.name_en}>
                       <img src={p.images?.[0] || ''} alt={p.name_bn || p.name_en} loading="lazy"
                         className="aspect-square w-full object-contain transition duration-500 hover:scale-[1.03] lg:aspect-[4/3]" />
+                      {p.featured && <span className="absolute left-2 top-2 rounded-md bg-[#e8890c] px-2 py-0.5 text-[10px] font-extrabold text-white">Featured</span>}
                       {p.stock > 5
                         ? <span className="absolute right-2 top-2 rounded-md bg-[#dcfce7] px-2 py-0.5 text-[10px] font-extrabold text-[#15803d]">In Stock ({p.stock} units)</span>
                         : p.stock > 0

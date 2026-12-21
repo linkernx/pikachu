@@ -110,7 +110,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
         <div className="flex flex-wrap items-center gap-1.5">
           {save > 0 && (
             <span className="inline-flex items-center gap-1 rounded-md bg-[#087f72] px-2 py-0.5 text-[11px] font-extrabold leading-tight text-white">
-              <Tag size={11} fill="currentColor" />{lang === 'bn' ? 'ছাড়' : 'Off'} {off.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}%
+              <Tag size={11} fill="currentColor" />{lang === 'bn' ? 'ছাড়' : 'Off'}
             </span>
           )}
           {isDirect && cashPct > 0 && <span className="text-[11px] font-extrabold text-[#087f72]">{cashPct.toLocaleString(lang === 'bn' ? 'bn-BD' : 'en-US')}% {t('c.cashback')}</span>}
@@ -121,7 +121,6 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
             <>
               <span className="text-[16px] font-extrabold leading-none text-[#0b3436]">{fmt(p.price)}</span>
               {save > 0 && <span className="text-[11.5px] font-semibold text-[#6b7f83] line-through">{fmt(p.old_price)}</span>}
-              {off > 0 && <span className="text-[11.5px] font-extrabold text-[#087f72]">-{off}%</span>}
             </>
           ) : <span className={`text-[12px] font-extrabold ${c.price}`}>{lang === 'bn' ? 'দাম পার্টনার সাইটে' : 'Price at partner'}</span>}
           {isDirect && !out && (p.stock ?? 0) <= 5 && <span className="text-[10.5px] font-bold text-[#087f72]">{t('c.onlyLeft', { n: p.stock ?? 0 })}</span>}

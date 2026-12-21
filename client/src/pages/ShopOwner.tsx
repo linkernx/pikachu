@@ -196,6 +196,18 @@ export default function ShopOwner() {
           Publisher join {data.program?.join_approval === 'manual' ? 'আপনার approval লাগবে' : 'auto-approved'} ·
           Tier: {(data.tiers || []).map((t: any) => `${t.name} ${t.external_reseller_pct}%`).join(' · ')} (publisher-এর ৩০ দিনের delivered বিক্রি অনুযায়ী, আপনার commission বাড়ে না)
         </p>
+        {!!data.validation?.transactions?.length && (
+          <div className="mt-3 divide-y divide-[#eef3f1] text-[12.5px] font-semibold text-[#47665a]">
+            {data.validation.transactions.slice(0, 10).map((v: any) => (
+              <p key={v.order_id} className="flex flex-wrap justify-between gap-2 py-2">
+                <span className="min-w-0 break-words">{v.order_code} · {v.product_name} ·
+                  {' '}{v.validation_status}
+                  {v.commission_rule_name
+                    ? ` · Rule: ${v.commission_rule_name} (base ${tk(v.base_owner_commission_total)}, পার্থক্য ${Number(v.rule_bonus_total) >= 0 ? '+' : ''}${tk(v.rule_bonus_total)})`
+                    : ''}</span>
+                <span>Commission {tk(v.owner_commission_total)}</span>
+              </p>))}
+          </div>)}
         <button onClick={() => act(() => api.put('/api/shop-owner/program',
           { join_approval: data.program?.join_approval === 'manual' ? 'auto' : 'manual' }), 'Program setting save হয়েছে')}
           className="mt-2 rounded-xl border border-[#dce8e6] px-3.5 py-2 text-[12.5px] font-extrabold">
@@ -305,6 +317,11 @@ export default function ShopOwner() {
                     {o.customer_address} ({o.customer_area === 'dhaka' ? 'ঢাকার ভিতরে' : 'ঢাকার বাইরে'})<br />
                     মোট {tk(o.total)} (delivery {tk(o.delivery_charge)}) · আপনার পাওনা {tk(o.owner_gets)} ·
                     Commission {tk(o.owner_commission_total)} শুধু delivered হলে
+                    {o.commission_rule_name && <span className="block font-bold text-[#075e59]">
+                      Commission rule: {o.commission_rule_name} ·
+                      Base {tk(o.base_owner_commission_total)} ·
+                      Rule পার্থক্য {Number(o.rule_bonus_total) >= 0 ? '+' : ''}{tk(o.rule_bonus_total)}
+                      {o.voucher_code ? ` · Voucher ${o.voucher_code}` : ''}</span>}
                     {o.call_status !== 'confirmed' && <span className="block font-bold text-amber-700">Reseller-এর কল confirm বাকি — confirm না হলে packing করবেন না।</span>}
                   </p>
                 </div>

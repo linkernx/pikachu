@@ -443,7 +443,9 @@ export default function Reseller() {
     (!q.trim() || `${s.name} ${nicheEn(s)} ${s.niche_bn}`.toLowerCase().includes(q.trim().toLowerCase())))
     .sort((a, b) => progSort === 'name' ? a.name.localeCompare(b.name)
       : progSort === 'products' ? (b.product_count || 0) - (a.product_count || 0)
-      : (joinedSlugs.has(b.slug) ? 1 : 0) - (joinedSlugs.has(a.slug) ? 1 : 0) || (b.product_count || 0) - (a.product_count || 0));
+      : (joinedSlugs.has(b.slug) ? 1 : 0) - (joinedSlugs.has(a.slug) ? 1 : 0)
+        || (Number(b.match_score || 0) - Number(a.match_score || 0))
+        || (b.product_count || 0) - (a.product_count || 0));
   const totalItems = shops.reduce((a, s) => a + Number(s.product_count || 0), 0);
   const callPending = Number(me?.call_pending ?? (me?.orders || []).filter((o: any) => ['new', 'call_confirmed'].includes(o.status) && o.call_status !== 'confirmed').length);
   const title = tab === 'admin' ? 'Admin Network Control' : tab === 'dashboard' ? 'Reseller Dashboard'
@@ -1518,6 +1520,8 @@ export default function Reseller() {
                 </p>
               )}
               <p className="mb-3 rounded-lg border border-[#d9e3df] bg-white px-3.5 py-2.5 text-[12px] font-semibold text-[#52666a]">
+                Recommended score: আপনার directory category মিল ৪০ + delivered হার ৩০ +
+                click→order হার ২০ + active product ১০ = ১০০ (আসল data থেকে) ·
                 Cookie ৩০ দিন · Delivered-এর পর ৭ দিন validation hold · Payout ৳500+ bKash/Rocket ·
                 Tier: Bronze 70% · Silver 75% · Gold 80% (বাইরের brand; ৩০ দিনের delivered বিক্রি অনুযায়ী) ·
                 <a href="/legal/network" className="ml-1 font-extrabold text-[#087f72] underline">Network শর্ত</a>
@@ -1561,7 +1565,7 @@ export default function Reseller() {
                         <span className="rounded-md bg-[#e6f4f1] px-2 py-1 text-[11px] font-extrabold text-[#087f72]">
                           {s.type === 'external' ? 'Commission per sale · 70–80% tier share' : `Up to ${s.profit_share_pct}% of Net Profit`}
                         </span>
-                        <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{s.product_count} Items • {s.type === 'external' ? 'External Brand' : 'Internal'}{s.metrics ? ` · EPC ${s.metrics.epc == null ? '—' : '৳' + s.metrics.epc} · Conversion ${s.metrics.conversion_pct == null ? '—' : s.metrics.conversion_pct + '%'} · Approval ${s.metrics.approval_pct == null ? '—' : s.metrics.approval_pct + '%'}` : ''}{s.my_tier ? ` · My tier ${s.my_tier}` : ''}</span>
+                        <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{s.product_count} Items • {s.type === 'external' ? 'External Brand' : 'Internal'}{s.metrics ? ` · EPC ${s.metrics.epc == null ? '—' : '৳' + s.metrics.epc} · Conversion ${s.metrics.conversion_pct == null ? '—' : s.metrics.conversion_pct + '%'} · Approval ${s.metrics.approval_pct == null ? '—' : s.metrics.approval_pct + '%'}` : ''}{s.my_tier ? ` · My tier ${s.my_tier}` : ''}{s.match_score != null ? ` · Match ${s.match_score}/100` : ''}</span>
                         {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}
                       </p>
                       <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -1593,7 +1597,7 @@ export default function Reseller() {
                       <span className="rounded-md bg-[#e6f4f1] px-2 py-1 text-[11px] font-extrabold text-[#087f72]">
                         {s.type === 'external' ? 'Commission per sale · 70–80% tier share' : `Up to ${s.profit_share_pct}% of Net Profit`}
                       </span>
-                      <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{s.product_count} Items • {s.type === 'external' ? 'External Brand' : 'Internal'}{s.metrics ? ` · EPC ${s.metrics.epc == null ? '—' : '৳' + s.metrics.epc} · Conversion ${s.metrics.conversion_pct == null ? '—' : s.metrics.conversion_pct + '%'} · Approval ${s.metrics.approval_pct == null ? '—' : s.metrics.approval_pct + '%'}` : ''}{s.my_tier ? ` · My tier ${s.my_tier}` : ''}</span>
+                      <span className="ml-2 text-[11px] font-semibold text-[#6b7f83]">{s.product_count} Items • {s.type === 'external' ? 'External Brand' : 'Internal'}{s.metrics ? ` · EPC ${s.metrics.epc == null ? '—' : '৳' + s.metrics.epc} · Conversion ${s.metrics.conversion_pct == null ? '—' : s.metrics.conversion_pct + '%'} · Approval ${s.metrics.approval_pct == null ? '—' : s.metrics.approval_pct + '%'}` : ''}{s.my_tier ? ` · My tier ${s.my_tier}` : ''}{s.match_score != null ? ` · Match ${s.match_score}/100` : ''}</span>
                       {joinedSlugs.has(s.slug) && <span className="ml-2 rounded bg-emerald-100 px-1.5 py-0.5 text-[10px] font-extrabold text-emerald-700">Joined</span>}
                     </p>
                     <div className="mt-3 grid grid-cols-2 gap-2.5">
@@ -1799,9 +1803,16 @@ export default function Reseller() {
                       {/* mobile: profit pill + share (reference) */}
                       <p className="mt-1.5 lg:hidden">
                         {estCommission
-                          ? <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#15803d]">Profit: +{estCommission}</span>
+                          ? <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#15803d]">Base profit: +{estCommission}</span>
                           : <span className="rounded-md bg-[#f1f5f9] px-2 py-0.5 text-[11px] font-bold text-[#64748b]">Profit হিসাব নেই</span>}
                       </p>
+                      {!!p.conditional_rules?.length && (
+                        <div className="mt-1.5 rounded-md bg-amber-50 px-2 py-1.5 text-[10.5px] font-bold leading-snug text-amber-800">
+                          শর্তসাপেক্ষ rule (base-এর বাইরে):
+                          {p.conditional_rules.map((r: any) => (
+                            <span key={r.id} className="block break-words">
+                              {r.name}: {r.condition_label} → {r.action_label}</span>))}
+                        </div>)}
                       <div className="mt-2 grid grid-cols-3 gap-1.5 lg:hidden">
                         <button onClick={() => shareTo('facebook')} aria-label="Facebook-এ share করো"
                           className="flex min-w-0 items-center justify-center gap-1 overflow-hidden whitespace-nowrap rounded-lg bg-[#1877f2] px-1 py-2 text-[10.5px] font-extrabold text-white active:scale-[.97]">
@@ -2492,6 +2503,7 @@ export default function Reseller() {
                         <td className="px-3 py-3 font-bold text-[#334155]">{money(o.delivery_charge)}</td>
                         <td className="px-3 py-3">
                           <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 text-[11.5px] font-extrabold text-[#15803d]">+{money(o.commission)}</span>
+                          {o.commission_rule_name && <span className="mt-1 block break-words text-[10.5px] font-bold text-[#075e59]">Rule: {o.commission_rule_name}</span>}
                         </td>
                         <td className="px-3 py-3">
                           <span className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold ${pillCls}`}>{pillLabel}</span>
@@ -2550,6 +2562,7 @@ export default function Reseller() {
                   </div>
                   <div className="mt-2.5 flex items-center justify-between gap-2">
                     <span className="rounded-md bg-[#dcfce7] px-2 py-1 text-[11.5px] font-extrabold text-[#15803d]">Profit: +{money(o.commission)}</span>
+                    {o.commission_rule_name && <span className="min-w-0 break-words text-[10.5px] font-bold text-[#075e59]">Rule: {o.commission_rule_name}</span>}
                     <span className={`rounded-md px-2 py-1 text-[11px] font-extrabold ${pillCls}`}>{pillLabel}</span>
                   </div>
                   {callActions(o)}
@@ -4114,7 +4127,8 @@ export function ResellerOrder() {
   const toast = useToast();
   const { user } = useAuth();
   const [product, setProduct] = useState<any>(null);
-  const [form, setForm] = useState({ customer_name: '', customer_phone: '', customer_address: '', customer_area: 'outside', qty: 1 });
+  const [form, setForm] = useState({ customer_name: '', customer_phone: '', customer_address: '', customer_area: 'outside', qty: 1,
+    voucher_code: (params.get('voucher') || params.get('coupon') || '').toUpperCase() });
   const [done, setDone] = useState('');
   const ref = params.get('ref') || '';
   const couponDiscount = params.get('discount') === '50' ? 50 : 0;
@@ -4177,6 +4191,9 @@ export function ResellerOrder() {
             <select className={input} value={form.customer_area} onChange={e => setForm({ ...form, customer_area: e.target.value })}>
               <option value="outside">ঢাকার বাইরে</option><option value="dhaka">ঢাকার ভিতরে</option>
             </select>
+            <input className={input} placeholder="Coupon/voucher code থাকলে লিখুন (optional)"
+              value={form.voucher_code}
+              onChange={e => setForm({ ...form, voucher_code: e.target.value.toUpperCase() })} />
             <button onClick={submit} className="w-full rounded-xl py-3.5 text-[15px] font-extrabold text-white" style={{ background: ORANGE }}>
               অর্ডার নিশ্চিত করুন
             </button>

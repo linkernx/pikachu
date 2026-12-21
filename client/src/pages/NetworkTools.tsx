@@ -81,6 +81,51 @@ function QueryList({ queries, reload, canResolve, setMsg }: any) {
   </div>;
 }
 
+async function downloadPdf(url: string, filename: string, setMsg: (m: string) => void) {
+  try {
+    const token = getToken();
+    const r = await fetch(url, { credentials: 'include',
+      headers: token ? { Authorization: `Bearer ${token}` } : {} });
+    if (!r.ok) {
+      const j = await r.json().catch(() => null);
+      throw new Error(j?.error || 'Statement download হয়নি');
+    }
+    const objectUrl = URL.createObjectURL(await r.blob());
+    const a = document.createElement('a');
+    a.href = objectUrl; a.download = filename; a.click();
+    URL.revokeObjectURL(objectUrl);
+    setMsg('Statement PDF download হয়েছে');
+  } catch (e: any) { setMsg(e?.message || 'Statement download হয়নি'); }
+}
+function StatementBox({ endpoint, filenamePrefix, setMsg, note }: any) {
+  const now = new Date();
+  const [month, setMonth] = useState(
+    `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`);
+  const [from, setFrom] = useState('');
+  const [to, setTo] = useState('');
+  return <div className="grid gap-3">
+    <p className="rounded-2xl bg-[#f4f7f7] px-4 py-3 text-[12.5px] font-semibold leading-relaxed text-[#47665a]">
+      {note} PDF-তে English label থাকবে (Bangla font embed করা যায়নি),
+      কিন্তু সব টাকা ও তারিখ ledger-এর সঙ্গে মিলিয়ে exact থাকবে।</p>
+    <div className="grid gap-2 sm:grid-cols-3">
+      <label className="grid gap-1 text-[12px] font-extrabold text-[#47665a]">মাস
+        <input type="month" value={month} onChange={e => setMonth(e.target.value)}
+          className={input} /></label>
+      <label className="grid gap-1 text-[12px] font-extrabold text-[#47665a]">অথবা শুরুর তারিখ
+        <input type="date" value={from} onChange={e => setFrom(e.target.value)}
+          className={input} /></label>
+      <label className="grid gap-1 text-[12px] font-extrabold text-[#47665a]">শেষ তারিখ
+        <input type="date" value={to} onChange={e => setTo(e.target.value)}
+          className={input} /></label>
+    </div>
+    <button className={`${btn} justify-self-start`} onClick={() => {
+      const qs = from && to ? `from=${from}&to=${to}` : `month=${month}`;
+      downloadPdf(`${endpoint}?${qs}`,
+        `${filenamePrefix}-${from && to ? `${from}-${to}` : month}.pdf`, setMsg);
+    }}><Download size={15} className="mr-1 inline" /> Statement PDF download করুন</button>
+  </div>;
+}
+
 /* ---------------- Shop owner ---------------- */
 export function ShopOwnerTools({ products, onProductsChanged }: any) {
   const [tab, setTab] = useState('creatives');
@@ -99,6 +144,13 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
     subject: '', body: '', audience: 'all', recipient_ids: [] as number[],
     product_id: '', creative_id: '' });
   const [dirQ, setDirQ] = useState({ q: '', category: '', area: '', tier: '' });
+  const [scoreNote, setScoreNote] = useState('');
+  const [rulesData, setRulesData] = useState<any>(null);
+  const blankRule = { name: '', priority: 10, starts_at: '', ends_at: '',
+    condition_type: 'category', condition_value: '',
+    action_type: 'add_points', action_value: '', status: 'active' };
+  const [ruleForm, setRuleForm] = useState<any>(blankRule);
+  const [editRule, setEditRule] = useState<number | null>(null);
   const [csvText, setCsvText] = useState('');
   const [csvName, setCsvName] = useState('');
   const [preview, setPreview] = useState<any>(null);
@@ -106,18 +158,23 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
   const [busy, setBusy] = useState(false);
 
   const load = async () => {
-    const [c, m, r, d, i, q] = await Promise.allSettled([
+    const [c, m, r, d, i, q, rules] = await Promise.allSettled([
       api.get('/api/shop-owner/creatives'), api.get('/api/shop-owner/messages'),
       api.get('/api/shop-owner/message-recipients'),
       api.get('/api/shop-owner/publisher-directory'),
       api.get('/api/shop-owner/invites'),
-      api.get('/api/shop-owner/transaction-queries')]);
+      api.get('/api/shop-owner/transaction-queries'),
+      api.get('/api/shop-owner/commission-rules')]);
     if (c.status === 'fulfilled') setCreatives(c.value.creatives || []);
     if (m.status === 'fulfilled') setMessages(m.value);
     if (r.status === 'fulfilled') setRecipients(r.value.recipients || []);
-    if (d.status === 'fulfilled') setDirectory(d.value.publishers || []);
+    if (d.status === 'fulfilled') {
+      setDirectory(d.value.publishers || []);
+      setScoreNote(d.value.score_note_bn || '');
+    }
     if (i.status === 'fulfilled') setInvites(i.value.invites || []);
     if (q.status === 'fulfilled') setQueries(q.value.queries || []);
+    if (rules.status === 'fulfilled') setRulesData(rules.value);
   };
   useEffect(() => { load(); }, []);
   const act = async (fn: () => Promise<any>, ok: string) => {
@@ -144,6 +201,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
     try {
       const r = await api.get(`/api/shop-owner/publisher-directory?${qs}`);
       setDirectory(r.publishers || []);
+      setScoreNote(r.score_note_bn || '');
     } catch (e: any) { setMsg(e?.message || 'Directory load হয়নি'); }
   };
   const downloadTemplate = async () => {
@@ -171,8 +229,9 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
       <div className="mt-4">
         <Tabs value={tab} setValue={setTab} items={[
           ['creatives', 'Offers & Creatives'], ['messages', 'Message'],
-          ['directory', 'Reseller খুঁজুন'], ['queries', 'Transaction Query'],
-          ['csv', 'CSV Import']]} />
+          ['directory', 'Reseller খুঁজুন (Recommended)'],
+          ['rules', 'Commission Rules'], ['queries', 'Transaction Query'],
+          ['statement', 'Statement PDF'], ['csv', 'CSV Import']]} />
       </div>
 
       {tab === 'creatives' && <div className="mt-4">
@@ -337,12 +396,22 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
             <Search size={15} className="mr-1 inline" /> খুঁজুন</button>
         </div>
         <p className="mt-2 text-[12.5px] font-semibold text-[#5b7377]">
-          শুধু opt-in করা approved reseller দেখা যাবে। Phone, email, ঠিকানা বা exact earning এখানে নেই।</p>
+          শুধু opt-in করা approved reseller দেখা যাবে। Phone, email, ঠিকানা বা exact earning এখানে নেই।
+          Recommended order-এ সাজানো: আগে joined/invited নয় এমন reseller, তারপর match score।</p>
+        {scoreNote && <p className="mt-2 rounded-2xl bg-[#f4f7f7] px-4 py-3 text-[12.5px] font-semibold text-[#47665a]">{scoreNote}</p>}
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {directory.map((pub: any) => (
             <article key={pub.user_id} className={card}>
               <p className="break-words font-extrabold text-[#0b3436]">{pub.display_name}
-                <span className="ml-2 rounded-full bg-[#e8f6f3] px-2 py-0.5 text-[11px] text-[#075e59]">{pub.tier}</span></p>
+                <span className="ml-2 rounded-full bg-[#e8f6f3] px-2 py-0.5 text-[11px] text-[#075e59]">{pub.tier}</span>
+                {pub.is_new_reseller && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700">নতুন reseller</span>}
+                {pub.joined_my_program && <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">Joined</span>}
+                {pub.invite_status === 'pending' && <span className="ml-2 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] text-sky-700">Invited</span>}</p>
+              <p className="mt-2 text-[13px] font-black text-[#087f72]">
+                Match score: {pub.match_score ?? '—'}/100</p>
+              {!!pub.match_reasons?.length && <ul className="mt-1 list-disc space-y-0.5 pl-5 text-[12px] font-semibold text-[#5b7377]">
+                {pub.match_reasons.map((r: string) => <li key={r} className="break-words">{r}</li>)}
+              </ul>}
               <p className="mt-1 break-words text-[12.5px] font-semibold text-[#47665a]">
                 {(pub.categories || []).join(', ') || 'Category দেওয়া নেই'}
                 {pub.area ? ` · ${pub.area}` : ''}</p>
@@ -370,6 +439,154 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
               <span>{i.reseller_name}</span><span>{i.status} · শেষ {fmt(i.expires_at)}</span></p>)}
           </div>
         </div>}
+      </div>}
+
+      {tab === 'rules' && <div className="mt-4">
+        <p className="rounded-2xl bg-[#f4f7f7] px-4 py-3 text-[12.5px] font-semibold leading-relaxed text-[#47665a]">
+          {rulesData?.note_bn || 'একটা order-এ সবচেয়ে বেশি priority-র একটাই rule কাজ করবে।'}
+          {' '}Order তৈরির সময় rule lock হয়ে যাবে — পরে rule বদলালে পুরোনো order বদলাবে না।
+          Delivered + ৭ দিন hold + deposit cover হলেই commission validate হবে।</p>
+        <form className="mt-3 grid gap-3 sm:grid-cols-2" onSubmit={e => {
+          e.preventDefault();
+          const body = { ...ruleForm,
+            priority: Number(ruleForm.priority),
+            action_value: Number(ruleForm.action_value),
+            starts_at: ruleForm.starts_at || null,
+            ends_at: ruleForm.ends_at || null,
+            condition_value: ruleForm.condition_type === 'new_customer'
+              ? null : ruleForm.condition_value };
+          act(async () => {
+            const r = editRule
+              ? await api.put(`/api/shop-owner/commission-rules/${editRule}`, body)
+              : await api.post('/api/shop-owner/commission-rules', body);
+            setEditRule(null); setRuleForm(blankRule);
+            return r;
+          }, editRule ? 'Commission rule update হয়েছে' : 'Commission rule যোগ হয়েছে');
+        }}>
+          <input required value={ruleForm.name} placeholder="Rule-এর নাম *"
+            onChange={e => setRuleForm({ ...ruleForm, name: e.target.value })} className={input} />
+          <label className="grid gap-1 text-[12px] font-extrabold text-[#47665a]">
+            Priority (১–১০০, বেশি আগে জিতবে)
+            <input required type="number" min="1" max="100" value={ruleForm.priority}
+              onChange={e => setRuleForm({ ...ruleForm, priority: e.target.value })} className={input} /></label>
+          <label className="grid gap-1 text-[12px] font-extrabold text-[#47665a]">শুরুর তারিখ (optional)
+            <input type="date" value={ruleForm.starts_at}
+              onChange={e => setRuleForm({ ...ruleForm, starts_at: e.target.value })} className={input} /></label>
+          <label className="grid gap-1 text-[12px] font-extrabold text-[#47665a]">শেষ তারিখ (optional)
+            <input type="date" value={ruleForm.ends_at}
+              onChange={e => setRuleForm({ ...ruleForm, ends_at: e.target.value })} className={input} /></label>
+          <select value={ruleForm.condition_type} aria-label="Rule condition"
+            onChange={e => setRuleForm({ ...ruleForm, condition_type: e.target.value, condition_value: '' })}
+            className={input}>
+            <option value="category">Condition: Category</option>
+            <option value="product">Condition: নির্দিষ্ট product</option>
+            <option value="new_customer">Condition: এই shop-এ নতুন customer</option>
+            <option value="min_basket">Condition: Minimum basket subtotal</option>
+            <option value="coupon">Condition: Coupon/voucher code</option>
+            <option value="reseller">Condition: নির্দিষ্ট joined reseller</option>
+            <option value="tier">Condition: Reseller tier</option>
+          </select>
+          {ruleForm.condition_type === 'product' ? (
+            <select required value={ruleForm.condition_value} aria-label="Rule product"
+              onChange={e => setRuleForm({ ...ruleForm, condition_value: e.target.value })} className={input}>
+              <option value="">নিজের product বেছে নিন</option>
+              {(rulesData?.products || []).map((p: any) => (
+                <option key={p.id} value={p.id}>{p.name_bn} · {tk(p.price)}</option>))}
+            </select>
+          ) : ruleForm.condition_type === 'reseller' ? (
+            <select required value={ruleForm.condition_value} aria-label="Rule reseller"
+              onChange={e => setRuleForm({ ...ruleForm, condition_value: e.target.value })} className={input}>
+              <option value="">Joined reseller বেছে নিন</option>
+              {(rulesData?.joined_resellers || []).map((r: any) => (
+                <option key={r.user_id} value={r.user_id}>{r.name}</option>))}
+            </select>
+          ) : ruleForm.condition_type === 'tier' ? (
+            <select required value={ruleForm.condition_value} aria-label="Rule tier"
+              onChange={e => setRuleForm({ ...ruleForm, condition_value: e.target.value })} className={input}>
+              <option value="">Tier বেছে নিন</option>
+              {(rulesData?.tiers || []).map((t: string) => <option key={t}>{t}</option>)}
+            </select>
+          ) : ruleForm.condition_type === 'new_customer' ? (
+            <p className="rounded-2xl bg-[#e8f6f3] px-4 py-3 text-[12.5px] font-bold text-[#075e59]">
+              এই shop-এ আগে order করেনি এমন mobile number হলেই rule কাজ করবে।</p>
+          ) : (
+            <input required value={ruleForm.condition_value}
+              placeholder={ruleForm.condition_type === 'category'
+                ? 'Category নাম (product-এর category-র সঙ্গে মিলতে হবে)'
+                : ruleForm.condition_type === 'min_basket'
+                  ? 'Minimum basket টাকা (যেমন 1000)'
+                  : 'Coupon/voucher code (যেমন EID10)'}
+              list={ruleForm.condition_type === 'category' ? 'rule-categories' : undefined}
+              onChange={e => setRuleForm({ ...ruleForm, condition_value: e.target.value })}
+              className={input} />
+          )}
+          <datalist id="rule-categories">
+            {(rulesData?.categories || []).map((c: string) => <option key={c} value={c} />)}
+          </datalist>
+          <select value={ruleForm.action_type} aria-label="Rule action"
+            onChange={e => setRuleForm({ ...ruleForm, action_type: e.target.value })} className={input}>
+            <option value="set_percent">Action: মোট commission দামের % হবে</option>
+            <option value="add_points">Action: Base-এর ওপর দামের আরও %</option>
+            <option value="fixed_bonus">Action: Base-এর ওপর fixed bonus টাকা (প্রতি order)</option>
+          </select>
+          <input required type="number" min="0" step="0.01" value={ruleForm.action_value}
+            placeholder={ruleForm.action_type === 'fixed_bonus'
+              ? 'Bonus টাকা' : 'Percent (সর্বোচ্চ ৫০)'}
+            onChange={e => setRuleForm({ ...ruleForm, action_value: e.target.value })} className={input} />
+          <select value={ruleForm.status} aria-label="Rule status"
+            onChange={e => setRuleForm({ ...ruleForm, status: e.target.value })} className={input}>
+            <option value="active">Active</option>
+            <option value="disabled">Disabled</option>
+          </select>
+          <div className="flex flex-wrap gap-2">
+            <button disabled={busy} className={btn}>
+              {editRule ? 'Rule update করুন' : 'Rule যোগ করুন'}</button>
+            {editRule && <button type="button" className={ghost} onClick={() => {
+              setEditRule(null); setRuleForm(blankRule);
+            }}>Cancel</button>}
+          </div>
+        </form>
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          {(rulesData?.rules || []).map((r: any) => (
+            <article key={r.id} className={card}>
+              <p className="break-words font-extrabold text-[#0b3436]">{r.name}
+                <span className="ml-2 rounded-full bg-[#e8f6f3] px-2 py-0.5 text-[11px] text-[#075e59]">
+                  Priority {r.priority}</span>
+                <span className="ml-2 rounded-full bg-[#f4f7f7] px-2 py-0.5 text-[11px] text-[#47665a]">
+                  {r.admin_disabled ? 'Admin disabled' : r.status}</span></p>
+              <p className="mt-1 break-words text-[12.5px] font-semibold text-[#47665a]">
+                {r.condition_label} → {r.action_label}</p>
+              <p className="mt-1 text-[12px] font-bold text-[#5b7377]">
+                {r.starts_at || 'শুরু থেকে'} — {r.ends_at || 'শেষ তারিখ নেই'}</p>
+              {r.admin_disable_reason && <p className="mt-1 break-words text-[12px] font-bold text-red-700">
+                Admin কারণ: {r.admin_disable_reason}</p>}
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button disabled={busy || r.admin_disabled} className={ghost} onClick={() => {
+                  setEditRule(r.id);
+                  setRuleForm({ name: r.name, priority: r.priority,
+                    starts_at: r.starts_at || '', ends_at: r.ends_at || '',
+                    condition_type: r.condition_type,
+                    condition_value: r.condition_value || '',
+                    action_type: r.action_type, action_value: r.action_value,
+                    status: r.status });
+                }}>Edit</button>
+                <button disabled={busy || (r.admin_disabled && r.status !== 'active')}
+                  className={ghost} onClick={() => act(
+                    () => api.post(`/api/shop-owner/commission-rules/${r.id}/status`,
+                      { status: r.status === 'active' ? 'disabled' : 'active' }),
+                    r.status === 'active' ? 'Rule বন্ধ হয়েছে' : 'Rule চালু হয়েছে')}>
+                  {r.status === 'active' ? 'Disable করুন' : 'Enable করুন'}</button>
+              </div>
+            </article>))}
+          {!rulesData?.rules?.length && <p className="text-[13px] font-semibold text-[#5b7377]">
+            এখনো কোনো commission rule নেই। Base commission আগের মতোই চলবে।</p>}
+        </div>
+      </div>}
+
+      {tab === 'statement' && <div className="mt-4">
+        <StatementBox endpoint="/api/shop-owner/statement.pdf"
+          filenamePrefix="ribhlife-brand-statement" setMsg={setMsg}
+          note="Deposit top-up approved, commission validated/deducted, refund/reversal আর opening/closing balance থাকবে।" />
       </div>}
 
       {tab === 'queries' && <div className="mt-4">
@@ -497,7 +714,7 @@ export function ResellerNetworkTools({ orders }: any) {
         ['creatives', 'Creatives'],
         ['inbox', `Inbox${messages?.unread ? ` (${messages.unread})` : ''}`],
         ['invites', 'Invite'], ['directory', 'Directory Profile'],
-        ['queries', 'Transaction Query']]} /></div>
+        ['queries', 'Transaction Query'], ['statement', 'Statement PDF']]} /></div>
 
       {tab === 'creatives' && <div className="mt-4 grid gap-3 sm:grid-cols-2">
         {creatives.map((c: any) => (
@@ -509,6 +726,12 @@ export function ResellerNetworkTools({ orders }: any) {
               {c.product_name ? ` · ${c.product_name}` : ''}</p>
             <p className="mt-2 whitespace-pre-wrap break-words text-[13px] font-semibold text-[#47665a]">{c.caption}</p>
             {c.offer_text && <p className="mt-2 break-words rounded-xl bg-[#e8f6f3] px-3 py-2 text-[13px] font-extrabold text-[#075e59]">{c.offer_text}</p>}
+            {!!c.conditional_rules?.length && <div className="mt-2 rounded-xl bg-amber-50 px-3 py-2 text-[12.5px] font-bold text-amber-800">
+              <p>শর্তসাপেক্ষ commission rule (base commission-এর বাইরে, শর্ত মিললেই):</p>
+              {c.conditional_rules.map((r: any) => (
+                <p key={r.id} className="mt-0.5 break-words">
+                  {r.name}: {r.condition_label} → {r.action_label}</p>))}
+            </div>}
             <div className="mt-3 flex flex-wrap gap-2">
               <button className={ghost} onClick={() => copyText(
                 [c.caption, c.offer_text, c.tracking_url].filter(Boolean).join('\n'), setMsg)}>
@@ -628,13 +851,54 @@ export function ResellerNetworkTools({ orders }: any) {
           <QueryList queries={queries} reload={load} canResolve setMsg={setMsg} />
         </div>
       </div>}
+
+      {tab === 'statement' && <div className="mt-4 rounded-3xl border border-[#dce8e6] bg-white p-4">
+        <StatementBox endpoint="/api/reseller/statement.pdf"
+          filenamePrefix="ribhlife-reseller-statement" setMsg={setMsg}
+          note="Validated earning, reversal, payout paid/requested, pending/hold আর opening/closing payable balance থাকবে।" />
+      </div>}
     </div>
   );
 }
 
+function AdminStatements({ data, setMsg }: any) {
+  const [shopId, setShopId] = useState('');
+  const [resellerId, setResellerId] = useState('');
+  return <div className="mt-4 grid gap-4">
+    <div className={card}>
+      <h3 className="mb-3 font-extrabold text-[#0b3436]">Brand statement</h3>
+      <select value={shopId} aria-label="Statement shop" className={`${input} mb-3`}
+        onChange={e => setShopId(e.target.value)}>
+        <option value="">External shop বেছে নিন</option>
+        {(data.statement_shops || []).map((s: any) => (
+          <option key={s.id} value={s.id}>{s.name}</option>))}
+      </select>
+      {shopId
+        ? <StatementBox endpoint={`/api/admin/statements/shop/${shopId}.pdf`}
+            filenamePrefix="ribhlife-brand-statement" setMsg={setMsg}
+            note="নির্বাচিত brand-এর deposit/commission statement।" />
+        : <p className="text-[12.5px] font-semibold text-[#5b7377]">আগে shop বেছে নিন।</p>}
+    </div>
+    <div className={card}>
+      <h3 className="mb-3 font-extrabold text-[#0b3436]">Reseller statement</h3>
+      <select value={resellerId} aria-label="Statement reseller" className={`${input} mb-3`}
+        onChange={e => setResellerId(e.target.value)}>
+        <option value="">Reseller বেছে নিন</option>
+        {(data.statement_resellers || []).map((r: any) => (
+          <option key={r.id} value={r.id}>{r.name}</option>))}
+      </select>
+      {resellerId
+        ? <StatementBox endpoint={`/api/admin/statements/reseller/${resellerId}.pdf`}
+            filenamePrefix="ribhlife-reseller-statement" setMsg={setMsg}
+            note="নির্বাচিত reseller-এর earning/payout statement।" />
+        : <p className="text-[12.5px] font-semibold text-[#5b7377]">আগে reseller বেছে নিন।</p>}
+    </div>
+  </div>;
+}
+
 /* ---------------- Admin oversight ---------------- */
 export function AdminNetworkTools() {
-  const [tab, setTab] = useState('queries');
+  const [tab, setTab] = useState('fraud');
   const [data, setData] = useState<any>(null);
   const [msg, setMsg] = useState('');
   const load = () => api.get('/api/admin/network-tools').then(setData)
@@ -656,14 +920,82 @@ export function AdminNetworkTools() {
       {msg && <p className="mt-3 break-words rounded-2xl bg-[#e8f6f3] px-4 py-3 text-[13px] font-bold text-[#075e59]">{msg}</p>}
       <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
         {[['Creatives', data.counts?.creatives], ['Messages', data.counts?.messages],
-          ['Invites', data.counts?.invites], ['Open queries', data.counts?.open_queries]]
+          ['Invites', data.counts?.invites], ['Open queries', data.counts?.open_queries],
+          ['Commission rules', data.counts?.commission_rules],
+          ['Open fraud alerts', data.counts?.open_fraud_alerts]]
           .map(([t, v]: any) => <div key={t} className="rounded-2xl bg-white p-3 ring-1 ring-[#dce8e6]">
             <p className="text-[11px] font-bold text-[#5b7377]">{t}</p>
             <p className="text-[18px] font-black text-[#0b3436]">{v ?? 0}</p></div>)}
       </div>
       <div className="mt-4"><Tabs value={tab} setValue={setTab} items={[
-        ['queries', 'Transaction Queries'], ['creatives', 'Creatives'],
-        ['messages', 'Brand Messages'], ['invites', 'Invites']]} /></div>
+        ['fraud', `Fraud Alerts${data.counts?.open_fraud_alerts ? ` (${data.counts.open_fraud_alerts})` : ''}`],
+        ['queries', 'Transaction Queries'], ['rules', 'Commission Rules'],
+        ['creatives', 'Creatives'], ['messages', 'Brand Messages'],
+        ['invites', 'Invites'], ['statements', 'Statements']]} /></div>
+
+      {tab === 'fraud' && <div className="mt-4 space-y-3">
+        <p className="rounded-2xl bg-amber-50 px-4 py-3 text-[12.5px] font-bold text-amber-800">
+          Alert মানে শুধু যাচাই করার সংকেত — system নিজে থেকে কাউকে suspend/cancel করে না।
+          সিদ্ধান্ত admin-এর। এই তথ্য support role দেখতে পাবে না।</p>
+        {(data.fraud_alerts || []).map((a: any) => (
+          <article key={a.id} className={card}>
+            <p className="break-words font-extrabold text-[#0b3436]">
+              <span className={`mr-2 rounded-full px-2 py-0.5 text-[11px] ${
+                a.severity === 'high' ? 'bg-red-50 text-red-700'
+                  : a.severity === 'medium' ? 'bg-amber-50 text-amber-700'
+                  : 'bg-[#f4f7f7] text-[#47665a]'}`}>{a.severity}</span>
+              {a.alert_type}
+              <span className="ml-2 text-[11px] font-bold text-[#5b7377]">
+                {a.occurrences} বার · {fmt(a.updated_at)}</span></p>
+            <p className="mt-1 break-words text-[13px] font-semibold text-[#47665a]">{a.reason_bn}</p>
+            <p className="mt-1 break-words text-[12px] font-bold text-[#5b7377]">
+              {a.shop_name ? `Shop: ${a.shop_name} · ` : ''}
+              {a.reseller_name ? `Reseller: ${a.reseller_name} · ` : ''}
+              {a.order_code ? `Order: ${a.order_code}` : ''}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button className={ghost} onClick={() => act(
+                () => api.post(`/api/admin/fraud-alerts/${a.id}/status`,
+                  { status: 'reviewed' }), 'Alert reviewed হয়েছে')}>Reviewed</button>
+              <button className={ghost} onClick={() => {
+                const note = window.prompt('Dismiss করার note (optional)', '') || '';
+                act(() => api.post(`/api/admin/fraud-alerts/${a.id}/status`,
+                  { status: 'dismissed', note }), 'Alert dismissed হয়েছে');
+              }}>Dismiss</button>
+            </div>
+          </article>))}
+        {!data.fraud_alerts?.length && <p className="text-[13px] font-semibold text-[#5b7377]">
+          Open fraud alert নেই।</p>}
+      </div>}
+      {tab === 'rules' && <div className="mt-4 grid gap-3 sm:grid-cols-2">
+        {(data.commission_rules || []).map((r: any) => (
+          <article key={r.id} className={card}>
+            <p className="break-words font-extrabold text-[#0b3436]">{r.name}
+              <span className="ml-2 rounded-full bg-[#e8f6f3] px-2 py-0.5 text-[11px] text-[#075e59]">
+                Priority {r.priority}</span></p>
+            <p className="mt-1 break-words text-[12.5px] font-semibold text-[#47665a]">
+              {r.shop_name} · {r.condition_label} → {r.action_label}</p>
+            <p className="mt-1 text-[12px] font-bold text-[#5b7377]">
+              {r.admin_disabled ? 'Admin disabled' : r.status} ·
+              {' '}{r.starts_at || 'শুরু থেকে'} — {r.ends_at || 'শেষ তারিখ নেই'}</p>
+            {r.admin_disable_reason && <p className="mt-1 break-words text-[12px] font-bold text-red-700">
+              কারণ: {r.admin_disable_reason}</p>}
+            <button className={`${ghost} mt-3`} onClick={() => {
+              if (r.admin_disabled) {
+                act(() => api.post(
+                  `/api/admin/network-tools/commission-rules/${r.id}/disable`,
+                  { disabled: false }), 'Rule আবার চালু করা যাবে');
+              } else {
+                const reason = window.prompt('Rule বন্ধ করার কারণ লিখুন', '');
+                if (reason) act(() => api.post(
+                  `/api/admin/network-tools/commission-rules/${r.id}/disable`,
+                  { disabled: true, reason }), 'Rule admin বন্ধ করেছে');
+              }
+            }}>{r.admin_disabled ? 'Admin enable করুন' : 'Abusive হলে disable করুন'}</button>
+          </article>))}
+        {!data.commission_rules?.length && <p className="text-[13px] font-semibold text-[#5b7377]">
+          Commission rule নেই।</p>}
+      </div>}
+      {tab === 'statements' && <AdminStatements data={data} setMsg={setMsg} />}
 
       {tab === 'queries' && <div className="mt-4">
         <QueryList queries={data.queries || []} reload={load} canResolve setMsg={setMsg} />

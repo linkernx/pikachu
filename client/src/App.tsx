@@ -4,6 +4,7 @@ import { ConfirmProvider } from './components/ConfirmDialog';
 import Header from './components/Header';
 import Footer from './components/Footer';
 import BottomNav from './components/BottomNav';
+import InstallPrompt from './components/InstallPrompt';
 import { DemoBanner, Spinner } from './components/ui';
 import { AutoReveal, ScrollProgress } from './components/motion';
 import { MotionConfig, motion } from 'framer-motion';
@@ -262,6 +263,7 @@ export default function App() {
     <ConfirmProvider>
     <div className="flex min-h-screen flex-col">
       <ScrollTop />
+      {!isAdmin && <InstallPrompt />}
       <PageTitle />
       <PageViewTracker />
       <AutoReveal />

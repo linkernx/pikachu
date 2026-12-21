@@ -16,6 +16,7 @@ import { AnimatedCounter } from '../components/motion';
 import { ShopLogo } from '../components/ui';
 import { api } from '../lib/api';
 import { useAuth, useToast } from '../lib/store';
+import { ResellerNetworkTools } from './NetworkTools';
 
 /* Reseller Network — UI exactly like Huzaif's reference (2026-12-19):
    mobile: store list / offer details / payouts & orders, 5-tab bar;
@@ -106,9 +107,9 @@ export default function Reseller() {
   /* Old 'mine' (Earnings & Orders) removed 2026-12-20 — legacy links
      land on the new Earnings Ledger (reference 16975); payout is its
      own page (reference 16976). */
-  const [tab, setTab] = useState<'dashboard' | 'programs' | 'products' | 'campaigns' | 'orders' | 'ledger' | 'payout' | 'team' | 'store' | 'admin' | 'account'>(
+  const [tab, setTab] = useState<'dashboard' | 'programs' | 'products' | 'campaigns' | 'orders' | 'ledger' | 'payout' | 'team' | 'store' | 'network' | 'admin' | 'account'>(
     (searchParams.get('tab') === 'mine' ? 'ledger'
-      : ['dashboard', 'programs', 'products', 'campaigns', 'orders', 'ledger', 'payout', 'team', 'store', 'admin', 'account'].includes(searchParams.get('tab') || '')
+      : ['dashboard', 'programs', 'products', 'campaigns', 'orders', 'ledger', 'payout', 'team', 'store', 'network', 'admin', 'account'].includes(searchParams.get('tab') || '')
         ? searchParams.get('tab') : 'dashboard') as any);
   const [offer, setOffer] = useState<any>(null);
   const [q, setQ] = useState('');
@@ -401,7 +402,14 @@ export default function Reseller() {
     catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
   };
   const adminStatus = async (id: number, status: string) => {
-    try { await api.post(`/api/admin/reseller/orders/${id}/status`, { status }); loadAdmin(); toast.push('Order update হয়েছে'); }
+    let reason = '';
+    if (status === 'returned' || status === 'cancelled') {
+      reason = window.prompt(status === 'returned'
+        ? 'Return-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে'
+        : 'Cancel-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে', '') || '';
+      if (reason.trim().length < 3) { toast.push('Return/cancel করতে কারণ লেখা বাধ্যতামূলক', 'error'); return; }
+    }
+    try { await api.post(`/api/admin/reseller/orders/${id}/status`, { status, reason }); loadAdmin(); toast.push('Order update হয়েছে'); }
     catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
   };
   const payout = async (r: any) => {
@@ -439,7 +447,7 @@ export default function Reseller() {
   const totalItems = shops.reduce((a, s) => a + Number(s.product_count || 0), 0);
   const callPending = Number(me?.call_pending ?? (me?.orders || []).filter((o: any) => ['new', 'call_confirmed'].includes(o.status) && o.call_status !== 'confirmed').length);
   const title = tab === 'admin' ? 'Admin Network Control' : tab === 'dashboard' ? 'Reseller Dashboard'
-    : tab === 'account' ? 'My Profile' : tab === 'campaigns' ? 'Campaign Link Builder' : tab === 'orders' ? 'Reseller Orders Management' : tab === 'ledger' ? 'Commission & Earnings Ledger' : tab === 'payout' ? 'Payout & Withdrawal Requests' : tab === 'team' ? 'Reseller Team Network' : tab === 'store' ? 'Storefront Settings & Branding' : tab === 'products' ? 'Products — Post করার জন্য'
+    : tab === 'account' ? 'My Profile' : tab === 'campaigns' ? 'Campaign Link Builder' : tab === 'orders' ? 'Reseller Orders Management' : tab === 'ledger' ? 'Commission & Earnings Ledger' : tab === 'payout' ? 'Payout & Withdrawal Requests' : tab === 'team' ? 'Reseller Team Network' : tab === 'store' ? 'Storefront Settings & Branding' : tab === 'network' ? 'Brand Network' : tab === 'products' ? 'Products — Post করার জন্য'
     : 'Programs — Store & Brand Directory';
   /* admin mobile (reference 16806): real aggregates from admin payload */
   const aOrders: any[] = admin?.orders || [];
@@ -819,6 +827,7 @@ export default function Reseller() {
             { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger') },
             { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
             { label: 'Team Network', icon: Users, go: () => setTab('team') },
+            { label: 'Brand Network', icon: Megaphone, go: () => setTab('network') },
             { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
           ].map(m => (
             <button key={m.label} onClick={m.go}
@@ -917,9 +926,9 @@ export default function Reseller() {
   }
 
   return (
-    <div className={`min-h-screen w-full text-[#0b3436] ${['products','campaigns','orders','ledger','payout','team','store','programs','account'].includes(tab) ? 'bg-[#f4f7f7] pb-[74px] lg:pb-0' : tab === 'dashboard' ? 'bg-[#eef4f3] pb-[74px]' : 'bg-[#eef4f3] pb-24 sm:pb-12'}`}>
+    <div className={`min-h-screen w-full text-[#0b3436] ${['products','campaigns','orders','ledger','payout','team','store','programs','network','account'].includes(tab) ? 'bg-[#f4f7f7] pb-[74px] lg:pb-0' : tab === 'dashboard' ? 'bg-[#eef4f3] pb-[74px]' : 'bg-[#eef4f3] pb-24 sm:pb-12'}`}>
       {/* purple gradient top bar (desktop) / ink title on canvas (mobile) */}
-      {!['dashboard','products','campaigns','orders','ledger','payout','team','store','programs','account'].includes(tab) && (<div className="sticky top-0 z-40 hidden items-center justify-between bg-gradient-to-r from-[#0b3436] via-[#0b3436] to-[#087f72] px-6 py-4 text-white shadow-[0_12px_32px_-18px_rgba(33,17,51,.65)] sm:flex">
+      {!['dashboard','products','campaigns','orders','ledger','payout','team','store','programs','network','account'].includes(tab) && (<div className="sticky top-0 z-40 hidden items-center justify-between bg-gradient-to-r from-[#0b3436] via-[#0b3436] to-[#087f72] px-6 py-4 text-white shadow-[0_12px_32px_-18px_rgba(33,17,51,.65)] sm:flex">
         <p className="flex items-center gap-2 text-[15px] font-extrabold">
           <img src="/ribhlife-logo-awin.png" alt="" className="h-6 w-6 rounded" />
           RibhLife <span className="font-semibold text-white/40">|</span> <span className="font-bold">{title}</span>
@@ -928,7 +937,7 @@ export default function Reseller() {
           {user ? user.full_name : ''}
         </p>
       </div>)}
-      {!['dashboard','products','campaigns','orders','ledger','payout','team','store','programs','account'].includes(tab) && (<div className="flex items-center justify-between px-4 pb-1 pt-4 sm:hidden">
+      {!['dashboard','products','campaigns','orders','ledger','payout','team','store','programs','network','account'].includes(tab) && (<div className="flex items-center justify-between px-4 pb-1 pt-4 sm:hidden">
         {tab === 'account' ? (
           <>
             <button onClick={() => setTab('programs')} aria-label="Back"><ArrowLeft size={20} /></button>
@@ -986,6 +995,7 @@ export default function Reseller() {
                 { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger') },
                 { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
                 { label: 'Team Network', icon: Users, go: () => setTab('team') },
+            { label: 'Brand Network', icon: Megaphone, go: () => setTab('network') },
                 { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
               ].map(m => (
                 <button key={m.label} onClick={m.go}
@@ -1043,6 +1053,12 @@ export default function Reseller() {
           </div>
 
           <div className="relative z-10 -mt-5 flex flex-col gap-2.5 rounded-t-[22px] bg-[#fbfdfc] px-3 pb-[68px] pt-3 sm:px-5 lg:pb-5 lg:mt-0 lg:grid lg:grid-cols-3 lg:gap-3 lg:rounded-none lg:px-6 lg:py-5 lg:[grid-template-areas:'top_top_top'_'greet_greet_greet'_'stats_stats_stats'_'conv_conv_conv'_'chart_chart_grow'_'order_product_product'_'links_product_product']">
+            <button onClick={() => { setTab('network'); window.scrollTo({ top: 0 }); }}
+              className="flex items-center justify-between gap-3 rounded-2xl bg-[#087f72] px-4 py-3 text-left text-white lg:hidden">
+              <span><span className="block text-[14px] font-extrabold">Brand Network</span>
+              <span className="block text-[11.5px] font-semibold text-white/85">Ready creative · Brand message · Invite · Query</span></span>
+              <ChevronRight size={19} />
+            </button>
             {/* desktop top bar + greeting (reference 16967) */}
             <div className="hidden items-center gap-3 lg:flex lg:[grid-area:top]">
               <p className="text-[12px] font-semibold text-[#64748b]">Reseller Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">Dashboard</b></p>
@@ -1628,6 +1644,7 @@ export default function Reseller() {
                 { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger') },
                 { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
                 { label: 'Team Network', icon: Users, go: () => setTab('team') },
+            { label: 'Brand Network', icon: Megaphone, go: () => setTab('network') },
                 { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
               ].map(m => (
                 <button key={m.label} onClick={m.go}
@@ -1896,6 +1913,7 @@ export default function Reseller() {
                 { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger') },
                 { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
                 { label: 'Team Network', icon: Users, go: () => setTab('team') },
+            { label: 'Brand Network', icon: Megaphone, go: () => setTab('network') },
                 { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
               ].map(m => (
                 <button key={m.label} onClick={m.go}
@@ -2312,6 +2330,7 @@ export default function Reseller() {
                 { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger') },
                 { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
                 { label: 'Team Network', icon: Users, go: () => setTab('team') },
+            { label: 'Brand Network', icon: Megaphone, go: () => setTab('network') },
                 { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
               ].map(m => (
                 <button key={m.label} onClick={m.go}
@@ -2762,6 +2781,7 @@ export default function Reseller() {
                 { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger'), active: true },
                 { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
                 { label: 'Team Network', icon: Users, go: () => setTab('team') },
+            { label: 'Brand Network', icon: Megaphone, go: () => setTab('network') },
                 { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
               ].map(m => (
                 <button key={m.label} onClick={m.go}
@@ -3704,6 +3724,8 @@ export default function Reseller() {
 
 
       {/* ---------- admin mobile (reference 16806, left phone) ---------- */}
+      {tab === 'network' && panelShell('Brand Network', 'Brand Network', 'Brand Network',
+        <ResellerNetworkTools orders={me?.orders || []} />, undefined, 'Profile')}
       {tab === 'admin' && admin && (
         <div className="px-4 pt-3 sm:hidden">
           <div className="grid grid-cols-2 gap-3">

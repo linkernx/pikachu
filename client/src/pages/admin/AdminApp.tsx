@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { Link, NavLink, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import {
   ArrowRightLeft, BadgeDollarSign, Bell, BookOpen, ChartNoAxesColumn, ClipboardCheck, ExternalLink,
-  Gift, HandCoins, Headset, Home, LayoutGrid, Menu, MousePointerClick, Package,
+  Gift, HandCoins, Headset, Home, LayoutGrid, Megaphone, Menu, MousePointerClick, Package,
   ScrollText, Search, Settings, ShieldCheck, Store, Tags, Users, X
 } from 'lucide-react';
 import { useLang } from '../../i18n';
@@ -22,6 +22,7 @@ import SupportCenter from './Support';
 import UsaAffiliate from './UsaAffiliate';
 import { AdminUsers, AdminCatalog, AdminCourier, AdminDisputes } from './AdminOps';
 import { AdminPayouts, AdminPromotions, AdminSettingsAudit } from './AdminFinance';
+import { AdminNetworkTools } from '../NetworkTools';
 
 /* Never show a blank white page inside /admin again. */
 function AdminNotFound() {
@@ -73,6 +74,7 @@ export default function AdminApp() {
       { to: '/admin/catalog', icon: Package, label: 'Product Moderation' },
       { to: '/admin/courier', icon: Store, label: 'Courier Dispatch' },
       { to: '/admin/disputes', icon: ShieldCheck, label: 'Disputes & Refunds' },
+      { to: '/admin/network-tools', icon: Megaphone, label: 'Network Tools' },
       { to: '/admin/payouts', icon: HandCoins, label: 'Payout Reconciliation' },
       { to: '/admin/promotions', icon: Gift, label: 'Promotions & Coupons' },
       { to: '/admin/settings', icon: Settings, label: 'Settings & Audit Logs' },
@@ -169,6 +171,7 @@ export default function AdminApp() {
             <Route path="catalog" element={<AdminCatalog />} />
             <Route path="courier" element={<AdminCourier />} />
             <Route path="disputes" element={<AdminDisputes />} />
+            <Route path="network-tools" element={isSupport ? <Navigate to="/admin/support" replace /> : <AdminNetworkTools />} />
             <Route path="payouts" element={<AdminPayouts />} />
             <Route path="promotions" element={<AdminPromotions />} />
             <Route path="orders" element={<Orders />} />

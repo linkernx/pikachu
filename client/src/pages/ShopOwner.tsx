@@ -4,6 +4,7 @@ import { BarChart3, Package, Plus, ShieldCheck, Store, Truck, Users, Wallet } fr
 import { api } from '../lib/api';
 import { useSite } from '../lib/site';
 import Shops from './Shops';
+import { ShopOwnerTools } from './NetworkTools';
 
 /* External shop owner panel (Huzaif 2026-12-20): FB/TikTok sellers with
    no website. Owner uploads products, sets commission per product
@@ -274,6 +275,14 @@ export default function ShopOwner() {
                 commission: String(p.owner_commission), stock: String(p.stock), desc: p.desc_bn || '', images: p.images || [] });
                 window.scrollTo({ top: 0, behavior: 'smooth' }); }}
                 className="rounded-xl border border-[#dce8e6] px-3.5 py-2 text-[12.5px] font-extrabold">Edit</button>
+              {p.status !== 'active' && !!p.images?.length && (
+                <button onClick={() => act(() => api.put(`/api/shop-owner/products/${p.id}`, {
+                  name: p.name_bn, price: p.price, commission: p.owner_commission,
+                  stock: p.stock, desc: p.desc_bn || '', images: p.images, status: 'active' }),
+                  'Product publish হয়েছে')}
+                  className="rounded-xl bg-[#087f72] px-3.5 py-2 text-[12.5px] font-extrabold text-white">Publish</button>)}
+              {p.status !== 'active' && !p.images?.length && (
+                <span className="text-[12px] font-bold text-amber-700">আসল ছবি যোগ করলে publish করা যাবে</span>)}
               <button onClick={() => act(() => api.del(`/api/shop-owner/products/${p.id}`), 'Product লুকানো হয়েছে')}
                 className="rounded-xl bg-red-50 px-3.5 py-2 text-[12.5px] font-extrabold text-red-700">লুকান</button>
             </div>))}
@@ -302,8 +311,19 @@ export default function ShopOwner() {
               </div>
               {!!(NEXT[o.status] || []).length && <div className="mt-3 flex flex-wrap gap-2">
                 {(NEXT[o.status] || []).map(([st, label]) => (
-                  <button key={st} onClick={() => act(() => api.post(`/api/shop-owner/orders/${o.id}/status`, { status: st }),
-                    `${o.code}: ${STATUS_BN[st] || st}`)}
+                  <button key={st} onClick={() => {
+                    let reason = '';
+                    if (st === 'cancelled' || st === 'returned') {
+                      reason = window.prompt(st === 'returned'
+                        ? 'Return-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে'
+                        : 'Cancel-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে', '') || '';
+                      if (reason.trim().length < 3) {
+                        setMsg('Return/cancel করতে কারণ লেখা বাধ্যতামূলক'); return;
+                      }
+                    }
+                    act(() => api.post(`/api/shop-owner/orders/${o.id}/status`,
+                      { status: st, reason }), `${o.code}: ${STATUS_BN[st] || st}`);
+                  }}
                     className={`rounded-xl px-4 py-2.5 text-[12.5px] font-extrabold ${st === 'cancelled' || st === 'returned'
                       ? 'bg-red-50 text-red-700' : 'bg-[#087f72] text-white'}`}>{label}</button>))}
               </div>}
@@ -311,6 +331,8 @@ export default function ShopOwner() {
           {!data.orders.length && <p className="text-[13.5px] font-semibold text-[#5b7377]">এখনো order আসেনি। Reseller-রা product share করলে order এখানে আসবে।</p>}
         </div>
       </section>
+
+      <ShopOwnerTools products={data.products} onProductsChanged={load} />
     </div>
   );
 }

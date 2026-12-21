@@ -280,6 +280,92 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('brand_applications', 'logo_url', 'TEXT');
   addCol('brand_applications', 'facebook_url', 'TEXT');
   addCol('brand_applications', 'tiktok_url', 'TEXT');
+  /* Five network systems (Huzaif 2026-12-21): creatives library,
+     brand->reseller communication, publisher directory/invites,
+     transaction queries, CSV product import. Additive + idempotent. */
+  addCol('reseller_profiles', 'directory_opt_in', 'INTEGER NOT NULL DEFAULT 0');
+  addCol('reseller_profiles', 'directory_categories', "TEXT NOT NULL DEFAULT '[]'");
+  addCol('reseller_profiles', 'directory_area', 'TEXT');
+  addCol('reseller_profiles', 'directory_bio', 'TEXT');
+  addCol('products', 'sku', 'TEXT');
+  addCol('products', 'import_category', 'TEXT');
+  addCol('reseller_orders', 'decline_reason', 'TEXT');
+  addCol('reseller_orders', 'decline_reason_by', 'TEXT');
+  addCol('reseller_orders', 'decline_reason_at', 'TEXT');
+  db.exec(`
+  CREATE TABLE IF NOT EXISTS brand_creatives (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    shop_id INTEGER NOT NULL REFERENCES reseller_shops(id) ON DELETE CASCADE,
+    owner_user_id INTEGER NOT NULL REFERENCES users(id),
+    product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+    title TEXT NOT NULL, caption TEXT NOT NULL DEFAULT '',
+    offer_text TEXT NOT NULL DEFAULT '', image_url TEXT,
+    starts_at TEXT, ends_at TEXT,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','hidden')),
+    admin_hidden INTEGER NOT NULL DEFAULT 0, admin_hide_reason TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS ix_brand_creatives_shop ON brand_creatives(shop_id,status,admin_hidden,starts_at,ends_at);
+  CREATE TABLE IF NOT EXISTS brand_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    shop_id INTEGER NOT NULL REFERENCES reseller_shops(id) ON DELETE CASCADE,
+    sender_user_id INTEGER NOT NULL REFERENCES users(id),
+    subject TEXT NOT NULL, body TEXT NOT NULL,
+    product_id INTEGER REFERENCES products(id) ON DELETE SET NULL,
+    creative_id INTEGER REFERENCES brand_creatives(id) ON DELETE SET NULL,
+    recipient_count INTEGER NOT NULL DEFAULT 0,
+    status TEXT NOT NULL DEFAULT 'active' CHECK (status IN ('active','hidden')),
+    admin_hide_reason TEXT,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS ix_brand_messages_shop ON brand_messages(shop_id,created_at);
+  CREATE TABLE IF NOT EXISTS brand_message_recipients (
+    message_id INTEGER NOT NULL REFERENCES brand_messages(id) ON DELETE CASCADE,
+    reseller_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    read_at TEXT,
+    PRIMARY KEY (message_id,reseller_id)
+  );
+  CREATE INDEX IF NOT EXISTS ix_brand_msg_recipient ON brand_message_recipients(reseller_id,read_at,message_id);
+  CREATE TABLE IF NOT EXISTS program_invites (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    shop_id INTEGER NOT NULL REFERENCES reseller_shops(id) ON DELETE CASCADE,
+    reseller_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    invited_by INTEGER NOT NULL REFERENCES users(id),
+    message TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending','accepted','declined','expired')),
+    expires_at TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now')), decided_at TEXT
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_program_invite_pending
+    ON program_invites(shop_id,reseller_id) WHERE status='pending';
+  CREATE INDEX IF NOT EXISTS ix_program_invites_reseller ON program_invites(reseller_id,status,expires_at);
+  CREATE TABLE IF NOT EXISTS transaction_queries (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    order_id INTEGER NOT NULL REFERENCES reseller_orders(id) ON DELETE CASCADE,
+    reseller_id INTEGER NOT NULL REFERENCES users(id),
+    shop_id INTEGER REFERENCES reseller_shops(id),
+    reason_category TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open','answered','resolved')),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    updated_at TEXT NOT NULL DEFAULT (datetime('now')), resolved_at TEXT
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_transaction_query_unresolved
+    ON transaction_queries(order_id) WHERE status IN ('open','answered');
+  CREATE INDEX IF NOT EXISTS ix_transaction_queries_reseller ON transaction_queries(reseller_id,status,id);
+  CREATE INDEX IF NOT EXISTS ix_transaction_queries_shop ON transaction_queries(shop_id,status,id);
+  CREATE TABLE IF NOT EXISTS transaction_query_messages (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    query_id INTEGER NOT NULL REFERENCES transaction_queries(id) ON DELETE CASCADE,
+    sender_user_id INTEGER NOT NULL REFERENCES users(id),
+    sender_role TEXT NOT NULL CHECK (sender_role IN ('reseller','brand','admin')),
+    body TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+  );
+  CREATE INDEX IF NOT EXISTS ix_transaction_query_messages ON transaction_query_messages(query_id,id);
+  CREATE UNIQUE INDEX IF NOT EXISTS ux_products_shop_sku
+    ON products(shop_id,sku) WHERE shop_id IS NOT NULL AND sku IS NOT NULL AND sku<>'';
+  `);
   const logEvent = (orderId, actor, type, note) => {
     try { db.prepare('INSERT INTO reseller_order_events(order_id,actor,event_type,note) VALUES(?,?,?,?)')
       .run(orderId, actor, type, note || null); } catch {}
@@ -551,7 +637,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     click_id: o.click_id || null, sub_id: o.sub_id || null, source: o.source || 'link',
     courier_name: o.courier_name || null, tracking_code: o.tracking_code || null,
     validation_due_at: o.validation_due_at || null, delivered_at: o.delivered_at || null,
-    guard_note: o.guard_note || null,
+    guard_note: o.guard_note || null, decline_reason: o.decline_reason || null,
+    decline_reason_by: o.decline_reason_by || null, decline_reason_at: o.decline_reason_at || null,
     created_at: o.created_at, updated_at: o.updated_at
   });
 
@@ -997,7 +1084,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       return res.status(400).json({ error: 'Call confirm হয়ে গেছে — বদলানো যাবে না' });
     if (result === 'refused') {
       db.prepare(`UPDATE reseller_orders SET call_status='refused',status='cancelled',
-        commission_status='cancelled',updated_at=? WHERE id=?`).run(nowISO(), o.id);
+        commission_status='cancelled',decline_reason=?,decline_reason_by='reseller',
+        decline_reason_at=?,updated_at=? WHERE id=?`)
+        .run('ক্রেতা কল confirmation-এ order নিতে রাজি হননি', nowISO(), nowISO(), o.id);
     } else if (result === 'confirmed') {
       db.prepare(`UPDATE reseller_orders SET call_status='confirmed',
         status=CASE WHEN status='new' THEN 'call_confirmed' ELSE status END,updated_at=? WHERE id=?`)
@@ -1074,7 +1163,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       : ['cancelled', 'reversed'].includes(o.commission_status) ? 'declined'
       : o.validation_state === 'awaiting_deposit' ? 'awaiting_deposit'
       : o.commission_status === 'hold' ? 'hold' : 'pending',
-    validation_due_at: o.validation_due_at || null,
+    validation_due_at: o.validation_due_at || null, decline_reason: o.decline_reason || null,
     delivered_at: o.delivered_at || null, created_at: o.created_at,
     deposit_deducted: o.deposit_deducted || 0,
     flags: [o.guard_note ? 'self_order' : null,
@@ -1471,7 +1560,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     desc_bn: p.desc_bn, price: p.price, old_price: p.old_price, stock: p.stock,
     images: (() => { try { return JSON.parse(p.images || '[]'); } catch { return []; } })(),
     owner_commission: p.owner_commission, reseller_gets: money(p.owner_commission * 0.7),
-    ribhlife_gets: money(p.owner_commission * 0.3), status: p.status, sold: p.sold });
+    ribhlife_gets: money(p.owner_commission * 0.3), status: p.status, sold: p.sold,
+    sku: p.sku || null, category_id: p.category_id || null,
+    import_category: p.import_category || null });
   const cleanProductInput = (b, cur = {}) => {
     const name = String(b.name ?? cur.name_bn ?? '').trim().slice(0, 140);
     const price = money(b.price ?? cur.price);
@@ -1508,6 +1599,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         customer_address: o.customer_address, customer_area: o.customer_area,
         status: o.status, call_status: o.call_status, commission_status: o.commission_status,
         courier_name: o.courier_name, tracking_code: o.tracking_code,
+        decline_reason: o.decline_reason || null,
         created_at: o.created_at, delivered_at: o.delivered_at }));
     const delivered = orders.filter(o => o.status === 'delivered');
     /* Brand dashboard (Awin advertiser): wallet, validation, reports
@@ -1674,6 +1766,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       return res.status(400).json({ error: `Order ${o.status} থেকে ${status} করা যাবে না` });
     if (['supplier_ordered', 'shipped', 'delivered'].includes(status) && o.call_status !== 'confirmed')
       return res.status(400).json({ error: 'আগে reseller-এর কল confirm লাগবে — ক্রেতা নিশ্চিত না হলে packing করবেন না' });
+    const declineReason = String(req.body?.reason || '').replace(/<[^>]*>/g, '').trim().slice(0, 300);
+    if (['returned', 'cancelled'].includes(status) && declineReason.length < 3)
+      return res.status(400).json({ error: 'Return/cancel-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে' });
     let commissionStatus = o.commission_status, validationDue = o.validation_due_at || null;
     if (status === 'delivered' && ['pending', 'cancelled', 'reversed'].includes(o.commission_status)) {
       commissionStatus = 'hold';
@@ -1693,15 +1788,21 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     }
     db.prepare(`UPDATE reseller_orders SET status=?,commission_status=?,validation_due_at=?,
       courier_name=COALESCE(?,courier_name),tracking_code=COALESCE(?,tracking_code),
+      decline_reason=CASE WHEN ? IN ('returned','cancelled') THEN ? ELSE decline_reason END,
+      decline_reason_by=CASE WHEN ? IN ('returned','cancelled') THEN 'brand' ELSE decline_reason_by END,
+      decline_reason_at=CASE WHEN ? IN ('returned','cancelled') THEN ? ELSE decline_reason_at END,
       delivered_at=CASE WHEN ?='delivered' AND delivered_at IS NULL THEN ? ELSE delivered_at END,
       updated_at=? WHERE id=?`).run(status, commissionStatus, validationDue,
       String(req.body?.courier_name || '').trim().slice(0, 80) || null,
       String(req.body?.tracking_code || '').trim().slice(0, 80) || null,
+      status, declineReason || null, status, status, nowISO(),
       status, nowISO(), nowISO(), o.id);
-    logEvent(o.id, 'shop_owner', 'status_' + status, `Shop owner: ${o.status} → ${status}`);
+    logEvent(o.id, 'shop_owner', 'status_' + status,
+      `Shop owner: ${o.status} → ${status}${declineReason ? ' — কারণ: ' + declineReason : ''}`);
     audit(req.user.id, 'shop.order.status', 'reseller_order', o.id, { from: o.status, to: status });
     try { notify(o.reseller_id, 'Shop order update', 'Shop order update',
-      `${o.code}: ${status}`, `${o.code}: ${status}`, '/reseller'); } catch {}
+      `${o.code}: ${status}${declineReason ? ' — ' + declineReason : ''}`,
+      `${o.code}: ${status}${declineReason ? ' — কারণ: ' + declineReason : ''}`, '/reseller?tab=network'); } catch {}
     if (['delivered', 'returned', 'cancelled'].includes(status))
       sendNoticeEmail(req.user.id, `Order ${o.code}: ${status}`,
         status === 'delivered'
@@ -1710,6 +1811,923 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         '/shop-owner', 'Shop panel দেখুন');
     res.json({ ok: true, status, commission_status: commissionStatus });
   });
+
+  /* ==================================================================
+     FIVE NETWORK SYSTEMS (Huzaif 2026-12-21)
+     1 creatives  2 communication  3 publisher directory/invites
+     4 transaction queries  5 CSV import
+     Privacy: brand never receives reseller phone/email/address;
+     customer/support never receive commission-side data here.
+     Cashback is OFF: brand copy promising cashback is rejected. */
+  const cleanText = (v, max) => String(v ?? '')
+    .replace(/<[^>]*>/g, '').replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '')
+    .trim().slice(0, max);
+  const hasCashbackPromise = (...vals) => vals.some(v =>
+    /cashback|ক্যাশব্যাক|ক্যাশ\s*ব্যাক/i.test(String(v || '')));
+  const hasContactLeak = (...vals) => vals.some(v =>
+    /[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}/i.test(String(v || '')) ||
+    /(?:\+?880|0)1[3-9]\d{8}/.test(String(v || '').replace(/[\s-]/g, '')));
+  const validDateOnly = v => {
+    if (!v) return null;
+    const s = String(v).slice(0, 10);
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(s)) return undefined;
+    const d = new Date(s + 'T00:00:00Z');
+    return !isNaN(d) && d.toISOString().slice(0, 10) === s ? s : undefined;
+  };
+  const requireShopOwner = (req, res) => {
+    const shop = myShop(req.user.id);
+    if (!shop || !shop.active) {
+      res.status(403).json({ error: 'আগে approved external shop লাগবে' });
+      return null;
+    }
+    return shop;
+  };
+  const joinedResellers = shopId => db.prepare(`SELECT j.user_id,
+      COALESCE(NULLIF(rp.display_name,''),u.full_name) AS name, rp.code, rp.status
+    FROM reseller_shop_joins j JOIN users u ON u.id=j.user_id
+    JOIN reseller_profiles rp ON rp.user_id=j.user_id
+    WHERE j.shop_id=? AND j.status='approved' AND rp.status='active' AND u.is_active=1
+    ORDER BY name COLLATE NOCASE`).all(shopId);
+  const notifyAdminsLocal = (title, body, link) => {
+    try {
+      db.prepare("SELECT id FROM users WHERE role='admin' AND is_active=1").all()
+        .forEach(a => notify(a.id, title, title, body, body, link));
+    } catch {}
+  };
+
+  /* ---------- 1) Brand offers & creatives library ---------- */
+  app.post('/api/shop-owner/media', requireUser, (req, res) => {
+    if (!requireShopOwner(req, res)) return;
+    const dataUrl = String(req.body?.data_url || '');
+    const m = dataUrl.match(/^data:(image\/[a-z+]+);base64,(.+)$/);
+    if (!m || !['image/png','image/jpeg','image/webp','image/gif'].includes(m[1].toLowerCase()))
+      return res.status(400).json({ error: 'PNG, JPG, WebP বা GIF ছবি দাও' });
+    const buf = Buffer.from(m[2], 'base64');
+    if (!buf.length) return res.status(400).json({ error: 'ছবি খালি' });
+    if (buf.length > 2 * 1024 * 1024)
+      return res.status(413).json({ error: 'ছবি অনেক বড় — 2 MB-এর নিচে দাও' });
+    const clean = String(req.body?.filename || 'creative.jpg')
+      .replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
+    const info = db.prepare('INSERT INTO media_assets(filename,mime,bytes,data,uploaded_by) VALUES(?,?,?,?,?)')
+      .run(clean, m[1].toLowerCase(), buf.length, buf, req.user.id);
+    audit(req.user.id, 'shop.creative.media.upload', 'media', Number(info.lastInsertRowid), { bytes: buf.length });
+    res.status(201).json({ ok: true, url: `/media/${info.lastInsertRowid}` });
+  });
+  const creativeView = (r, prof = null) => ({
+    id: r.id, shop_id: r.shop_id, shop_name: r.shop_name || null,
+    shop_slug: r.shop_slug || null, shop_logo_url: r.shop_logo_url || null,
+    product_id: r.product_id || null, product_name: r.product_name || null,
+    product_slug: r.product_slug || null, product_status: r.product_status || null,
+    title: r.title, caption: r.caption, offer_text: r.offer_text,
+    image_url: r.image_url || null, starts_at: r.starts_at || null,
+    ends_at: r.ends_at || null, status: r.status,
+    admin_hidden: !!r.admin_hidden,
+    ...(r.admin_hidden ? { admin_hide_reason: r.admin_hide_reason || null } : {}),
+    tracking_url: prof && r.product_slug && r.product_status === 'active'
+      ? `${siteUrl}/r/${prof.code}/${r.product_slug}` : null,
+    created_at: r.created_at, updated_at: r.updated_at });
+  const creativeSelect = `SELECT c.*, s.name shop_name, s.slug shop_slug,
+      s.logo_url shop_logo_url, p.name_bn product_name, p.slug product_slug,
+      p.status product_status
+    FROM brand_creatives c JOIN reseller_shops s ON s.id=c.shop_id
+    LEFT JOIN products p ON p.id=c.product_id`;
+  const cleanCreativeInput = (req, shop, cur = {}) => {
+    const b = req.body || {};
+    const title = cleanText(b.title ?? cur.title, 120);
+    const caption = cleanText(b.caption ?? cur.caption, 2000);
+    const offerText = cleanText(b.offer_text ?? cur.offer_text, 300);
+    const imageUrl = cleanText(b.image_url ?? cur.image_url, 500) || null;
+    const startsAt = validDateOnly(b.starts_at === undefined ? cur.starts_at : b.starts_at);
+    const endsAt = validDateOnly(b.ends_at === undefined ? cur.ends_at : b.ends_at);
+    const productId = b.product_id === undefined ? (cur.product_id || null)
+      : (b.product_id ? Math.floor(num(b.product_id)) : null);
+    const status = ['active','hidden'].includes(b.status) ? b.status : (cur.status || 'active');
+    if (title.length < 3) return { error: 'Creative-এর title দাও (কমপক্ষে ৩ অক্ষর)' };
+    if (caption.length < 3) return { error: 'Reseller post করার caption লিখুন' };
+    if (hasCashbackPromise(title, caption, offerText))
+      return { error: 'Cashback এখন বন্ধ — creative-এ cashback-এর প্রতিশ্রুতি লেখা যাবে না' };
+    if (startsAt === undefined || endsAt === undefined)
+      return { error: 'Start/end date ঠিকমতো দাও (YYYY-MM-DD)' };
+    if (startsAt && endsAt && endsAt < startsAt)
+      return { error: 'End date start date-এর আগে হতে পারে না' };
+    if (imageUrl) {
+      const media = imageUrl.match(/^\/media\/(\d+)$/);
+      if (media) {
+        const asset = db.prepare('SELECT uploaded_by FROM media_assets WHERE id=?').get(Number(media[1]));
+        if (!asset || asset.uploaded_by !== req.user.id)
+          return { error: 'নিজের upload করা ছবি ব্যবহার করুন' };
+      } else {
+        let ok = false;
+        try { ok = new URL(imageUrl).protocol === 'https:'; } catch {}
+        if (!ok) return { error: 'ছবি upload করুন অথবা https:// image link দিন' };
+      }
+    }
+    if (productId) {
+      const p = db.prepare('SELECT id FROM products WHERE id=? AND shop_id=?').get(productId, shop.id);
+      if (!p) return { error: 'Linked product আপনার shop-এর হতে হবে' };
+    }
+    return { title, caption, offer_text: offerText, image_url: imageUrl,
+      starts_at: startsAt, ends_at: endsAt, product_id: productId, status };
+  };
+  app.get('/api/shop-owner/creatives', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    const creatives = db.prepare(`${creativeSelect} WHERE c.shop_id=?
+      ORDER BY c.id DESC LIMIT 200`).all(shop.id).map(r => creativeView(r));
+    res.json({ creatives,
+      note_bn: 'শুধু আপনার program-এ joined approved reseller-রাই active creative দেখবে। Cashback-এর প্রতিশ্রুতি লেখা যাবে না।' });
+  });
+  app.post('/api/shop-owner/creatives', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    const v = cleanCreativeInput(req, shop);
+    if (v.error) return res.status(400).json({ error: v.error });
+    const info = db.prepare(`INSERT INTO brand_creatives
+      (shop_id,owner_user_id,product_id,title,caption,offer_text,image_url,starts_at,ends_at,status)
+      VALUES(?,?,?,?,?,?,?,?,?,?)`).run(shop.id, req.user.id, v.product_id, v.title,
+      v.caption, v.offer_text, v.image_url, v.starts_at, v.ends_at, v.status);
+    audit(req.user.id, 'shop.creative.create', 'brand_creative', Number(info.lastInsertRowid), { shop_id: shop.id });
+    const row = db.prepare(`${creativeSelect} WHERE c.id=?`).get(Number(info.lastInsertRowid));
+    res.status(201).json({ ok: true, creative: creativeView(row) });
+  });
+  app.put('/api/shop-owner/creatives/:id', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    const cur = db.prepare('SELECT * FROM brand_creatives WHERE id=? AND shop_id=?')
+      .get(num(req.params.id), shop.id);
+    if (!cur) return res.status(404).json({ error: 'Creative পাওয়া যায়নি' });
+    if (cur.admin_hidden)
+      return res.status(403).json({ error: 'Admin এই creative লুকিয়েছে — RibhLife-এর সঙ্গে যোগাযোগ করুন' });
+    const v = cleanCreativeInput(req, shop, cur);
+    if (v.error) return res.status(400).json({ error: v.error });
+    db.prepare(`UPDATE brand_creatives SET product_id=?,title=?,caption=?,offer_text=?,
+      image_url=?,starts_at=?,ends_at=?,status=?,updated_at=? WHERE id=?`)
+      .run(v.product_id, v.title, v.caption, v.offer_text, v.image_url,
+        v.starts_at, v.ends_at, v.status, nowISO(), cur.id);
+    audit(req.user.id, 'shop.creative.update', 'brand_creative', cur.id, { status: v.status });
+    res.json({ ok: true, creative: creativeView(
+      db.prepare(`${creativeSelect} WHERE c.id=?`).get(cur.id)) });
+  });
+  app.delete('/api/shop-owner/creatives/:id', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    const info = db.prepare(`UPDATE brand_creatives SET status='hidden',updated_at=?
+      WHERE id=? AND shop_id=?`).run(nowISO(), num(req.params.id), shop.id);
+    if (!info.changes) return res.status(404).json({ error: 'Creative পাওয়া যায়নি' });
+    audit(req.user.id, 'shop.creative.hide', 'brand_creative', num(req.params.id), {});
+    res.json({ ok: true, status: 'hidden' });
+  });
+  app.get('/api/reseller/creatives', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res); if (!prof) return;
+    const rows = db.prepare(`${creativeSelect}
+      JOIN reseller_shop_joins j ON j.shop_id=c.shop_id AND j.user_id=?
+        AND j.status='approved'
+      WHERE s.active=1 AND s.type='external' AND c.status='active'
+        AND c.admin_hidden=0
+        AND (c.starts_at IS NULL OR c.starts_at<=date('now','+6 hours'))
+        AND (c.ends_at IS NULL OR c.ends_at>=date('now','+6 hours'))
+        AND (c.product_id IS NULL OR p.status='active')
+      ORDER BY c.id DESC LIMIT 200`).all(req.user.id);
+    res.json({ creatives: rows.map(r => creativeView(r, prof)) });
+  });
+
+  /* ---------- 2) Brand -> reseller communication centre ---------- */
+  const messageView = r => ({
+    id: r.id, shop_id: r.shop_id, shop_name: r.shop_name || null,
+    shop_slug: r.shop_slug || null, subject: r.subject, body: r.body,
+    product_id: r.product_id || null, product_name: r.product_name || null,
+    product_slug: r.product_slug || null,
+    creative_id: r.creative_id || null, creative_title: r.creative_title || null,
+    recipient_count: r.recipient_count, read_count: r.read_count ?? null,
+    is_read: r.read_at !== undefined ? !!r.read_at : null,
+    read_at: r.read_at || null, status: r.status,
+    admin_hide_reason: r.admin_hide_reason || null, created_at: r.created_at });
+  const messageSelect = `SELECT m.*, s.name shop_name, s.slug shop_slug,
+      p.name_bn product_name, p.slug product_slug, c.title creative_title
+    FROM brand_messages m JOIN reseller_shops s ON s.id=m.shop_id
+    LEFT JOIN products p ON p.id=m.product_id
+    LEFT JOIN brand_creatives c ON c.id=m.creative_id`;
+  app.get('/api/shop-owner/message-recipients', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    res.json({ recipients: joinedResellers(shop.id).map(r => ({
+      user_id: r.user_id, name: r.name, code: r.code,
+      tier: tierForPublisher(r.user_id, shop.id).name })) });
+  });
+  app.get('/api/shop-owner/messages', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    const rows = db.prepare(`${messageSelect.replace('FROM brand_messages m',
+      `, (SELECT COUNT(*) FROM brand_message_recipients r
+          WHERE r.message_id=m.id AND r.read_at IS NOT NULL) read_count
+        FROM brand_messages m`)}
+      WHERE m.shop_id=? ORDER BY m.id DESC LIMIT 100`).all(shop.id);
+    const sent24h = db.prepare(`SELECT COUNT(*) c FROM brand_messages
+      WHERE shop_id=? AND created_at>=datetime('now','-1 day')`).get(shop.id).c;
+    res.json({ messages: rows.map(messageView),
+      rate_limit: { max_per_24h: 5, sent_last_24h: sent24h,
+        remaining: Math.max(0, 5 - sent24h) },
+      delivery: 'in_app_only',
+      note_bn: 'Message শুধু joined approved reseller-দের inbox + notification-এ যাবে। Email পাঠানো হয় না, যাতে spam না হয়। Reseller-এর phone/email আপনি দেখতে পাবেন না।' });
+  });
+  app.post('/api/shop-owner/messages', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    const subject = cleanText(req.body?.subject, 120);
+    const body = cleanText(req.body?.body, 2000);
+    if (subject.length < 3) return res.status(400).json({ error: 'Message-এর subject দাও' });
+    if (body.length < 3) return res.status(400).json({ error: 'Message লিখুন' });
+    if (hasCashbackPromise(subject, body))
+      return res.status(400).json({ error: 'Cashback এখন বন্ধ — message-এ cashback-এর প্রতিশ্রুতি লেখা যাবে না' });
+    const sent24h = db.prepare(`SELECT COUNT(*) c FROM brand_messages
+      WHERE shop_id=? AND created_at>=datetime('now','-1 day')`).get(shop.id).c;
+    if (sent24h >= 5)
+      return res.status(429).json({ error: '২৪ ঘণ্টায় সর্বোচ্চ ৫টা brand message পাঠানো যায় — পরে আবার চেষ্টা করুন' });
+    const joined = joinedResellers(shop.id);
+    const joinedIds = new Set(joined.map(r => r.user_id));
+    let recipientIds;
+    if (req.body?.audience === 'all') recipientIds = joined.map(r => r.user_id);
+    else {
+      if (!Array.isArray(req.body?.recipient_ids) || !req.body.recipient_ids.length)
+        return res.status(400).json({ error: 'সব joined reseller অথবা নির্দিষ্ট reseller বেছে নিন' });
+      recipientIds = [...new Set(req.body.recipient_ids.map(v => Math.floor(num(v))))];
+      if (recipientIds.some(id => !joinedIds.has(id)))
+        return res.status(403).json({ error: 'শুধু আপনার program-এ joined approved reseller-কেই message পাঠানো যায়' });
+    }
+    if (!recipientIds.length)
+      return res.status(400).json({ error: 'এখনো কোনো approved reseller আপনার program-এ join করেনি' });
+    if (recipientIds.length > 500)
+      return res.status(400).json({ error: 'একবারে সর্বোচ্চ ৫০০ reseller-কে message পাঠানো যায়' });
+    const productId = req.body?.product_id ? Math.floor(num(req.body.product_id)) : null;
+    const creativeId = req.body?.creative_id ? Math.floor(num(req.body.creative_id)) : null;
+    if (productId && !db.prepare('SELECT 1 FROM products WHERE id=? AND shop_id=?').get(productId, shop.id))
+      return res.status(400).json({ error: 'Linked product আপনার shop-এর হতে হবে' });
+    if (creativeId && !db.prepare('SELECT 1 FROM brand_creatives WHERE id=? AND shop_id=?').get(creativeId, shop.id))
+      return res.status(400).json({ error: 'Linked creative আপনার shop-এর হতে হবে' });
+    let messageId;
+    db.transaction(() => {
+      const info = db.prepare(`INSERT INTO brand_messages
+        (shop_id,sender_user_id,subject,body,product_id,creative_id,recipient_count)
+        VALUES(?,?,?,?,?,?,?)`).run(shop.id, req.user.id, subject, body,
+        productId, creativeId, recipientIds.length);
+      messageId = Number(info.lastInsertRowid);
+      const ins = db.prepare('INSERT INTO brand_message_recipients(message_id,reseller_id) VALUES(?,?)');
+      recipientIds.forEach(id => ins.run(messageId, id));
+    })();
+    recipientIds.forEach(id => {
+      try { notify(id, `${shop.name}: ${subject}`, `${shop.name}: ${subject}`,
+        body.slice(0, 240), body.slice(0, 240), '/reseller?tab=network'); } catch {}
+    });
+    audit(req.user.id, 'shop.message.send', 'brand_message', messageId,
+      { shop_id: shop.id, recipients: recipientIds.length });
+    res.status(201).json({ ok: true, id: messageId,
+      recipient_count: recipientIds.length, delivery: 'in_app_only' });
+  });
+  app.get('/api/reseller/messages', requireUser, (req, res) => {
+    if (!requireActiveReseller(req, res)) return;
+    const rows = db.prepare(`${messageSelect.replace('FROM brand_messages m',
+      `, r.read_at FROM brand_messages m
+        JOIN brand_message_recipients r ON r.message_id=m.id AND r.reseller_id=?`)}
+      WHERE m.status='active' ORDER BY m.id DESC LIMIT 100`).all(req.user.id);
+    res.json({ messages: rows.map(messageView),
+      unread: rows.filter(r => !r.read_at).length });
+  });
+  app.post('/api/reseller/messages/:id/read', requireUser, (req, res) => {
+    if (!requireActiveReseller(req, res)) return;
+    const info = db.prepare(`UPDATE brand_message_recipients
+      SET read_at=COALESCE(read_at,?) WHERE message_id=? AND reseller_id=?`)
+      .run(nowISO(), num(req.params.id), req.user.id);
+    if (!info.changes) return res.status(404).json({ error: 'Message পাওয়া যায়নি' });
+    res.json({ ok: true, is_read: true });
+  });
+
+  /* ---------- 3) Publisher directory & invites ---------- */
+  const deliveredRange = n => n <= 0 ? '0' : n < 10 ? '1–9'
+    : n < 50 ? '10–49' : n < 200 ? '50–199' : '200+';
+  const overallTier = userId => {
+    const sales = money(db.prepare(`SELECT COALESCE(SUM(sell_price),0) s
+      FROM reseller_orders WHERE reseller_id=? AND status='delivered'
+      AND delivered_at>=datetime('now','-30 days')`).get(userId).s);
+    return [...programTiers()].reverse().find(t => sales >= t.min_sales_30d)?.name || 'Bronze';
+  };
+  const directoryView = (r, shopId = null) => {
+    let categories = [];
+    try { categories = JSON.parse(r.directory_categories || '[]'); } catch {}
+    return { user_id: r.user_id,
+      display_name: r.display_name || r.full_name,
+      categories, area: r.directory_area || null,
+      bio: r.directory_bio || null,
+      delivered_sales_range: deliveredRange(r.delivered_count || 0),
+      tier: overallTier(r.user_id),
+      joined_program_count: r.joined_program_count || 0,
+      ...(shopId ? {
+        joined_my_program: !!r.joined_my_program,
+        invite_status: r.invite_status || null } : {}) };
+  };
+  app.get('/api/reseller/directory-profile', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res); if (!prof) return;
+    let categories = [];
+    try { categories = JSON.parse(prof.directory_categories || '[]'); } catch {}
+    res.json({ profile: { opt_in: !!prof.directory_opt_in,
+      display_name: prof.display_name || req.user.full_name,
+      categories, area: prof.directory_area || null,
+      bio: prof.directory_bio || null },
+      privacy_bn: 'Opt-in করলে approved brand শুধু display name, category, area, bio, delivered sales-এর range, tier আর joined program সংখ্যা দেখবে। Phone, email, ঠিকানা বা exact earning দেখবে না।' });
+  });
+  app.put('/api/reseller/directory-profile', requireUser, (req, res) => {
+    const prof = requireActiveReseller(req, res); if (!prof) return;
+    const optIn = !!req.body?.opt_in;
+    const displayName = cleanText(req.body?.display_name ?? prof.display_name ?? req.user.full_name, 80);
+    const area = cleanText(req.body?.area ?? prof.directory_area, 80) || null;
+    const bio = cleanText(req.body?.bio ?? prof.directory_bio, 240) || null;
+    let categories = Array.isArray(req.body?.categories)
+      ? req.body.categories.map(v => cleanText(v, 40)).filter(Boolean)
+      : (() => { try { return JSON.parse(prof.directory_categories || '[]'); } catch { return []; } })();
+    categories = [...new Set(categories)].slice(0, 8);
+    if (optIn && displayName.length < 2)
+      return res.status(400).json({ error: 'Directory-তে দেখানোর display name দাও' });
+    if (hasContactLeak(displayName, area, bio, ...categories))
+      return res.status(400).json({ error: 'Directory profile-এ phone/email লেখা যাবে না' });
+    db.prepare(`UPDATE reseller_profiles SET directory_opt_in=?,display_name=?,
+      directory_categories=?,directory_area=?,directory_bio=? WHERE user_id=?`)
+      .run(optIn ? 1 : 0, displayName || null, JSON.stringify(categories),
+        area, bio, req.user.id);
+    audit(req.user.id, 'reseller.directory.update', 'user', req.user.id, { opt_in: optIn });
+    res.json({ ok: true, profile: { opt_in: optIn, display_name: displayName,
+      categories, area, bio } });
+  });
+  app.get('/api/shop-owner/publisher-directory', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    const rows = db.prepare(`SELECT rp.user_id,rp.display_name,rp.directory_categories,
+        rp.directory_area,rp.directory_bio,u.full_name,
+        (SELECT COUNT(*) FROM reseller_orders o
+          WHERE o.reseller_id=rp.user_id AND o.status='delivered') delivered_count,
+        (SELECT COUNT(*) FROM reseller_shop_joins j
+          WHERE j.user_id=rp.user_id AND j.status='approved') joined_program_count,
+        EXISTS(SELECT 1 FROM reseller_shop_joins j
+          WHERE j.user_id=rp.user_id AND j.shop_id=? AND j.status='approved') joined_my_program,
+        (SELECT i.status FROM program_invites i
+          WHERE i.shop_id=? AND i.reseller_id=rp.user_id
+          ORDER BY i.id DESC LIMIT 1) invite_status
+      FROM reseller_profiles rp JOIN users u ON u.id=rp.user_id
+      WHERE rp.status='active' AND rp.directory_opt_in=1 AND u.is_active=1
+        AND rp.user_id<>?
+      ORDER BY delivered_count DESC, rp.user_id DESC LIMIT 200`)
+      .all(shop.id, shop.id, req.user.id);
+    const q = cleanText(req.query.q, 80).toLowerCase();
+    const category = cleanText(req.query.category, 40).toLowerCase();
+    const area = cleanText(req.query.area, 80).toLowerCase();
+    const tier = cleanText(req.query.tier, 20);
+    const publishers = rows.map(r => directoryView(r, shop.id)).filter(pub =>
+      (!q || `${pub.display_name} ${pub.categories.join(' ')} ${pub.area || ''} ${pub.bio || ''}`
+        .toLowerCase().includes(q)) &&
+      (!category || pub.categories.some(c => c.toLowerCase().includes(category))) &&
+      (!area || String(pub.area || '').toLowerCase().includes(area)) &&
+      (!tier || pub.tier === tier));
+    res.json({ publishers,
+      privacy_bn: 'এখানে phone, email, ঠিকানা বা exact earning নেই। Invite accept করলেই reseller আপনার program-এ join হবে।' });
+  });
+  const expireInvites = () => {
+    try { db.prepare(`UPDATE program_invites SET status='expired'
+      WHERE status='pending' AND expires_at<=datetime('now')`).run(); } catch {}
+  };
+  app.get('/api/shop-owner/invites', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    expireInvites();
+    const invites = db.prepare(`SELECT i.id,i.reseller_id,i.message,i.status,
+        i.expires_at,i.created_at,i.decided_at,
+        COALESCE(NULLIF(rp.display_name,''),u.full_name) reseller_name
+      FROM program_invites i JOIN users u ON u.id=i.reseller_id
+      LEFT JOIN reseller_profiles rp ON rp.user_id=i.reseller_id
+      WHERE i.shop_id=? ORDER BY i.id DESC LIMIT 100`).all(shop.id);
+    res.json({ invites });
+  });
+  app.post('/api/shop-owner/invites', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    expireInvites();
+    const resellerId = Math.floor(num(req.body?.reseller_id));
+    const message = cleanText(req.body?.message, 300) || null;
+    if (hasCashbackPromise(message))
+      return res.status(400).json({ error: 'Cashback এখন বন্ধ — invite-এ cashback-এর প্রতিশ্রুতি লেখা যাবে না' });
+    if (resellerId === req.user.id)
+      return res.status(400).json({ error: 'নিজেকে invite করা যাবে না' });
+    const target = db.prepare(`SELECT rp.status,rp.directory_opt_in
+      FROM reseller_profiles rp JOIN users u ON u.id=rp.user_id
+      WHERE rp.user_id=? AND u.is_active=1`).get(resellerId);
+    if (!target || target.status !== 'active' || !target.directory_opt_in)
+      return res.status(404).json({ error: 'Directory-তে থাকা approved reseller পাওয়া যায়নি' });
+    if (db.prepare(`SELECT 1 FROM reseller_shop_joins
+      WHERE user_id=? AND shop_id=? AND status='approved'`).get(resellerId, shop.id))
+      return res.status(409).json({ error: 'এই reseller আগেই আপনার program-এ joined' });
+    if (db.prepare(`SELECT 1 FROM program_invites
+      WHERE shop_id=? AND reseller_id=? AND status='pending'`).get(shop.id, resellerId))
+      return res.status(409).json({ error: 'এই reseller-এর কাছে আগেই pending invite আছে' });
+    if (db.prepare(`SELECT 1 FROM program_invites WHERE shop_id=? AND reseller_id=?
+      AND status='declined' AND decided_at>=datetime('now','-30 days')`).get(shop.id, resellerId))
+      return res.status(409).json({ error: 'Reseller সম্প্রতি invite decline করেছে — ৩০ দিন পর আবার invite করা যাবে' });
+    const sent24h = db.prepare(`SELECT COUNT(*) c FROM program_invites
+      WHERE shop_id=? AND created_at>=datetime('now','-1 day')`).get(shop.id).c;
+    if (sent24h >= 20)
+      return res.status(429).json({ error: '২৪ ঘণ্টায় সর্বোচ্চ ২০টা invite পাঠানো যায়' });
+    const expiresAt = new Date(Date.now() + 14 * 86400000)
+      .toISOString().replace('T', ' ').slice(0, 19);
+    const info = db.prepare(`INSERT INTO program_invites
+      (shop_id,reseller_id,invited_by,message,expires_at) VALUES(?,?,?,?,?)`)
+      .run(shop.id, resellerId, req.user.id, message, expiresAt);
+    try { notify(resellerId, `${shop.name} invite করেছে`, `${shop.name} invite করেছে`,
+      message || 'Brand program-এ join করার invite এসেছে। Accept করলেই joined হবে।',
+      message || 'Brand program-এ join করার invite এসেছে। Accept করলেই joined হবে।',
+      '/reseller?tab=network'); } catch {}
+    audit(req.user.id, 'shop.invite.create', 'program_invite',
+      Number(info.lastInsertRowid), { shop_id: shop.id, reseller_id: resellerId });
+    res.status(201).json({ ok: true, id: Number(info.lastInsertRowid),
+      status: 'pending', expires_at: expiresAt });
+  });
+  app.get('/api/reseller/invites', requireUser, (req, res) => {
+    if (!requireActiveReseller(req, res)) return;
+    expireInvites();
+    const invites = db.prepare(`SELECT i.id,i.shop_id,i.message,i.status,
+        i.expires_at,i.created_at,i.decided_at,s.name shop_name,s.slug shop_slug,
+        s.logo_url shop_logo_url,s.niche_bn
+      FROM program_invites i JOIN reseller_shops s ON s.id=i.shop_id
+      WHERE i.reseller_id=? ORDER BY i.id DESC LIMIT 100`).all(req.user.id);
+    res.json({ invites });
+  });
+  app.post('/api/reseller/invites/:id/decision', requireUser, (req, res) => {
+    if (!requireActiveReseller(req, res)) return;
+    expireInvites();
+    const invite = db.prepare(`SELECT i.*,s.active shop_active,s.owner_user_id,s.name shop_name
+      FROM program_invites i JOIN reseller_shops s ON s.id=i.shop_id
+      WHERE i.id=? AND i.reseller_id=?`).get(num(req.params.id), req.user.id);
+    if (!invite) return res.status(404).json({ error: 'Invite পাওয়া যায়নি' });
+    if (invite.status !== 'pending')
+      return res.status(409).json({ error: 'Inviteটি আর pending নেই: ' + invite.status });
+    const decision = req.body?.decision;
+    if (!['accepted','declined'].includes(decision))
+      return res.status(400).json({ error: 'decision accepted বা declined হতে হবে' });
+    if (decision === 'accepted' && !invite.shop_active)
+      return res.status(409).json({ error: 'Shopটি এখন active নেই' });
+    db.transaction(() => {
+      const info = db.prepare(`UPDATE program_invites SET status=?,decided_at=?
+        WHERE id=? AND status='pending'`).run(decision, nowISO(), invite.id);
+      if (!info.changes) throw new Error('invite_not_pending');
+      if (decision === 'accepted') {
+        db.prepare(`INSERT INTO reseller_shop_joins(user_id,shop_id,status)
+          VALUES(?,?,'approved')
+          ON CONFLICT(user_id,shop_id) DO UPDATE SET status='approved'`)
+          .run(req.user.id, invite.shop_id);
+      }
+    })();
+    if (invite.owner_user_id) {
+      try { notify(invite.owner_user_id, 'Program invite ' + decision,
+        'Program invite ' + (decision === 'accepted' ? 'accept হয়েছে' : 'decline হয়েছে'),
+        `${invite.shop_name}: reseller invite ${decision}.`,
+        `${invite.shop_name}: reseller invite ${decision === 'accepted' ? 'accept করেছে — এখন program-এ joined' : 'decline করেছে'}।`,
+        '/shop-owner'); } catch {}
+    }
+    audit(req.user.id, 'reseller.invite.' + decision, 'program_invite', invite.id,
+      { shop_id: invite.shop_id });
+    res.json({ ok: true, status: decision,
+      joined: decision === 'accepted' });
+  });
+
+  /* ---------- 4) Transaction query / dispute ---------- */
+  const QUERY_CATEGORIES = ['commission_missing','declined_reason',
+    'return_cancel','amount_wrong','delivery_status','other'];
+  const queryOrderSelect = `SELECT q.*, o.code order_code,o.product_name,o.qty,
+      o.sell_price,o.total,o.status order_status,o.commission_status,
+      o.commission,o.owner_commission_total,o.validation_state,
+      o.validation_due_at,o.delivered_at,o.decline_reason,o.decline_reason_by,
+      o.created_at order_created_at,s.name shop_name,s.slug shop_slug,
+      s.type shop_type,s.owner_user_id,
+      COALESCE(NULLIF(rp.display_name,''),u.full_name) reseller_name
+    FROM transaction_queries q
+    JOIN reseller_orders o ON o.id=q.order_id
+    LEFT JOIN reseller_shops s ON s.id=q.shop_id
+    JOIN users u ON u.id=q.reseller_id
+    LEFT JOIN reseller_profiles rp ON rp.user_id=q.reseller_id`;
+  const queryView = (r, includeMessages = false) => ({
+    id: r.id, order_id: r.order_id, order_code: r.order_code,
+    product_name: r.product_name, qty: r.qty, sell_price: r.sell_price,
+    total: r.total, order_status: r.order_status,
+    commission_status: r.commission_status, commission: r.commission,
+    owner_commission_total: r.owner_commission_total || 0,
+    validation_state: r.validation_state || null,
+    validation_due_at: r.validation_due_at || null,
+    delivered_at: r.delivered_at || null,
+    decline_reason: r.decline_reason || null,
+    decline_reason_by: r.decline_reason_by || null,
+    shop_id: r.shop_id || null, shop_name: r.shop_name || null,
+    shop_slug: r.shop_slug || null, shop_type: r.shop_type || null,
+    reseller_id: r.reseller_id, reseller_name: r.reseller_name,
+    reason_category: r.reason_category, status: r.status,
+    created_at: r.created_at, updated_at: r.updated_at,
+    resolved_at: r.resolved_at || null,
+    ...(includeMessages ? { messages: db.prepare(`SELECT id,sender_user_id,
+      sender_role,body,created_at FROM transaction_query_messages
+      WHERE query_id=? ORDER BY id`).all(r.id) } : {}) });
+  const queryAccess = (req, id) => {
+    if (req.user.role === 'support') return { error: 403 };
+    const row = db.prepare(`${queryOrderSelect} WHERE q.id=?`).get(num(id));
+    if (!row) return { error: 404 };
+    if (req.user.role === 'admin') return { row, role: 'admin' };
+    if (row.reseller_id === req.user.id) {
+      const prof = profileOf(req.user.id);
+      return prof?.status === 'active' ? { row, role: 'reseller' } : { error: 403 };
+    }
+    if (row.shop_type === 'external' && row.owner_user_id === req.user.id)
+      return { row, role: 'brand' };
+    return { error: 404 };
+  };
+  app.post('/api/reseller/transaction-queries', requireUser, (req, res) => {
+    if (req.user.role === 'support')
+      return res.status(403).json({ error: 'Support এই commission query দেখতে পারবে না' });
+    if (!requireActiveReseller(req, res)) return;
+    const order = db.prepare('SELECT * FROM reseller_orders WHERE id=? AND reseller_id=?')
+      .get(num(req.body?.order_id), req.user.id);
+    if (!order) return res.status(404).json({ error: 'নিজের order পাওয়া যায়নি' });
+    const category = String(req.body?.reason_category || '');
+    const message = cleanText(req.body?.message, 2000);
+    if (!QUERY_CATEGORIES.includes(category))
+      return res.status(400).json({ error: 'Query-এর কারণ বেছে নাও' });
+    if (message.length < 5)
+      return res.status(400).json({ error: 'সমস্যাটা একটু বিস্তারিত লিখুন' });
+    if (db.prepare(`SELECT 1 FROM transaction_queries WHERE order_id=?
+      AND status IN ('open','answered')`).get(order.id))
+      return res.status(409).json({ error: 'এই order-এর জন্য আগেই একটি খোলা query আছে' });
+    let queryId;
+    db.transaction(() => {
+      const info = db.prepare(`INSERT INTO transaction_queries
+        (order_id,reseller_id,shop_id,reason_category) VALUES(?,?,?,?)`)
+        .run(order.id, req.user.id, order.shop_id || null, category);
+      queryId = Number(info.lastInsertRowid);
+      db.prepare(`INSERT INTO transaction_query_messages
+        (query_id,sender_user_id,sender_role,body) VALUES(?,?, 'reseller',?)`)
+        .run(queryId, req.user.id, message);
+    })();
+    const shop = order.shop_id
+      ? db.prepare('SELECT owner_user_id,name,type FROM reseller_shops WHERE id=?').get(order.shop_id)
+      : null;
+    if (shop?.type === 'external' && shop.owner_user_id) {
+      try { notify(shop.owner_user_id, 'Transaction query এসেছে',
+        'Transaction query এসেছে', `${order.code}: reseller commission/order নিয়ে query করেছে।`,
+        `${order.code}: reseller commission/order নিয়ে query করেছে।`, '/shop-owner'); } catch {}
+    }
+    notifyAdminsLocal('Transaction query এসেছে',
+      `${order.code}: reseller query করেছে (${category})।`, '/admin/network-tools');
+    audit(req.user.id, 'transaction_query.create', 'transaction_query', queryId,
+      { order_id: order.id, category });
+    const row = db.prepare(`${queryOrderSelect} WHERE q.id=?`).get(queryId);
+    res.status(201).json({ ok: true, query: queryView(row, true) });
+  });
+  app.get('/api/reseller/transaction-queries', requireUser, (req, res) => {
+    if (req.user.role === 'support')
+      return res.status(403).json({ error: 'Support এই commission query দেখতে পারবে না' });
+    if (!requireActiveReseller(req, res)) return;
+    const rows = db.prepare(`${queryOrderSelect}
+      WHERE q.reseller_id=? ORDER BY q.id DESC LIMIT 100`).all(req.user.id);
+    res.json({ queries: rows.map(r => queryView(r, true)),
+      categories: QUERY_CATEGORIES });
+  });
+  app.get('/api/shop-owner/transaction-queries', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    const rows = db.prepare(`${queryOrderSelect}
+      WHERE q.shop_id=? ORDER BY q.id DESC LIMIT 100`).all(shop.id);
+    res.json({ queries: rows.map(r => queryView(r, true)) });
+  });
+  app.get('/api/admin/transaction-queries', requireAdmin, (_req, res) => {
+    const rows = db.prepare(`${queryOrderSelect}
+      ORDER BY q.id DESC LIMIT 200`).all();
+    res.json({ queries: rows.map(r => queryView(r, true)) });
+  });
+  app.get('/api/transaction-queries/:id', requireUser, (req, res) => {
+    const access = queryAccess(req, req.params.id);
+    if (access.error)
+      return res.status(access.error).json({ error: access.error === 403
+        ? 'এই query দেখার অনুমতি নেই' : 'Query পাওয়া যায়নি' });
+    res.json({ query: queryView(access.row, true), your_role: access.role });
+  });
+  app.post('/api/transaction-queries/:id/reply', requireUser, (req, res) => {
+    const access = queryAccess(req, req.params.id);
+    if (access.error)
+      return res.status(access.error).json({ error: access.error === 403
+        ? 'এই query-তে reply দেওয়ার অনুমতি নেই' : 'Query পাওয়া যায়নি' });
+    const body = cleanText(req.body?.body, 2000);
+    if (body.length < 2) return res.status(400).json({ error: 'Reply লিখুন' });
+    const nextStatus = access.role === 'reseller' ? 'open' : 'answered';
+    db.transaction(() => {
+      db.prepare(`INSERT INTO transaction_query_messages
+        (query_id,sender_user_id,sender_role,body) VALUES(?,?,?,?)`)
+        .run(access.row.id, req.user.id, access.role, body);
+      db.prepare(`UPDATE transaction_queries SET status=?,resolved_at=NULL,
+        updated_at=? WHERE id=?`).run(nextStatus, nowISO(), access.row.id);
+    })();
+    if (access.role === 'reseller') {
+      if (access.row.owner_user_id) {
+        try { notify(access.row.owner_user_id, 'Transaction query reply',
+          'Transaction query reply', `${access.row.order_code}: reseller reply দিয়েছে।`,
+          `${access.row.order_code}: reseller reply দিয়েছে।`, '/shop-owner'); } catch {}
+      }
+      notifyAdminsLocal('Transaction query reply',
+        `${access.row.order_code}: reseller reply দিয়েছে।`, '/admin/network-tools');
+    } else {
+      try { notify(access.row.reseller_id, 'Transaction query-এর উত্তর এসেছে',
+        'Transaction query-এর উত্তর এসেছে',
+        `${access.row.order_code}: ${access.role === 'brand' ? 'Brand' : 'RibhLife'} উত্তর দিয়েছে।`,
+        `${access.row.order_code}: ${access.role === 'brand' ? 'Brand' : 'RibhLife'} উত্তর দিয়েছে।`,
+        '/reseller?tab=network'); } catch {}
+    }
+    audit(req.user.id, 'transaction_query.reply', 'transaction_query',
+      access.row.id, { role: access.role });
+    const row = db.prepare(`${queryOrderSelect} WHERE q.id=?`).get(access.row.id);
+    res.json({ ok: true, query: queryView(row, true) });
+  });
+  app.post('/api/transaction-queries/:id/resolve', requireUser, (req, res) => {
+    const access = queryAccess(req, req.params.id);
+    if (access.error)
+      return res.status(access.error).json({ error: 'Query পাওয়া যায়নি' });
+    if (access.role === 'brand')
+      return res.status(403).json({ error: 'Brand reply দিতে পারবে; resolved করবে reseller বা RibhLife admin' });
+    if (access.row.status === 'resolved')
+      return res.status(409).json({ error: 'Query আগেই resolved' });
+    db.prepare(`UPDATE transaction_queries SET status='resolved',
+      resolved_at=?,updated_at=? WHERE id=?`)
+      .run(nowISO(), nowISO(), access.row.id);
+    if (access.row.owner_user_id) {
+      try { notify(access.row.owner_user_id, 'Transaction query resolved',
+        'Transaction query resolved', `${access.row.order_code}: query resolved হয়েছে।`,
+        `${access.row.order_code}: query resolved হয়েছে।`, '/shop-owner'); } catch {}
+    }
+    if (access.role === 'admin') {
+      try { notify(access.row.reseller_id, 'Transaction query resolved',
+        'Transaction query resolved', `${access.row.order_code}: query resolved হয়েছে।`,
+        `${access.row.order_code}: query resolved হয়েছে।`, '/reseller?tab=network'); } catch {}
+    }
+    audit(req.user.id, 'transaction_query.resolve', 'transaction_query',
+      access.row.id, { role: access.role });
+    const row = db.prepare(`${queryOrderSelect} WHERE q.id=?`).get(access.row.id);
+    res.json({ ok: true, query: queryView(row, true) });
+  });
+
+  /* ---------- 5) CSV product import ---------- */
+  const CSV_TEMPLATE = [
+    'name,price,stock,commission_percent,description,category,image_url,sku',
+    '"Example Product",850,20,15,"Size, colour and details here",womens-fashion,https://example.com/product.jpg,SHOP-001',
+    '"Product Without Photo",650,10,12,"Photo পরে upload করলে publish হবে",daily,,SHOP-002',
+  ].join('\n') + '\n';
+  const parseCsv = text => {
+    const rows = [];
+    let row = [], field = '', quoted = false;
+    const src = String(text || '').replace(/^\uFEFF/, '');
+    for (let i = 0; i < src.length; i++) {
+      const ch = src[i], next = src[i + 1];
+      if (quoted) {
+        if (ch === '"' && next === '"') { field += '"'; i++; }
+        else if (ch === '"') quoted = false;
+        else field += ch;
+      } else if (ch === '"') quoted = true;
+      else if (ch === ',') { row.push(field); field = ''; }
+      else if (ch === '\n') { row.push(field); rows.push(row); row = []; field = ''; }
+      else if (ch !== '\r') field += ch;
+    }
+    if (quoted) return { error: 'CSV-তে একটি quote বন্ধ হয়নি' };
+    if (field.length || row.length) { row.push(field); rows.push(row); }
+    return { rows: rows.filter(r => r.some(v => String(v).trim() !== '')) };
+  };
+  const analyzeCsvImport = (shop, csvText) => {
+    const text = String(csvText || '');
+    if (!text.trim()) return { error: 'CSV file খালি' };
+    if (Buffer.byteLength(text, 'utf8') > 512 * 1024)
+      return { error: 'CSV file সর্বোচ্চ 512 KB হতে পারবে' };
+    const parsed = parseCsv(text);
+    if (parsed.error) return parsed;
+    if (parsed.rows.length < 2)
+      return { error: 'CSV-তে header-এর পর অন্তত একটি product row লাগবে' };
+    const headerKey = v => String(v || '').trim().toLowerCase()
+      .replace(/[\s-]+/g, '_');
+    const headers = parsed.rows[0].map(headerKey);
+    const aliases = { name: ['name','product_name','title'],
+      price: ['price','sell_price','selling_price'],
+      stock: ['stock','quantity','qty'],
+      commission_percent: ['commission_percent','commission_pct','commission_percentage'],
+      description: ['description','desc','details'],
+      category: ['category','category_slug'],
+      image_url: ['image_url','image','photo_url'],
+      sku: ['sku','product_sku'] };
+    const col = {};
+    for (const [field, names] of Object.entries(aliases))
+      col[field] = headers.findIndex(h => names.includes(h));
+    const missing = ['name','price','stock','commission_percent']
+      .filter(f => col[f] < 0);
+    if (missing.length)
+      return { error: 'CSV header-এ এই column নেই: ' + missing.join(', ') };
+    const dataRows = parsed.rows.slice(1);
+    if (dataRows.length > 500)
+      return { error: 'একবারে সর্বোচ্চ ৫০০ product row import করা যায়' };
+    const categories = db.prepare('SELECT id,slug,name_en,name_bn FROM categories').all();
+    const categoryByKey = new Map();
+    categories.forEach(c => [c.slug, c.name_en, c.name_bn].forEach(v =>
+      categoryByKey.set(String(v || '').trim().toLowerCase(), c)));
+    const existing = db.prepare(`SELECT name_bn,name_en,price,sku,status
+      FROM products WHERE shop_id=?`).all(shop.id);
+    const normName = v => cleanText(v, 140).toLowerCase().replace(/\s+/g, ' ');
+    const existingSku = new Set(existing.map(p => String(p.sku || '').trim().toLowerCase()).filter(Boolean));
+    const existingNamePrice = new Set(existing.flatMap(p => [
+      `${normName(p.name_bn)}|${money(p.price)}`,
+      `${normName(p.name_en)}|${money(p.price)}`]));
+    const seenSku = new Set(), seenNamePrice = new Set();
+    const numberValue = v => {
+      const s = String(v ?? '').trim().replace(/,/g, '').replace(/^৳/, '').replace(/%$/, '');
+      return /^-?\d+(?:\.\d+)?$/.test(s) ? Number(s) : NaN;
+    };
+    const rows = dataRows.map((cells, index) => {
+      const get = field => col[field] >= 0 ? String(cells[col[field]] ?? '').trim() : '';
+      const errors = [], warnings = [];
+      const name = cleanText(get('name'), 140);
+      const price = numberValue(get('price'));
+      const stockRaw = numberValue(get('stock'));
+      const commissionPercent = numberValue(get('commission_percent'));
+      const description = cleanText(get('description'), 2000);
+      const categoryText = cleanText(get('category'), 80);
+      const imageUrl = cleanText(get('image_url'), 500);
+      const sku = cleanText(get('sku'), 60) || null;
+      if (name.length < 3) errors.push('name কমপক্ষে ৩ অক্ষর হতে হবে');
+      if (!Number.isFinite(price) || price <= 0 || price > 1000000)
+        errors.push('price ০-এর বেশি এবং সর্বোচ্চ ১০,০০,০০০ হতে হবে');
+      if (!Number.isFinite(stockRaw) || !Number.isInteger(stockRaw) ||
+          stockRaw < 0 || stockRaw > 100000)
+        errors.push('stock ০–১,০০,০০০-এর মধ্যে পূর্ণসংখ্যা হতে হবে');
+      if (!Number.isFinite(commissionPercent) || commissionPercent <= 0 ||
+          commissionPercent > 50)
+        errors.push('commission_percent ০-এর বেশি এবং সর্বোচ্চ ৫০ হতে হবে');
+      if (sku && !/^[A-Za-z0-9][A-Za-z0-9._/-]{0,59}$/.test(sku))
+        errors.push('sku-তে শুধু English letter, number, dot, dash, underscore বা slash চলবে');
+      let category = null;
+      if (categoryText) {
+        category = categoryByKey.get(categoryText.toLowerCase()) || null;
+        if (!category) errors.push(`category "${categoryText}" পাওয়া যায়নি — template-এর category slug ব্যবহার করুন`);
+      }
+      let image = null;
+      if (imageUrl) {
+        let ok = false;
+        try { ok = new URL(imageUrl).protocol === 'https:'; } catch {}
+        if (!ok) errors.push('image_url শুধু https:// link হতে পারবে');
+        else {
+          image = imageUrl;
+          warnings.push('বাইরের https ছবি hotlink হতে পারে — link বন্ধ হলে ছবি দেখা যাবে না। Import-এর পর নিজের আসল ছবি upload করা নিরাপদ।');
+        }
+      } else warnings.push('ছবি নেই — product hidden/draft থাকবে; আসল ছবি upload করলে publish করা যাবে।');
+      if (stockRaw === 0) warnings.push('Stock ০ — product দেখা গেলেও order করা যাবে না।');
+      if (hasCashbackPromise(name, description))
+        errors.push('Cashback এখন বন্ধ — product name/description-এ cashback-এর প্রতিশ্রুতি লেখা যাবে না');
+      const skuKey = sku ? sku.toLowerCase() : null;
+      const namePriceKey = name && Number.isFinite(price)
+        ? `${normName(name)}|${money(price)}` : null;
+      let duplicate = false;
+      if (skuKey && (existingSku.has(skuKey) || seenSku.has(skuKey))) {
+        duplicate = true; errors.push('Duplicate SKU — এই shop-এ আগেই আছে বা CSV-তে দুইবার আছে');
+      }
+      if (namePriceKey && (existingNamePrice.has(namePriceKey) || seenNamePrice.has(namePriceKey))) {
+        duplicate = true; errors.push('Duplicate product — একই name + price আগেই আছে বা CSV-তে দুইবার আছে');
+      }
+      if (skuKey) seenSku.add(skuKey);
+      if (namePriceKey) seenNamePrice.add(namePriceKey);
+      const commission = Number.isFinite(price) && Number.isFinite(commissionPercent)
+        ? money(price * commissionPercent / 100) : 0;
+      const status = duplicate ? 'duplicate' : errors.length ? 'error' : 'valid';
+      return { row_number: index + 2, status, errors, warnings,
+        product: { name, price: Number.isFinite(price) ? money(price) : null,
+          stock: Number.isFinite(stockRaw) ? stockRaw : null,
+          commission_percent: Number.isFinite(commissionPercent) ? commissionPercent : null,
+          commission, reseller_gets: money(commission * 0.7),
+          ribhlife_gets: money(commission * 0.3),
+          description, category: categoryText || null,
+          category_id: category?.id || null,
+          image_url: image, sku,
+          publish_status: image ? 'active' : 'hidden' } };
+    });
+    const summary = { total: rows.length,
+      valid: rows.filter(r => r.status === 'valid').length,
+      errors: rows.filter(r => r.status === 'error').length,
+      duplicates: rows.filter(r => r.status === 'duplicate').length,
+      hidden_without_photo: rows.filter(r => r.status === 'valid' &&
+        r.product.publish_status === 'hidden').length,
+      active_with_https_image: rows.filter(r => r.status === 'valid' &&
+        r.product.publish_status === 'active').length };
+    return { rows, summary,
+      limits: { max_rows: 500, max_file_kb: 512, max_commission_percent: 50 },
+      note_bn: 'Preview-তে valid row-গুলোই import হবে। Error/duplicate row skip করে report দেওয়া হবে — চুপচাপ বাদ যাবে না।' };
+  };
+  app.get('/api/shop-owner/products/import-template', requireUser, (req, res) => {
+    if (!requireShopOwner(req, res)) return;
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition',
+      'attachment; filename="ribhlife-product-import-template.csv"');
+    res.send(CSV_TEMPLATE);
+  });
+  app.post('/api/shop-owner/products/import/preview', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    const result = analyzeCsvImport(shop, req.body?.csv_text);
+    if (result.error) return res.status(400).json({ error: result.error });
+    res.json(result);
+  });
+  app.post('/api/shop-owner/products/import', requireUser, (req, res) => {
+    const shop = requireShopOwner(req, res); if (!shop) return;
+    const result = analyzeCsvImport(shop, req.body?.csv_text);
+    if (result.error) return res.status(400).json({ error: result.error });
+    const valid = result.rows.filter(r => r.status === 'valid');
+    const imported = [];
+    try {
+      db.transaction(() => {
+        for (const row of valid) {
+          const p = row.product;
+          let slug = p.name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '').slice(0, 60);
+          if (slug.length < 3) slug = 'shop-product';
+          slug += '-' + crypto.randomBytes(3).toString('hex');
+          const info = db.prepare(`INSERT INTO products
+            (slug,product_type,name_en,name_bn,desc_en,desc_bn,category_id,images,
+             price,stock,status,shop_id,owner_user_id,owner_commission,sku,import_category)
+            VALUES(?,'direct',?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(
+            slug, p.name, p.name, p.description, p.description, p.category_id,
+            JSON.stringify(p.image_url ? [p.image_url] : []), p.price, p.stock,
+            p.publish_status, shop.id, req.user.id, p.commission, p.sku,
+            p.category);
+          imported.push({ row_number: row.row_number,
+            product_id: Number(info.lastInsertRowid), slug, name: p.name,
+            status: p.publish_status, sku: p.sku });
+        }
+      })();
+    } catch (e) {
+      console.error('CSV import failed', shop.id, e.message);
+      return res.status(409).json({
+        error: 'Import মাঝপথে আটকে গেছে — কোনো product আংশিকভাবে যোগ হয়নি। Preview আবার দেখে চেষ্টা করুন।' });
+    }
+    audit(req.user.id, 'shop.products.csv_import', 'reseller_shop', shop.id,
+      { imported: imported.length, errors: result.summary.errors,
+        duplicates: result.summary.duplicates,
+        hidden_without_photo: result.summary.hidden_without_photo });
+    res.status(201).json({ ok: true, imported,
+      summary: { ...result.summary, imported: imported.length },
+      rows: result.rows,
+      note_bn: 'ছবি ছাড়া product hidden আছে। আসল ছবি upload করে publish করুন। https ছবি hotlink ঝুঁকি থাকতে পারে।' });
+  });
+
+  /* ---------- Admin oversight (admin only; support excluded) ---------- */
+  app.get('/api/admin/network-tools', requireAdmin, (_req, res) => {
+    expireInvites();
+    const creatives = db.prepare(`${creativeSelect}
+      ORDER BY c.id DESC LIMIT 100`).all().map(r => creativeView(r));
+    const messages = db.prepare(`${messageSelect.replace('FROM brand_messages m',
+      `, (SELECT COUNT(*) FROM brand_message_recipients r
+          WHERE r.message_id=m.id AND r.read_at IS NOT NULL) read_count
+        FROM brand_messages m`)}
+      ORDER BY m.id DESC LIMIT 100`).all().map(messageView);
+    const invites = db.prepare(`SELECT i.id,i.shop_id,i.reseller_id,i.message,
+        i.status,i.expires_at,i.created_at,i.decided_at,s.name shop_name,
+        COALESCE(NULLIF(rp.display_name,''),u.full_name) reseller_name
+      FROM program_invites i JOIN reseller_shops s ON s.id=i.shop_id
+      JOIN users u ON u.id=i.reseller_id
+      LEFT JOIN reseller_profiles rp ON rp.user_id=i.reseller_id
+      ORDER BY i.id DESC LIMIT 100`).all();
+    const queries = db.prepare(`${queryOrderSelect}
+      ORDER BY q.id DESC LIMIT 100`).all().map(r => queryView(r, true));
+    res.json({ creatives, messages, invites, queries,
+      counts: { creatives: creatives.length, messages: messages.length,
+        invites: invites.length, open_queries:
+          queries.filter(q => q.status !== 'resolved').length } });
+  });
+  app.post('/api/admin/network-tools/creatives/:id/hide', requireAdmin, (req, res) => {
+    const hidden = req.body?.hidden !== false;
+    const reason = cleanText(req.body?.reason, 300);
+    if (hidden && reason.length < 3)
+      return res.status(400).json({ error: 'Creative লুকানোর কারণ লিখুন' });
+    const info = db.prepare(`UPDATE brand_creatives
+      SET admin_hidden=?,admin_hide_reason=?,updated_at=? WHERE id=?`)
+      .run(hidden ? 1 : 0, hidden ? reason : null, nowISO(), num(req.params.id));
+    if (!info.changes) return res.status(404).json({ error: 'Creative পাওয়া যায়নি' });
+    const row = db.prepare('SELECT owner_user_id,title FROM brand_creatives WHERE id=?')
+      .get(num(req.params.id));
+    if (row?.owner_user_id) {
+      try { notify(row.owner_user_id, 'Creative admin review',
+        'Creative admin review',
+        hidden ? `"${row.title}" creative লুকানো হয়েছে: ${reason}`
+          : `"${row.title}" creative আবার দেখানো যাবে।`,
+        hidden ? `"${row.title}" creative লুকানো হয়েছে: ${reason}`
+          : `"${row.title}" creative আবার দেখানো যাবে।`, '/shop-owner'); } catch {}
+    }
+    audit(req.user.id, 'admin.creative.' + (hidden ? 'hide' : 'unhide'),
+      'brand_creative', num(req.params.id), { reason: reason || null });
+    res.json({ ok: true, admin_hidden: hidden });
+  });
+  app.post('/api/admin/network-tools/messages/:id/hide', requireAdmin, (req, res) => {
+    const hidden = req.body?.hidden !== false;
+    const reason = cleanText(req.body?.reason, 300);
+    if (hidden && reason.length < 3)
+      return res.status(400).json({ error: 'Message লুকানোর কারণ লিখুন' });
+    const info = db.prepare(`UPDATE brand_messages SET status=?,
+      admin_hide_reason=? WHERE id=?`)
+      .run(hidden ? 'hidden' : 'active', hidden ? reason : null,
+        num(req.params.id));
+    if (!info.changes) return res.status(404).json({ error: 'Message পাওয়া যায়নি' });
+    audit(req.user.id, 'admin.brand_message.' + (hidden ? 'hide' : 'unhide'),
+      'brand_message', num(req.params.id), { reason: reason || null });
+    res.json({ ok: true, status: hidden ? 'hidden' : 'active' });
+  });
+
 
   /* ---------- admin: full control, cost visible here only ---------- */
   app.get('/api/admin/reseller', requireAdmin, (_req, res) => {
@@ -1826,6 +2844,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (['system_confirmed', 'supplier_ordered', 'shipped', 'delivered'].includes(status)
         && o.call_status !== 'confirmed')
       return res.status(400).json({ error: 'আগে reseller-এর কল confirm লাগবে' });
+    const declineReason = String(req.body?.reason || req.body?.admin_note || '')
+      .replace(/<[^>]*>/g, '').trim().slice(0, 300);
+    if (['returned', 'cancelled'].includes(status) && status !== o.status && declineReason.length < 3)
+      return res.status(400).json({ error: 'Return/cancel-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে' });
     /* Commission hold (P0): delivered -> 'hold' for HOLD_DAYS (return
        period), then releaseDueHolds confirms it into the ledger.
        Return/cancel during hold cancels the hold; after release it
@@ -1883,9 +2905,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       } else if (['cancelled', 'reversed'].includes(o.commission_status)) commissionStatus = 'pending';
     }
     db.prepare(`UPDATE reseller_orders SET status=?,commission_status=?,override_status=?,admin_note=?,validation_due_at=?,
+      decline_reason=CASE WHEN ? IN ('returned','cancelled') THEN ? ELSE decline_reason END,
+      decline_reason_by=CASE WHEN ? IN ('returned','cancelled') THEN 'admin' ELSE decline_reason_by END,
+      decline_reason_at=CASE WHEN ? IN ('returned','cancelled') THEN ? ELSE decline_reason_at END,
       delivered_at=CASE WHEN ? THEN ? ELSE delivered_at END,updated_at=? WHERE id=?`)
       .run(status, commissionStatus, overrideStatus, String(req.body?.admin_note || o.admin_note || '').slice(0, 400) || null,
-        validationDue, firstDelivery ? 1 : 0, nowISO(), nowISO(), o.id);
+        validationDue, status, declineReason || null, status, status, nowISO(),
+        firstDelivery ? 1 : 0, nowISO(), nowISO(), o.id);
     if (CUSTOMER_CASHBACK_ENABLED && o.customer_user_id && num(o.customer_cashback) > 0) {
       const sid = -o.id;
       if (status === 'delivered' && !db.prepare("SELECT 1 FROM wallet_transactions WHERE user_id=? AND source_type='adjustment' AND source_id=?").get(o.customer_user_id, sid)) {
@@ -1896,9 +2922,12 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       if (['returned','cancelled'].includes(status))
         db.prepare("UPDATE wallet_transactions SET status='cancelled' WHERE user_id=? AND source_type='adjustment' AND source_id=? AND status IN ('pending','confirmed')").run(o.customer_user_id, sid);
     }
-    logEvent(o.id, 'admin', 'status_' + status, `Status: ${o.status} → ${status}`);
+    logEvent(o.id, 'admin', 'status_' + status, `Status: ${o.status} → ${status}${declineReason && ['returned','cancelled'].includes(status) ? ' — কারণ: ' + declineReason : ''}`);
     audit(req.user.id, 'reseller.order.status', 'reseller_order', o.id, { from: o.status, to: status });
-    try { notify(o.reseller_id, 'Reseller order update', 'Reseller order update', `${o.code}: ${status}`, `${o.code}: ${status}`, '/reseller'); } catch {}
+    try { notify(o.reseller_id, 'Reseller order update', 'Reseller order update',
+      `${o.code}: ${status}${declineReason && ['returned','cancelled'].includes(status) ? ' — ' + declineReason : ''}`,
+      `${o.code}: ${status}${declineReason && ['returned','cancelled'].includes(status) ? ' — কারণ: ' + declineReason : ''}`,
+      '/reseller?tab=network'); } catch {}
     res.json({ ok: true, order: db.prepare('SELECT * FROM reseller_orders WHERE id=?').get(o.id) });
   });
   app.post('/api/admin/reseller/payouts', requireAdmin, (req, res) => {

@@ -3886,6 +3886,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       '/referral': 'Refer & Earn | RibhLife',
       '/reseller': 'Reseller Panel | RibhLife',
       '/reseller-portal': 'RibhLife Reseller Website — Login',
+      '/shop-owner': 'Shop Owner Panel | RibhLife',
       '/help': 'Help & Support | RibhLife',
       '/about': 'About RibhLife — Profit in Every Step',
       '/search': 'Search products | RibhLife',
@@ -3910,7 +3911,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       });
       return renderShell(req, res, { ...base, title: exact['/usa'], noindex: true });
     }
-    if (path_ === '/usa' || path_ === '/amazon-finds') return renderShell(req, res, { ...base, canonical: `${SITE_URL}/usa`, title: exact[path_], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
+    if (path_ === '/usa' || path_ === '/amazon-finds' || path_ === '/usa/amazon-finds') return renderShell(req, res, { ...base, canonical: `${SITE_URL}/usa`, title: exact['/usa'], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
     if (path_ === '/reseller-portal') return renderShell(req, res, { ...base, title: exact[path_],
       description: 'RibhLife resellers log in here: separate reseller website for your panel, products, links, orders and earnings.' });
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });
@@ -3926,6 +3927,17 @@ if (fs.existsSync(CLIENT_DIST)) {
       if (!shop) return renderNotFound(req, res);
       return renderShell(req, res, { ...base, title: `${shop.name} | RibhLife`,
         description: `${shop.name} on RibhLife — cash on delivery all over Bangladesh. Delivery charge ৳60 inside Dhaka, ৳120 outside Dhaka.` });
+    }
+    /* Reseller storefront: real store name in the title; unknown or
+       inactive slug is a real 404 (was falling through to 404 shell). */
+    if (seg[0] === 'store' && seg.length === 2) {
+      let store = null;
+      try { store = db.prepare(`SELECT rp.store_name, rp.display_name, u.full_name FROM reseller_profiles rp
+        JOIN users u ON u.id=rp.user_id WHERE rp.store_slug=? AND rp.status='active'`).get(seg[1]); } catch { /* ignore */ }
+      if (!store) return renderNotFound(req, res);
+      const storeName = store.store_name || store.display_name || store.full_name || 'RibhLife Store';
+      return renderShell(req, res, { ...base, title: `${storeName} | RibhLife`,
+        description: `${storeName} on RibhLife — cash on delivery all over Bangladesh. Delivery charge ৳60 inside Dhaka, ৳120 outside Dhaka.` });
     }
     if (seg[0] === 'stores' && seg.length === 2) {
       let shop = null;
@@ -3948,7 +3960,8 @@ if (fs.existsSync(CLIENT_DIST)) {
       const LEGAL_TITLES = {
         terms: 'Terms of Service | RibhLife', privacy: 'Privacy Policy | RibhLife',
         returns: 'Return & Refund Policy | RibhLife', affiliate: 'Affiliate Disclosure | RibhLife',
-        cashback: 'Cashback Policy | RibhLife'
+        cashback: 'Cashback Policy | RibhLife', network: 'Reseller Network Terms | RibhLife',
+        fraud: 'Fraud Rules | RibhLife'
       };
       if (!LEGAL_TITLES[seg[1]]) return renderNotFound(req, res);
       return renderShell(req, res, { ...base, title: LEGAL_TITLES[seg[1]] });
@@ -3961,7 +3974,7 @@ if (fs.existsSync(CLIENT_DIST)) {
         security: 'Security | RibhLife', addresses: 'Saved Addresses | RibhLife',
         wishlist: 'Wishlist | RibhLife', coupons: 'Coupons | RibhLife',
         settings: 'Account Settings | RibhLife', support: 'Support | RibhLife',
-        refunds: 'Refund History | RibhLife'
+        refunds: 'Refund History | RibhLife', withdrawals: 'Withdrawals | RibhLife'
       };
       if (seg.length === 1) return renderShell(req, res, { ...base, title: 'My account | RibhLife' });
       if (seg.length === 2 && DASH_TITLES[seg[1]]) {
@@ -3969,6 +3982,9 @@ if (fs.existsSync(CLIENT_DIST)) {
       }
       if (seg.length === 3 && seg[1] === 'orders') {
         return renderShell(req, res, { ...base, title: 'Order details | RibhLife' });
+      }
+      if (seg.length === 4 && seg[1] === 'orders' && (seg[3] === 'return' || seg[3] === 'review')) {
+        return renderShell(req, res, { ...base, title: seg[3] === 'return' ? 'Return request | RibhLife' : 'Write a review | RibhLife' });
       }
       return renderNotFound(req, res);
     }

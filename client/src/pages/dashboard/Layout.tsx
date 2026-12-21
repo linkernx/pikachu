@@ -145,6 +145,24 @@ export default function DashboardLayout() {
             </Link>
           )}
           <Outlet />
+          {/* Phone: every dashboard option reachable (sidebar is lg-only).
+              Shown under the page content so it never pushes the main
+              task down; all links + account links + logout. */}
+          <nav aria-label={lang === 'bn' ? 'ড্যাশবোর্ডের সব option' : 'All dashboard options'}
+            className="mt-5 rounded-2xl bg-white p-3 ring-1 ring-[#dce8df] lg:hidden">
+            <p className="px-1 pb-2 text-[11px] font-extrabold uppercase tracking-[0.12em] text-[#087f72]">
+              {lang === 'bn' ? 'সব option' : 'All options'}
+            </p>
+            <div className="grid grid-cols-3 gap-2">
+              {links.map(navItem)}
+              {accountLinks.map(navItem)}
+              <button onClick={async () => { await logout(); window.location.href = '/'; }}
+                className="flex flex-col items-center justify-center gap-1.5 rounded-2xl bg-[#eef6f1] px-1 py-3 text-center text-[11px] font-bold leading-tight text-[#47665a] ring-1 ring-[#dce8df] transition hover:bg-red-50 hover:text-red-600">
+                <span className={tileIcon(false)}><LogOut size={15} /></span>
+                <span>{lang === 'bn' ? 'লগ আউট' : 'Logout'}</span>
+              </button>
+            </div>
+          </nav>
         </div>
       </div>
     </div>

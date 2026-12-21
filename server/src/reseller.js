@@ -568,14 +568,27 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       (s.type || 'internal') === 'external' ? undefined
         : JSON.parse(s.category_slugs || '[]').reduce((n, c) => n + (counts.get(c) || 0), 0), req)) });
   });
-  /* Exact commission only for a signed-in reseller (own earnings);
-     guests see null so buy price/profit cannot be derived publicly. */
+  /* Pre-sale commission is shown as a range, never exact: exact tk plus
+     the known profit share would reveal the private buy cost
+     (cost = price - commission/share). Exact earnings still appear on
+     the reseller's own orders/ledger after a sale. External owner-set
+     commission is not derived from buy cost, so it stays exact. */
+  const commissionRange = (p, shop, userId) => {
+    const exact = commissionFor(p, shop, userId);
+    if (exact == null) return null;
+    if ((shop?.type || 'internal') === 'external') return { min: exact, max: exact, exact: true };
+    const step = exact >= 500 ? 100 : exact >= 200 ? 50 : 25;
+    const min = Math.max(0, Math.floor(exact / step) * step);
+    return { min, max: min + step, exact: false };
+  };
+  /* Commission range only for a signed-in reseller; guests see null. */
   const productView = (p, shop, req) => ({ ...publicProduct(p, p.cat_slug !== undefined
       ? { category: { slug: p.cat_slug, name_en: p.cat_name_en, name_bn: p.cat_name_bn } } : {}),
     sku: 'RL' + p.id, shop_id: shop?.id || null, shop_slug: shop?.slug || null,
     shop_name: shop?.name || null, shop_icon: shop?.icon || null,
     ...(isResellerReq(req) ? { profit_share_pct: shop?.profit_share_pct ?? null } : {}),
-    commission_tk: isResellerReq(req) ? commissionFor(p, shop, req.user.id) : null,
+    commission_tk: null, // exact pre-sale commission would reveal buy cost
+    commission_range: isResellerReq(req) ? commissionRange(p, shop, req.user.id) : null,
     ...(isResellerReq(req) && shop ? { my_tier: tierForPublisher(req.user.id, shop.id).name } : {}) });
   /* Products tab: ready-to-post products across all 10 shops.
      Filters: shop slug, in_stock=1, q; sort: commission | best_selling | newest.

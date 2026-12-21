@@ -337,6 +337,7 @@ const SITE_URL = (process.env.PUBLIC_URL || 'https://ribhlife.com').replace(/\/$
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1); // Railway proxy: req.ip is the real client for rate limits
 
 /* ---------------------------------------------------------------- */
 /* CORS: the preview runs this app inside a sandboxed iframe with an  */
@@ -1303,6 +1304,30 @@ app.get('/go/:slug', (req, res) => {
 /* ================================================================== */
 function validPhone(v) { return /^01[3-9]\d{8}$/.test(String(v || '')); }
 
+/* Login brute-force guard: failed attempts per IP+email in a rolling
+   15-minute window. Successful login clears the counter. In-memory is
+   enough for the single Railway replica; entries self-expire. */
+const loginFailures = new Map();
+const LOGIN_MAX_FAILURES = 10;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+function loginRateKey(req, email) { return `${req.ip || req.socket?.remoteAddress || 'unknown'}|${email}`; }
+function loginRetryAfter(req, email) {
+  const now = Date.now();
+  const key = loginRateKey(req, email);
+  const rows = (loginFailures.get(key) || []).filter(t => now - t < LOGIN_WINDOW_MS);
+  if (rows.length) loginFailures.set(key, rows); else loginFailures.delete(key);
+  return rows.length >= LOGIN_MAX_FAILURES
+    ? Math.max(1, Math.ceil((rows[0] + LOGIN_WINDOW_MS - now) / 1000)) : 0;
+}
+function recordLoginFailure(req, email) {
+  const key = loginRateKey(req, email);
+  const rows = (loginFailures.get(key) || []).filter(t => Date.now() - t < LOGIN_WINDOW_MS);
+  rows.push(Date.now()); loginFailures.set(key, rows);
+  if (loginFailures.size > 10000) { // bound memory under attack
+    for (const [k, v] of loginFailures) if (!v.some(t => Date.now() - t < LOGIN_WINDOW_MS)) loginFailures.delete(k);
+  }
+}
+
 app.post('/api/auth/register', (req, res) => {
   const { full_name, email, mobile, password, confirm_password, pay_number, confirm_pay_number, pay_type, referral_code } = req.body || {};
   const errs = {};
@@ -1347,9 +1372,19 @@ app.post('/api/auth/register', (req, res) => {
 
 app.post('/api/auth/login', (req, res) => {
   const { email, password } = req.body || {};
-  const u = db.prepare('SELECT * FROM users WHERE email = ?').get(String(email || '').toLowerCase().trim());
-  if (!u || !verifyPassword(password, u.password_hash)) return res.status(401).json({ error: 'Invalid email or password' });
+  const cleanEmail = String(email || '').toLowerCase().trim();
+  const retryAfter = loginRetryAfter(req, cleanEmail);
+  if (retryAfter) {
+    res.setHeader('Retry-After', String(retryAfter));
+    return res.status(429).json({ error: 'Too many failed login attempts. Please try again later.', retry_after_seconds: retryAfter });
+  }
+  const u = db.prepare('SELECT * FROM users WHERE email = ?').get(cleanEmail);
+  if (!u || !verifyPassword(password, u.password_hash)) {
+    recordLoginFailure(req, cleanEmail);
+    return res.status(401).json({ error: 'Invalid email or password' });
+  }
   if (u.is_active === 0) return res.status(403).json({ error: 'This account access is disabled. Contact RibhLife support.' });
+  loginFailures.delete(loginRateKey(req, cleanEmail));
   const loginToken = createSession(u.id, res, req);
   res.json({ token: loginToken, user: publicUser(u) });
 });
@@ -3245,7 +3280,8 @@ app.post('/api/admin/withdrawals/:id/action', requireAdmin, (req, res) => {
     if (action === 'approve') {
       if (w.status !== 'pending') throw Object.assign(new Error('Only pending requests can be approved'), { http: 400 });
       db.prepare("UPDATE withdrawal_requests SET status='approved', admin_note=COALESCE(?,admin_note) WHERE id=?").run(note || null, w.id);
-      db.prepare("UPDATE wallet_transactions SET status='approved' WHERE source_type='withdrawal' AND source_id=?").run(w.id);
+      /* wallet_transactions CHECK has no 'approved' status: the hold stays
+         'pending' until paid/rejected (request row carries approval). */
     } else if (action === 'pay') {
       if (w.status !== 'approved') throw Object.assign(new Error('Approve first, then mark paid'), { http: 400 });
       db.prepare("UPDATE withdrawal_requests SET status='paid', admin_note=COALESCE(?,admin_note), processed_at=datetime('now') WHERE id=?").run(note || null, w.id);
@@ -3514,7 +3550,7 @@ app.delete('/api/admin/media/:id', requireAdmin, (req, res) => {
    static middleware so these win over client/public copies.        */
 /* ================================================================== */
 const SEO_STATIC_PAGES = [
-  ['/', '1.0'], ['/shops', '0.9'], ['/reseller-portal', '0.9'], ['/products', '0.9'], ['/amazon-finds', '0.8'], ['/usa', '0.8'],
+  ['/', '1.0'], ['/shops', '0.9'], ['/reseller-portal', '0.9'], ['/products', '0.9'], ['/usa', '0.8'],
   ['/collections', '0.8'], ['/books', '0.8'],
   ['/vouchers', '0.7'], ['/referral', '0.7'], ['/help', '0.6'], ['/about', '0.6'],
   ['/legal/terms', '0.3'], ['/legal/privacy', '0.3'], ['/legal/returns', '0.3']
@@ -3545,7 +3581,7 @@ app.get('/sitemap.xml', (_req, res) => {
   try {
     const escXml = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
     const today = new Date().toISOString().slice(0, 10);
-    const urls = SEO_STATIC_PAGES.map(([p, pr]) =>
+    let urls = SEO_STATIC_PAGES.map(([p, pr]) =>
       `  <url><loc>${escXml(SITE_URL + p)}</loc><lastmod>${today}</lastmod><priority>${pr}</priority></url>`);
     for (const c of db.prepare('SELECT slug FROM categories WHERE visible=1 ORDER BY sort_order, id').all()) {
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/category/${c.slug}`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
@@ -3569,6 +3605,15 @@ app.get('/sitemap.xml', (_req, res) => {
       const lastmod = String(p.created_at || today).slice(0, 10);
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/product/${p.slug}`)}</loc><lastmod>${lastmod}</lastmod><priority>0.6</priority></url>`);
     }
+    /* Search Console "Page with redirect": sitemap must contain each
+       canonical, indexable URL exactly once (duplicate USA slugs and
+       alias pages caused redirect/canonical exclusions). */
+    const seenLoc = new Set();
+    urls = urls.filter(line => {
+      const loc = (line.match(/<loc>([^<]+)<\/loc>/) || [])[1];
+      if (!loc || seenLoc.has(loc)) return false;
+      seenLoc.add(loc); return true;
+    });
     res.setHeader('Content-Type', 'application/xml; charset=utf-8');
     res.setHeader('Cache-Control', 'public, max-age=3600');
     res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join('\n')}\n</urlset>\n`);
@@ -3865,7 +3910,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       });
       return renderShell(req, res, { ...base, title: exact['/usa'], noindex: true });
     }
-    if (path_ === '/usa' || path_ === '/amazon-finds') return renderShell(req, res, { ...base, title: exact[path_], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
+    if (path_ === '/usa' || path_ === '/amazon-finds') return renderShell(req, res, { ...base, canonical: `${SITE_URL}/usa`, title: exact[path_], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
     if (path_ === '/reseller-portal') return renderShell(req, res, { ...base, title: exact[path_],
       description: 'RibhLife resellers log in here: separate reseller website for your panel, products, links, orders and earnings.' });
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });

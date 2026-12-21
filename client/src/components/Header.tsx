@@ -126,7 +126,7 @@ export default function Header() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-[#dce8e6] bg-white text-[#0b3436] shadow-[0_1px_3px_rgba(11,52,54,.06)]">
-        <div className="container-app flex h-[60px] items-center gap-2 py-2 sm:gap-3">
+        <div className="container-app flex h-[60px] items-center gap-1 py-2 min-[400px]:gap-2 sm:gap-3">
           <Logo />
           <div className="hidden flex-1 md:block">{searchBar}</div>
           <div className="ml-auto flex items-center gap-0.5 sm:gap-1.5">
@@ -181,15 +181,16 @@ export default function Header() {
               </Link>
             )}
             <Link to="/cart" aria-label={bn ? 'কার্ট' : 'Cart'}
-              className="relative grid h-10 w-10 shrink-0 place-items-center rounded-full text-[#0b3436] transition hover:bg-[#eef8f4]">
+              className="relative grid h-10 w-9 shrink-0 place-items-center rounded-full text-[#0b3436] transition hover:bg-[#eef8f4] min-[400px]:w-10">
               <ShoppingCart size={21} />
               {cart.count > 0 && <span className="dz-badge absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-[#f4c542] px-1 text-[9px] font-black text-[#0b3436]">{cart.count}</span>}
             </Link>
             {/* Separate reseller website entry — distinct from the
                 customer shop (reseller.ribhlife.com / portal). */}
             <Link to="/reseller-portal"
-              className="ml-1 shrink-0 rounded-full bg-[#087f72] px-3 py-2 text-[12px] font-extrabold text-white shadow hover:bg-[#075e59] sm:px-4 sm:text-[13px]">
-              {bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website'}
+              className="ml-0.5 shrink-0 whitespace-nowrap rounded-full bg-[#087f72] px-2.5 py-2 text-[11px] font-extrabold text-white shadow hover:bg-[#075e59] min-[400px]:px-3 min-[400px]:text-[12px] sm:px-4 sm:text-[13px]">
+              <span className="min-[480px]:hidden">{bn ? 'রিসেলার' : 'Reseller'}</span>
+              <span className="hidden min-[480px]:inline">{bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website'}</span>
             </Link>
           </div>
         </div>

@@ -24,6 +24,14 @@ import { useAuth, useToast } from '../lib/store';
    Real data only — reference sample numbers are NOT copied. */
 
 const tk = (v: any) => 'BDT ' + Math.round(Number(v || 0)).toLocaleString('en-IN');
+/* Pre-sale commission arrives as a range (exact tk would reveal the
+   private buy cost); exact earnings show on own orders after a sale. */
+const commMin = (p: any) => p?.commission_range ? Number(p.commission_range.min || 0) : null;
+const commText = (p: any, plus = 0) => {
+  const r = p?.commission_range; if (!r) return null;
+  const lo = Math.round(Number(r.min || 0) + plus), hi = Math.round(Number(r.max || 0) + plus);
+  return r.exact || lo === hi ? `৳${lo.toLocaleString('en-IN')}` : `৳${lo.toLocaleString('en-IN')}–${hi.toLocaleString('en-IN')}`;
+};
 const STATUS: Record<string, [string, string]> = {
   new: ['Called', 'bg-[#087f72]'], call_confirmed: ['Called', 'bg-[#087f72]'],
   system_confirmed: ['Confirmed', 'bg-[#087f72]'], supplier_ordered: ['Confirmed', 'bg-[#087f72]'],
@@ -488,7 +496,7 @@ export default function Reseller() {
       + `&utm_medium=${encodeURIComponent(utmMedium.trim() || 'post')}`
       + `&utm_campaign=${encodeURIComponent(campSlug || 'campaign')}`
     : '';
-  const campBaseCommission = Math.round(Number(campProduct?.commission_tk || 0)) + campMarkup;
+  const campBaseCommission = Math.round(Number(commMin(campProduct) || 0)) + campMarkup;
   const campDiscountTk = campDiscount ? Math.min(50, Math.max(0, campBaseCommission)) : 0;
   const campPrice = Math.round(Number(campProduct?.price || 0)) + campMarkup - campDiscountTk;
   const campCommission = campBaseCommission - campDiscountTk;
@@ -684,7 +692,7 @@ export default function Reseller() {
     const link = trackLink(offer);
     const offerShopName = offer.shop_name || shop?.name || '—';
     const offerShare = offer.profit_share_pct ?? shop?.profit_share_pct ?? 60;
-    const comm = offer.commission_tk;
+    const comm = commMin(offer);
     const disc = comm != null ? Math.min(50, comm) : 0;
     return (
       <div className="saas-sheet mx-auto min-h-screen w-full max-w-[560px] bg-white pb-24 sm:my-6 sm:min-h-0 sm:rounded-3xl sm:border sm:border-[#d9e3df] sm:shadow-[0_24px_50px_-30px_rgba(249,99,2,.45)]">
@@ -722,14 +730,14 @@ export default function Reseller() {
             </div>
             <div>
               <p className="text-[10px] font-bold uppercase tracking-wide text-[#6b7f83]">Commission</p>
-              <p className="mt-0.5 text-[19px] font-extrabold tracking-tight text-[#087f72]">{offer.commission_tk != null ? tk(offer.commission_tk) : '—'}</p>
+              <p className="mt-0.5 text-[19px] font-extrabold tracking-tight text-[#087f72]">{commText(offer) ? commText(offer)!.replace('৳', 'BDT ') : '—'}</p>
               <span className="text-[11px] font-bold text-[#087f72]">{offerShare}% Net Profit</span>
             </div>
             <p className="col-span-2 text-[12px] text-[#52666a]">Purchase cost hidden from public</p>
             {comm != null && disc > 0 && (
               <p className="col-span-2 rounded-lg bg-[#eef7f4] px-3 py-2 text-[12.5px] font-semibold text-[#065f56]">
-                ক্রেতাকে ৳{disc} coupon ছাড় দিলে তোমার commission হবে {tk(comm - disc)}
-                <span className="block text-[11.5px] font-normal">ছাড়টা তোমার commission থেকেই যাবে — {tk(comm)} − ৳{disc} = {tk(comm - disc)}</span>
+                ক্রেতাকে ৳{disc} coupon ছাড় দিলে তোমার commission কমপক্ষে {tk(comm - disc)} হবে
+                <span className="block text-[11.5px] font-normal">ছাড়টা তোমার commission থেকেই যাবে। Exact commission order-এর পর নিজের order list-এ দেখবে।</span>
               </p>
             )}
           </div>
@@ -1732,7 +1740,7 @@ export default function Reseller() {
             <div className="mt-3 grid grid-cols-2 gap-2.5 lg:grid-cols-3 lg:gap-3">
               {products.map((p, i) => {
                 const margin = cardMargin[p.id] ?? baseMargin;
-                const estCommission = Math.round(Number(p.commission_tk || 0)) + margin;
+                const estCommission = commText(p, margin);
                 const shareLink = async () => {
                   if (!code) { needJoin(); return; }
                   const url = trackLink(p, false, margin);
@@ -1773,8 +1781,8 @@ export default function Reseller() {
                       </p>
                       {/* mobile: profit pill + share (reference) */}
                       <p className="mt-1.5 lg:hidden">
-                        {p.commission_tk != null
-                          ? <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#15803d]">Profit: +৳{estCommission.toLocaleString('en-IN')}</span>
+                        {estCommission
+                          ? <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 text-[11px] font-extrabold text-[#15803d]">Profit: +{estCommission}</span>
                           : <span className="rounded-md bg-[#f1f5f9] px-2 py-0.5 text-[11px] font-bold text-[#64748b]">Profit হিসাব নেই</span>}
                       </p>
                       <div className="mt-2 grid grid-cols-3 gap-1.5 lg:hidden">
@@ -1800,7 +1808,7 @@ export default function Reseller() {
                         <div className="flex justify-between text-[10.5px] font-bold text-[#64748b]"><span>+৳0</span><span>+৳{margin}</span><span>+৳600</span></div>
                         <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11.5px] font-semibold text-[#64748b]">
                           <span>Your Selling Price: <b className="text-[#0f172a]">৳{(Math.round(Number(p.price || 0)) + margin).toLocaleString('en-IN')}</b></span>
-                          <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 font-extrabold text-[#15803d]">Your Profit: +৳{estCommission.toLocaleString('en-IN')}</span>
+                          <span className="rounded-md bg-[#dcfce7] px-2 py-0.5 font-extrabold text-[#15803d]">Your Profit: +{estCommission || '—'}</span>
                         </p>
                         <div className="mt-3 flex gap-2">
                           <button onClick={() => code ? openCampaign(p) : needJoin()}
@@ -2025,9 +2033,9 @@ export default function Reseller() {
                 {campProduct && (
                   <p className="mt-1.5 text-[11.5px] font-semibold text-[#64748b]">
                     Selling Price: ৳{campPrice.toLocaleString('en-IN')}
-                    <span className="mx-1">·</span> Your Commission: ৳{campCommission.toLocaleString('en-IN')}
-                    {campProduct.commission_tk != null && (
-                      <span className="block text-[10.5px]">Base commission ৳{Math.round(Number(campProduct.commission_tk)).toLocaleString('en-IN')} + markup ৳{campMarkup}{campDiscountTk ? ` − buyer discount ৳${campDiscountTk}` : ''} per delivered order। Markup সর্বোচ্চ ৳1,000।</span>)}
+                    <span className="mx-1">·</span> Your Commission: কমপক্ষে ৳{campCommission.toLocaleString('en-IN')}
+                    {commText(campProduct) && (
+                      <span className="block text-[10.5px]">Base commission {commText(campProduct)} + markup ৳{campMarkup}{campDiscountTk ? ` − buyer discount ৳${campDiscountTk}` : ''} per delivered order। Markup সর্বোচ্চ ৳1,000।</span>)}
                   </p>)}
 
                 <div className="mt-4 flex items-center justify-between gap-3 rounded-lg bg-[#f8fafc] px-3 py-2.5">

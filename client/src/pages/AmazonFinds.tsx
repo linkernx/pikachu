@@ -252,6 +252,7 @@ export default function AmazonFinds() {
             <span className="text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[#0b3436] sm:text-[30px]">Ribh<span className="text-[#087f72]">ly</span></span>
           </a>
           <nav aria-label="USA finds" className="ml-auto flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-[#f4f7f7] p-1 text-[11px] font-semibold min-[430px]:text-[12px] sm:text-[13px]">
+            <a href="/usa/blog" className="rounded-full px-2.5 py-1.5 text-[#087f72] transition sm:px-3.5">Blog</a>
             <button onClick={()=>setPlatform(platform==='amazon'?'all':'amazon')} className={`${platform==='amazon'?'bg-white text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>Amazon</button>
             <button onClick={()=>setPlatform(platform==='aliexpress'?'all':'aliexpress')} className={`${platform==='aliexpress'?'bg-white text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>AliExpress</button>
             <button onClick={()=>setPlatform(platform==='etsy'?'all':'etsy')} className={`${platform==='etsy'?'bg-white text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>Etsy</button>

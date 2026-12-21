@@ -1050,7 +1050,7 @@ const usaContent = () => ({
     category_images: getSetting('usa_category_images', {}) || {}
   }
 });
-app.get('/api/usa/products', requireOwner, (_req, res) => {
+app.get('/api/usa/products', (_req, res) => {
   const rows = db.prepare(`SELECT * FROM usa_affiliate_products WHERE active = 1
     ORDER BY section, sort_order, id`).all();
   res.json({ products: rows.map(usaPublic), ...usaContent() });
@@ -3718,6 +3718,10 @@ app.get('/sitemap.xml', (_req, res) => {
         urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/p/${slugifyUsa(u.name)}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
       }
     } catch { /* usa table absent on very old DBs — sitemap still works */ }
+    for (const slug of ['small-kitchen-organization-ideas','kitchen-gadgets-worth-it-small-kitchen','small-apartment-storage-ideas','prayer-corner-small-apartment','reading-nook-small-spaces','cozy-corner-bedroom-no-renovation']) {
+      urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/blog/${slug}`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
+    }
+    urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/blog`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
     const products = db.prepare(
       "SELECT slug, created_at FROM products WHERE status='active' AND product_type='direct' ORDER BY id").all();
     for (const p of products) {

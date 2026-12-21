@@ -32,6 +32,7 @@ import Help from './pages/Help';
 import Collections from './pages/Collections';
 import Books from './pages/Books';
 import AmazonFinds from './pages/AmazonFinds';
+import UsaBlog from './pages/UsaBlog';
 import NotFound from './pages/NotFound';
 import Reseller, { ResellerOrder, ResellerTrack } from './pages/Reseller';
 import ResellerPortal from './pages/ResellerPortal';
@@ -296,6 +297,8 @@ export default function App() {
               opens the USA page scrolled to + highlighting that
               exact product (Huzaif 2026-12-18). */}
           <Route path="/usa/p/:slug" element={<AmazonFinds />} />
+          <Route path="/usa/blog" element={<UsaBlog />} />
+          <Route path="/usa/blog/:slug" element={<UsaBlog />} />
           <Route path="/amazon-finds/p/:slug" element={<AmazonFinds />} />
           <Route path="/usa/amazon-finds" element={<Navigate to="/amazon-finds" replace />} />
           <Route path="/products" element={<Shop />} />

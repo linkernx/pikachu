@@ -4035,6 +4035,28 @@ if (fs.existsSync(CLIENT_DIST)) {
       return renderShell(req, res, { ...base, title: exact['/usa'], noindex: true });
     }
     if (path_ === '/usa' || path_ === '/amazon-finds' || path_ === '/usa/amazon-finds') return renderShell(req, res, { ...base, canonical: `${SITE_URL}/usa`, title: exact['/usa'], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
+    /* USA blog (2026-12-21): index + known articles are real 200 pages
+       for Google; unknown blog slug stays a real 404. */
+    const BLOG_ARTICLES = {
+      'small-kitchen-organization-ideas': '9 Small Kitchen Organization Ideas That Actually Save Space',
+      'kitchen-gadgets-worth-it-small-kitchen': 'Kitchen Gadgets That Earn Their Counter Space in a Small Kitchen',
+      'small-apartment-storage-ideas': 'Small Apartment Storage Ideas for Shoes, Makeup, and Everyday Clutter',
+      'prayer-corner-small-apartment': 'How to Create a Peaceful Prayer Corner in a Small Apartment',
+      'reading-nook-small-spaces': '7 Cozy Reading Nook Ideas for Small Spaces',
+      'cozy-corner-bedroom-no-renovation': 'How to Make a Cozy Corner in Your Bedroom (No Renovation)'
+    };
+    if (path_ === '/usa/blog') return renderShell(req, res, { ...base, type: 'website',
+      canonical: `${SITE_URL}/usa/blog`,
+      title: 'Cozy Corners & Small-Space Ideas | Ribhly Blog',
+      description: 'Small-space ideas that work: kitchen organization, apartment storage, prayer corners and cozy reading nooks. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
+    if (seg[0] === 'usa' && seg[1] === 'blog' && seg.length === 3) {
+      const blogTitle = BLOG_ARTICLES[seg[2]];
+      if (!blogTitle) return renderNotFound(req, res);
+      return renderShell(req, res, { ...base, type: 'article',
+        canonical: `${SITE_URL}/usa/blog/${seg[2]}`,
+        title: `${blogTitle} | Ribhly Blog`,
+        description: `${blogTitle} — practical small-space ideas from Ribhly. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad` });
+    }
     if (path_ === '/reseller-portal') return renderShell(req, res, { ...base, title: exact[path_],
       description: 'RibhLife resellers log in here: separate reseller website for your panel, products, links, orders and earnings.' });
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });

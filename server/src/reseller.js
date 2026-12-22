@@ -26,7 +26,7 @@ const SHOPS = [
   ['carrycraft', 'CarryCraft', 'ব্যাগ, জুতা ও এক্সেসরিজ', ['bags', 'shoes', 'watches'], '👜'],
   ['fitmove-bd', 'FitMove BD', 'ফিটনেস ও স্পোর্টস', ['health-fitness', 'sports'], '💪'],
   ['sheetbazar-bd', 'SheetBazar BD', 'শীতের পোশাক ও অন্যান্য', ['winter-collection', 'islamic', 'special'], '❄️'],
-  ['boighor', 'BoiGhor', 'বইঘর — বই', ['books'], '📚'],
+  ['boighor', 'Book Shop', 'বই', ['books'], '📚'],
 ];
 const STATUSES = ['new', 'call_confirmed', 'system_confirmed', 'supplier_ordered', 'shipped', 'delivered', 'returned', 'cancelled'];
 const CUSTOMER_CASHBACK_ENABLED = false; // temporary; publisher commission unchanged
@@ -697,7 +697,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     }
     /* Huzaif 2026-12-22: book shop instead of smallest (ChoteMoni).
        Listed shops stay 5: DeshAttire, UrbanThread, TechPulse,
-       RannaGhor, BoiGhor (empty until book products are added). */
+       RannaGhor, Book Shop (empty until book products are added). */
     const done2 = db.prepare("SELECT value FROM settings WHERE key='boighor_shop_2026_12_22'").get();
     if (!done2) {
       db.prepare("UPDATE reseller_shops SET listed=0 WHERE slug='chotemoni'").run();
@@ -708,6 +708,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         db.prepare("UPDATE reseller_shops SET category_slugs=? WHERE slug='sheetbazar-bd'").run(JSON.stringify(cats));
       }
       db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('boighor_shop_2026_12_22','1')").run();
+    }
+    /* Huzaif 2026-12-22: book shop name is "Book Shop" only.
+       Slug stays 'boighor' so existing links/tracking keep working. */
+    const done3 = db.prepare("SELECT value FROM settings WHERE key='book_shop_name_2026_12_22'").get();
+    if (!done3) {
+      db.prepare("UPDATE reseller_shops SET name='Book Shop', niche_bn='বই' WHERE slug='boighor'").run();
+      db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('book_shop_name_2026_12_22','1')").run();
     }
   } catch {}
 

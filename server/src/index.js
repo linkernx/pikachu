@@ -1022,6 +1022,20 @@ try {
   }
 } catch (e) { console.error('usa amazon wearable blanket seed failed:', e.message); }
 
+/* Huzaif 2026-12-22: Amazon Vtopmart 24-piece airtight pantry
+   containers (ASIN B08ZK5WDWN, Black) from his affiliate link;
+   exact product photo verified against the ASIN listing image.
+   No hand-written price. */
+try {
+  if (!getSetting('usa_amazon_vtopmart_seed_v1', false)) {
+    const row = ['Vtopmart Airtight Pantry Containers 24 Piece', 'Kitchen Organization', 'amazon', 'https://link.amazon/B09bIOIj2', '/amazon-finds-img/amazon-vtopmart-pantry-containers-24.webp', 'A 24-piece airtight pantry container set in four sizes with reusable labels for cereal, flour, pasta and snacks.', 0];
+    if (!db.prepare('SELECT id FROM usa_affiliate_products WHERE affiliate_url=?').get(row[3])) {
+      db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order) VALUES(?,?,?,?,?,?,?)`).run(...row);
+    }
+    setSetting('usa_amazon_vtopmart_seed_v1', true);
+  }
+} catch (e) { console.error('usa amazon vtopmart seed failed:', e.message); }
+
 /* Direct product link slug (Huzaif 2026-12-18): /usa/p/<slug> from a
    Pinterest pin opens the USA page on that exact product. Same
    slugify rule as the client + admin copy button. */

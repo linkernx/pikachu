@@ -193,7 +193,7 @@ export default function ShopDetails() {
                 : `Delivery: ${fmt(shop.delivery_charge_dhaka)} in Dhaka, ${fmt(shop.delivery_charge_outside)} outside · ${shop.delivery_days} days.`}
           </p>}
           <Link to="/register" className="mt-4 inline-block rounded-xl bg-[#087f72] px-5 py-2.5 text-[13px] font-extrabold text-white shadow hover:bg-[#087f72]">
-            {bn ? 'রিসেলার হয়ে এই শপের পণ্য শেয়ার করুন' : 'Become a reseller and share this shop'}
+            {bn ? 'পাবলিশার হয়ে এই শপের পণ্য শেয়ার করুন' : 'Become a publisher and share this shop'}
           </Link>
         </section>
       ) : (

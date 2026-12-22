@@ -36,9 +36,9 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
   const [forgotResetErr, setForgotResetErr] = useState('');
   const [forgotResetBusy, setForgotResetBusy] = useState(false);
   /* Login reference tabs (16928_0_njdp): one account, tab only picks
-     where you land — Customer dashboard or Reseller portal. */
-  /* Arriving from the reseller website entry (or reseller subdomain)
-     preselects the Reseller tab and lands in the panel after login. */
+     where you land — Customer dashboard or Publisher portal. */
+  /* Arriving from the publisher website entry (or publisher subdomain)
+     preselects the Publisher tab and lands in the panel after login. */
   const [roleTab, setRoleTab] = useState<'customer' | 'reseller'>(
     isResellerHost() || next.startsWith('/reseller') ? 'reseller' : 'customer');
   const [remember, setRemember] = useState(() => !!localStorage.getItem('lnx_remember_email'));
@@ -162,8 +162,8 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
           </h2>
           <p className="mt-2 max-w-sm text-[14px] leading-relaxed text-[#33565a]">
             {lang === 'bn'
-              ? 'নিজের কেনাকাটা, অর্ডার ট্র্যাকিং আর রিসেলার আয় — সব এক অ্যাকাউন্টে।'
-              : 'Access your personalized shopping experience, track orders, and explore reseller earnings.'}
+              ? 'নিজের কেনাকাটা, অর্ডার ট্র্যাকিং আর পাবলিশার আয় — সব এক অ্যাকাউন্টে।'
+              : 'Access your personalized shopping experience, track orders, and explore publisher earnings.'}
           </p>
           <ul className="mt-6 space-y-2.5 text-left text-[13.5px] font-semibold text-[#0b3436]">
             {[
@@ -198,7 +198,7 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
             <div className="mt-6 grid grid-cols-2 gap-1 rounded-xl border border-[#dce8e6] bg-[#f4f7f7] p-1" role="tablist" aria-label="Login type">
               {([
                 { k: 'customer', icon: User, label: lang === 'bn' ? 'কাস্টমার লগইন' : 'Customer Login' },
-                { k: 'reseller', icon: Users, label: lang === 'bn' ? 'রিসেলার লগইন' : 'Reseller Login' },
+                { k: 'reseller', icon: Users, label: lang === 'bn' ? 'পাবলিশার লগইন' : 'Publisher Login' },
               ] as const).map(x => (
                 <button key={x.k} type="button" role="tab" aria-selected={roleTab === x.k}
                   onClick={() => setRoleTab(x.k)}

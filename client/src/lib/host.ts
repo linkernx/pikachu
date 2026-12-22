@@ -1,4 +1,4 @@
-/* Separate reseller website (Huzaif 2026-12-20): resellers enter
+/* Separate publisher website (Huzaif 2026-12-20): publishers enter
    through reseller.ribhlife.com, customers through ribhlife.com.
    Same app + database; the hostname decides which front door shows.
    Until DNS/Railway custom domain is live, the same landing is at

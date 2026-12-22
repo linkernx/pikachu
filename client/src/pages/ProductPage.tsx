@@ -300,7 +300,7 @@ export default function ProductPage() {
               ) : null}
               {isDirect && (
                 <Link to="/register" className="flex items-center gap-1 rounded-md bg-[#e8f4f1] px-2 py-1 text-[11px] font-extrabold text-[#087f72]">
-                  <Wallet size={12} /> {bn ? 'রিসেলার ওয়েবসাইটে যোগ দিন' : 'Join Reseller Website'}
+                  <Wallet size={12} /> {bn ? 'পাবলিশার ওয়েবসাইটে যোগ দিন' : 'Join Publisher Website'}
                 </Link>
               )}
               {p.old_price && p.old_price > p.price && (
@@ -456,7 +456,7 @@ export default function ProductPage() {
       {/* Description — reference section */}
       <section id="product-tabs" className="mt-3 scroll-mt-32 rounded-3xl border border-[#dce8e6] bg-white p-4 sm:p-5">
         {/* Reference tabs. 4th tab is 'Share & Earn' (honest rename of
-            Reseller Assets): customers never see commission amounts. */}
+            Publisher Assets): customers never see commission amounts. */}
         <div className="mb-4 flex gap-5 overflow-x-auto border-b border-[#eef3f0] text-[13px] font-extrabold" role="tablist">
           {([
             ['details', bn ? 'পণ্যের বিবরণ' : 'Product Details'],
@@ -635,8 +635,8 @@ export default function ProductPage() {
         <section className="mt-3 rounded-[14px] border border-[#d9e3df]/80 bg-white p-4 sm:p-5">
           <h2 className="text-[13.5px] font-extrabold text-[#0b3436]">{bn ? 'শেয়ার ও আয়' : 'Share & Earn'}</h2>
           <p className="mt-1.5 text-[12.5px] leading-relaxed text-[#52666a]">
-            {bn ? 'এই পণ্যের লিংক শেয়ার করুন। রিসেলার হিসেবে আয় করতে আলাদা রিসেলার ওয়েবসাইটে যোগ দিন — আয়ের বিস্তারিত সেখানেই দেখা যায়।'
-                : 'Share this product link. To earn as a reseller, join the separate reseller website — earning details are shown there.'}
+            {bn ? 'এই পণ্যের লিংক শেয়ার করুন। পাবলিশার হিসেবে আয় করতে আলাদা পাবলিশার ওয়েবসাইটে যোগ দিন — আয়ের বিস্তারিত সেখানেই দেখা যায়।'
+                : 'Share this product link. To earn as a publisher, join the separate publisher website — earning details are shown there.'}
           </p>
           <div className="mt-3 flex flex-wrap gap-2">
             <button type="button" onClick={copyLink} className="flex items-center gap-1.5 rounded-xl border border-[#087f72] px-4 py-2.5 text-[12.5px] font-extrabold text-[#087f72] hover:bg-[#e8f4f1]">
@@ -646,7 +646,7 @@ export default function ProductPage() {
               <Share2 size={14} /> {t('c.share')}
             </button>
             <Link to="/reseller-portal" className="flex items-center gap-1.5 rounded-xl bg-[#087f72] px-4 py-2.5 text-[12.5px] font-extrabold text-white hover:bg-[#075e59]">
-              {bn ? 'রিসেলার ওয়েবসাইট' : 'Reseller Website'}
+              {bn ? 'পাবলিশার ওয়েবসাইট' : 'Publisher Website'}
             </Link>
           </div>
         </section>

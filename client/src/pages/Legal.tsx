@@ -72,8 +72,8 @@ const DOCS: Record<string, { en: { title: string; body: string[] }; bn: { title:
     ] }
   },
   network: {
-    en: { title: 'Reseller Network Terms', body: [
-      'RibhLife is the network between brands/shops (advertisers) and resellers (publishers). A brand sets the commission per product; the publisher earns a tier share of it (Bronze 70%, Silver 75%, Gold 80% for external brands; internal shops share delivered profit starting at 60%). RibhLife keeps the rest as network fee. The brand commission total never grows with tier.',
+    en: { title: 'Publisher Network Terms', body: [
+      'RibhLife is the network between brands/shops (advertisers) and publishers (publishers). A brand sets the commission per product; the publisher earns a tier share of it (Bronze 70%, Silver 75%, Gold 80% for external brands; internal shops share delivered profit starting at 60%). RibhLife keeps the rest as network fee. The brand commission total never grows with tier.',
       'Tracking: the last publisher click within 30 days (cookie window) or the publisher coupon earns the commission. Bot clicks and a publisher\u2019s own clicks never count.',
       'Validation: commission is pending until delivery, then held for a 7-day return period, then validated. Returned or cancelled orders earn no commission; a return after validation reverses the commission.',
       'Brand deposit: validated external commission is auto-deducted from the brand deposit wallet. If the deposit cannot cover it, validation waits until the brand tops up. A return after deduction refunds the deposit. Joining is free; no sale means no cost.',
@@ -81,8 +81,8 @@ const DOCS: Record<string, { en: { title: string; body: string[] }; bn: { title:
       'Payout: publishers can request payout from ৳500 payable, by bKash or Rocket. RibhLife verifies before sending.',
       'RibhLife may suspend a brand or publisher that breaks these terms or the fraud rules, and may reverse commissions earned through abuse.'
     ] },
-    bn: { title: 'Reseller Network শর্তাবলী', body: [
-      'RibhLife হলো brand/shop (advertiser) আর reseller (publisher)-এর মাঝখানের network। Brand প্রতি product-এ commission ঠিক করে; publisher তার tier অনুযায়ী অংশ পায় (বাইরের brand-এ Bronze 70%, Silver 75%, Gold 80%; RibhLife-এর নিজের shop-এ delivered profit-এর share 60% থেকে শুরু)। বাকিটা RibhLife-এর network fee। Tier বাড়লেও brand-এর মোট commission বাড়ে না।',
+    bn: { title: 'Publisher Network শর্তাবলী', body: [
+      'RibhLife হলো brand/shop (advertiser) আর publisher-এর মাঝখানের network। Brand প্রতি product-এ commission ঠিক করে; publisher তার tier অনুযায়ী অংশ পায় (বাইরের brand-এ Bronze 70%, Silver 75%, Gold 80%; RibhLife-এর নিজের shop-এ delivered profit-এর share 60% থেকে শুরু)। বাকিটা RibhLife-এর network fee। Tier বাড়লেও brand-এর মোট commission বাড়ে না।',
       'Tracking: শেষ ৩০ দিনের মধ্যে (cookie window) শেষ publisher click, অথবা publisher-এর coupon থেকে order হলে সেই publisher commission পাবে। Bot click আর publisher-এর নিজের click কখনো গণনা হয় না।',
       'Validation: delivery-র আগে commission pending, delivered-এর পর ৭ দিন return period-এ hold, তারপর validated। Return বা cancel হলে commission নেই; validated হওয়ার পর return হলে commission reversal হবে।',
       'Brand deposit: validated commission brand-এর deposit wallet থেকে auto-deduct হয়। Deposit-এ টাকা কম থাকলে top-up না করা পর্যন্ত validation অপেক্ষা করবে। Deduct-এর পর return হলে টাকা deposit-এ ফেরত আসবে। Join সম্পূর্ণ free; বিক্রি না হলে কোনো খরচ নেই।',

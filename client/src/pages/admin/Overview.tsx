@@ -134,7 +134,7 @@ export default function Overview() {
     { label: 'Total Orders', value: totalOrders.toLocaleString('en-IN'),
       sub: `${delivered.toLocaleString('en-IN')} Delivered · ${Math.max(totalOrders - delivered - returns, 0).toLocaleString('en-IN')} in progress`,
       cls: 'border-[#bfdbfe] bg-[#eff6ff]', to: '/admin/orders' },
-    { label: 'Active Resellers', value: activeResellers.toLocaleString('en-IN'),
+    { label: 'Active Publishers', value: activeResellers.toLocaleString('en-IN'),
       sub: `${Number(d.counts.customers || 0).toLocaleString('en-IN')} customers · +${Number(d.growth.customers_30d || 0).toLocaleString('en-IN')} new in 30 days`,
       cls: 'border-[#fde68a] bg-[#fffbeb]', to: '/admin/users' },
     { label: 'Pending Approvals', value: `${pendingJoins + pendingPayouts} Requests`,
@@ -146,7 +146,7 @@ export default function Overview() {
   ] : [];
 
   const queue = d ? [
-    { title: 'Shop Join Approval', sub: `${pendingJoins} reseller approval requests`, action: 'Approve / Review', to: '/admin/users' },
+    { title: 'Shop Join Approval', sub: `${pendingJoins} publisher approval requests`, action: 'Approve / Review', to: '/admin/users' },
     { title: 'Dispute Resolution', sub: `${openDisputes} open return / refund cases`, action: 'Resolve', to: '/admin/disputes' },
     { title: 'Payout Approvals', sub: `${pendingPayouts} pending payout requests`, action: 'Approve', to: '/admin/payouts' },
     { title: 'Courier Dispatch', sub: `${courierWaiting} call-confirmed orders waiting`, action: 'View List', to: '/admin/courier' },
@@ -165,7 +165,7 @@ export default function Overview() {
             <span className="lg:hidden">Admin Dashboard</span>
             <span className="hidden lg:inline">Admin Overview Dashboard</span>
           </h1>
-          <p className={`hidden text-[12.5px] font-medium lg:block ${MUTED}`}>Platform operational metrics, reseller activity, revenue trends, and urgent queues.</p>
+          <p className={`hidden text-[12.5px] font-medium lg:block ${MUTED}`}>Platform operational metrics, publisher activity, revenue trends, and urgent queues.</p>
         </div>
         <span className="flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white px-3 py-2 text-[12px] font-bold text-[#334155]">
           <CalendarDays size={14} /> Last 30 Days <span className="hidden font-semibold text-[#94a3b8] xl:inline">({rangeLabel})</span>
@@ -265,7 +265,7 @@ export default function Overview() {
             <div className="mt-2 overflow-x-auto">
               <table className="w-full min-w-[640px] text-left">
                 <thead><tr className="border-b border-[#e2e8f0] text-[11px] font-bold text-[#64748b]">
-                  {['Product', 'Reseller', 'Customer', 'Price', 'Type', 'Status'].map(h => <th key={h} className="px-2 py-2.5">{h}</th>)}
+                  {['Product', 'Publisher', 'Customer', 'Price', 'Type', 'Status'].map(h => <th key={h} className="px-2 py-2.5">{h}</th>)}
                 </tr></thead>
                 <tbody>
                   {d.recent_orders.slice(0, 6).map((o: any) => (

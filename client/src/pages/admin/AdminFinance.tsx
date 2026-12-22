@@ -130,7 +130,7 @@ export function AdminPayouts() {
   const rows = useMemo(() => {
     const a = (reseller?.payout_requests || []).map((p: any) => ({
       key: 'r' + p.id, id: p.id, kind: 'reseller', ref: `#PAY-${p.id}`,
-      name: p.full_name, sub: p.code ? `Reseller ${p.code}` : 'Reseller',
+      name: p.full_name, sub: p.code ? `Publisher ${p.code}` : 'Publisher',
       method: p.method === 'rocket' ? 'Rocket' : 'bKash', number: p.number, amount: num(p.amount),
       status: p.status, created_at: p.created_at, decided_at: p.decided_at,
     }));
@@ -433,7 +433,7 @@ export function AdminPromotions() {
           </div>
           <div className="space-y-3">
             <div><label className={labelCls}>Campaign Name</label>
-              <input className={inputCls} value={form.title_en || ''} placeholder="e.g. Winter Reseller Boost"
+              <input className={inputCls} value={form.title_en || ''} placeholder="e.g. Winter Publisher Boost"
                 onChange={e => setForm({ ...form, title_en: e.target.value })} /></div>
             <div><label className={labelCls}>Coupon Code</label>
               <div className="flex gap-2">
@@ -587,7 +587,7 @@ export function AdminSettingsAudit() {
     const text = `${l.admin_name} ${l.action} ${l.entity} ${l.entity_id || ''}`.toLowerCase();
     if (query && !text.includes(query.toLowerCase())) return false;
     if (logFilter === 'financial') return /payout|withdrawal|voucher|settings/.test(l.action);
-    if (logFilter === 'security') return /access|password|role|publisher/.test(l.action);
+    if (logFilter === 'security') return /access|password|role|reseller/.test(l.action);
     if (logFilter === 'user') return /user|reseller|join|support/.test(l.action);
     return true;
   });
@@ -605,7 +605,7 @@ export function AdminSettingsAudit() {
   };
 
   const matrix: [string, string, string, string][] = [
-    ['Manage platform users & resellers', '✓', '✓', '—'],
+    ['Manage platform users & publishers', '✓', '✓', '—'],
     ['Moderate catalog & inventory', '✓', '✓', '—'],
     ['Approve payouts & withdrawals', '✓', '✓', '—'],
     ['Process disputes & refunds', '✓', '✓', 'View only'],
@@ -716,7 +716,7 @@ export function AdminSettingsAudit() {
           <p className={`mt-3 text-[11.5px] leading-relaxed ${MUTED}`}>
             Customer advance is bKash only — the buyer sends it with the order code
             as Reference and a matching SMS auto-verifies it. Rocket is kept for
-            reseller payout / wallet withdrawal. No PIN or OTP is ever asked for.
+            publisher payout / wallet withdrawal. No PIN or OTP is ever asked for.
             Nagad and bank transfer are not used.
           </p>
 

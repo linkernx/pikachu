@@ -81,14 +81,14 @@ function offerEmail({ siteUrl, name, title_bn, desc_bn, code, discountLine, expi
 function approvalEmail({ siteUrl, name, loginUrl }) {
   const step = (n, t) => `<td align="center" valign="top" style="padding:4px"><div style="width:34px;height:34px;line-height:34px;border-radius:50%;background:#f57224;color:#ffffff;font-weight:800;font-size:15px;margin:0 auto">${n}</div><div style="font-size:11.5px;font-weight:700;color:#4a5d53;line-height:1.5;margin-top:8px">${t}</div></td>`;
   return shell({
-    siteUrl, title: 'রিসেলার অনুমোদিত হয়েছে', badge: 'অভিনন্দন',
-    preheader: 'অভিনন্দন! আপনার RibhLife Reseller account চালু হয়েছে।',
-    heroTitle: 'রিসেলার অনুমোদিত হয়েছে',
+    siteUrl, title: 'পাবলিশার অনুমোদিত হয়েছে', badge: 'অভিনন্দন',
+    preheader: 'অভিনন্দন! আপনার RibhLife Publisher account চালু হয়েছে।',
+    heroTitle: 'পাবলিশার অনুমোদিত হয়েছে',
     heroSub: 'Delivered order-এর profit-এর 60% আপনার',
     bodyHtml: greet(name)
-      + para('আপনার RibhLife Reseller আবেদন <strong>অনুমোদিত হয়েছে</strong>, account এখন চালু। স্টক কিনতে হবে না — product link share করুন, packing ও delivery আমরাই করবো।')
+      + para('আপনার RibhLife Publisher আবেদন <strong>অনুমোদিত হয়েছে</strong>, account এখন চালু। স্টক কিনতে হবে না — product link share করুন, packing ও delivery আমরাই করবো।')
       + `<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:6px 0 16px"><tr>${step(1, 'Panel-এ<br>লগইন করুন')}${step(2, 'Product link<br>share করুন')}${step(3, 'Delivered হলে<br>60% profit')}</tr></table>`,
-    ctaUrl: loginUrl, ctaLabel: 'লগইন করে Reseller Panel-এ যান',
+    ctaUrl: loginUrl, ctaLabel: 'লগইন করে Publisher Panel-এ যান',
     footerNote: 'এটি স্বয়ংক্রিয় email, reply করার দরকার নেই। সাহায্য লাগলে: ribhlife@gmail.com',
   });
 }

@@ -33,8 +33,8 @@ export default function About() {
           </h2>
           <p className="mt-1 text-[12.5px] leading-relaxed text-[#52666a]">
             {lang === 'bn'
-              ? 'Reseller commission শুধু ডেলিভারি সফল হলেই নিশ্চিত হয় — return হলে commission থাকে না।'
-              : 'Reseller commission is confirmed only after successful delivery — returned orders earn no commission.'}
+              ? 'Publisher commission শুধু ডেলিভারি সফল হলেই নিশ্চিত হয় — return হলে commission থাকে না।'
+              : 'Publisher commission is confirmed only after successful delivery — returned orders earn no commission.'}
           </p>
         </div>
       </div>

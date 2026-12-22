@@ -13,7 +13,7 @@ import { registerReseller, recordFeaturedOrder, recordPlacementOrder } from './r
 import { offerEmail } from './emailTemplate.js';
 
 bootstrapDb();
-/* Temporary (Huzaif 2026-12-19): customer cashback OFF. Existing balances stay; no new customer cashback is created/confirmed. Reseller commission unchanged. */
+/* Temporary (Huzaif 2026-12-19): customer cashback OFF. Existing balances stay; no new customer cashback is created/confirmed. Publisher commission unchanged. */
 const CUSTOMER_CASHBACK_ENABLED = false;
 
 /* Own SMS auto-verify (Huzaif 2026-12-20, free — no PipraPay/panel):
@@ -460,7 +460,7 @@ function parseCookies(req) {
   return out;
 }
 /* Session cookie shared between ribhlife.com (customer) and
-   reseller.ribhlife.com (reseller website) so one login works on both
+   reseller.ribhlife.com (publisher website) so one login works on both
    front doors. Other hosts (localhost/preview) keep a host-only cookie. */
 function cookieDomain(req) {
   const host = String(req?.get?.('host') || '').split(':')[0].toLowerCase();
@@ -779,7 +779,7 @@ async function fillMissingTranslation(value, otherValue, from, to) {
 }
 
 /* Category slug -> shop, so a product can name/link its real shop
-   (View Shop used to dump customers on the reseller panel).
+   (View Shop used to dump customers on the publisher panel).
    Cached 60s: shops change rarely, list endpoints stay 1 query. */
 let _shopByCat = { at: 0, map: new Map() };
 function shopForCategory(catSlug) {
@@ -792,7 +792,7 @@ function shopForCategory(catSlug) {
           if (!map.has(c)) map.set(c, { slug: sh.slug, name: sh.name });
         }
       }
-    } catch { /* reseller tables absent on very old DBs */ }
+    } catch { /* publisher tables absent on very old DBs */ }
     _shopByCat = { at: Date.now(), map };
   }
   return _shopByCat.map.get(catSlug) || null;
@@ -800,7 +800,7 @@ function shopForCategory(catSlug) {
 
 function publicProduct(p, opts = {}) {
   /* opts.category lets list endpoints JOIN the category once instead of
-     one remote-DB query per product (the N+1 that made the reseller
+     one remote-DB query per product (the N+1 that made the publisher
      Products tab take ~23s for 1,172 products). */
   const cat = opts.category !== undefined ? opts.category
     : p.category_id ? db.prepare('SELECT slug, name_en, name_bn FROM categories WHERE id = ?').get(p.category_id) : null;
@@ -1770,7 +1770,7 @@ function emailCustomerOrder(orderId, kind) {
 
 /* Offer/gift broadcast (Huzaif 2026-12-20): admin adds an offer
    (active voucher) or gift/offer banner -> Bangla email to every
-   active user (resellers included, they are users) + newsletter
+   active user (publishers included, they are users) + newsletter
    subscribers, deduped by email. Unsubscribe link in every mail
    (users.email_offers_opt_out / subscriber row deleted). A
    (kind, ref_id, email) log row is claimed BEFORE sending, so the
@@ -1968,7 +1968,7 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
   const total = Math.round((subtotal - discount + delivery) * 100) / 100;
   const advance = pay_method === 'cod' ? 0 : delivery;
 
-  // Preserve any reseller attribution the client sent (tracking link /
+  // Preserve any publisher attribution the client sent (tracking link /
   // coupon / clickref) inside the payment session so it survives until
   // the real order is created after payment.
   const attribution = {};
@@ -1978,7 +1978,7 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
   }
   const attrCookie = String(req.headers.cookie || '').split(';').map(x => x.trim()).find(x => x.startsWith('rl_attr='));
   if (attrCookie && !attribution.reseller_code) attribution.rl_attr = decodeURIComponent(attrCookie.slice('rl_attr='.length)).slice(0, 200);
-  /* Manual reseller approval: pending/rejected/suspended resellers get
+  /* Manual publisher approval: pending/rejected/suspended publishers get
      no order attribution (direct checkout included). */
   try {
     const attrCode = attribution.reseller_code || attribution.coupon
@@ -1991,8 +1991,8 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
   } catch { for (const k of Object.keys(attribution)) delete attribution[k]; }
   /* Featured homepage slot marker (measurement only): from the click
      cookie or client body; survives the payment session payload and
-     never changes price/commission. Added after the reseller wipe
-     above so a bad reseller code cannot erase it. */
+     never changes price/commission. Added after the publisher wipe
+     above so a bad publisher code cannot erase it. */
   const featuredSlotId = num(req.body?.featured_slot_id)
     || num(parseCookies(req).rl_feat);
   if (featuredSlotId) attribution.featured_slot_id = String(Math.floor(featuredSlotId));
@@ -3726,7 +3726,7 @@ app.get('/sitemap.xml', (_req, res) => {
       for (const sh of db.prepare('SELECT slug FROM reseller_shops WHERE active=1 ORDER BY sort_order').all()) {
         urls.push(`  <url><loc>${escXml(`${SITE_URL}/shop/${sh.slug}`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
       }
-    } catch { /* reseller tables absent on very old DBs */ }
+    } catch { /* publisher tables absent on very old DBs */ }
     try {
       for (const u of db.prepare('SELECT name FROM usa_affiliate_products WHERE active = 1 ORDER BY section, sort_order, id').all()) {
         urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/p/${slugifyUsa(u.name)}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
@@ -3956,7 +3956,7 @@ if (fs.existsSync(CLIENT_DIST)) {
     if (REDIRECTS[path_]) return res.redirect(301, REDIRECTS[path_]);
     const base = {
       title: 'RibhLife — Profit in Every Step',
-      description: 'RibhLife — Profit in Every Step. Bangladesh reseller network: 10 separate shops, tracking links and coupons, commission on delivered orders, cash on delivery.',
+      description: 'RibhLife — Profit in Every Step. Bangladesh publisher network: 10 separate shops, tracking links and coupons, commission on delivered orders, cash on delivery.',
       /* Actual RibhLife logo (2026-12-13): v2 filename so Google/social
          caches drop the old logo instead of reusing the cached URL. */
       image: '/og-ribhlife-logo-v3.png',
@@ -4001,13 +4001,13 @@ if (fs.existsSync(CLIENT_DIST)) {
         }
       ]
     };
-    /* reseller.ribhlife.com root = reseller website entry, not the
+    /* reseller.ribhlife.com root = publisher website entry, not the
        customer shop (same app, separate front door). */
     const reqHost = String(req.get('host') || '').split(':')[0].toLowerCase();
     if (reqHost.startsWith('reseller.') && (path_ === '/' || path_ === '')) {
       return renderShell(req, res, { ...base,
-        title: 'RibhLife Reseller Website — Login',
-        description: 'RibhLife resellers log in here: separate reseller website for your panel, products, links, orders and earnings.',
+        title: 'RibhLife Publisher Website — Login',
+        description: 'RibhLife publishers log in here: separate publisher website for your panel, products, links, orders and earnings.',
         canonical: 'https://reseller.ribhlife.com/' });
     }
     if (path_ === '/' || path_ === '') return renderShell(req, res, base);
@@ -4021,8 +4021,8 @@ if (fs.existsSync(CLIENT_DIST)) {
       '/books': 'Books — order books online in Bangladesh | RibhLife',
       '/collections': 'Collections | RibhLife',
       '/referral': 'Refer & Earn | RibhLife',
-      '/reseller': 'Reseller Panel | RibhLife',
-      '/reseller-portal': 'RibhLife Reseller Website — Login',
+      '/reseller': 'Publisher Panel | RibhLife',
+      '/reseller-portal': 'RibhLife Publisher Website — Login',
       '/shop-owner': 'Shop Owner Panel | RibhLife',
       '/help': 'Help & Support | RibhLife',
       '/about': 'About RibhLife — Profit in Every Step',
@@ -4072,11 +4072,11 @@ if (fs.existsSync(CLIENT_DIST)) {
         description: `${blogTitle} — practical small-space ideas from Ribhly. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad` });
     }
     if (path_ === '/reseller-portal') return renderShell(req, res, { ...base, title: exact[path_],
-      description: 'RibhLife resellers log in here: separate reseller website for your panel, products, links, orders and earnings.' });
+      description: 'RibhLife publishers log in here: separate publisher website for your panel, products, links, orders and earnings.' });
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });
     if (seg[0] === 'reseller' && seg.length <= 3) {
-      return renderShell(req, res, { ...base, title: 'Reseller Panel | RibhLife',
-        description: 'RibhLife Reseller Network: 10 separate shops, tracking link and coupon for resellers, commission on every delivered order.' });
+      return renderShell(req, res, { ...base, title: 'Publisher Panel | RibhLife',
+        description: 'RibhLife Publisher Network: 10 separate shops, tracking link and coupon for publishers, commission on every delivered order.' });
     }
     /* Shop storefront: real shop name in the title (was falling through
        to the 404 shell); unknown slug is a real 404. */
@@ -4087,7 +4087,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       return renderShell(req, res, { ...base, title: `${shop.name} | RibhLife`,
         description: `${shop.name} on RibhLife — cash on delivery all over Bangladesh. Delivery charge ৳60 inside Dhaka, ৳120 outside Dhaka.` });
     }
-    /* Reseller storefront: real store name in the title; unknown or
+    /* Publisher storefront: real store name in the title; unknown or
        inactive slug is a real 404 (was falling through to 404 shell). */
     if (seg[0] === 'store' && seg.length === 2) {
       let store = null;
@@ -4119,7 +4119,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       const LEGAL_TITLES = {
         terms: 'Terms of Service | RibhLife', privacy: 'Privacy Policy | RibhLife',
         returns: 'Return & Refund Policy | RibhLife', affiliate: 'Affiliate Disclosure | RibhLife',
-        cashback: 'Cashback Policy | RibhLife', network: 'Reseller Network Terms | RibhLife',
+        cashback: 'Cashback Policy | RibhLife', network: 'Publisher Network Terms | RibhLife',
         fraud: 'Fraud Rules | RibhLife'
       };
       if (!LEGAL_TITLES[seg[1]]) return renderNotFound(req, res);

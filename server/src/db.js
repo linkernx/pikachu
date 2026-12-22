@@ -1382,7 +1382,7 @@ const AFFILIATE_PROGRAM_PRODUCTS = [
     price: 0, old: null, img: '/logos/w3space.png',
     url: 'https://www.w3space.net/server/bangladesh-vps', track: 'https://eportal.w3space.net/aff.php?aff=199' },
   { slug: 'w3space-reseller-starter', merchant: 'W3Space', cat: 'electronics', est: 25,
-    name_en: 'W3Space Reseller Starter Hosting — $10/mo', name_bn: 'W3Space রিসেলার স্টার্টার হোস্টিং — $10/মাস',
+    name_en: 'W3Space Publisher Starter Hosting — $10/mo', name_bn: 'W3Space পাবলিশার স্টার্টার হোস্টিং — $10/মাস',
     price: 0, old: null, img: '/logos/w3space.png',
     url: 'https://www.w3space.net/reseller/reseller-hosting', track: 'https://eportal.w3space.net/aff.php?aff=199' },
 ];
@@ -1395,7 +1395,7 @@ export function migrateAffiliatePrograms() {
     const catBySlug = slug => db.prepare('SELECT id FROM categories WHERE slug=?').get(slug);
     const merchants = [
       ['W3Space', 'w3space', 'https://eportal.w3space.net/aff.php?aff=199', 'Affiliate active, ID 199, up to 25% recurring.'],
-      ['eB2b', 'eb2b', 'https://eb2b.ltd/', 'Reseller account approved; no public catalog or referral link, so no products listed.'],
+      ['eB2b', 'eb2b', 'https://eb2b.ltd/', 'Publisher account approved; no public catalog or referral link, so no products listed.'],
     ];
     for (const m of merchants) {
       db.prepare(`INSERT INTO affiliate_merchants(name,slug,website,notes) SELECT ?,?,?,?
@@ -1570,7 +1570,7 @@ export function migrateReferralCodeRibh() {
 /* Customer advance is bKash-only (Huzaif 2026-12-20): the old advance
    SIM 01871016476 is not with him, so its SMS cannot reach MacroDroid.
    Advance now goes to his current bKash 01942172123 (SIM in the
-   MacroDroid phone). Rocket stays available for reseller payout /
+   MacroDroid phone). Rocket stays available for publisher payout /
    wallet withdrawal / refunds and historical orders — only the
    customer advance number is cleared. One-time flag so an admin can
    change the bKash number later. */

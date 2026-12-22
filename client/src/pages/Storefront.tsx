@@ -5,16 +5,16 @@ import { api } from '../lib/api';
 
 const tk = (v: number) => '৳' + Math.round(Number(v || 0)).toLocaleString('en-IN');
 
-/* Public reseller storefront (/store/<slug>) — layout matches the
+/* Public publisher storefront (/store/<slug>) — layout matches the
    Store Settings live preview (reference 16978): banner, logo, name,
    verified badge, bio, Message on WhatsApp / Share Store, product
-   cards with final price only. Prices already include the reseller's
+   cards with final price only. Prices already include the publisher's
    default markup; Buy Now goes through their tracking link and the
    server locks that price in — the markup amount itself, buy cost
    and commission are never shown to customers. The preview's
    "Add to Cart" slot is "Details" here: the normal cart checkout
-   cannot carry reseller attribution/markup, so a real cart button
-   would silently drop the reseller's commission. */
+   cannot carry publisher attribution/markup, so a real cart button
+   would silently drop the publisher's commission. */
 export default function Storefront() {
   const { slug } = useParams();
   const [data, setData] = useState<any>(null);
@@ -24,7 +24,7 @@ export default function Storefront() {
 
   /* Publisher placement: brand Featured cards on this storefront.
      Impressions/clicks are anonymous + deduped server-side; the
-     card link goes through this reseller's tracking link. */
+     card link goes through this publisher's tracking link. */
   useEffect(() => {
     if (!slug) return;
     api.get(`/api/store/${encodeURIComponent(slug)}/featured`).then(r => {
@@ -95,7 +95,7 @@ export default function Storefront() {
               <h1 className="truncate text-[20px] font-extrabold tracking-tight text-[#0f172a]">{st.name}</h1>
               {st.badge && (
                 <p className="flex items-center gap-1 text-[11.5px] font-bold text-[#059669]">
-                  <BadgeCheck size={14} aria-hidden /> Verified RibhLife Reseller
+                  <BadgeCheck size={14} aria-hidden /> Verified RibhLife Publisher
                   {st.location && <span className="font-semibold text-[#64748b]">· {st.location}</span>}
                 </p>
               )}

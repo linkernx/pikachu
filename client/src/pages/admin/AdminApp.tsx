@@ -59,7 +59,7 @@ export default function AdminApp() {
 
   /* Support staff see only Support Center; admin sees every section.
      Merged nav (Huzaif 2026-12-20): duplicate legacy entries removed —
-     Customers is covered by User & Reseller Management, Cashback by
+     Customers is covered by User & Publisher Management, Cashback by
      Promotions & Coupons (customer cashback is OFF). Their routes still
      work for old bookmarks. Remaining legacy tools sit under "Manage". */
   const isSupport = user?.role === 'support';
@@ -70,7 +70,7 @@ export default function AdminApp() {
   ] : [
     { heading: 'Core Operations', items: [
       { to: '/admin', end: true, icon: Home, label: lang === 'bn' ? 'ড্যাশবোর্ড' : 'Dashboard' },
-      { to: '/admin/users', icon: Users, label: 'User & Reseller Management' },
+      { to: '/admin/users', icon: Users, label: 'User & Publisher Management' },
       { to: '/admin/catalog', icon: Package, label: 'Product Moderation' },
       { to: '/admin/courier', icon: Store, label: 'Courier Dispatch' },
       { to: '/admin/disputes', icon: ShieldCheck, label: 'Disputes & Refunds' },

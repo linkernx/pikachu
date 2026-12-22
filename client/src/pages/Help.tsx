@@ -28,10 +28,10 @@ export default function Help() {
 
   const faqs = useMemo(() => [
     {
-      q: bn ? 'রিসেলার হিসেবে কমিশন কীভাবে পাবো?' : 'How do I earn commission as a RibhLife Reseller?',
+      q: bn ? 'পাবলিশার হিসেবে কমিশন কীভাবে পাবো?' : 'How do I earn commission as a RibhLife Publisher?',
       a: bn
-        ? 'আলাদা রিসেলার ওয়েবসাইটে লগইন করে নিজের লিংক বা কুপন দিয়ে বিক্রি করুন। পণ্য ডেলিভারি হওয়ার পর ও রিটার্ন সময় শেষ হলে আয় ওয়ালেটে যোগ হয়। বিস্তারিত প্যানেলের ভিতরে দেখা যায়।'
-        : 'Log in on the separate reseller website and sell with your own link or coupon. Earnings are credited to your wallet after delivery and the return period. Details are inside the reseller panel.',
+        ? 'আলাদা পাবলিশার ওয়েবসাইটে লগইন করে নিজের লিংক বা কুপন দিয়ে বিক্রি করুন। পণ্য ডেলিভারি হওয়ার পর ও রিটার্ন সময় শেষ হলে আয় ওয়ালেটে যোগ হয়। বিস্তারিত প্যানেলের ভিতরে দেখা যায়।'
+        : 'Log in on the separate publisher website and sell with your own link or coupon. Earnings are credited to your wallet after delivery and the return period. Details are inside the publisher panel.',
     },
     {
       q: bn ? 'ডেলিভারি পেতে কতদিন লাগে?' : 'How long does delivery take across Bangladesh?',
@@ -80,7 +80,7 @@ export default function Help() {
         <h2 className="text-[17px] font-black text-[#0b3436]">{bn ? 'আজ আপনাকে কীভাবে সাহায্য করতে পারি?' : 'How can we help you today?'}</h2>
         <label className="mx-auto mt-4 flex max-w-[560px] items-center gap-2 rounded-xl border border-[#cdeadd] bg-white p-1.5 pl-3.5 shadow-sm">
           <input value={q} onChange={e => setQ(e.target.value)}
-            placeholder={bn ? 'বিষয়, অর্ডারের সমস্যা বা রিসেলার গাইড খুঁজুন…' : 'Search for topics, order issues, or reseller guides…'}
+            placeholder={bn ? 'বিষয়, অর্ডারের সমস্যা বা পাবলিশার গাইড খুঁজুন…' : 'Search for topics, order issues, or publisher guides…'}
             className="w-full bg-transparent text-[13px] outline-none" />
           <span className="grid h-9 w-10 shrink-0 place-items-center rounded-lg bg-[#0a9d6c] text-white"><Search size={16} /></span>
         </label>

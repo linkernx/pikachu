@@ -8,7 +8,7 @@ import { ShopOwnerTools } from './NetworkTools';
 
 /* External shop owner panel (Huzaif 2026-12-20): FB/TikTok sellers with
    no website. Owner uploads products, sets commission per product
-   (reseller 70% / RibhLife 30%), packs & delivers orders themself.
+   (publisher 70% / RibhLife 30%), packs & delivers orders themself.
    No join fee. Delivered only commission; return = no commission. */
 const tk = (n: any) => '৳' + Number(n || 0).toLocaleString('en-IN');
 const NEXT: Record<string, [string, string][]> = {
@@ -55,7 +55,7 @@ export default function ShopOwner() {
     try {
       if (editId) await api.put(`/api/shop-owner/products/${editId}`, body);
       else await api.post('/api/shop-owner/products', body);
-      setMsg(editId ? 'Product update হয়েছে' : 'Product যোগ হয়েছে — reseller-রা এখন share করতে পারবে');
+      setMsg(editId ? 'Product update হয়েছে' : 'Product যোগ হয়েছে — publisher-রা এখন share করতে পারবে');
       setForm({ name: '', price: '', commission: '', stock: '10', desc: '', images: [] }); setEditId(null);
       load();
     } catch (e2: any) { setMsg(e2?.message || 'হয়নি, আবার চেষ্টা করুন'); }
@@ -75,7 +75,7 @@ export default function ShopOwner() {
           <h2 className="mt-3 text-xl font-black">আপনারও এমন shop চাই?</h2>
           <p className="mx-auto mt-2 max-w-xl text-[13.5px] font-semibold text-white/85">
             Website না থাকলেও চলবে — Facebook/TikTok page থাকলেই RibhLife-এ Free shop খোলা যায়।
-            কোনো join fee নেই। Reseller-রা আপনার product বিক্রি করবে, packing ও delivery আপনাকেই করতে হবে।
+            কোনো join fee নেই। Publisher-রা আপনার product বিক্রি করবে, packing ও delivery আপনাকেই করতে হবে।
           </p>
           <button onClick={() => { setEntered(true); window.scrollTo({ top: 0 }); }}
             className="mt-5 rounded-full bg-white px-7 py-3.5 font-extrabold text-[#075e59]">
@@ -233,7 +233,7 @@ export default function ShopOwner() {
               <span>{pub.name} ({pub.code}) · {pub.tier} · {pub.status}</span>
               <span>Click {pub.clicks} · Order {pub.orders} · Delivered {pub.delivered} · বিক্রি {tk(pub.sales)}</span>
             </p>))}
-          {!data.publishers?.length && <p className="py-2">এখনো কোনো publisher join করেনি — product যোগ করলেই reseller-রা program directory থেকে join করতে পারবে।</p>}
+          {!data.publishers?.length && <p className="py-2">এখনো কোনো publisher join করেনি — product যোগ করলেই publisher-রা program directory থেকে join করতে পারবে।</p>}
         </div>
         <p className="mt-3 text-[12px] font-semibold text-[#5b7377]">
           নিয়ম: <a className="text-[#087f72] underline" href="/legal/network">Network শর্ত (বাংলা)</a> ·
@@ -252,7 +252,7 @@ export default function ShopOwner() {
           <input required inputMode="decimal" value={form.commission} onChange={e => setForm({ ...form, commission: e.target.value })}
             placeholder="প্রতি বিক্রিতে commission (৳) *" className="rounded-2xl border border-[#cfe0dc] px-4 py-3 font-semibold outline-none focus:border-[#087f72]" />
           {comm > 0 && <p className="text-[13px] font-bold text-[#47665a] sm:col-span-2">
-            Commission {tk(comm)} ভাগ হবে: Reseller পাবে {tk(Math.round(comm * 0.7))} (70%) · RibhLife পাবে {tk(Math.round(comm * 0.3))} (30%)।
+            Commission {tk(comm)} ভাগ হবে: Publisher পাবে {tk(Math.round(comm * 0.7))} (70%) · RibhLife পাবে {tk(Math.round(comm * 0.3))} (30%)।
             বাকি টাকা আপনার। শুধু delivered হলেই কাটবে।</p>}
           <input inputMode="numeric" value={form.stock} onChange={e => setForm({ ...form, stock: e.target.value })}
             placeholder="Stock কয়টা" className="rounded-2xl border border-[#cfe0dc] px-4 py-3 font-semibold outline-none focus:border-[#087f72]" />
@@ -281,7 +281,7 @@ export default function ShopOwner() {
               <div className="min-w-[180px] flex-1">
                 <p className="font-extrabold text-[#0b3436]">{p.name_bn} {p.status !== 'active' && <span className="text-[11px] text-red-600">(লুকানো)</span>}</p>
                 <p className="text-[12.5px] font-semibold text-[#5b7377]">দাম {tk(p.price)} · Stock {p.stock} · বিক্রি {p.sold} ·
-                  Commission {tk(p.owner_commission)} (Reseller {tk(p.reseller_gets)})</p>
+                  Commission {tk(p.owner_commission)} (Publisher {tk(p.reseller_gets)})</p>
               </div>
               <button onClick={() => { setEditId(p.id); setForm({ name: p.name_bn, price: String(p.price),
                 commission: String(p.owner_commission), stock: String(p.stock), desc: p.desc_bn || '', images: p.images || [] });
@@ -322,7 +322,7 @@ export default function ShopOwner() {
                       Base {tk(o.base_owner_commission_total)} ·
                       Rule পার্থক্য {Number(o.rule_bonus_total) >= 0 ? '+' : ''}{tk(o.rule_bonus_total)}
                       {o.voucher_code ? ` · Voucher ${o.voucher_code}` : ''}</span>}
-                    {o.call_status !== 'confirmed' && <span className="block font-bold text-amber-700">Reseller-এর কল confirm বাকি — confirm না হলে packing করবেন না।</span>}
+                    {o.call_status !== 'confirmed' && <span className="block font-bold text-amber-700">Publisher-এর কল confirm বাকি — confirm না হলে packing করবেন না।</span>}
                   </p>
                 </div>
               </div>
@@ -332,8 +332,8 @@ export default function ShopOwner() {
                     let reason = '';
                     if (st === 'cancelled' || st === 'returned') {
                       reason = window.prompt(st === 'returned'
-                        ? 'Return-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে'
-                        : 'Cancel-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে', '') || '';
+                        ? 'Return-এর কারণ লিখুন — publisher এই কারণ দেখতে পাবে'
+                        : 'Cancel-এর কারণ লিখুন — publisher এই কারণ দেখতে পাবে', '') || '';
                       if (reason.trim().length < 3) {
                         setMsg('Return/cancel করতে কারণ লেখা বাধ্যতামূলক'); return;
                       }
@@ -345,7 +345,7 @@ export default function ShopOwner() {
                       ? 'bg-red-50 text-red-700' : 'bg-[#087f72] text-white'}`}>{label}</button>))}
               </div>}
             </article>))}
-          {!data.orders.length && <p className="text-[13.5px] font-semibold text-[#5b7377]">এখনো order আসেনি। Reseller-রা product share করলে order এখানে আসবে।</p>}
+          {!data.orders.length && <p className="text-[13.5px] font-semibold text-[#5b7377]">এখনো order আসেনি। Publisher-রা product share করলে order এখানে আসবে।</p>}
         </div>
       </section>
 

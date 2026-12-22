@@ -58,7 +58,7 @@ export default function Wishlist({ embedded = false }: { embedded?: boolean }) {
       <h1 className="text-xl font-black tracking-tight text-[#0b3436] sm:text-2xl">
         {bn ? 'আমার উইশলিস্ট' : 'My Wishlist'} ({products?.length ?? wish.ids.length} {bn ? 'টি পণ্য' : 'Items'})
       </h1>
-      <p className="mt-1 text-[12.5px] text-[#5f7269]">{bn ? 'সেভ করা পণ্য দেখুন আর রিসেলার ডিল শেয়ার করুন।' : 'Manage your saved products and share reseller deals.'}</p>
+      <p className="mt-1 text-[12.5px] text-[#5f7269]">{bn ? 'সেভ করা পণ্য দেখুন আর পাবলিশার ডিল শেয়ার করুন।' : 'Manage your saved products and share publisher deals.'}</p>
 
       {products === null ? <Spinner /> : products.length === 0 ? (
         <div className="mt-5">

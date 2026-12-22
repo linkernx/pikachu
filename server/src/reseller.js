@@ -1,12 +1,12 @@
 /* ==================================================================
    RESELLER NETWORK (Huzaif 2026-12-19) — Awin-like system on RibhLife.
    10 niche shops split from the existing direct catalogue
-   (ShopBase/Mamun products). Resellers join with their normal
+   (ShopBase/Mamun products). Publishers join with their normal
    RibhLife account, share tracking link/coupon, call the customer
    to confirm; RibhLife then system-confirms and manages the order.
    Commission = shop profit_share_pct of (sell - buy cost), credited
    only on delivered, reversed on return. Buy cost / supplier are
-   NEVER returned to resellers or the public — admin only.
+   NEVER returned to publishers or the public — admin only.
    Additive only: no existing table/route is changed.
    ================================================================== */
 import crypto from 'node:crypto';
@@ -28,7 +28,7 @@ const SHOPS = [
   ['sheetbazar-bd', 'SheetBazar BD', 'শীতের পোশাক ও অন্যান্য', ['winter-collection', 'islamic', 'books', 'special'], '❄️'],
 ];
 const STATUSES = ['new', 'call_confirmed', 'system_confirmed', 'supplier_ordered', 'shipped', 'delivered', 'returned', 'cancelled'];
-const CUSTOMER_CASHBACK_ENABLED = false; // temporary; reseller commission unchanged
+const CUSTOMER_CASHBACK_ENABLED = false; // temporary; publisher commission unchanged
 const money = v => Math.round(num(v) * 100) / 100;
 /* First product picture, whatever shape images were stored in:
    JSON array (normal), plain URL string, or array of objects.
@@ -51,7 +51,7 @@ const productImageById = id => {
 };
 
 /* Featured-slot order attribution (Huzaif 2026-12-21). Called from
-   direct checkout (COD + payment-first session), reseller orders.
+   direct checkout (COD + payment-first session), publisher orders.
    Measurement only: never changes price, commission, deposit or
    validation. A slot counts only when the ordered product really is
    the featured product, or belongs to the featured shop, and the
@@ -214,8 +214,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_profiles', 'website_url', 'TEXT');
   addCol('reseller_profiles', 'payout_method', "TEXT NOT NULL DEFAULT 'bkash'");
   addCol('reseller_profiles', 'payout_threshold', 'REAL NOT NULL DEFAULT 500');
-  /* Facebook-style reseller profile (Huzaif 2026-12-20): cover + profile
-     picture + bio + location, all editable by the reseller themself. */
+  /* Facebook-style publisher profile (Huzaif 2026-12-20): cover + profile
+     picture + bio + location, all editable by the publisher themself. */
   addCol('reseller_profiles', 'avatar_url', 'TEXT');
   addCol('reseller_profiles', 'cover_url', 'TEXT');
   addCol('reseller_profiles', 'bio', 'TEXT');
@@ -252,7 +252,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_shops', 'logo_url', 'TEXT');
   /* External FB/TikTok shop system (Huzaif 2026-12-20): sellers with no
      website get a RibhLife shop; OWNER packs/delivers (not RibhLife),
-     owner sets commission per product, split reseller 70 / RibhLife 30,
+     owner sets commission per product, split publisher 70 / RibhLife 30,
      no join fee, delivered only, return = no commission. Deposit is
      optional/later (admin-adjusted balance, default 0). */
   addCol('brand_applications', 'facebook_url', 'TEXT');
@@ -363,7 +363,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('brand_applications', 'facebook_url', 'TEXT');
   addCol('brand_applications', 'tiktok_url', 'TEXT');
   /* Five network systems (Huzaif 2026-12-21): creatives library,
-     brand->reseller communication, publisher directory/invites,
+     brand->publisher communication, publisher directory/invites,
      transaction queries, CSV product import. Additive + idempotent. */
   addCol('reseller_profiles', 'directory_opt_in', 'INTEGER NOT NULL DEFAULT 0');
   addCol('reseller_profiles', 'directory_categories', "TEXT NOT NULL DEFAULT '[]'");
@@ -568,13 +568,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   CREATE INDEX IF NOT EXISTS ix_featured_order_slot
     ON featured_order_attributions(slot_id,created_at);
   /* Publisher Placement Marketplace (Huzaif 2026-12-21, Awin model:
-     brand featured on the publisher's own place). Reseller offers
+     brand featured on the publisher's own place). Publisher offers
      placements (own RibhLife storefront automated, or FB/TikTok/
      Instagram/WhatsApp post with proof URL); admin approves offers;
-     brand requests, reseller accepts/declines. FREE now: fee fields
+     brand requests, publisher accepts/declines. FREE now: fee fields
      are future-only, charging is NOT implemented, nothing is
      deducted from deposit/commission. Audience counts are
-     self-declared by the reseller and labelled unverified. */
+     self-declared by the publisher and labelled unverified. */
   CREATE TABLE IF NOT EXISTS placement_offers (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     reseller_id INTEGER NOT NULL REFERENCES users(id),
@@ -707,7 +707,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   const commissionFor = (p, shop, userId) => {
     if (!shop) return null;
     const tier = tierForPublisher(userId, shop.id);
-    /* External shop: owner-set commission, reseller tier share (70/75/80%). */
+    /* External shop: owner-set commission, publisher tier share (70/75/80%). */
     if ((shop.type || 'internal') === 'external')
       return money(Math.max(0, num(p.owner_commission)) * tier.external_reseller_pct / 100);
     if (p.supplier_cost == null) return null;
@@ -729,8 +729,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     new_customer: 'এই shop-এ নতুন customer',
     min_basket: `Basket কমপক্ষে ৳${num(r.condition_value)}`,
     coupon: `Coupon/voucher: ${r.condition_value}`,
-    reseller: 'নির্দিষ্ট reseller',
-    tier: `${r.condition_value} tier reseller`,
+    reseller: 'নির্দিষ্ট publisher',
+    tier: `${r.condition_value} tier publisher`,
   }[r.condition_type] || r.condition_type);
   const ruleActionLabel = r => r.action_type === 'set_percent'
     ? `মোট commission দামের ${num(r.action_value)}%`
@@ -812,7 +812,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         base_total: base, final_total: total, bonus: money(total - base),
         cap_pct: COMMISSION_CAP_PCT, capped } };
   };
-  /* Conditional rules shown to joined resellers beside base commission,
+  /* Conditional rules shown to joined publishers beside base commission,
      clearly labelled as conditional (never added into the base number). */
   const conditionalRulesFor = (shop, product) => {
     if (!shop || (shop.type || 'internal') !== 'external') return [];
@@ -903,18 +903,18 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     JOIN users u ON u.id=rp.user_id WHERE rp.code=? COLLATE NOCASE AND rp.status='active'`).get(String(code || '').trim());
   const requireActiveReseller = (req, res) => {
     const prof = profileOf(req.user.id);
-    if (!prof) { res.status(404).json({ error: 'আগে reseller আবেদন করো' }); return null; }
+    if (!prof) { res.status(404).json({ error: 'আগে publisher আবেদন করো' }); return null; }
     if (prof.status !== 'active') {
       res.status(403).json({ error: prof.status === 'pending'
-        ? 'আপনার reseller আবেদন approval-এর অপেক্ষায় আছে'
-        : 'Reseller account চালু নেই — approval লাগবে', status: prof.status });
+        ? 'আপনার publisher আবেদন approval-এর অপেক্ষায় আছে'
+        : 'Publisher account চালু নেই — approval লাগবে', status: prof.status });
       return null;
     }
     return prof;
   };
   const HOLD_DAYS = 7; // return period: commission held this long after delivery
   /* Team override (Huzaif 2026-12-20, sensible defaults): the upline who
-     invited a reseller earns a % of that reseller's commission, paid from
+     invited a publisher earns a % of that publisher's commission, paid from
      RibhLife's network share — the downline keeps their full 60%.
      Tier by team delivered sales: Bronze <50k = 3%, Silver >=50k = 5%,
      Gold >=200k = 7%. Rate is locked into the order at creation. */
@@ -955,7 +955,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       db.prepare(`UPDATE reseller_orders SET commission_status='hold',validation_due_at=? WHERE id=?`).run(due, o.id);
       ledgerAdd(o.reseller_id, o.id, null, 'commission_hold', o.commission, 'Delivered — return-period hold');
     }
-  } catch (e) { console.error('reseller ledger backfill', e); }
+  } catch (e) { console.error('publisher ledger backfill', e); }
   /* Release holds whose return period is over. Guarded UPDATE first so a
      double run (interval + lazy call) can never double-credit. */
   const releaseDueHolds = (userId) => {
@@ -1044,7 +1044,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
 
   /* ---------- basic fraud alerts (admin-only, manual decision) ----------
      Builder-default thresholds: same phone 3+ orders/24h or 5+/7d,
-     same address 3+/24h, coupon discount 3+/7d same phone, reseller
+     same address 3+/24h, coupon discount 3+/7d same phone, publisher
      return+cancel >=50% of 5+ finished orders, phone 3+ returns,
      click spam 30+/hour same visitor, self-order attempt, duplicate
      deposit TrxID attempt, brand message/invite rate-limit hits.
@@ -1084,7 +1084,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       if (finished >= 5 && agg.bad / finished >= 0.5)
         createFraudAlert({ type: 'reseller_return_rate', severity: 'high',
           dedupeKey: `return_rate:reseller:${resellerId}`, shopId, resellerId, orderId,
-          reason: `একজন reseller-এর শেষ ${finished}টা শেষ হওয়া order-এর মধ্যে ${agg.bad}টা return/cancel — যাচাই করুন (auto কোনো ব্যবস্থা নেওয়া হয়নি)।`,
+          reason: `একজন publisher-এর শেষ ${finished}টা শেষ হওয়া order-এর মধ্যে ${agg.bad}টা return/cancel — যাচাই করুন (auto কোনো ব্যবস্থা নেওয়া হয়নি)।`,
           details: { finished, returned_or_cancelled: agg.bad } });
     } catch {}
   };
@@ -1095,7 +1095,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         createFraudAlert({ type: 'self_order', severity: 'medium',
           dedupeKey: `self_order:${resellerId}:${new Date().toISOString().slice(0, 10)}`,
           shopId, resellerId, orderId,
-          reason: 'Reseller নিজের link/coupon দিয়ে নিজেই order করেছে — commission আগের নিয়মেই ৳0। বারবার হলে যাচাই করুন।',
+          reason: 'Publisher নিজের link/coupon দিয়ে নিজেই order করেছে — commission আগের নিয়মেই ৳0। বারবার হলে যাচাই করুন।',
           details: { commission_zeroed: true } });
       const phone24 = db.prepare(`SELECT
         (SELECT COUNT(*) FROM reseller_orders WHERE customer_phone LIKE ?
@@ -1161,7 +1161,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   /* Pre-sale commission is shown as a range, never exact: exact tk plus
      the known profit share would reveal the private buy cost
      (cost = price - commission/share). Exact earnings still appear on
-     the reseller's own orders/ledger after a sale. External owner-set
+     the publisher's own orders/ledger after a sale. External owner-set
      commission is not derived from buy cost, so it stays exact. */
   const commissionRange = (p, shop, userId) => {
     const exact = commissionFor(p, shop, userId);
@@ -1171,7 +1171,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const min = Math.max(0, Math.floor(exact / step) * step);
     return { min, max: min + step, exact: false };
   };
-  /* Commission range only for a signed-in reseller; guests see null. */
+  /* Commission range only for a signed-in publisher; guests see null. */
   const productView = (p, shop, req) => ({ ...publicProduct(p, p.cat_slug !== undefined
       ? { category: { slug: p.cat_slug, name_en: p.cat_name_en, name_bn: p.cat_name_bn } } : {}),
     sku: 'RL' + p.id, shop_id: shop?.id || null, shop_slug: shop?.slug || null,
@@ -1256,7 +1256,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       out = [...ext.map(p => productView(p, shopMap.get(p.ext_shop_id), req)), ...out];
       totalAll += ext.length;
     }
-    /* Featured products surface first in the reseller catalog. */
+    /* Featured products surface first in the publisher catalog. */
     out = [...out.filter(p => p.featured), ...out.filter(p => !p.featured)];
     res.json({ products: out, total: totalAll });
   });
@@ -1393,7 +1393,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       const subId = cleanSub(req.query.clickref || req.query.sub_id);
       const shop = shopForProduct(p);
       const ua = String(req.headers['user-agent'] || '').slice(0, 300);
-      /* Bot/preview crawlers and the reseller's own clicks never count. */
+      /* Bot/preview crawlers and the publisher's own clicks never count. */
       const isBot = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|slackbot|discordbot|headless/i.test(ua);
       const isSelf = req.user && req.user.id === prof.user_id;
       const disc = req.query.discount === '50' ? '&discount=50' : '';
@@ -1440,15 +1440,15 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const p = db.prepare("SELECT * FROM products WHERE slug=? AND status='active'")
       .get(String(req.query.slug || ''));
     if (!click || !p || click.product_id !== p.id) return res.status(404).json({ error: 'Quote পাওয়া যায়নি' });
-    if (profileOf(click.reseller_id)?.status !== 'active') return res.status(403).json({ error: 'Reseller account চালু নেই' });
+    if (profileOf(click.reseller_id)?.status !== 'active') return res.status(403).json({ error: 'Publisher account চালু নেই' });
     res.json({ price: money(p.price + cleanMarkup(click.markup)) });
   });
 
-  /* ---------- buyer order (guest, COD) via reseller link/coupon ---------- */
+  /* ---------- buyer order (guest, COD) via publisher link/coupon ---------- */
   app.post('/api/reseller/orders', (req, res) => {
     const b = req.body || {};
     const prof = profileByCode(b.reseller_code);
-    if (!prof) return res.status(400).json({ error: 'Reseller code ঠিক নেই' });
+    if (!prof) return res.status(400).json({ error: 'Publisher code ঠিক নেই' });
     const p = db.prepare("SELECT * FROM products WHERE id=? AND status='active' AND product_type='direct'")
       .get(num(b.product_id));
     if (!p) return res.status(400).json({ error: 'Product পাওয়া যায়নি' });
@@ -1480,14 +1480,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         details: { product_id: p.id, existing_order_code: dup.code } });
       return res.status(409).json({ error: `একই number থেকে এই product-এর order আছে (${dup.code}) — আবার order করতে চাইলে আগেরটা শেষ হোক বা আমাদের জানাও`, code: dup.code });
     }
-    /* Self-order guard: reseller buying through own link/coupon (logged in
+    /* Self-order guard: publisher buying through own link/coupon (logged in
        as themself, or buyer phone = own mobile/bKash) earns no commission.
        The order itself is allowed; only the commission is zeroed. */
     const selfPhones = [prof.user_mobile, prof.bkash_number]
       .map(v => String(v || '').replace(/\D/g, '').slice(-11)).filter(v => v.length === 11);
     const isSelfOrder = (req.user && req.user.id === prof.user_id) || selfPhones.includes(phoneKey);
     const guardNote = isSelfOrder ? 'self_order: commission 0' : null;
-    /* Campaign markup: reseller adds up to ৳1000 on top of the base price
+    /* Campaign markup: publisher adds up to ৳1000 on top of the base price
        and keeps 100% of it; base commission (60% of base profit) unchanged. */
     /* Markup comes from the server-side click record when present;
        client-sent markup is only a fallback for old coupon links. */
@@ -1500,7 +1500,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const sell = money((p.price + markup) * qty);
     const voucherCode = String(b.voucher_code || b.coupon_code || '')
       .trim().toUpperCase().slice(0, 40) || null;
-    /* External: owner-set commission per unit; reseller tier share /
+    /* External: owner-set commission per unit; publisher tier share /
        RibhLife rest. Owner keeps sell price minus that commission and
        does packing/delivery. One advanced commission rule (highest
        priority match) may adjust the total; it is locked in below. */
@@ -1524,12 +1524,12 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const baseCommission = isSelfOrder ? 0
       : isExternal ? money(ownerCommissionTotal * tier.external_reseller_pct / 100)
       : money((buy == null ? 0 : Math.max(0, (p.price - p.supplier_cost) * qty) * share / 100) + markup * qty);
-    /* Buyer ৳50 coupon discount comes out of the reseller's own
+    /* Buyer ৳50 coupon discount comes out of the publisher's own
        commission (e.g. 276 -> 226); capped so commission never < 0. */
     const couponDiscount = num(b.coupon_discount) === 50
       ? money(Math.min(50, baseCommission)) : 0;
     const commission = money(baseCommission - couponDiscount);
-    /* Team override: upline (who invited this reseller) earns tier % of
+    /* Team override: upline (who invited this publisher) earns tier % of
        the commission, from RibhLife's share. No override on self-orders,
        suspended/missing upline, or zero commission. */
     let overrideId = null, overrideAmount = 0;
@@ -1544,7 +1544,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         }
       }
     }
-    /* Customer cashback comes from network share only (reseller 60% untouched), capped at product cashback. */
+    /* Customer cashback comes from network share only (publisher 60% untouched), capped at product cashback. */
     const customerCashback = CUSTOMER_CASHBACK_ENABLED && req.user && req.user.id !== prof.user_id ? money(Math.min(num(p.cashback)*qty, Math.max(0, profit-baseCommission))) : 0;
     const delivery = area === 'dhaka' ? 60 : 120;
     /* Attribution: explicit click > 30-day cookie > coupon code only. */
@@ -1587,27 +1587,27 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     checkOrderFraud({ orderId: Number(info.lastInsertRowid), shopId: shop?.id || null,
       resellerId: prof.user_id, phoneKey, address, isSelfOrder, couponDiscount });
     /* Featured-slot attribution (measurement only; commission and
-       reseller tracking above are untouched). */
+       publisher tracking above are untouched). */
     recordFeaturedOrder({ slotId: num(b.featured_slot_id) || num(parseCookie(req, 'rl_feat')),
       orderType: 'reseller', orderId: Number(info.lastInsertRowid),
       orderCode: code, productIds: [p.id] });
     recordPlacementOrder({ bookingId: num(b.placement_booking_id) || num(parseCookie(req, 'rl_place')),
       orderType: 'reseller', orderId: Number(info.lastInsertRowid),
       orderCode: code, productIds: [p.id] });
-    try { notify(prof.user_id, 'New reseller order', 'নতুন reseller order', `${code}: call the customer to confirm.`, `${code} — ক্রেতাকে কল করে confirm করো।`, '/reseller'); } catch {}
+    try { notify(prof.user_id, 'New publisher order', 'নতুন publisher order', `${code}: call the customer to confirm.`, `${code} — ক্রেতাকে কল করে confirm করো।`, '/reseller'); } catch {}
     if (isExternal && shop.owner_user_id) {
       try { notify(shop.owner_user_id, 'New shop order', 'আপনার shop-এ নতুন order',
         `${code}: ${p.name_bn || p.name_en} — packing ও delivery আপনাকেই করতে হবে।`,
         `${code}: ${p.name_bn || p.name_en} — packing ও delivery আপনাকেই করতে হবে।`, '/shop-owner'); } catch {}
       sendNoticeEmail(shop.owner_user_id, `নতুন order ${code} — ${shop.name}`,
-        `আপনার shop-এ নতুন order এসেছে: ${p.name_bn || p.name_en} × ${qty}, মোট ৳${money(sell + delivery)} (delivery সহ)। Packing ও delivery আপনাকেই করতে হবে — RibhLife করবে না। Reseller ক্রেতাকে কল করে confirm করলে panel থেকে shipped/delivered করুন। Delivered হলেই commission কাটবে; return হলে কাটবে না।`,
+        `আপনার shop-এ নতুন order এসেছে: ${p.name_bn || p.name_en} × ${qty}, মোট ৳${money(sell + delivery)} (delivery সহ)। Packing ও delivery আপনাকেই করতে হবে — RibhLife করবে না। Publisher ক্রেতাকে কল করে confirm করলে panel থেকে shipped/delivered করুন। Delivered হলেই commission কাটবে; return হলে কাটবে না।`,
         '/shop-owner', 'Shop panel-এ order দেখুন');
     }
     res.status(201).json({ ok: true, code, total: money(sell - couponDiscount + delivery),
       coupon_discount: couponDiscount, customer_cashback: customerCashback, account_linked: !!req.user, id: Number(info.lastInsertRowid) });
   });
 
-  /* ---------- reseller account ---------- */
+  /* ---------- publisher account ---------- */
   app.post('/api/reseller/join', requireUser, (req, res) => {
     let prof = profileOf(req.user.id);
     const bkash = String(req.body?.bkash_number || req.user.pay_number || '').replace(/[^\d+]/g, '').slice(0, 15) || null;
@@ -1615,7 +1615,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       let code;
       do { code = 'RL' + crypto.randomBytes(3).toString('hex').toUpperCase(); }
       while (db.prepare('SELECT 1 FROM reseller_profiles WHERE code=?').get(code));
-      /* Manual approval (Huzaif 2026-12-20): new resellers stay pending;
+      /* Manual approval (Huzaif 2026-12-20): new publishers stay pending;
          existing active rows are untouched. */
       db.prepare("INSERT INTO reseller_profiles(user_id,code,bkash_number,status,applied_at) VALUES(?,?,?,'pending',?)")
         .run(req.user.id, code, bkash, nowISO());
@@ -1666,7 +1666,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     res.json({ profile: prof, earnings: earnings(req.user.id), clicks, unique_clicks, orders, call_pending, joined_shops,
       channels, payout_requests, brand_applications, referral_dates });
   });
-  /* Reseller calls the customer: confirmed / no_answer / refused.
+  /* Publisher calls the customer: confirmed / no_answer / refused.
      Only own orders. Refused cancels; confirmed unlocks system confirm. */
   app.post('/api/reseller/my/orders/:id/call', requireUser, (req, res) => {
     if (!requireActiveReseller(req, res)) return;
@@ -1709,7 +1709,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   });
 
   /* Buyer order tracking: order code + phone, no account needed.
-     Never exposes commission / buy cost / reseller. */
+     Never exposes commission / buy cost / publisher. */
   app.post('/api/reseller/track', (req, res) => {
     const code = String(req.body?.code || '').trim().toUpperCase();
     const phone = String(req.body?.phone || '').replace(/\D/g, '');
@@ -1859,7 +1859,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   /* Account system: publisher profile, payout details, promoted channels. */
   app.put('/api/reseller/account', requireUser, (req, res) => {
     const prof = profileOf(req.user.id);
-    if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    if (!prof) return res.status(404).json({ error: 'আগে publisher join করো' });
     const b = req.body || {};
     const bkash = String(b.bkash_number ?? prof.bkash_number ?? '').replace(/[^\d+]/g, '').slice(0, 15);
     if (bkash && bkash.replace(/\D/g, '').length < 11)
@@ -1897,11 +1897,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
      and centre-crops before sending (avatar 512x512, cover 1280x480 JPEG),
      so payloads stay small; the server still validates type and size and
      stores into the same DB media store as product photos. Only the
-     reseller themself can change their own pictures. */
+     publisher themself can change their own pictures. */
   const PROFILE_MEDIA_TYPES = { 'image/png': 1, 'image/jpeg': 1, 'image/webp': 1, 'image/gif': 1 };
   app.post('/api/reseller/profile/media', requireUser, (req, res) => {
     const prof = profileOf(req.user.id);
-    if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    if (!prof) return res.status(404).json({ error: 'আগে publisher join করো' });
     const kind = String(req.body?.kind || '');
     if (!['avatar', 'cover'].includes(kind))
       return res.status(400).json({ error: 'kind ঠিক নেই' });
@@ -1925,14 +1925,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   /* Remove profile / cover picture (back to the letter/gradient default). */
   app.delete('/api/reseller/profile/media/:kind', requireUser, (req, res) => {
     const prof = profileOf(req.user.id);
-    if (!prof) return res.status(404).json({ error: 'আগে reseller join করো' });
+    if (!prof) return res.status(404).json({ error: 'আগে publisher join করো' });
     const kind = String(req.params.kind || '');
     if (!['avatar', 'cover'].includes(kind))
       return res.status(400).json({ error: 'kind ঠিক নেই' });
     const col = kind === 'avatar' ? 'avatar_url' : 'cover_url';
     const old = String(prof[col] || '');
     db.prepare(`UPDATE reseller_profiles SET ${col}=NULL WHERE user_id=?`).run(req.user.id);
-    /* Drop the stored file too, but only if this reseller uploaded it. */
+    /* Drop the stored file too, but only if this publisher uploaded it. */
     const idm = old.match(/^\/media\/(\d+)$/);
     if (idm) {
       try { db.prepare('DELETE FROM media_assets WHERE id=? AND uploaded_by=?').run(Number(idm[1]), req.user.id); } catch {}
@@ -2028,7 +2028,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       checklist: brandChecklist(ba), can_publish: false });
   });
 
-  /* Reseller requests bKash payout (min 500, capped at payable). */
+  /* Publisher requests bKash payout (min 500, capped at payable). */
   app.post('/api/reseller/payout-request', requireUser, (req, res) => {
     const prof = requireActiveReseller(req, res);
     if (!prof) return;
@@ -2134,7 +2134,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     audit(req.user.id, 'reseller.storefront.update', 'user', req.user.id, { slug });
     res.json({ ok: true, profile: profileOf(req.user.id) });
   });
-  /* Public store page data. Prices include the reseller's default markup;
+  /* Public store page data. Prices include the publisher's default markup;
      buy cost / commission never leave the server here. */
   app.get('/api/store/:slug', (req, res) => {
     const slug = cleanSlug(req.params.slug);
@@ -2388,10 +2388,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (!(TRANS[o.status] || []).includes(status))
       return res.status(400).json({ error: `Order ${o.status} থেকে ${status} করা যাবে না` });
     if (['supplier_ordered', 'shipped', 'delivered'].includes(status) && o.call_status !== 'confirmed')
-      return res.status(400).json({ error: 'আগে reseller-এর কল confirm লাগবে — ক্রেতা নিশ্চিত না হলে packing করবেন না' });
+      return res.status(400).json({ error: 'আগে publisher-এর কল confirm লাগবে — ক্রেতা নিশ্চিত না হলে packing করবেন না' });
     const declineReason = String(req.body?.reason || '').replace(/<[^>]*>/g, '').trim().slice(0, 300);
     if (['returned', 'cancelled'].includes(status) && declineReason.length < 3)
-      return res.status(400).json({ error: 'Return/cancel-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে' });
+      return res.status(400).json({ error: 'Return/cancel-এর কারণ লিখুন — publisher এই কারণ দেখতে পাবে' });
     let commissionStatus = o.commission_status, validationDue = o.validation_due_at || null;
     if (status === 'delivered' && ['pending', 'cancelled', 'reversed'].includes(o.commission_status)) {
       commissionStatus = 'hold';
@@ -2431,7 +2431,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (['delivered', 'returned', 'cancelled'].includes(status))
       sendNoticeEmail(req.user.id, `Order ${o.code}: ${status}`,
         status === 'delivered'
-          ? `Order delivered হয়েছে। Commission ৳${o.owner_commission_total} (reseller 70% / RibhLife 30%) ৭ দিন hold-এর পর payable হবে।`
+          ? `Order delivered হয়েছে। Commission ৳${o.owner_commission_total} (publisher 70% / RibhLife 30%) ৭ দিন hold-এর পর payable হবে।`
           : `Order ${status} হয়েছে — এই order-এর কোনো commission কাটবে না।`,
         '/shop-owner', 'Shop panel দেখুন');
     res.json({ ok: true, status, commission_status: commissionStatus });
@@ -2441,7 +2441,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
      FIVE NETWORK SYSTEMS (Huzaif 2026-12-21)
      1 creatives  2 communication  3 publisher directory/invites
      4 transaction queries  5 CSV import
-     Privacy: brand never receives reseller phone/email/address;
+     Privacy: brand never receives publisher phone/email/address;
      customer/support never receive commission-side data here.
      Cashback is OFF: brand copy promising cashback is rejected. */
   const cleanText = (v, max) => String(v ?? '')
@@ -2511,7 +2511,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     tracking_url: prof && r.product_slug && r.product_status === 'active'
       ? `${siteUrl}/r/${prof.code}/${r.product_slug}` : null,
     /* Conditional commission rules for this shop, labelled separately
-       from base commission so resellers are never misled. */
+       from base commission so publishers are never misled. */
     ...(prof ? { conditional_rules: conditionalRulesFor(
       { id: r.shop_id, type: 'external' }, { id: r.product_id || 0 }) } : {}),
     created_at: r.created_at, updated_at: r.updated_at });
@@ -2532,7 +2532,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       : (b.product_id ? Math.floor(num(b.product_id)) : null);
     const status = ['active','hidden'].includes(b.status) ? b.status : (cur.status || 'active');
     if (title.length < 3) return { error: 'Creative-এর title দাও (কমপক্ষে ৩ অক্ষর)' };
-    if (caption.length < 3) return { error: 'Reseller post করার caption লিখুন' };
+    if (caption.length < 3) return { error: 'Publisher post করার caption লিখুন' };
     if (hasCashbackPromise(title, caption, offerText))
       return { error: 'Cashback এখন বন্ধ — creative-এ cashback-এর প্রতিশ্রুতি লেখা যাবে না' };
     if (startsAt === undefined || endsAt === undefined)
@@ -2563,7 +2563,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const creatives = db.prepare(`${creativeSelect} WHERE c.shop_id=?
       ORDER BY c.id DESC LIMIT 200`).all(shop.id).map(r => creativeView(r));
     res.json({ creatives,
-      note_bn: 'শুধু আপনার program-এ joined approved reseller-রাই active creative দেখবে। Cashback-এর প্রতিশ্রুতি লেখা যাবে না।' });
+      note_bn: 'শুধু আপনার program-এ joined approved publisher-রাই active creative দেখবে। Cashback-এর প্রতিশ্রুতি লেখা যাবে না।' });
   });
   app.post('/api/shop-owner/creatives', requireUser, (req, res) => {
     const shop = requireShopOwner(req, res); if (!shop) return;
@@ -2616,7 +2616,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     res.json({ creatives: rows.map(r => creativeView(r, prof)) });
   });
 
-  /* ---------- 2) Brand -> reseller communication centre ---------- */
+  /* ---------- 2) Brand -> publisher communication centre ---------- */
   const messageView = r => ({
     id: r.id, shop_id: r.shop_id, shop_name: r.shop_name || null,
     shop_slug: r.shop_slug || null, subject: r.subject, body: r.body,
@@ -2651,7 +2651,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       rate_limit: { max_per_24h: 5, sent_last_24h: sent24h,
         remaining: Math.max(0, 5 - sent24h) },
       delivery: 'in_app_only',
-      note_bn: 'Message শুধু joined approved reseller-দের inbox + notification-এ যাবে। Email পাঠানো হয় না, যাতে spam না হয়। Reseller-এর phone/email আপনি দেখতে পাবেন না।' });
+      note_bn: 'Message শুধু joined approved publisher-দের inbox + notification-এ যাবে। Email পাঠানো হয় না, যাতে spam না হয়। Publisher-এর phone/email আপনি দেখতে পাবেন না।' });
   });
   app.post('/api/shop-owner/messages', requireUser, (req, res) => {
     const shop = requireShopOwner(req, res); if (!shop) return;
@@ -2677,15 +2677,15 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (req.body?.audience === 'all') recipientIds = joined.map(r => r.user_id);
     else {
       if (!Array.isArray(req.body?.recipient_ids) || !req.body.recipient_ids.length)
-        return res.status(400).json({ error: 'সব joined reseller অথবা নির্দিষ্ট reseller বেছে নিন' });
+        return res.status(400).json({ error: 'সব joined publisher অথবা নির্দিষ্ট publisher বেছে নিন' });
       recipientIds = [...new Set(req.body.recipient_ids.map(v => Math.floor(num(v))))];
       if (recipientIds.some(id => !joinedIds.has(id)))
-        return res.status(403).json({ error: 'শুধু আপনার program-এ joined approved reseller-কেই message পাঠানো যায়' });
+        return res.status(403).json({ error: 'শুধু আপনার program-এ joined approved publisher-কেই message পাঠানো যায়' });
     }
     if (!recipientIds.length)
-      return res.status(400).json({ error: 'এখনো কোনো approved reseller আপনার program-এ join করেনি' });
+      return res.status(400).json({ error: 'এখনো কোনো approved publisher আপনার program-এ join করেনি' });
     if (recipientIds.length > 500)
-      return res.status(400).json({ error: 'একবারে সর্বোচ্চ ৫০০ reseller-কে message পাঠানো যায়' });
+      return res.status(400).json({ error: 'একবারে সর্বোচ্চ ৫০০ publisher-কে message পাঠানো যায়' });
     const productId = req.body?.product_id ? Math.floor(num(req.body.product_id)) : null;
     const creativeId = req.body?.creative_id ? Math.floor(num(req.body.creative_id)) : null;
     if (productId && !db.prepare('SELECT 1 FROM products WHERE id=? AND shop_id=?').get(productId, shop.id))
@@ -2829,8 +2829,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       ((a.invite_status === 'pending') - (b.invite_status === 'pending')) ||
       (b.match_score - a.match_score));
     res.json({ publishers,
-      score_note_bn: 'Match score (১০০): category মিল ৪০ + delivered history ২০ + tier ১০ + delivered হার ২০ + recent activity ১০। আসল data থেকেই হিসাব — নতুন reseller-এর score শুধু ঘোষণা করা category থেকে।',
-      privacy_bn: 'এখানে phone, email, ঠিকানা বা exact earning নেই। Invite accept করলেই reseller আপনার program-এ join হবে।' });
+      score_note_bn: 'Match score (১০০): category মিল ৪০ + delivered history ২০ + tier ১০ + delivered হার ২০ + recent activity ১০। আসল data থেকেই হিসাব — নতুন publisher-এর score শুধু ঘোষণা করা category থেকে।',
+      privacy_bn: 'এখানে phone, email, ঠিকানা বা exact earning নেই। Invite accept করলেই publisher আপনার program-এ join হবে।' });
   });
   const expireInvites = () => {
     try { db.prepare(`UPDATE program_invites SET status='expired'
@@ -2860,16 +2860,16 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       FROM reseller_profiles rp JOIN users u ON u.id=rp.user_id
       WHERE rp.user_id=? AND u.is_active=1`).get(resellerId);
     if (!target || target.status !== 'active' || !target.directory_opt_in)
-      return res.status(404).json({ error: 'Directory-তে থাকা approved reseller পাওয়া যায়নি' });
+      return res.status(404).json({ error: 'Directory-তে থাকা approved publisher পাওয়া যায়নি' });
     if (db.prepare(`SELECT 1 FROM reseller_shop_joins
       WHERE user_id=? AND shop_id=? AND status='approved'`).get(resellerId, shop.id))
-      return res.status(409).json({ error: 'এই reseller আগেই আপনার program-এ joined' });
+      return res.status(409).json({ error: 'এই publisher আগেই আপনার program-এ joined' });
     if (db.prepare(`SELECT 1 FROM program_invites
       WHERE shop_id=? AND reseller_id=? AND status='pending'`).get(shop.id, resellerId))
-      return res.status(409).json({ error: 'এই reseller-এর কাছে আগেই pending invite আছে' });
+      return res.status(409).json({ error: 'এই publisher-এর কাছে আগেই pending invite আছে' });
     if (db.prepare(`SELECT 1 FROM program_invites WHERE shop_id=? AND reseller_id=?
       AND status='declined' AND decided_at>=datetime('now','-30 days')`).get(shop.id, resellerId))
-      return res.status(409).json({ error: 'Reseller সম্প্রতি invite decline করেছে — ৩০ দিন পর আবার invite করা যাবে' });
+      return res.status(409).json({ error: 'Publisher সম্প্রতি invite decline করেছে — ৩০ দিন পর আবার invite করা যাবে' });
     const sent24h = db.prepare(`SELECT COUNT(*) c FROM program_invites
       WHERE shop_id=? AND created_at>=datetime('now','-1 day')`).get(shop.id).c;
     if (sent24h >= 20) {
@@ -2932,8 +2932,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (invite.owner_user_id) {
       try { notify(invite.owner_user_id, 'Program invite ' + decision,
         'Program invite ' + (decision === 'accepted' ? 'accept হয়েছে' : 'decline হয়েছে'),
-        `${invite.shop_name}: reseller invite ${decision}.`,
-        `${invite.shop_name}: reseller invite ${decision === 'accepted' ? 'accept করেছে — এখন program-এ joined' : 'decline করেছে'}।`,
+        `${invite.shop_name}: publisher invite ${decision}.`,
+        `${invite.shop_name}: publisher invite ${decision === 'accepted' ? 'accept করেছে — এখন program-এ joined' : 'decline করেছে'}।`,
         '/shop-owner'); } catch {}
     }
     audit(req.user.id, 'reseller.invite.' + decision, 'program_invite', invite.id,
@@ -3021,11 +3021,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       : null;
     if (shop?.type === 'external' && shop.owner_user_id) {
       try { notify(shop.owner_user_id, 'Transaction query এসেছে',
-        'Transaction query এসেছে', `${order.code}: reseller commission/order নিয়ে query করেছে।`,
-        `${order.code}: reseller commission/order নিয়ে query করেছে।`, '/shop-owner'); } catch {}
+        'Transaction query এসেছে', `${order.code}: publisher commission/order নিয়ে query করেছে।`,
+        `${order.code}: publisher commission/order নিয়ে query করেছে।`, '/shop-owner'); } catch {}
     }
     notifyAdminsLocal('Transaction query এসেছে',
-      `${order.code}: reseller query করেছে (${category})।`, '/admin/network-tools');
+      `${order.code}: publisher query করেছে (${category})।`, '/admin/network-tools');
     audit(req.user.id, 'transaction_query.create', 'transaction_query', queryId,
       { order_id: order.id, category });
     const row = db.prepare(`${queryOrderSelect} WHERE q.id=?`).get(queryId);
@@ -3076,11 +3076,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (access.role === 'reseller') {
       if (access.row.owner_user_id) {
         try { notify(access.row.owner_user_id, 'Transaction query reply',
-          'Transaction query reply', `${access.row.order_code}: reseller reply দিয়েছে।`,
-          `${access.row.order_code}: reseller reply দিয়েছে।`, '/shop-owner'); } catch {}
+          'Transaction query reply', `${access.row.order_code}: publisher reply দিয়েছে।`,
+          `${access.row.order_code}: publisher reply দিয়েছে।`, '/shop-owner'); } catch {}
       }
       notifyAdminsLocal('Transaction query reply',
-        `${access.row.order_code}: reseller reply দিয়েছে।`, '/admin/network-tools');
+        `${access.row.order_code}: publisher reply দিয়েছে।`, '/admin/network-tools');
     } else {
       try { notify(access.row.reseller_id, 'Transaction query-এর উত্তর এসেছে',
         'Transaction query-এর উত্তর এসেছে',
@@ -3098,7 +3098,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (access.error)
       return res.status(access.error).json({ error: 'Query পাওয়া যায়নি' });
     if (access.role === 'brand')
-      return res.status(403).json({ error: 'Brand reply দিতে পারবে; resolved করবে reseller বা RibhLife admin' });
+      return res.status(403).json({ error: 'Brand reply দিতে পারবে; resolved করবে publisher বা RibhLife admin' });
     if (access.row.status === 'resolved')
       return res.status(409).json({ error: 'Query আগেই resolved' });
     db.prepare(`UPDATE transaction_queries SET status='resolved',
@@ -3376,7 +3376,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       const rid = Math.floor(num(conditionValue));
       if (!db.prepare(`SELECT 1 FROM reseller_shop_joins WHERE shop_id=?
         AND user_id=? AND status='approved'`).get(shop.id, rid))
-        return { error: 'আপনার program-এ joined reseller বাছুন' };
+        return { error: 'আপনার program-এ joined publisher বাছুন' };
       conditionValue = String(rid);
     }
     if (conditionType === 'tier') {
@@ -3410,7 +3410,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       joined_resellers: joinedResellers(shop.id),
       tiers: db.prepare('SELECT name FROM program_tiers ORDER BY min_sales_30d').all().map(t => t.name),
       cap_pct: COMMISSION_CAP_PCT,
-      note_bn: 'একটা order-এ সবচেয়ে বেশি priority-র একটাই rule কাজ করবে (stack হবে না)। মোট commission basket-এর ৫০%-এর বেশি হবে না। Reseller-এর ভাগ tier অনুযায়ী (70/75/80%) — বাকিটা RibhLife-এর।' });
+      note_bn: 'একটা order-এ সবচেয়ে বেশি priority-র একটাই rule কাজ করবে (stack হবে না)। মোট commission basket-এর ৫০%-এর বেশি হবে না। Publisher-এর ভাগ tier অনুযায়ী (70/75/80%) — বাকিটা RibhLife-এর।' });
   });
   app.post('/api/shop-owner/commission-rules', requireUser, (req, res) => {
     const shop = requireShopOwner(req, res); if (!shop) return;
@@ -3464,7 +3464,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
 
   /* Smart matching: transparent score from real data only.
      Category 40 + delivered history 20 + tier 10 + quality 20 +
-     recent activity 10 = 100. New resellers get no history/quality
+     recent activity 10 = 100. New publishers get no history/quality
      points and are labelled new. */
   const shopCategorySet = shopId => {
     const set = new Set();
@@ -3510,7 +3510,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       else if (days <= 30) { score += 6; reasons.push('শেষ ৩০ দিনে active'); }
       else if (days <= 90) { score += 3; reasons.push('শেষ ৯০ দিনে active'); }
     }
-    if (isNew) reasons.push('নতুন reseller — score শুধু ঘোষণা করা category থেকে');
+    if (isNew) reasons.push('নতুন publisher — score শুধু ঘোষণা করা category থেকে');
     return { match_score: Math.min(100, score), match_reasons: reasons,
       is_new_reseller: isNew };
   };
@@ -3691,9 +3691,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     });
     return { number, opening, closing, validated, paidOut,
       pdf: buildStatementPdf({
-        title: 'Reseller Statement', subtitle: number,
-        meta: [['Reseller', pdfText(prof?.display_name || user?.full_name,
-            'Reseller #' + userId) + (prof?.code ? ` (${prof.code})` : '')],
+        title: 'Publisher Statement', subtitle: number,
+        meta: [['Publisher', pdfText(prof?.display_name || user?.full_name,
+            'Publisher #' + userId) + (prof?.code ? ` (${prof.code})` : '')],
           ['Period', `${range.from} to ${range.to}`],
           ['Statement no', number]],
         summary: [['Opening payable balance', fmtTk(opening)],
@@ -3710,7 +3710,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
           { label: 'Amount', x: 367, width: 88, align: 'right' },
           { label: 'Balance', x: 459, width: 94, align: 'right' }],
         rows,
-        footerNote: 'Reconciled to the RibhLife reseller ledger. Pending ' +
+        footerNote: 'Reconciled to the RibhLife publisher ledger. Pending ' +
           'and hold amounts are the current snapshot, not period totals. ' +
           'Generated by ribhlife.com.' }) };
   };
@@ -3748,7 +3748,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   app.get('/api/admin/statements/reseller/:id.pdf', requireAdmin, (req, res) => {
     const target = db.prepare('SELECT user_id FROM reseller_profiles WHERE user_id=?')
       .get(num(req.params.id));
-    if (!target) return res.status(404).json({ error: 'Reseller পাওয়া যায়নি' });
+    if (!target) return res.status(404).json({ error: 'Publisher পাওয়া যায়নি' });
     const range = parseStatementRange(req);
     if (!range) return res.status(400).json({ error: 'তারিখ ঠিক নেই' });
     const stmt = resellerStatementPdf(target.user_id, range);
@@ -4116,7 +4116,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   /* Impression/click measurement: anonymous, hashed, deduped per
      visitor+slot+day, bots excluded, rate-limited per IP. A click
      also sets the rl_feat marker cookie (7 days) so a later order
-     can be attributed without touching reseller attribution. */
+     can be attributed without touching publisher attribution. */
   const featEventHits = new Map();
   app.post('/api/featured/events', (req, res) => {
     const ua = String(req.headers['user-agent'] || '');
@@ -4389,13 +4389,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   /* ==================================================================
      PUBLISHER PLACEMENT MARKETPLACE (Huzaif 2026-12-21)
      Awin model: brand featured on the publisher's own place.
-     Reseller offers placements; admin approves offers manually;
-     brand requests booking; reseller accepts/declines. Storefront
+     Publisher offers placements; admin approves offers manually;
+     brand requests booking; publisher accepts/declines. Storefront
      placement is automated (Featured card on /store/<slug> linking
-     through the reseller's tracking link). Social placement needs
+     through the publisher's tracking link). Social placement needs
      a proof URL + brand/admin verification. FREE now — fee fields
      are future-only, charging NOT implemented, no deduction.
-     No reseller phone/email is exposed to brands; audience counts
+     No publisher phone/email is exposed to brands; audience counts
      are self-declared and labelled unverified. No fake views.
      ================================================================== */
   const PLACE_TYPES = ['storefront', 'facebook', 'tiktok', 'instagram', 'whatsapp'];
@@ -4410,7 +4410,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     } catch {}
     return { fee_mode: 'free', charging_enabled: false,
       future_ribhlife_cut_pct: Math.min(90, Math.max(0, num(s.future_ribhlife_cut_pct))),
-      note_bn: 'এখন Free, কোনো fee কাটা হবে না। ভবিষ্যতে (এখনো বানানো হয়নি): verified placement-এর পর brand deposit থেকে reseller পাবে, RibhLife একটা অংশ রাখবে।' };
+      note_bn: 'এখন Free, কোনো fee কাটা হবে না। ভবিষ্যতে (এখনো বানানো হয়নি): verified placement-এর পর brand deposit থেকে publisher পাবে, RibhLife একটা অংশ রাখবে।' };
   };
   const offerView = (o, forBrand = false) => {
     const prof = profileOf(o.reseller_id);
@@ -4427,7 +4427,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       status: o.status, reject_reason: o.reject_reason || null,
       /* Publisher identity: display name + code + storefront only.
          Phone/email never leave the server here. */
-      publisher: { name: prof?.display_name || prof?.store_name || user?.full_name || 'Reseller',
+      publisher: { name: prof?.display_name || prof?.store_name || user?.full_name || 'Publisher',
         code: prof?.code || null, store_slug: prof?.store_slug || null,
         store_url: prof?.store_slug ? `/store/${prof.store_slug}` : null },
       ...(forBrand ? {} : { reseller_id: o.reseller_id }),
@@ -4458,7 +4458,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       place_type: offer?.place_type || null,
       place_label: offer ? PLACE_LABELS[offer.place_type] : null,
       offer_title: offer?.title || null,
-      publisher: { name: prof?.display_name || prof?.store_name || 'Reseller',
+      publisher: { name: prof?.display_name || prof?.store_name || 'Publisher',
         code: prof?.code || null, store_slug: prof?.store_slug || null },
       shop: shop ? { id: shop.id, slug: shop.slug, name: shop.name } : null,
       target_type: b.target_type, product_id: b.product_id || null,
@@ -4554,7 +4554,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     return { placeType, title, description, categories, audience, duration, fee };
   };
 
-  /* ---------- reseller (publisher) offers + incoming bookings ---------- */
+  /* ---------- publisher (publisher) offers + incoming bookings ---------- */
   app.get('/api/reseller/placements', requireUser, (req, res) => {
     const prof = requireActiveReseller(req, res);
     if (!prof) return;
@@ -4886,7 +4886,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
             LEFT JOIN categories c ON c.id=p.category_id WHERE p.id=?`).get(b.product_id)
         : null;
       return { booking_id: b.id, label: 'Featured', target_type: b.target_type,
-        /* Product card goes through this reseller's tracking link so
+        /* Product card goes through this publisher's tracking link so
            normal commission attribution applies. Shop card goes to
            the shop page; coupon code keeps attribution possible. */
         href: product ? `/r/${prof.code}/${product.slug}` : `/shop/${shop.slug}`,
@@ -5154,14 +5154,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       shipped: ['delivered','returned'], delivered: ['returned'], cancelled: [], returned: [] };
     if (status !== o.status && !(R_TRANSITIONS[o.status] || []).includes(status))
       return res.status(400).json({ error: `Order ${o.status} থেকে ${status} করা যাবে না` });
-    /* Two-step rule (Huzaif): system confirm only after reseller call confirm. */
+    /* Two-step rule (Huzaif): system confirm only after publisher call confirm. */
     if (['system_confirmed', 'supplier_ordered', 'shipped', 'delivered'].includes(status)
         && o.call_status !== 'confirmed')
-      return res.status(400).json({ error: 'আগে reseller-এর কল confirm লাগবে' });
+      return res.status(400).json({ error: 'আগে publisher-এর কল confirm লাগবে' });
     const declineReason = String(req.body?.reason || req.body?.admin_note || '')
       .replace(/<[^>]*>/g, '').trim().slice(0, 300);
     if (['returned', 'cancelled'].includes(status) && status !== o.status && declineReason.length < 3)
-      return res.status(400).json({ error: 'Return/cancel-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে' });
+      return res.status(400).json({ error: 'Return/cancel-এর কারণ লিখুন — publisher এই কারণ দেখতে পাবে' });
     /* Commission hold (P0): delivered -> 'hold' for HOLD_DAYS (return
        period), then releaseDueHolds confirms it into the ledger.
        Return/cancel during hold cancels the hold; after release it
@@ -5230,7 +5230,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       const sid = -o.id;
       if (status === 'delivered' && !db.prepare("SELECT 1 FROM wallet_transactions WHERE user_id=? AND source_type='adjustment' AND source_id=?").get(o.customer_user_id, sid)) {
         db.prepare("INSERT INTO wallet_transactions(user_id,source_type,source_id,amount,status,note) VALUES(?,'adjustment',?,?, 'pending',?)")
-          .run(o.customer_user_id, sid, o.customer_cashback, `Cashback for reseller order ${o.code} (pending 7 days)`);
+          .run(o.customer_user_id, sid, o.customer_cashback, `Cashback for publisher order ${o.code} (pending 7 days)`);
         try { notify(o.customer_user_id, 'Cashback pending', 'ক্যাশব্যাক পেন্ডিং', `${o.customer_cashback} cashback pending in your wallet.`, `ওয়ালেটে ${o.customer_cashback} ক্যাশব্যাক পেন্ডিং আছে।`, '/dashboard/wallet'); } catch {}
       }
       if (['returned','cancelled'].includes(status))
@@ -5240,7 +5240,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (['returned', 'cancelled'].includes(status) && status !== o.status)
       checkReturnRate(o.reseller_id, o.shop_id, o.id);
     audit(req.user.id, 'reseller.order.status', 'reseller_order', o.id, { from: o.status, to: status });
-    try { notify(o.reseller_id, 'Reseller order update', 'Reseller order update',
+    try { notify(o.reseller_id, 'Publisher order update', 'Publisher order update',
       `${o.code}: ${status}${declineReason && ['returned','cancelled'].includes(status) ? ' — ' + declineReason : ''}`,
       `${o.code}: ${status}${declineReason && ['returned','cancelled'].includes(status) ? ' — কারণ: ' + declineReason : ''}`,
       '/reseller?tab=network'); } catch {}
@@ -5249,7 +5249,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   app.post('/api/admin/reseller/payouts', requireAdmin, (req, res) => {
     const userId = num(req.body?.reseller_id);
     const prof = profileOf(userId);
-    if (!prof) return res.status(404).json({ error: 'Reseller পাওয়া যায়নি' });
+    if (!prof) return res.status(404).json({ error: 'Publisher পাওয়া যায়নি' });
     const amount = money(req.body?.amount);
     const payable = earnings(userId).payable;
     if (amount <= 0 || amount > payable)
@@ -5273,7 +5273,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   app.post('/api/admin/reseller/orders/:id/tracking', requireAdmin, (req, res) => {
     const o = db.prepare('SELECT * FROM reseller_orders WHERE id=?').get(num(req.params.id));
     if (!o) return res.status(404).json({ error: 'Order not found' });
-    if (o.call_status !== 'confirmed') return res.status(400).json({ error: 'আগে reseller-এর কল confirm লাগবে' });
+    if (o.call_status !== 'confirmed') return res.status(400).json({ error: 'আগে publisher-এর কল confirm লাগবে' });
     const courier = String(req.body?.courier_name || '').trim().slice(0, 80) || null;
     const tracking = String(req.body?.tracking_code || '').trim().slice(0, 80) || null;
     db.prepare('UPDATE reseller_orders SET courier_name=?,tracking_code=?,updated_at=? WHERE id=?')
@@ -5310,22 +5310,22 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   /* Publisher account suspend / activate. */
   app.post('/api/admin/reseller/publishers/:id/status', requireAdmin, (req, res) => {
     const prof = profileOf(num(req.params.id));
-    if (!prof) return res.status(404).json({ error: 'Reseller পাওয়া যায়নি' });
+    if (!prof) return res.status(404).json({ error: 'Publisher পাওয়া যায়নি' });
     const status = req.body?.status === 'suspended' ? 'suspended' : 'active';
     if (!['active', 'suspended'].includes(prof.status))
-      return res.status(400).json({ error: 'Pending/rejected reseller-এর approval decision আগে লাগবে' });
+      return res.status(400).json({ error: 'Pending/rejected publisher-এর approval decision আগে লাগবে' });
     db.prepare('UPDATE reseller_profiles SET status=? WHERE user_id=?').run(status, prof.user_id);
     audit(req.user.id, 'reseller.publisher.status', 'user', prof.user_id, { status });
     res.json({ ok: true, status });
   });
-  /* Reseller application approve / reject (manual approval).
+  /* Publisher application approve / reject (manual approval).
      On approval the applicant also gets a Bangla email (Huzaif
-     2026-12-20) with the reseller login link. Email failure never
+     2026-12-20) with the publisher login link. Email failure never
      blocks or rolls back the approval — it is logged and reported
      in the response as email_sent:false. */
   app.post('/api/admin/reseller/applications/:id/decision', requireAdmin, async (req, res) => {
     const prof = profileOf(num(req.params.id));
-    if (!prof) return res.status(404).json({ error: 'Reseller আবেদন পাওয়া যায়নি' });
+    if (!prof) return res.status(404).json({ error: 'Publisher আবেদন পাওয়া যায়নি' });
     if (prof.status !== 'pending') return res.status(400).json({ error: 'আবেদনটি pending নেই' });
     const status = req.body?.decision === 'approved' ? 'active' : 'rejected';
     db.prepare('UPDATE reseller_profiles SET status=?,decided_at=? WHERE user_id=?')
@@ -5333,16 +5333,16 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     audit(req.user.id, 'reseller.application.' + (status === 'active' ? 'approved' : 'rejected'),
       'user', prof.user_id, { code: prof.code });
     try { notify(prof.user_id,
-      status === 'active' ? 'Reseller approved' : 'Reseller application update',
-      status === 'active' ? 'রিসেলার অনুমোদিত হয়েছে' : 'রিসেলার আবেদনের আপডেট',
-      status === 'active' ? 'Your reseller account is now active.' : 'Your application was not approved. You may reapply.',
-      status === 'active' ? 'আপনার reseller account এখন চালু।' : 'আবেদনটি অনুমোদিত হয়নি। আবার আবেদন করতে পারবেন।',
+      status === 'active' ? 'Publisher approved' : 'Publisher application update',
+      status === 'active' ? 'পাবলিশার অনুমোদিত হয়েছে' : 'পাবলিশার আবেদনের আপডেট',
+      status === 'active' ? 'Your publisher account is now active.' : 'Your application was not approved. You may reapply.',
+      status === 'active' ? 'আপনার publisher account এখন চালু।' : 'আবেদনটি অনুমোদিত হয়নি। আবার আবেদন করতে পারবেন।',
       '/reseller'); } catch {}
     let emailSent = false;
     if (status === 'active') {
       const applicant = db.prepare('SELECT full_name, email FROM users WHERE id=?').get(prof.user_id);
-      if (!mailer) console.error('reseller approval email skipped: mailer not configured');
-      else if (!applicant?.email) console.error('reseller approval email skipped: no applicant email', prof.user_id);
+      if (!mailer) console.error('publisher approval email skipped: mailer not configured');
+      else if (!applicant?.email) console.error('publisher approval email skipped: no applicant email', prof.user_id);
       else {
         const loginUrl = `${siteUrl}/reseller-portal?next=${encodeURIComponent('/reseller')}`;
         /* Email header brand (Huzaif 2026-12-20): hosted logo by
@@ -5350,17 +5350,17 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
            sender brand is clear even before images load (alt text). */
         const text = [
           `আসসালামু আলাইকুম ${applicant.full_name || ''},`, '',
-          'অভিনন্দন! আপনার RibhLife Reseller আবেদন অনুমোদিত হয়েছে। আপনার reseller account এখন চালু।', '',
-          `লগইন করে reseller panel-এ যান: ${loginUrl}`, '',
+          'অভিনন্দন! আপনার RibhLife Publisher আবেদন অনুমোদিত হয়েছে। আপনার publisher account এখন চালু।', '',
+          `লগইন করে publisher panel-এ যান: ${loginUrl}`, '',
           'Panel থেকে product link share করে বিক্রি শুরু করতে পারবেন। Delivered order-এর profit-এর 60% আপনার commission।', '',
           'ধন্যবাদ,', 'RibhLife — Profit in Every Step',
           'এটি স্বয়ংক্রিয় email, reply করার দরকার নেই। সাহায্য লাগলে: ribhlife@gmail.com',
         ].join('\n');
         const html = approvalEmail({ siteUrl, name: applicant.full_name, loginUrl });
         try {
-          await mailer.sendMail({ to: applicant.email, subject: 'অভিনন্দন! আপনার RibhLife Reseller account চালু হয়েছে', text, html });
+          await mailer.sendMail({ to: applicant.email, subject: 'অভিনন্দন! আপনার RibhLife Publisher account চালু হয়েছে', text, html });
           emailSent = true;
-        } catch (e) { console.error('reseller approval email failed', prof.user_id, e.message); }
+        } catch (e) { console.error('publisher approval email failed', prof.user_id, e.message); }
       }
     }
     res.json({ ok: true, status, email_sent: emailSent });
@@ -5389,7 +5389,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     }
     let slug = ba.brand_name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 50) || 'brand';
     if (db.prepare('SELECT 1 FROM reseller_shops WHERE slug=?').get(slug)) slug += '-' + ba.id;
-    const share = 70; // external commission split: reseller 70 / RibhLife 30
+    const share = 70; // external commission split: publisher 70 / RibhLife 30
     const info = db.prepare(`INSERT INTO reseller_shops(slug,name,niche_bn,category_slugs,icon,sort_order,
       type,website_url,commission_note,owner_user_id,profit_share_pct,logo_url,facebook_url,tiktok_url,owner_phone)
       VALUES(?,?,?,?,?,99,'external',?,?,?,?,?,?,?,?)`)
@@ -5402,7 +5402,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     try { notify(ba.user_id, 'Shop approved', 'আপনার shop approved হয়েছে',
       `${ba.brand_name} shop চালু — product যোগ করুন।`, `${ba.brand_name} shop চালু — product যোগ করুন।`, '/shop-owner'); } catch {}
     const email_sent = await sendNoticeEmail(ba.user_id, `অভিনন্দন! ${ba.brand_name} shop চালু হয়েছে`,
-      `আপনার shop approved হয়েছে: ribhlife.com/shop/${slug} — কোনো join fee নেই। Shop panel থেকে product যোগ করুন আর প্রতি product-এ commission ঠিক করুন (reseller 70% / RibhLife 30%)। Order এলে packing ও delivery আপনাকেই করতে হবে। Delivered হলেই commission, return হলে নয়।`,
+      `আপনার shop approved হয়েছে: ribhlife.com/shop/${slug} — কোনো join fee নেই। Shop panel থেকে product যোগ করুন আর প্রতি product-এ commission ঠিক করুন (publisher 70% / RibhLife 30%)। Order এলে packing ও delivery আপনাকেই করতে হবে। Delivered হলেই commission, return হলে নয়।`,
       '/shop-owner', 'Product যোগ করুন');
     res.json({ ok: true, status: 'approved', shop_id: Number(info.lastInsertRowid), slug, email_sent });
   });

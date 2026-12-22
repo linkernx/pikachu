@@ -40,7 +40,7 @@ function visitorId() {
 /* RibhLife home — ChatGPT picture design (Huzaif 2026-12-20:
    "ei picture er moto ui design koro"): teal header, mint hero
    "Shop. Share. Earn.", Shop by Category tiles, Featured Shops,
-   Trending Products, reseller banner, trust row, dark-teal footer.
+   Trending Products, publisher banner, trust row, dark-teal footer.
    Real shops/products only; no fake rating, no cashback promise
    (cashback OFF), no girl's face — real product collage instead. */
 

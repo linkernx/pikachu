@@ -12,7 +12,7 @@ import { Spinner } from '../../components/ui';
 import { LoadError } from './ui';
 
 /* Admin operations screens — references 16981-16984 (Huzaif 2026-12-20):
-   31 User & Reseller Management, 32 Catalog Moderation, 33 Courier
+   31 User & Publisher Management, 32 Catalog Moderation, 33 Courier
    Dispatch, 34 Dispute & Refund Resolution. Layout follows the
    references; every number/row is real API data. Honesty swaps:
    no KYC/NID documents exist (none are collected), no tier/override
@@ -101,7 +101,7 @@ function Pager({ page, pages, setPage }: any) {
 }
 const PAGE = 8;
 
-/* ================= 31. User & Reseller Management (16981) ================= */
+/* ================= 31. User & Publisher Management (16981) ================= */
 export function AdminUsers() {
   const { fmt } = useLang();
   const { data: customers, error: cErr, loading: cLoad, reload: cReload } = useFetch<any[]>('/api/admin/customers');
@@ -121,7 +121,7 @@ export function AdminUsers() {
   const rows = useMemo(() => {
     const r = resellers.map((x: any) => ({
       key: 'r' + x.user_id, id: x.code || ('RL-' + x.user_id), userId: x.user_id, name: x.full_name,
-      role: 'Reseller', joined: x.created_at, status: x.status === 'suspended' ? 'Suspended' : x.status === 'pending' ? 'Pending' : x.status === 'rejected' ? 'Rejected' : 'Active',
+      role: 'Publisher', joined: x.created_at, status: x.status === 'suspended' ? 'Suspended' : x.status === 'pending' ? 'Pending' : x.status === 'rejected' ? 'Rejected' : 'Active',
       money: x.earnings?.payable ?? 0, moneyLabel: 'Payable', email: x.email, phone: x.mobile,
       store: x.store_name || x.shop_name || '', raw: x,
     }));
@@ -133,7 +133,7 @@ export function AdminUsers() {
       store: '', raw: x,
     }));
     let all = [...r, ...c];
-    if (tab === 'resellers') all = all.filter(x => x.role === 'Reseller');
+    if (tab === 'resellers') all = all.filter(x => x.role === 'Publisher');
     if (tab === 'customers') all = all.filter(x => x.role === 'Customer');
     if (tab === 'suspended') all = all.filter(x => x.status === 'Suspended');
     if (statusF) all = all.filter(x => x.status === statusF);
@@ -157,7 +157,7 @@ export function AdminUsers() {
     `${j.full_name} — ${j.shop_name}: ${decision}`);
   const appDecision = (r: any, decision: string) => act(
     () => api.post(`/api/admin/reseller/applications/${r.user_id}/decision`, { decision }),
-    `${r.full_name}: reseller ${decision}`);
+    `${r.full_name}: publisher ${decision}`);
   const suspend = (row: any) => act(
     () => api.post(`/api/admin/reseller/publishers/${row.userId}/status`, { status: row.status === 'Suspended' ? 'active' : 'suspended' }),
     `${row.name}: ${row.status === 'Suspended' ? 'reactivated' : 'suspended'}`);
@@ -171,13 +171,13 @@ export function AdminUsers() {
       <div className="flex items-start gap-2">
         <div className="min-w-0 flex-1">
           <p className={`text-[13px] font-extrabold ${INK}`}>Add User</p>
-          <p className={`text-[12px] ${MUTED}`}>Customers and resellers join by registering — there is no admin create-user form.</p>
+          <p className={`text-[12px] ${MUTED}`}>Customers and publishers join by registering — there is no admin create-user form.</p>
         </div>
         <button onClick={() => setAddMode(false)} aria-label="Close" className="rounded-md p-1 text-slate-400 hover:bg-slate-50"><X size={16} /></button>
       </div>
       <button onClick={() => { navigator.clipboard?.writeText(window.location.origin + '/register'); setMsg('Registration link copied — share it to invite a user.'); }}
         className={`mt-4 w-full rounded-lg px-4 py-2.5 text-[12.5px] font-bold ${GREEN}`}>Copy Registration Link</button>
-      <p className={`mt-3 text-[11.5px] leading-relaxed ${MUTED}`}>After registering, a reseller applies to join a shop and appears under Pending Approval for your decision.</p>
+      <p className={`mt-3 text-[11.5px] leading-relaxed ${MUTED}`}>After registering, a publisher applies to join a shop and appears under Pending Approval for your decision.</p>
     </aside>
   ) : sel ? (
     <aside className={`${CARD} h-fit p-4 lg:sticky lg:top-20`}>
@@ -200,13 +200,13 @@ export function AdminUsers() {
           <div key={k} className="flex justify-between gap-3"><dt className={MUTED}>{k}</dt><dd className={`text-right font-bold ${INK}`}>{v}</dd></div>
         ))}
       </dl>
-      {sel.role === 'Reseller' && sel.status === 'Pending' && (<>
-        <button onClick={() => appDecision(sel.raw, 'approved')} className={`mt-4 w-full rounded-lg px-4 py-2.5 text-[12.5px] font-bold ${GREEN}`}>Approve Reseller</button>
-        <button onClick={() => appDecision(sel.raw, 'rejected')} className="mt-2 w-full rounded-lg border border-red-200 px-4 py-2.5 text-[12.5px] font-bold text-red-600">Reject Reseller</button>
+      {sel.role === 'Publisher' && sel.status === 'Pending' && (<>
+        <button onClick={() => appDecision(sel.raw, 'approved')} className={`mt-4 w-full rounded-lg px-4 py-2.5 text-[12.5px] font-bold ${GREEN}`}>Approve Publisher</button>
+        <button onClick={() => appDecision(sel.raw, 'rejected')} className="mt-2 w-full rounded-lg border border-red-200 px-4 py-2.5 text-[12.5px] font-bold text-red-600">Reject Publisher</button>
       </>)}
-      {sel.role === 'Reseller' && ['Active', 'Suspended'].includes(sel.status) && (
+      {sel.role === 'Publisher' && ['Active', 'Suspended'].includes(sel.status) && (
         <button onClick={() => suspend(sel)} className={`mt-4 w-full rounded-lg px-4 py-2.5 text-[12.5px] font-bold ${sel.status === 'Suspended' ? GREEN : 'bg-red-50 text-red-600 hover:bg-red-100'}`}>
-          {sel.status === 'Suspended' ? 'Reactivate Reseller' : 'Suspend Reseller'}
+          {sel.status === 'Suspended' ? 'Reactivate Publisher' : 'Suspend Publisher'}
         </button>
       )}
       {sel.role === 'Customer' && (
@@ -223,7 +223,7 @@ export function AdminUsers() {
       {firstJoin ? (
         <>
           <dl className="mt-3 space-y-2 text-[12px]">
-            <div className="flex justify-between gap-3"><dt className={MUTED}>Reseller</dt><dd className={`text-right font-bold ${INK}`}>{firstJoin.full_name}</dd></div>
+            <div className="flex justify-between gap-3"><dt className={MUTED}>Publisher</dt><dd className={`text-right font-bold ${INK}`}>{firstJoin.full_name}</dd></div>
             <div className="flex justify-between gap-3"><dt className={MUTED}>Shop</dt><dd className={`text-right font-bold ${INK}`}>{firstJoin.shop_name}</dd></div>
             <div className="flex justify-between gap-3"><dt className={MUTED}>Status</dt><dd className="font-bold text-amber-600">Pending Review</dd></div>
           </dl>
@@ -238,10 +238,10 @@ export function AdminUsers() {
 
   return (
     <div>
-      <MobileBar title="User & Reseller Management" />
+      <MobileBar title="User & Publisher Management" />
       <div className="hidden lg:block">
-        <Head crumb="Users & Resellers" title="User & Reseller Management"
-          sub="Manage platform users, approve reseller shop joins, and moderate status." />
+        <Head crumb="Users & Publishers" title="User & Publisher Management"
+          sub="Manage platform users, approve publisher shop joins, and moderate status." />
       </div>
       <div className="relative mb-3 lg:hidden">
         <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -249,14 +249,14 @@ export function AdminUsers() {
       </div>
       <Tabs value={tab} onChange={v => { setTab(v); setPage(1); }} tabs={[
         ['all', `All (${totalUsers})`],
-        ['resellers', `Resellers (${resellers.length})`],
+        ['resellers', `Publishers (${resellers.length})`],
         ['customers', `Customers (${(customers || []).length})`],
         ['pending', `Pending Approval (${pendingApps.length + joins.length})`],
         ['suspended', `Suspended (${resellers.filter((x: any) => x.status === 'suspended').length})`],
       ]} />
       {msg && <p className="mb-3 rounded-lg bg-emerald-50 px-3 py-2 text-[12px] font-bold text-emerald-700">{msg}</p>}
       <div className="mb-3 grid grid-cols-3 gap-2 lg:hidden">
-        {[['Total Users', totalUsers], ['Pending Approval', pendingApps.length + joins.length], ['Resellers', resellers.length]].map(([l, v]: any) => (
+        {[['Total Users', totalUsers], ['Pending Approval', pendingApps.length + joins.length], ['Publishers', resellers.length]].map(([l, v]: any) => (
           <div key={l} className={`${CARD} p-3`}><p className={`text-[10.5px] font-bold ${MUTED}`}>{l}</p><p className={`text-[17px] font-extrabold ${INK}`}>{v}</p></div>
         ))}
       </div>
@@ -267,7 +267,7 @@ export function AdminUsers() {
             <div key={'app-' + r.user_id} className={`${CARD} flex flex-wrap items-center gap-3 p-3.5`}>
               <div className="min-w-0 basis-full sm:flex-1 sm:basis-auto">
                 <p className={`text-[13px] font-extrabold ${INK}`}>{r.full_name}</p>
-                <p className={`break-all text-[11.5px] ${MUTED}`}>Reseller আবেদন · {r.email || ''}{r.mobile ? ' · ' + r.mobile : ''}{r.bkash_number ? ' · bKash ' + r.bkash_number : ''}</p>
+                <p className={`break-all text-[11.5px] ${MUTED}`}>Publisher আবেদন · {r.email || ''}{r.mobile ? ' · ' + r.mobile : ''}{r.bkash_number ? ' · bKash ' + r.bkash_number : ''}</p>
               </div>
               <Pill tone="amber">Pending Approval</Pill>
               <button onClick={() => appDecision(r, 'approved')} className={`rounded-lg px-4 py-2 text-[12px] font-bold ${GREEN}`}>Approve</button>
@@ -285,7 +285,7 @@ export function AdminUsers() {
               <button onClick={() => joinDecision(j, 'rejected')} className="rounded-lg border border-red-200 px-4 py-2 text-[12px] font-bold text-red-600">Reject</button>
             </div>
           ))}
-          {pendingApps.length === 0 && joins.length === 0 && <p className={`${CARD} py-10 text-center text-[12.5px] ${MUTED}`}>No pending reseller applications or shop join requests.</p>}
+          {pendingApps.length === 0 && joins.length === 0 && <p className={`${CARD} py-10 text-center text-[12.5px] ${MUTED}`}>No pending publisher applications or shop join requests.</p>}
         </div>{detail}</div>
       ) : (
         <div className="grid items-start gap-4 xl:grid-cols-[1fr_300px]">
@@ -454,7 +454,7 @@ export function AdminCatalog() {
         {[
           ['Pending Approval Queue', `${hidden.length} Products`, 'Hidden / held, not visible to customers', 'bg-emerald-50/60'],
           ['Low Stock Warning', String(low.length), 'Items < 20 units', 'bg-red-50/60'],
-          ['Average Reseller Commission', `${fmt(avgComm)} / product`, '60% of net profit', 'bg-white'],
+          ['Average Publisher Commission', `${fmt(avgComm)} / product`, '60% of net profit', 'bg-white'],
           ['Active Catalog', String(all.filter(p => p.status === 'active').length), `${archived.length} archived`, 'bg-white'],
         ].map(([l, v, s, bg]: any) => (
           <div key={l} className={`${CARD} ${bg} p-4`}>
@@ -473,7 +473,7 @@ export function AdminCatalog() {
             </div>
             <table className="w-full min-w-[760px] text-left text-[12.5px]">
               <thead><tr className={`border-b border-[#e2e8f0] text-[11px] uppercase tracking-wide ${MUTED}`}>
-                {['Product Details', 'Category', 'Wholesale Price', 'MRP (৳)', 'Reseller Comm.', 'Stock Status', 'Actions'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
+                {['Product Details', 'Category', 'Wholesale Price', 'MRP (৳)', 'Publisher Comm.', 'Stock Status', 'Actions'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
               </tr></thead>
               <tbody>
                 {view.map(p => (
@@ -516,7 +516,7 @@ export function AdminCatalog() {
           <h2 className={`text-[13px] font-extrabold ${INK}`}>Commission Cap &amp; Price Moderation Rules</h2>
           <ul className="mt-3 space-y-3 text-[12px] leading-relaxed text-slate-600">
             <li className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[#059669]" /><span><b className={INK}>Wholesale vs MRP Validation</b><br />Commission is 60% of (MRP − wholesale). Products without a wholesale cost earn no commission until cost is set.</span></li>
-            <li className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[#059669]" /><span><b className={INK}>Buy price stays admin-only</b><br />Wholesale cost is never shown to customers or resellers.</span></li>
+            <li className="flex gap-2"><Check size={15} className="mt-0.5 shrink-0 text-[#059669]" /><span><b className={INK}>Buy price stays admin-only</b><br />Wholesale cost is never shown to customers or publishers.</span></li>
             <li className="flex gap-2"><AlertTriangle size={15} className="mt-0.5 shrink-0 text-amber-500" /><span><b className={INK}>Hold / Reject</b><br />Hold hides a product from the storefront. Reject archives it. Both can be undone with Approve.</span></li>
           </ul>
           <Link to="/admin/products" className={`mt-4 block rounded-lg px-4 py-2.5 text-center text-[12.5px] font-bold ${GREEN}`}>Full Product Editor</Link>
@@ -573,7 +573,7 @@ export function AdminCourier() {
   const assign = async (list: any[], courier: string) => {
     const ready = list.filter(o => o.call_status === 'confirmed');
     const blocked = list.length - ready.length;
-    if (!ready.length) { setMsg('আগে reseller-এর কল confirm লাগবে — no selected order is call-confirmed yet.'); return; }
+    if (!ready.length) { setMsg('আগে publisher-এর কল confirm লাগবে — no selected order is call-confirmed yet.'); return; }
     try {
       for (const o of ready) await api.post(`/api/admin/reseller/orders/${o.id}/tracking`, { courier_name: courier, tracking_code: o.tracking_code || '' });
       setMsg(`${ready.length} order(s) assigned to ${courier}.${blocked ? ` ${blocked} skipped (call not confirmed).` : ''}`);
@@ -597,11 +597,11 @@ export function AdminCourier() {
       <MobileBar title="Courier Dispatch" />
       <div className="hidden lg:block">
         <Head crumb="Dispatch Management" title="Courier Dispatch & Manifest Management"
-          sub="Reseller orders only — courier is assigned after the reseller's confirmation call." />
+          sub="Publisher orders only — courier is assigned after the publisher's confirmation call." />
       </div>
       <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-5">
         {[
-          ['Total Pending Dispatch', `${counts.dispatch} Orders`, `${counts.pending} awaiting reseller call`, ''],
+          ['Total Pending Dispatch', `${counts.dispatch} Orders`, `${counts.pending} awaiting publisher call`, ''],
           ['Assigned to Courier', assigned.toLocaleString('en-IN'), 'Real courier assignments', ''],
           ['In-Transit / OTW', String(counts.transit), 'Shipped orders', ''],
           ['Delivery Exceptions', String(counts.exception), 'Returned / cancelled', 'text-red-600'],
@@ -673,14 +673,14 @@ export function AdminCourier() {
       <div className={`${CARD} hidden overflow-x-auto lg:block`}>
         <table className="w-full min-w-[820px] text-left text-[12.5px]">
           <thead><tr className={`border-b border-[#e2e8f0] text-[11px] uppercase tracking-wide ${MUTED}`}>
-            <th className="px-4 py-3" />{['Order ID & Date', 'Reseller & Customer', 'Destination / Area', 'Courier Partner', 'AWB / Tracking ID', 'COD Amount', 'Status', 'Action'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
+            <th className="px-4 py-3" />{['Order ID & Date', 'Publisher & Customer', 'Destination / Area', 'Courier Partner', 'AWB / Tracking ID', 'COD Amount', 'Status', 'Action'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
           </tr></thead>
           <tbody>
             {view.map((o: any) => (
               <tr key={o.id} className="border-b border-slate-50 last:border-0 hover:bg-slate-50/60">
                 <td className="px-4 py-3"><input type="checkbox" checked={!!checked[o.id]} onChange={e => setChecked(s => ({ ...s, [o.id]: e.target.checked }))} className="h-4 w-4 accent-emerald-600" /></td>
                 <td className="px-4 py-3"><p className={`font-extrabold ${INK}`}>#{o.code}</p><p className={MUTED}>{fmtDay(o.created_at)}</p></td>
-                <td className="px-4 py-3 text-slate-600">Reseller: {o.reseller_code || o.reseller_name || '—'}<span className="block">{o.customer_name || ''}</span></td>
+                <td className="px-4 py-3 text-slate-600">Publisher: {o.reseller_code || o.reseller_name || '—'}<span className="block">{o.customer_name || ''}</span></td>
                 <td className="max-w-[180px] px-4 py-3 text-slate-600"><span className="block truncate">{o.customer_address || '—'}</span><span className={`block text-[11px] ${MUTED}`}>{area(o)}</span></td>
                 <td className="px-4 py-3 font-semibold text-slate-600">{o.courier_name || 'Not assigned'}</td>
                 <td className="px-4 py-3 font-mono text-[11.5px] text-slate-600">{o.tracking_code || '—'}</td>
@@ -692,7 +692,7 @@ export function AdminCourier() {
                       className="whitespace-nowrap rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-[11.5px] font-bold text-slate-600">View Track</button>
                   ) : (
                     <button onClick={() => assign([o], assignTo)} disabled={o.call_status !== 'confirmed'}
-                      title={o.call_status !== 'confirmed' ? 'Reseller call confirm first' : ''}
+                      title={o.call_status !== 'confirmed' ? 'Publisher call confirm first' : ''}
                       className="whitespace-nowrap rounded-lg border border-[#e2e8f0] px-3 py-1.5 text-[11.5px] font-bold text-slate-600 disabled:opacity-40">
                       {o.courier_name ? 'Re-assign' : 'Assign Courier'}
                     </button>
@@ -816,7 +816,7 @@ export function AdminDisputes() {
               </div>
               <div className="grid grid-cols-3 gap-3">
                 <div><p className={`text-[11px] font-bold ${MUTED}`}>Customer</p><p className={`font-bold ${INK}`}>{sel.customer_name}</p><p className={`text-[11px] ${MUTED}`}>{sel.customer_mobile || sel.customer_email || ''}</p></div>
-                <div><p className={`text-[11px] font-bold ${MUTED}`}>Reseller</p><p className={`font-bold ${INK}`}>{clawback?.reseller_name || '—'}</p><p className={`text-[11px] ${MUTED}`}>{clawback?.reseller_code || ''}</p></div>
+                <div><p className={`text-[11px] font-bold ${MUTED}`}>Publisher</p><p className={`font-bold ${INK}`}>{clawback?.reseller_name || '—'}</p><p className={`text-[11px] ${MUTED}`}>{clawback?.reseller_code || ''}</p></div>
                 <div><p className={`text-[11px] font-bold ${MUTED}`}>Seller</p><p className={`font-bold ${INK}`}>{clawback?.shop_name || 'RibhLife'}</p></div>
               </div>
               <div className="grid grid-cols-2 gap-3">
@@ -826,7 +826,7 @@ export function AdminDisputes() {
                   {clawback && <p className="text-[11px] font-bold text-amber-600">{clawback.commission_status || ''}</p>}</div>
               </div>
               <div>
-                <p className={`text-[11px] font-bold uppercase tracking-wide ${MUTED}`}>Customer / Reseller Notes</p>
+                <p className={`text-[11px] font-bold uppercase tracking-wide ${MUTED}`}>Customer / Publisher Notes</p>
                 <div className="mt-1 max-h-44 space-y-1.5 overflow-y-auto">
                   {messages.map((m: any) => (
                     <p key={m.id} className={`rounded-lg px-3 py-2 text-[12px] leading-relaxed ${m.is_internal ? 'bg-amber-50 text-amber-800' : 'bg-slate-50 text-slate-700'}`}>
@@ -881,7 +881,7 @@ export function AdminDisputes() {
       <div className={`${CARD} hidden overflow-x-auto lg:block`}>
         <table className="w-full min-w-[760px] text-left text-[12.5px]">
           <thead><tr className={`border-b border-[#e2e8f0] text-[11px] uppercase tracking-wide ${MUTED}`}>
-            {['Case ID', 'Order ID', 'Date', 'Customer', 'Reseller', 'Amount', 'Issue', 'Status', 'Action'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
+            {['Case ID', 'Order ID', 'Date', 'Customer', 'Publisher', 'Amount', 'Issue', 'Status', 'Action'].map(h => <th key={h} className="px-4 py-3 font-bold">{h}</th>)}
           </tr></thead>
           <tbody>
             {rows.map(t => (

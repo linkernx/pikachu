@@ -18,7 +18,7 @@ import { api } from '../lib/api';
 import { useAuth, useToast } from '../lib/store';
 import { ResellerNetworkTools } from './NetworkTools';
 
-/* Reseller Network — UI exactly like Huzaif's reference (2026-12-19):
+/* Publisher Network — UI exactly like Huzaif's reference (2026-12-19):
    mobile: store list / offer details / payouts & orders, 5-tab bar;
    desktop: purple gradient bar, filter sidebar + 2-col directory, publisher
    dashboard with chart, admin control with profit-split bar.
@@ -90,7 +90,7 @@ function TopProductThumb({ src, alt }: { src?: string | null; alt: string }) {
     className="h-11 w-11 shrink-0 rounded-[10px] border border-[#eef2f1] bg-white object-contain lg:h-9 lg:w-9" />;
 }
 
-export default function Reseller() {
+export default function Publisher() {
   const { shopSlug } = useParams();
   const { user } = useAuth();
   const navigate = useNavigate();
@@ -128,7 +128,7 @@ export default function Reseller() {
   const [prodLoading, setProdLoading] = useState(false);
   /* Catalog margin calculator (reference 16970): slider = estimated net
      profit per order; commission estimate = 60% of it. Estimate only —
-     selling price is fixed, buy price is never shown to resellers. */
+     selling price is fixed, buy price is never shown to publishers. */
   const [baseMargin, setBaseMargin] = useState(0);
   const [cardMargin, setCardMargin] = useState<Record<number, number>>({});
   const [catalogFiltersOpen, setCatalogFiltersOpen] = useState(false);
@@ -146,7 +146,7 @@ export default function Reseller() {
   const [utmCampaign, setUtmCampaign] = useState('');
   const [previewTab, setPreviewTab] = useState<'facebook' | 'whatsapp' | 'messenger'>('facebook');
   /* Buyer ৳50 discount: real backend rule (comes out of own commission,
-     capped at commission). Campaign defaults are the reseller's own
+     capped at commission). Campaign defaults are the publisher's own
      saved starting point — no sample/cap fields the backend lacks. */
   const [campDiscount, setCampDiscount] = useState(false);
   useEffect(() => {
@@ -161,7 +161,7 @@ export default function Reseller() {
       }
     } catch { /* ignore */ }
   }, []);
-  /* Reseller Orders Management (reference 16974) */
+  /* Publisher Orders Management (reference 16974) */
   const [orderFilter, setOrderFilter] = useState('all');
   const [orderQ, setOrderQ] = useState('');
   const [orderMonth, setOrderMonth] = useState('');
@@ -304,7 +304,7 @@ export default function Reseller() {
   const joinedSlugs = new Set<string>((me?.joined_shops || []).map((j: any) => j.shop_slug));
   const joinShop = async (s: any) => {
     if (!user) { toast.push('আগে login করো', 'error'); return; }
-    if (!code) { toast.push('আগে উপরে bKash number দিয়ে reseller join করো', 'error'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
+    if (!code) { toast.push('আগে উপরে bKash number দিয়ে publisher join করো', 'error'); window.scrollTo({ top: 0, behavior: 'smooth' }); return; }
     try {
       const r = await api.post(`/api/reseller/shops/${s.slug}/join`, {});
       toast.push(r.status === 'approved' ? `${s.name} — Approved` : `${s.name} — Pending`);
@@ -385,7 +385,7 @@ export default function Reseller() {
     adminPost(`/api/admin/reseller/orders/${o.id}/tracking`,
       { courier_name: courier, tracking_code: tracking }, 'Tracking save হয়েছে');
   };
-  const needJoin = () => { toast.push('আগে reseller join করো — উপরে bKash number দাও', 'error'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
+  const needJoin = () => { toast.push('আগে publisher join করো — উপরে bKash number দাও', 'error'); window.scrollTo({ top: 0, behavior: 'smooth' }); };
   const captionFor = (p: any) => [
     p.name_bn || p.name_en,
     `দাম: ${tk(p.price)}`,
@@ -395,7 +395,7 @@ export default function Reseller() {
   ].filter(Boolean).join('\n');
   const copy = (text: string) => { navigator.clipboard?.writeText(text); toast.push('Copy হয়েছে'); };
   const join = async () => {
-    try { const r = await api.post('/api/reseller/join', { bkash_number: bkash }); setMe((m: any) => ({ ...m, ...r })); loadMe(); toast.push(r.status === 'pending' ? 'আবেদন পাঠানো হয়েছে — approval-এর অপেক্ষায়' : 'Reseller account তৈরি হয়েছে'); }
+    try { const r = await api.post('/api/reseller/join', { bkash_number: bkash }); setMe((m: any) => ({ ...m, ...r })); loadMe(); toast.push(r.status === 'pending' ? 'আবেদন পাঠানো হয়েছে — approval-এর অপেক্ষায়' : 'Publisher account তৈরি হয়েছে'); }
     catch (e: any) { toast.push(e.message || 'হয়নি', 'error'); }
   };
   const callResult = async (id: number, result: string) => {
@@ -406,8 +406,8 @@ export default function Reseller() {
     let reason = '';
     if (status === 'returned' || status === 'cancelled') {
       reason = window.prompt(status === 'returned'
-        ? 'Return-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে'
-        : 'Cancel-এর কারণ লিখুন — reseller এই কারণ দেখতে পাবে', '') || '';
+        ? 'Return-এর কারণ লিখুন — publisher এই কারণ দেখতে পাবে'
+        : 'Cancel-এর কারণ লিখুন — publisher এই কারণ দেখতে পাবে', '') || '';
       if (reason.trim().length < 3) { toast.push('Return/cancel করতে কারণ লেখা বাধ্যতামূলক', 'error'); return; }
     }
     try { await api.post(`/api/admin/reseller/orders/${id}/status`, { status, reason }); loadAdmin(); toast.push('Order update হয়েছে'); }
@@ -449,8 +449,8 @@ export default function Reseller() {
         || (b.product_count || 0) - (a.product_count || 0));
   const totalItems = shops.reduce((a, s) => a + Number(s.product_count || 0), 0);
   const callPending = Number(me?.call_pending ?? (me?.orders || []).filter((o: any) => ['new', 'call_confirmed'].includes(o.status) && o.call_status !== 'confirmed').length);
-  const title = tab === 'admin' ? 'Admin Network Control' : tab === 'dashboard' ? 'Reseller Dashboard'
-    : tab === 'account' ? 'My Profile' : tab === 'campaigns' ? 'Campaign Link Builder' : tab === 'orders' ? 'Reseller Orders Management' : tab === 'ledger' ? 'Commission & Earnings Ledger' : tab === 'payout' ? 'Payout & Withdrawal Requests' : tab === 'team' ? 'Reseller Team Network' : tab === 'store' ? 'Storefront Settings & Branding' : tab === 'network' ? 'Brand Network' : tab === 'products' ? 'Products — Post করার জন্য'
+  const title = tab === 'admin' ? 'Admin Network Control' : tab === 'dashboard' ? 'Publisher Dashboard'
+    : tab === 'account' ? 'My Profile' : tab === 'campaigns' ? 'Campaign Link Builder' : tab === 'orders' ? 'Publisher Orders Management' : tab === 'ledger' ? 'Commission & Earnings Ledger' : tab === 'payout' ? 'Payout & Withdrawal Requests' : tab === 'team' ? 'Publisher Team Network' : tab === 'store' ? 'Storefront Settings & Branding' : tab === 'network' ? 'Brand Network' : tab === 'products' ? 'Products — Post করার জন্য'
     : 'Programs — Store & Brand Directory';
   /* admin mobile (reference 16806): real aggregates from admin payload */
   const aOrders: any[] = admin?.orders || [];
@@ -463,7 +463,7 @@ export default function Reseller() {
   const bk = String(me?.profile?.bkash_number || '');
   const maskedBkash = bk ? bk.slice(0, 3) + 'X'.repeat(Math.max(0, bk.length - 3)) : '—';
 
-  /* ---- reseller dashboard (reference 16887_2_yl4a, RibhLife name) ---- */
+  /* ---- publisher dashboard (reference 16887_2_yl4a, RibhLife name) ---- */
   const dashOrders: any[] = me?.orders || [];
   const dayMs = 86400000;
   const inWin = (iso: any, from: number, to: number) => {
@@ -482,7 +482,7 @@ export default function Reseller() {
   const refDates: string[] = me?.referral_dates || [];
   const dRefCur = refDates.filter(d => inWin(d, winFrom, winNow + dayMs)).length;
   const dRefPrev = refDates.filter(d => inWin(d, winPrev, winFrom)).length;
-  const firstName = String(me?.profile?.display_name || user?.full_name || 'Reseller').split(' ')[0];
+  const firstName = String(me?.profile?.display_name || user?.full_name || 'Publisher').split(' ')[0];
   const dDeliveredCur = Number(sum?.delivered ?? liveOrders.filter(o => o.status === 'delivered' && inWin(o.created_at, winFrom, winNow + dayMs)).length);
   const dDeliveredPrev = Number(sum?.prev_delivered ?? liveOrders.filter(o => o.status === 'delivered' && inWin(o.created_at, winPrev, winFrom)).length);
   const dClicks = Number(reports?.summary?.clicks ?? me?.clicks ?? 0);
@@ -628,7 +628,7 @@ export default function Reseller() {
   );
   const resellerPaymentBlock = admin && (
     <div className="bg-white mt-3 rounded-xl border border-[#d9e3df] p-4 sm:mt-4">
-      <p className="text-[14px] font-extrabold text-[#0b3436]">Reseller Payment</p>
+      <p className="text-[14px] font-extrabold text-[#0b3436]">Publisher Payment</p>
       {admin.resellers.map((r: any) => (
         <p key={r.user_id} className="mt-2 flex flex-wrap items-center justify-between gap-2 text-[12.5px]">
           <span className="font-bold text-[#0b3436]">{r.full_name} ({r.code}) · payable {tk(r.earnings.payable)}</span>
@@ -644,13 +644,13 @@ export default function Reseller() {
           </button></span>
         </p>
       ))}
-      {!admin.resellers.length && <p className="mt-2 text-[12.5px] text-[#52666a]">এখনো reseller নেই।</p>}
+      {!admin.resellers.length && <p className="mt-2 text-[12.5px] text-[#52666a]">এখনো publisher নেই।</p>}
     </div>
   );
   const shopManagementBlock = admin && (
     <div className="bg-white mt-3 rounded-xl border border-[#d9e3df] p-4 sm:mt-4">
       <p className="text-[14px] font-extrabold text-[#0b3436]">Shop Management</p>
-      <p className="text-[11.5px] text-[#52666a]">নাম, reseller profit share %, active/inactive — সব এখান থেকে।</p>
+      <p className="text-[11.5px] text-[#52666a]">নাম, publisher profit share %, active/inactive — সব এখান থেকে।</p>
       <div className="mt-2 divide-y divide-[#d9e3df]">
         {admin.shops.map((s: any) => {
           const e = shopEdit(s);
@@ -683,7 +683,7 @@ export default function Reseller() {
     <div className="mt-3 w-full rounded-2xl border border-[#bfe3da] bg-[#eef7f4] px-4 py-3">
       {user ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="text-[13px] font-bold text-[#0b3436]">{me?.profile?.status === 'rejected' ? 'আবার আবেদন করতে bKash number দিন:' : 'রিসেলার আবেদনের জন্য bKash number দিন:'}</span>
+          <span className="text-[13px] font-bold text-[#0b3436]">{me?.profile?.status === 'rejected' ? 'আবার আবেদন করতে bKash number দিন:' : 'পাবলিশার আবেদনের জন্য bKash number দিন:'}</span>
           <input value={bkash} onChange={e => setBkash(e.target.value)} placeholder="bKash number"
             className="min-w-0 flex-1 rounded-[10px] border border-[#bfe3da] bg-white px-3 py-2 text-[13px] outline-none focus:border-[#087f72] sm:flex-none" />
           <button onClick={join} className="saas-btn rounded-[10px] px-4 py-2 text-[13px] font-extrabold text-white" style={{ background: ORANGE }}>
@@ -692,7 +692,7 @@ export default function Reseller() {
         </div>
       ) : (
         <Link to="/login?next=/reseller" className="text-[13px] font-bold" style={{ color: ORANGE }}>
-          Log in to join as a reseller →
+          Log in to join as a publisher →
         </Link>
       )}
     </div>
@@ -816,17 +816,17 @@ export default function Reseller() {
             ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
             : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Reseller'}</span>
+            <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
             <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-            {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Reseller</span>}
+            {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
           </span>
         </div>
-        <nav className="mt-5 space-y-1" aria-label="Reseller panel">
+        <nav className="mt-5 space-y-1" aria-label="Publisher panel">
           {[
             { label: 'Dashboard', icon: Home, go: () => setTab('dashboard') },
             { label: 'Product Catalog', icon: Package, go: () => setTab('products') },
             { label: 'My Campaigns', icon: Megaphone, go: () => openCampaign() },
-            { label: 'Reseller Orders', icon: ShoppingCart, go: () => setTab('orders') },
+            { label: 'Publisher Orders', icon: ShoppingCart, go: () => setTab('orders') },
             { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger') },
             { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
             { label: 'Team Network', icon: Users, go: () => setTab('team') },
@@ -850,7 +850,7 @@ export default function Reseller() {
           <span className="grid w-[52px] shrink-0 place-items-end">{mobileRight}</span>
         </div>
         <div className="hidden items-center gap-4 lg:flex">
-          <p className="shrink-0 text-[12px] font-semibold text-[#64748b]">Reseller Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">{crumb}</b></p>
+          <p className="shrink-0 text-[12px] font-semibold text-[#64748b]">Publisher Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">{crumb}</b></p>
           <span className="relative ml-auto w-[280px]">
             <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
             <input placeholder="Search" aria-label="Search"
@@ -864,12 +864,12 @@ export default function Reseller() {
             {me?.profile?.avatar_url
               ? <img src={me.profile.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
               : <span className="grid h-8 w-8 place-items-center rounded-full bg-[#bfdbfe] text-[14px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
-            {me?.profile?.display_name || user?.full_name || 'Reseller'} <ChevronDown size={14} />
+            {me?.profile?.display_name || user?.full_name || 'Publisher'} <ChevronDown size={14} />
           </button>
         </div>
         {body}
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Reseller menu">
+      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Publisher menu">
         <div className="grid grid-cols-5">
           {[
             { label: 'Home', icon: Home, go: () => setTab('dashboard') },
@@ -896,9 +896,9 @@ export default function Reseller() {
   };
   const maskNum = (n: any) => { const d = String(n || '').replace(/\D/g, ''); return d.length > 7 ? d.slice(0, 4) + ' ' + d.slice(4, 7) + '-XXXXXX' : (d || '—'); };
 
-  /* Login-only reseller area (Huzaif 2026-12-20): a signed-in customer
-     who is not a reseller yet sees ONLY the join box — no catalog,
-     reseller prices or commission. Admin keeps full access. */
+  /* Login-only publisher area (Huzaif 2026-12-20): a signed-in customer
+     who is not a publisher yet sees ONLY the join box — no catalog,
+     publisher prices or commission. Admin keeps full access. */
   const profileStatus = me?.profile?.status;
   if (user && user.role !== 'admin' && (!code || profileStatus !== 'active')) {
     const pending = profileStatus === 'pending';
@@ -909,13 +909,13 @@ export default function Reseller() {
         <div className="mx-auto w-full max-w-[560px] rounded-3xl border border-[#d9e3df] bg-white p-6 shadow-sm sm:p-8">
           <p className="text-[12px] font-extrabold uppercase tracking-[.14em] text-[#087f72]">reseller.ribhlife.com</p>
           <h1 className="mt-2 text-[22px] font-black tracking-tight text-[#0b3436]">
-            {pending ? 'আবেদন approval-এর অপেক্ষায়' : rejected ? 'আবেদন অনুমোদিত হয়নি' : suspended ? 'Reseller account বন্ধ আছে' : 'রিসেলার হিসেবে আবেদন করুন'}
+            {pending ? 'আবেদন approval-এর অপেক্ষায়' : rejected ? 'আবেদন অনুমোদিত হয়নি' : suspended ? 'Publisher account বন্ধ আছে' : 'পাবলিশার হিসেবে আবেদন করুন'}
           </h1>
           <p className="mt-1.5 text-[13.5px] leading-relaxed text-[#52666a]">
             {!meLoaded ? 'লোড হচ্ছে…'
               : pending ? 'আপনার আবেদন পৌঁছেছে। Admin approve করলেই catalog, commission, tracking link আর store চালু হবে। Approval-এর আগে এগুলো দেখা বা ব্যবহার করা যাবে না।'
               : rejected ? 'এই আবেদনটি অনুমোদিত হয়নি। চাইলে নিচে আবার আবেদন করতে পারবেন; নতুন আবেদন আবার approval-এর জন্য যাবে।'
-              : suspended ? 'আপনার reseller account আপাতত বন্ধ। Catalog, tracking link আর store ব্যবহার করা যাবে না।'
+              : suspended ? 'আপনার publisher account আপাতত বন্ধ। Catalog, tracking link আর store ব্যবহার করা যাবে না।'
               : 'আবেদন করার পর admin approval লাগবে। Approve হলেই প্যানেল, catalog আর আয়ের তথ্য দেখতে পারবেন।'}
           </p>
           {pending && <p className="mt-4 rounded-xl bg-amber-50 px-4 py-3 text-[13px] font-bold text-amber-700">অবস্থা: Pending — approval বাকি</p>}
@@ -973,7 +973,7 @@ export default function Reseller() {
         )}
       </div>)}
 
-      {/* ---------- reseller dashboard: exact reference 16887_2_yl4a,
+      {/* ---------- publisher dashboard: exact reference 16887_2_yl4a,
           RibhLife name, real data only ---------- */}
       {tab === 'dashboard' && (
         <div key="dashboard" className="rl-tab-in mx-auto w-full max-w-[1440px] min-h-[100dvh] bg-[#fbfdfc] lg:grid lg:min-h-screen lg:bg-[#f4f7f7] lg:grid-cols-[196px_minmax(0,1fr)] lg:pb-0">
@@ -984,17 +984,17 @@ export default function Reseller() {
                 ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
                 : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Reseller'}</span>
+                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
                 <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Reseller</span>}
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
               </span>
             </div>
-            <nav className="mt-5 space-y-1" aria-label="Reseller panel">
+            <nav className="mt-5 space-y-1" aria-label="Publisher panel">
               {[
                 { label: 'Dashboard', icon: Home, go: () => setTab('dashboard'), active: true },
                 { label: 'Product Catalog', icon: Package, go: () => setTab('products') },
                 { label: 'My Campaigns', icon: Megaphone, go: () => openCampaign() },
-                { label: 'Reseller Orders', icon: ShoppingCart, go: () => setTab('orders') },
+                { label: 'Publisher Orders', icon: ShoppingCart, go: () => setTab('orders') },
                 { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger') },
                 { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
                 { label: 'Team Network', icon: Users, go: () => setTab('team') },
@@ -1022,7 +1022,7 @@ export default function Reseller() {
               </button>
               <span className="min-w-0 flex-1 leading-tight">
                 <span className="block text-[20px] font-extrabold tracking-tight">RibhLife</span>
-                <span className="block text-[11px] font-semibold text-white/85">Reseller</span>
+                <span className="block text-[11px] font-semibold text-white/85">Publisher</span>
               </span>
               <button onClick={() => setTab('orders')} aria-label="Notifications" className="relative shrink-0 text-white">
                 <Bell size={22} />
@@ -1040,7 +1040,7 @@ export default function Reseller() {
                 <h1 className="flex items-start gap-1.5 break-words text-[17px] font-extrabold leading-snug tracking-tight">
                   <Hand size={19} className="mt-0.5 shrink-0 fill-amber-300 text-amber-400" /> <span className="min-w-0">Hello, {me?.profile?.display_name || user?.full_name || firstName}!</span>
                 </h1>
-                <p className="mt-0.5 text-[11px] font-medium text-white/85">Welcome back to your reseller panel</p>
+                <p className="mt-0.5 text-[11px] font-medium text-white/85">Welcome back to your publisher panel</p>
               </div>
               <label className="relative flex shrink-0 items-center gap-1.5 rounded-full border border-white/35 bg-white/10 py-1 pl-2.5 pr-6 text-[11px] font-bold backdrop-blur">
                 <CalendarDays size={14} />
@@ -1064,7 +1064,7 @@ export default function Reseller() {
             </button>
             {/* desktop top bar + greeting (reference 16967) */}
             <div className="hidden items-center gap-3 lg:flex lg:[grid-area:top]">
-              <p className="text-[12px] font-semibold text-[#64748b]">Reseller Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">Dashboard</b></p>
+              <p className="text-[12px] font-semibold text-[#64748b]">Publisher Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">Dashboard</b></p>
               <span className="relative ml-auto w-[280px]">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
                 <input value={prodQ} onChange={e => setProdQ(e.target.value)}
@@ -1080,13 +1080,13 @@ export default function Reseller() {
                 {me?.profile?.avatar_url
                   ? <img src={me.profile.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
                   : <span className="grid h-8 w-8 place-items-center rounded-full bg-[#bfdbfe] text-[14px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
-                {me?.profile?.display_name || user?.full_name || 'Reseller'} <ChevronDown size={14} />
+                {me?.profile?.display_name || user?.full_name || 'Publisher'} <ChevronDown size={14} />
               </button>
             </div>
             <div className="hidden items-end justify-between gap-3 lg:flex lg:[grid-area:greet]">
               <div>
                 <h1 className="text-[22px] font-extrabold tracking-tight text-[#0f172a]">Hello, {firstName}!</h1>
-                <p className="text-[12.5px] font-medium text-[#64748b]">Welcome back to your reseller panel</p>
+                <p className="text-[12.5px] font-medium text-[#64748b]">Welcome back to your publisher panel</p>
               </div>
               <span className="flex items-center gap-2">
                 <label className="relative flex items-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white py-2 pl-3 pr-7 text-[12px] font-bold text-[#334155]">
@@ -1278,7 +1278,7 @@ export default function Reseller() {
                 <div className="relative mt-4 hidden rounded-xl bg-white p-3 text-[#0f172a] lg:block">
                   <p className="text-[12.5px] font-extrabold">Quick Storefront Share</p>
                   <span className="mt-2 flex items-center gap-2">
-                    <input readOnly value={`ribhlife.com/reseller?ref=${code}`} aria-label="Your reseller link"
+                    <input readOnly value={`ribhlife.com/reseller?ref=${code}`} aria-label="Your publisher link"
                       className="min-w-0 flex-1 rounded-lg border border-[#e2e8f0] px-2.5 py-2 text-[11.5px] font-semibold text-[#475569]" />
                     <button onClick={() => copy(`${window.location.origin}/reseller?ref=${code}`)}
                       className="flex shrink-0 items-center gap-1 rounded-lg border border-[#e2e8f0] px-2.5 py-2 text-[11.5px] font-extrabold text-[#334155]">
@@ -1352,7 +1352,7 @@ export default function Reseller() {
 
           {/* reference bottom nav: Dashboard / Products / Wallet / Settings */}
           <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] backdrop-blur lg:hidden"
-            aria-label="Reseller dashboard menu">
+            aria-label="Publisher dashboard menu">
             <div className="mx-auto grid max-w-[760px] grid-cols-4 px-2 py-1">
               {[
                 { k: 'dashboard', label: 'Dashboard', icon: Home },
@@ -1620,7 +1620,7 @@ export default function Reseller() {
             </div>
           </div>
         </div>
-      ), <button onClick={() => setTab('orders')} aria-label="Reseller orders" className="relative text-[#0f172a]"><Bell size={20} />{callPending > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold text-white">{callPending}</span>}</button>, 'Catalog')}
+      ), <button onClick={() => setTab('orders')} aria-label="Publisher orders" className="relative text-[#0f172a]"><Bell size={20} />{callPending > 0 && <span className="absolute -right-1.5 -top-1.5 grid h-[18px] min-w-[18px] place-items-center rounded-full bg-red-500 px-1 text-[10px] font-extrabold text-white">{callPending}</span>}</button>, 'Catalog')}
 
       {/* ---------- product catalog & margin calculator (reference 16970) ----------
           Layout exact to reference; wholesale/buy price is NEVER shown.
@@ -1635,17 +1635,17 @@ export default function Reseller() {
                 ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
                 : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Reseller'}</span>
+                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
                 <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Reseller</span>}
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
               </span>
             </div>
-            <nav className="mt-5 space-y-1" aria-label="Reseller panel">
+            <nav className="mt-5 space-y-1" aria-label="Publisher panel">
               {[
                 { label: 'Dashboard', icon: Home, go: () => setTab('dashboard') },
                 { label: 'Product Catalog', icon: Package, go: () => setTab('products'), active: true },
                 { label: 'My Campaigns', icon: Megaphone, go: () => openCampaign() },
-                { label: 'Reseller Orders', icon: ShoppingCart, go: () => setTab('orders') },
+                { label: 'Publisher Orders', icon: ShoppingCart, go: () => setTab('orders') },
                 { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger') },
                 { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
                 { label: 'Team Network', icon: Users, go: () => setTab('team') },
@@ -1672,7 +1672,7 @@ export default function Reseller() {
             </div>
             {/* desktop top bar (reference 16970) */}
             <div className="hidden items-center gap-4 lg:flex">
-              <p className="shrink-0 text-[12px] font-semibold text-[#64748b]">Reseller Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">Product Catalog & Margin Calculator</b></p>
+              <p className="shrink-0 text-[12px] font-semibold text-[#64748b]">Publisher Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">Product Catalog & Margin Calculator</b></p>
               <span className="relative ml-auto w-[280px]">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
                 <input value={prodQ} onChange={e => setProdQ(e.target.value)} placeholder="Search" aria-label="Search products"
@@ -1685,7 +1685,7 @@ export default function Reseller() {
                 {me?.profile?.avatar_url
                   ? <img src={me.profile.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
                   : <span className="grid h-8 w-8 place-items-center rounded-full bg-[#bfdbfe] text-[14px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
-                {me?.profile?.display_name || user?.full_name || 'Reseller'} <ChevronDown size={14} />
+                {me?.profile?.display_name || user?.full_name || 'Publisher'} <ChevronDown size={14} />
               </button>
             </div>
 
@@ -1882,7 +1882,7 @@ export default function Reseller() {
           </main>
 
           {/* mobile bottom nav (reference 16970): Home / Catalog / Earn / Orders / Profile */}
-          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Reseller menu">
+          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
             <div className="grid grid-cols-5">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
@@ -1912,17 +1912,17 @@ export default function Reseller() {
                 ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
                 : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Reseller'}</span>
+                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
                 <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Reseller</span>}
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
               </span>
             </div>
-            <nav className="mt-5 space-y-1" aria-label="Reseller panel">
+            <nav className="mt-5 space-y-1" aria-label="Publisher panel">
               {[
                 { label: 'Dashboard', icon: Home, go: () => setTab('dashboard') },
                 { label: 'Product Catalog', icon: Package, go: () => setTab('products') },
                 { label: 'My Campaigns', icon: Megaphone, go: () => openCampaign(), active: true },
-                { label: 'Reseller Orders', icon: ShoppingCart, go: () => setTab('orders') },
+                { label: 'Publisher Orders', icon: ShoppingCart, go: () => setTab('orders') },
                 { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger') },
                 { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
                 { label: 'Team Network', icon: Users, go: () => setTab('team') },
@@ -1949,7 +1949,7 @@ export default function Reseller() {
             </div>
             {/* desktop top bar (reference 16972) */}
             <div className="hidden items-center gap-4 lg:flex">
-              <p className="shrink-0 text-[12px] font-semibold text-[#64748b]">Reseller Panel <span className="mx-1">›</span> Campaigns <span className="mx-1">›</span> <b className="text-[#0f172a]">Link & Campaign Builder</b></p>
+              <p className="shrink-0 text-[12px] font-semibold text-[#64748b]">Publisher Panel <span className="mx-1">›</span> Campaigns <span className="mx-1">›</span> <b className="text-[#0f172a]">Link & Campaign Builder</b></p>
               <span className="relative ml-auto w-[280px]">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
                 <input value={prodQ} onChange={e => setProdQ(e.target.value)} placeholder="Search" aria-label="Search products"
@@ -1962,7 +1962,7 @@ export default function Reseller() {
                 {me?.profile?.avatar_url
                   ? <img src={me.profile.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
                   : <span className="grid h-8 w-8 place-items-center rounded-full bg-[#bfdbfe] text-[14px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
-                {me?.profile?.display_name || user?.full_name || 'Reseller'} <ChevronDown size={14} />
+                {me?.profile?.display_name || user?.full_name || 'Publisher'} <ChevronDown size={14} />
               </button>
             </div>
 
@@ -1994,7 +1994,7 @@ export default function Reseller() {
                   <span className="h-1.5 w-1.5 rounded-full bg-[#16a34a]" /> Active</span>
               </p>
               <p className="mt-2.5 truncate rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-[12px] font-semibold text-[#334155]">
-                {campLink ? campLink.replace(/^https?:\/\//, '') : 'Reseller join করলে link তৈরি হবে'}</p>
+                {campLink ? campLink.replace(/^https?:\/\//, '') : 'Publisher join করলে link তৈরি হবে'}</p>
               <button onClick={() => campLink ? copy(campLink) : needJoin()}
                 className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-lg bg-[#059669] py-3 text-[13.5px] font-extrabold text-white shadow hover:bg-[#047857]">
                 Copy Campaign Link <Copy size={15} /></button>
@@ -2082,7 +2082,7 @@ export default function Reseller() {
 
                 <p className="mt-5 text-[12.5px] font-extrabold text-[#0f172a]">3. Custom URL & UTM Generator</p>
                 <label className="mt-2 block text-[11.5px] font-bold text-[#334155]">Base URL
-                  <input readOnly value={code && campProduct ? `${window.location.host}/r/${code}/${campProduct.slug}` : 'Reseller join করলে base URL তৈরি হবে'}
+                  <input readOnly value={code && campProduct ? `${window.location.host}/r/${code}/${campProduct.slug}` : 'Publisher join করলে base URL তৈরি হবে'}
                     className="mt-1 w-full rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-[12.5px] font-semibold text-[#334155] outline-none" />
                 </label>
                 <div className="mt-3 grid grid-cols-3 gap-2">
@@ -2198,7 +2198,7 @@ export default function Reseller() {
           </main>
 
           {/* mobile bottom nav (reference 16972): Home / Catalog / Earn / Orders / Profile */}
-          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Reseller menu">
+          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
             <div className="grid grid-cols-5">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
@@ -2218,7 +2218,7 @@ export default function Reseller() {
         </div>
       )}
 
-      {/* ---------- reseller orders management (reference 16974) ----------
+      {/* ---------- publisher orders management (reference 16974) ----------
           Layout exact to reference; Base Cost / buy price is NEVER shown
           (resellerOrder API excludes it) — Your Commission instead.
           No fake courier/prepaid data: payment is Cash on Delivery. */}
@@ -2229,7 +2229,7 @@ export default function Reseller() {
           : o.status === 'returned' ? 'returned'
           : o.status === 'cancelled' ? 'cancelled' : 'pending';
         /* Reference filters (16974): All Orders / COD / Prepaid / In
-           Transit / Delivered / Returned. Every reseller order here is
+           Transit / Delivered / Returned. Every publisher order here is
            cash-on-delivery, so COD = all orders and Prepaid is a real
            zero — no prepaid order exists in this system. */
         const inFilter = (o: any, g: string) => g === 'all' || g === 'cod' ? true
@@ -2329,17 +2329,17 @@ export default function Reseller() {
                 ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
                 : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Reseller'}</span>
+                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
                 <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Reseller</span>}
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
               </span>
             </div>
-            <nav className="mt-5 space-y-1" aria-label="Reseller panel">
+            <nav className="mt-5 space-y-1" aria-label="Publisher panel">
               {[
                 { label: 'Dashboard', icon: Home, go: () => setTab('dashboard') },
                 { label: 'Product Catalog', icon: Package, go: () => setTab('products') },
                 { label: 'My Campaigns', icon: Megaphone, go: () => openCampaign() },
-                { label: 'Reseller Orders', icon: ShoppingCart, go: () => setTab('orders'), active: true },
+                { label: 'Publisher Orders', icon: ShoppingCart, go: () => setTab('orders'), active: true },
                 { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger') },
                 { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
                 { label: 'Team Network', icon: Users, go: () => setTab('team') },
@@ -2361,7 +2361,7 @@ export default function Reseller() {
             {/* mobile header (reference 16974) */}
             <div className="flex items-center gap-3 lg:hidden">
               <button onClick={() => setTab('dashboard')} aria-label="Back to dashboard" className="shrink-0 text-[#0f172a]"><ArrowLeft size={21} /></button>
-              <h1 className="flex-1 text-center text-[16px] font-extrabold tracking-tight text-[#0f172a]">Reseller Orders</h1>
+              <h1 className="flex-1 text-center text-[16px] font-extrabold tracking-tight text-[#0f172a]">Publisher Orders</h1>
               <button onClick={() => setOrderSearchOpen(v => !v)} aria-label="Search orders" aria-expanded={orderSearchOpen} className="shrink-0 text-[#0f172a]"><Search size={20} /></button>
             </div>
             {orderSearchOpen && (
@@ -2373,7 +2373,7 @@ export default function Reseller() {
             )}
             {/* desktop top bar (reference 16974) */}
             <div className="hidden items-center gap-4 lg:flex">
-              <p className="shrink-0 text-[12px] font-semibold text-[#64748b]">Reseller Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">Orders Management</b></p>
+              <p className="shrink-0 text-[12px] font-semibold text-[#64748b]">Publisher Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">Orders Management</b></p>
               <span className="relative ml-auto w-[280px]">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
                 <input value={orderQ} onChange={e => { setOrderQ(e.target.value); setOrderPage(1); }} placeholder="Search" aria-label="Search orders"
@@ -2386,7 +2386,7 @@ export default function Reseller() {
                 {me?.profile?.avatar_url
                   ? <img src={me.profile.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
                   : <span className="grid h-8 w-8 place-items-center rounded-full bg-[#bfdbfe] text-[14px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
-                {me?.profile?.display_name || user?.full_name || 'Reseller'} <ChevronDown size={14} />
+                {me?.profile?.display_name || user?.full_name || 'Publisher'} <ChevronDown size={14} />
               </button>
             </div>
 
@@ -2395,7 +2395,7 @@ export default function Reseller() {
             {code && me && (<>
             <div className="mt-4 hidden items-start justify-between gap-4 lg:flex">
               <div>
-                <h2 className="text-[20px] font-extrabold tracking-tight text-[#0f172a]">Reseller Orders Management</h2>
+                <h2 className="text-[20px] font-extrabold tracking-tight text-[#0f172a]">Publisher Orders Management</h2>
                 <p className="mt-0.5 text-[12.5px] font-medium text-[#64748b]">Track your customer orders, verify COD collections, and monitor your earnings per order.</p>
               </div>
               <span className="relative w-[300px] shrink-0">
@@ -2618,7 +2618,7 @@ export default function Reseller() {
           </main>
 
           {/* mobile bottom nav (reference 16974): Home / Catalog / Earn / Orders / Profile */}
-          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Reseller menu">
+          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
             <div className="grid grid-cols-5">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
@@ -2782,17 +2782,17 @@ export default function Reseller() {
                 ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
                 : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Reseller'}</span>
+                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
                 <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Reseller</span>}
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
               </span>
             </div>
-            <nav className="mt-5 space-y-1" aria-label="Reseller panel">
+            <nav className="mt-5 space-y-1" aria-label="Publisher panel">
               {[
                 { label: 'Dashboard', icon: Home, go: () => setTab('dashboard') },
                 { label: 'Product Catalog', icon: Package, go: () => setTab('products') },
                 { label: 'My Campaigns', icon: Megaphone, go: () => openCampaign() },
-                { label: 'Reseller Orders', icon: ShoppingCart, go: () => setTab('orders') },
+                { label: 'Publisher Orders', icon: ShoppingCart, go: () => setTab('orders') },
                 { label: 'Earnings Ledger', icon: FileText, go: () => setTab('ledger'), active: true },
                 { label: 'Payout Requests', icon: Wallet, go: () => setTab('payout') },
                 { label: 'Team Network', icon: Users, go: () => setTab('team') },
@@ -2830,7 +2830,7 @@ export default function Reseller() {
             )}
             {/* desktop top bar (reference 16975) */}
             <div className="hidden items-center gap-4 lg:flex">
-              <p className="shrink-0 text-[12px] font-semibold text-[#64748b]">Reseller Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">Commission & Earnings Ledger</b></p>
+              <p className="shrink-0 text-[12px] font-semibold text-[#64748b]">Publisher Panel <span className="mx-1">›</span> <b className="text-[#0f172a]">Commission & Earnings Ledger</b></p>
               <span className="relative ml-auto w-[280px]">
                 <Search size={15} className="absolute left-3 top-1/2 -translate-y-1/2 text-[#94a3b8]" />
                 <input value={ledgerQ} onChange={e => { setLedgerQ(e.target.value); setLedgerPage(1); }}
@@ -2844,7 +2844,7 @@ export default function Reseller() {
                 {me?.profile?.avatar_url
                   ? <img src={me.profile.avatar_url} alt="" className="h-8 w-8 rounded-full object-cover" />
                   : <span className="grid h-8 w-8 place-items-center rounded-full bg-[#bfdbfe] text-[14px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
-                {me?.profile?.display_name || user?.full_name || 'Reseller'} <ChevronDown size={14} />
+                {me?.profile?.display_name || user?.full_name || 'Publisher'} <ChevronDown size={14} />
               </button>
             </div>
 
@@ -3032,7 +3032,7 @@ export default function Reseller() {
           </main>
 
           {/* mobile bottom nav (reference 16975): Home / Catalog / Earn / Orders / Profile */}
-          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Reseller menu">
+          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
             <div className="grid grid-cols-5">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
@@ -3067,7 +3067,7 @@ export default function Reseller() {
           <>
             <div className="mt-4 hidden lg:block">
               <h2 className="text-[20px] font-extrabold tracking-tight text-[#0f172a]">Payout & Withdrawal Requests</h2>
-              <p className="text-[12.5px] font-medium text-[#64748b]">Request withdrawal of your available reseller earnings to your bKash or Rocket account.</p>
+              <p className="text-[12.5px] font-medium text-[#64748b]">Request withdrawal of your available publisher earnings to your bKash or Rocket account.</p>
             </div>
             <div className="mt-3 grid gap-3 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_330px]">
               <div className="space-y-3">
@@ -3121,7 +3121,7 @@ export default function Reseller() {
                       <Wallet size={15} /> Request Withdrawal
                     </button>
                   </div>
-                  {!code && <p className="mt-2 text-[12px] font-bold text-[#065f56]">আগে reseller join করো, তারপর payout request করা যাবে।</p>}
+                  {!code && <p className="mt-2 text-[12px] font-bold text-[#065f56]">আগে publisher join করো, তারপর payout request করা যাবে।</p>}
                 </section>
               </div>
               <aside className="hidden rounded-xl border border-[#e2e8f0] bg-white p-4 lg:block">
@@ -3131,7 +3131,7 @@ export default function Reseller() {
                 <p className="mt-3 text-[12px] font-bold text-[#334155]">Payout Channels supported:</p>
                 <p className="text-[12px] font-medium text-[#64748b]">bKash, Rocket</p>
                 <p className="mt-3 text-[12px] font-bold text-[#334155]">Verified Payout Account:</p>
-                <p className="text-[12px] font-medium text-[#64748b]">{me?.profile?.display_name || user?.full_name || 'Reseller'} ({payMethod === 'bkash' ? 'bKash' : 'Rocket'}: {maskNum(bkash || me?.profile?.bkash_number)})</p>
+                <p className="text-[12px] font-medium text-[#64748b]">{me?.profile?.display_name || user?.full_name || 'Publisher'} ({payMethod === 'bkash' ? 'bKash' : 'Rocket'}: {maskNum(bkash || me?.profile?.bkash_number)})</p>
                 {me?.profile?.bkash_number && <p className="mt-1 flex items-center gap-1 text-[11.5px] font-bold text-[#059669]"><BadgeCheck size={13} /> Verified</p>}
                 <p className="mt-3 text-[11.5px] leading-relaxed text-[#64748b]">Request পাঠালে admin যাচাই করে approve করবে, তারপর তোমার নম্বরে টাকা পাঠানো হবে। Commission শুধু delivered order-এর জন্য, return হলে বাদ যাবে।</p>
               </aside>
@@ -3215,7 +3215,7 @@ export default function Reseller() {
         const inviteCard = (
           <section className="rounded-xl border border-[#e2e8f0] bg-white p-4">
             <h3 className="flex items-center gap-2 text-[13.5px] font-extrabold text-[#0f172a]"><Users size={15} className="text-[#059669]" />
-              <span className="lg:hidden">Invite Sub-Reseller</span><span className="hidden lg:inline">Invite New Sub-Reseller</span></h3>
+              <span className="lg:hidden">Invite Sub-Publisher</span><span className="hidden lg:inline">Invite New Sub-Publisher</span></h3>
             <div className="mt-2.5 flex gap-2">
               <input readOnly value={inviteLink.replace(/^https?:\/\//, '')} aria-label="Invite link"
                 className="min-w-0 flex-1 truncate rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-[12px] font-bold text-[#334155] outline-none" />
@@ -3229,23 +3229,23 @@ export default function Reseller() {
                 className="flex items-center gap-1.5 rounded-full bg-[#1877f2] px-3.5 py-2 text-[11.5px] font-extrabold text-white">
                 <Facebook size={13} /> Facebook-এ share
               </button>
-              <button onClick={() => inviteLink && window.open(`https://wa.me/?text=${encodeURIComponent('RibhLife-এ reseller হয়ে আয় করো — আমার invite link: ' + inviteLink)}`, '_blank', 'noopener,width=640,height=560')}
+              <button onClick={() => inviteLink && window.open(`https://wa.me/?text=${encodeURIComponent('RibhLife-এ publisher হয়ে আয় করো — আমার invite link: ' + inviteLink)}`, '_blank', 'noopener,width=640,height=560')}
                 className="flex items-center gap-1.5 rounded-full bg-[#25d366] px-3.5 py-2 text-[11.5px] font-extrabold text-white">
                 <MessageCircle size={13} /> WhatsApp-এ share
               </button>
             </div>
             <p className="mt-2.5 text-[11.5px] leading-relaxed text-[#64748b]">
-              নিজের creator / পরিচিত reseller-কে এই link দাও। এই link দিয়ে register করলেই সে <b>স্থায়ীভাবে তোমার team-এ</b> থাকবে — পরে বদলানো যায় না।
+              নিজের creator / পরিচিত publisher-কে এই link দাও। এই link দিয়ে register করলেই সে <b>স্থায়ীভাবে তোমার team-এ</b> থাকবে — পরে বদলানো যায় না।
               Team member-এর commission-এর উপর override পাবে (Bronze 3% · Silver 5% · Gold 7%) — তাদের commission কমবে না।
             </p>
           </section>
         );
-        return panelShell('Team Network', 'Team & Sub-Reseller Network', 'Team Network', (
+        return panelShell('Team Network', 'Team & Sub-Publisher Network', 'Team Network', (
           <>
             <div className="mt-4 hidden items-start justify-between gap-4 lg:flex">
               <div>
-                <h2 className="text-[20px] font-extrabold tracking-tight text-[#0f172a]">Reseller Team Network</h2>
-                <p className="max-w-[420px] text-[12.5px] font-medium text-[#64748b]">Manage your sub-reseller team, track network sales volume, monitor override commissions, and invite new members.</p>
+                <h2 className="text-[20px] font-extrabold tracking-tight text-[#0f172a]">Publisher Team Network</h2>
+                <p className="max-w-[420px] text-[12.5px] font-medium text-[#64748b]">Manage your sub-publisher team, track network sales volume, monitor override commissions, and invite new members.</p>
               </div>
               <div className="w-[360px] shrink-0">{inviteCard}</div>
             </div>
@@ -3254,15 +3254,15 @@ export default function Reseller() {
               <section className="col-span-2 rounded-xl border border-[#e2e8f0] bg-white p-4 lg:col-span-1">
                 <p className="hidden lg:block">
                   <span className="inline-flex items-center gap-1.5 rounded-md bg-[#059669] px-2.5 py-1 text-[11.5px] font-extrabold text-white">
-                    <Star size={12} className="fill-white" /> Current Tier: {tier} Reseller
+                    <Star size={12} className="fill-white" /> Current Tier: {tier} Publisher
                   </span>
                 </p>
                 <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#0f172a] lg:hidden">
-                  <Star size={15} className="fill-[#94a3b8] text-[#94a3b8]" /> {tier} Reseller
+                  <Star size={15} className="fill-[#94a3b8] text-[#94a3b8]" /> {tier} Publisher
                   <span className="ml-auto flex items-center gap-1 text-[#059669]"><Star size={13} className="fill-[#059669]" /> {tierPct}%</span>
                 </p>
                 <p className="mt-2.5 hidden items-baseline justify-between gap-2 text-[12px] font-bold text-[#334155] lg:flex">
-                  <span>{nextAt ? `${money0(teamSales)} / ${money0(nextAt)} to ${team.next_tier} Reseller` : `${money0(teamSales)} team sales`}</span>
+                  <span>{nextAt ? `${money0(teamSales)} / ${money0(nextAt)} to ${team.next_tier} Publisher` : `${money0(teamSales)} team sales`}</span>
                   <span className="text-[#059669]">{tierPct}%</span>
                 </p>
                 <div className="mt-2 h-2 overflow-hidden rounded-full bg-[#e2e8f0] lg:mt-1.5">
@@ -3288,7 +3288,7 @@ export default function Reseller() {
                   <span className="lg:hidden">Team Sales</span><span className="hidden lg:inline">Team Sales Volume</span>
                 </p>
                 <p className="mt-1.5 text-[20px] font-extrabold leading-none tracking-tight text-[#0f172a] lg:text-[24px]">{money0(teamSales)}</p>
-                <p className="mt-1.5 hidden text-[11px] font-semibold text-[#64748b] lg:block">{activeMembers} Active Sub-Resellers · Joined (30d) {joined30}</p>
+                <p className="mt-1.5 hidden text-[11px] font-semibold text-[#64748b] lg:block">{activeMembers} Active Sub-Publishers · Joined (30d) {joined30}</p>
               </section>
               <section className="rounded-xl border border-[#e2e8f0] bg-white p-4">
                 <p className="flex items-center gap-1.5 text-[12px] font-bold text-[#334155]">
@@ -3301,11 +3301,11 @@ export default function Reseller() {
             </div>
             <div className="mt-3 lg:hidden">{inviteCard}</div>
             <section className="mt-3 rounded-xl border border-[#e2e8f0] bg-white p-4">
-              <h3 className="hidden text-[14px] font-extrabold text-[#0f172a] lg:block">Sub-Reseller Performance</h3>
+              <h3 className="hidden text-[14px] font-extrabold text-[#0f172a] lg:block">Sub-Publisher Performance</h3>
               <div className="mt-3 hidden overflow-x-auto lg:block">
                 <table className="w-full min-w-[720px] text-left">
                   <thead><tr className="border-b border-[#e2e8f0] text-[11px] font-bold text-[#64748b]">
-                    {['Sub-Reseller Name & ID', 'Join Date', 'Tier', 'Active Orders', 'Sales Volume', `Your Override (${rate}%)`, 'Last Active', 'Status'].map(h =>
+                    {['Sub-Publisher Name & ID', 'Join Date', 'Tier', 'Active Orders', 'Sales Volume', `Your Override (${rate}%)`, 'Last Active', 'Status'].map(h =>
                       <th key={h} className="px-2 py-2.5">{h}</th>)}
                   </tr></thead>
                   <tbody>{pageMembers.length ? pageMembers.map((m: any) => (
@@ -3320,7 +3320,7 @@ export default function Reseller() {
                       <td className="px-2 py-2.5"><span className={`rounded-md px-2 py-0.5 text-[11px] font-extrabold ${m.status === 'active' ? 'bg-[#dcfce7] text-[#15803d]' : 'bg-red-100 text-red-700'}`}>{m.status === 'active' ? 'Active' : 'Suspended'}</span></td>
                     </tr>)) : (
                     <tr><td colSpan={8} className="px-2 py-10 text-center text-[12.5px] font-semibold text-[#64748b]">
-                      এখনো কোনো reseller তোমার invite link দিয়ে join করেনি। উপরের link share করো।
+                      এখনো কোনো publisher তোমার invite link দিয়ে join করেনি। উপরের link share করো।
                     </td></tr>)}
                   </tbody>
                 </table>
@@ -3338,7 +3338,7 @@ export default function Reseller() {
                       <span className="text-[#059669]">Override: +{money0(m.override_earned)}</span>
                     </p>
                   </div>)) : (
-                  <p className="py-6 text-center text-[12.5px] font-semibold text-[#64748b]">এখনো কোনো reseller তোমার invite link দিয়ে join করেনি। উপরের link share করো।</p>)}
+                  <p className="py-6 text-center text-[12.5px] font-semibold text-[#64748b]">এখনো কোনো publisher তোমার invite link দিয়ে join করেনি। উপরের link share করো।</p>)}
               </div>
               {pageCount > 1 && (
                 <div className="mt-4 flex items-center justify-center gap-1.5">
@@ -3402,7 +3402,7 @@ export default function Reseller() {
                     : <span className="grid h-14 w-14 place-items-center rounded-full border-2 border-white bg-[#065f57] text-[22px] font-extrabold text-white shadow">{(f.name || 'R').slice(0, 1).toUpperCase()}</span>}
                   <span className="min-w-0 rounded-md bg-white/85 px-1.5 py-0.5 leading-tight">
                     <span className="block truncate text-[15px] font-extrabold text-[#0f172a]">{f.name || 'Your Store'}</span>
-                    {f.badge_on && code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified RibhLife Reseller</span>}
+                    {f.badge_on && code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified RibhLife Publisher</span>}
                   </span>
                 </div>
                 {f.bio && <p className="mt-2 text-[11.5px] leading-relaxed text-[#64748b]">{f.bio}</p>}
@@ -3447,7 +3447,7 @@ export default function Reseller() {
           <>
             <div className="mt-4 hidden lg:block">
               <h2 className="text-[20px] font-extrabold tracking-tight text-[#0f172a]">Storefront Settings & Branding</h2>
-              <p className="text-[12.5px] font-medium text-[#64748b]">Customize your personalized reseller store banner, name, custom link, profit margin rules, and contact preferences.</p>
+              <p className="text-[12.5px] font-medium text-[#64748b]">Customize your personalized publisher store banner, name, custom link, profit margin rules, and contact preferences.</p>
             </div>
             <div className="mt-3 grid items-start gap-3 lg:mt-4 lg:grid-cols-[minmax(0,1fr)_400px]">
               <section className="rounded-xl border border-[#e2e8f0] bg-white p-4">
@@ -3527,8 +3527,8 @@ export default function Reseller() {
                         className="mt-1.5 w-full rounded-lg border border-[#e2e8f0] px-3 py-2.5 text-[13px] font-bold outline-none focus:border-[#059669]" />
                     </label>)}
                   <div className="hidden items-center justify-between gap-3 lg:flex">
-                    <span className="text-[12.5px] font-extrabold text-[#0f172a]">Show Reseller Badge on Storefront</span>
-                    {toggle(f.badge_on, () => setF({ badge_on: !f.badge_on }), 'Show reseller badge')}
+                    <span className="text-[12.5px] font-extrabold text-[#0f172a]">Show Publisher Badge on Storefront</span>
+                    {toggle(f.badge_on, () => setF({ badge_on: !f.badge_on }), 'Show publisher badge')}
                   </div>
                 </div>
                 <div className="mt-4 flex gap-2">
@@ -3539,7 +3539,7 @@ export default function Reseller() {
                   <button onClick={() => { setStoreForm(null); setStoreSaved(false); }}
                     className="hidden rounded-lg border border-[#e2e8f0] px-5 py-2.5 text-[13px] font-extrabold text-[#334155] lg:block">Discard Changes</button>
                 </div>
-                {!code && <p className="mt-2 text-[12px] font-bold text-[#065f56]">আগে reseller join করো, তারপর storefront সাজানো যাবে।</p>}
+                {!code && <p className="mt-2 text-[12px] font-bold text-[#065f56]">আগে publisher join করো, তারপর storefront সাজানো যাবে।</p>}
               </section>
               <div className="hidden lg:block">{preview}</div>
             </div>
@@ -3558,7 +3558,7 @@ export default function Reseller() {
         <div className="mx-auto w-full min-w-0 max-w-[560px] pt-3">
           {joinBox}
           {!user && <p className="py-6 text-[13.5px]"><Link className="font-bold" style={{ color: ORANGE }} to="/login?next=/reseller">Login করো</Link> — তারপর তোমার profile দেখবে।</p>}
-          {user && !code && <p className="py-6 text-[13.5px] text-[#52666a]">আগে reseller join করো — উপরে bKash number দাও।</p>}
+          {user && !code && <p className="py-6 text-[13.5px] text-[#52666a]">আগে publisher join করো — উপরে bKash number দাও।</p>}
           {code && me && acct && (
             <>
               <input ref={avatarInput} type="file" accept="image/*" className="hidden"
@@ -3670,7 +3670,7 @@ export default function Reseller() {
                         <MapPin size={15} className="shrink-0 text-[#087f72]" /> {me.profile.location}
                       </p>
                     )}
-                    <p className="text-[12px] leading-relaxed text-[#52666a]">এই location তোমার reseller profile-এ দেখায়। Customer-এর delivery address order-এর সময় নেওয়া হয়।</p>
+                    <p className="text-[12px] leading-relaxed text-[#52666a]">এই location তোমার publisher profile-এ দেখায়। Customer-এর delivery address order-এর সময় নেওয়া হয়।</p>
                   </div>
                 )}
 
@@ -3784,7 +3784,7 @@ export default function Reseller() {
                   <span className="flex-1 bg-[#0b3436]" />
                 </div>
                 <p className="mt-1.5 flex justify-between text-[12px]">
-                  <span style={{ color: ORANGE }}>Reseller Share ({share}%):<b className="block text-[13.5px]">{tk(o.commission)}</b></span>
+                  <span style={{ color: ORANGE }}>Publisher Share ({share}%):<b className="block text-[13.5px]">{tk(o.commission)}</b></span>
                   <span className="text-right text-[#0b3436]">Platform Share ({100 - share}%):<b className="block text-[13.5px] text-[#0b3436]">{tk(o.network_share)}</b></span>
                 </p>
               </div>
@@ -3815,7 +3815,7 @@ export default function Reseller() {
                         className="mt-2 w-full rounded-lg bg-[#087f72] py-3 text-[13.5px] font-extrabold text-white">{label}</button>
                     ) : (
                       <p className="mt-2 rounded-lg bg-[#eef7f4] py-2.5 text-center text-[12px] font-bold text-[#065f56]">
-                        Reseller কল confirm বাকি
+                        Publisher কল confirm বাকি
                       </p>
                     )}
                   </div>
@@ -3839,15 +3839,15 @@ export default function Reseller() {
                   </p>
                   <p className="mt-0.5 text-[12px] text-[#52666a]">{o.product_name} · {o.customer_name} · {o.customer_phone}</p>
                   <p className="text-[12px] text-[#52666a]">
-                    Reseller: {o.reseller_name} ({o.reseller_code}) · Call: {o.call_status}
+                    Publisher: {o.reseller_name} ({o.reseller_code}) · Call: {o.call_status}
                   </p>
                   <p className="text-[12px] text-[#52666a]">
-                    Sell {tk(o.sell_price)} · কেনা {o.buy_cost == null ? '—' : tk(o.buy_cost)} · Reseller {tk(o.commission)} · আমাদের {tk(o.network_share)}
+                    Sell {tk(o.sell_price)} · কেনা {o.buy_cost == null ? '—' : tk(o.buy_cost)} · Publisher {tk(o.commission)} · আমাদের {tk(o.network_share)}
                   </p>
                   {statusButtons(o)}
                 </div>
               ))}
-              {!aOrders.length && <p className="py-3 text-[13px] text-[#52666a]">এখনো reseller order নেই।</p>}
+              {!aOrders.length && <p className="py-3 text-[13px] text-[#52666a]">এখনো publisher order নেই।</p>}
             </div>
           </div>
           {payoutRequestsBlock}
@@ -3872,7 +3872,7 @@ export default function Reseller() {
           </p>
           <div className="bg-white mt-3 grid grid-cols-2 divide-x divide-[#d9e3df] rounded-xl border border-[#d9e3df] sm:grid-cols-4">
             {[['Total Orders', admin.stats.orders], ['Delivered', admin.stats.delivered],
-              ['Returns', admin.stats.returned], ['Reseller Payable', tk(admin.stats.commission_payable)]].map(([label, v]) => (
+              ['Returns', admin.stats.returned], ['Publisher Payable', tk(admin.stats.commission_payable)]].map(([label, v]) => (
               <div key={label as string} className="p-3.5">
                 <p className="text-[10.5px] font-bold uppercase tracking-wide text-[#52666a]">{label}</p>
                 <p className="text-[19px] font-extrabold text-[#0b3436]">{v}</p>
@@ -3890,7 +3890,7 @@ export default function Reseller() {
                 <p className="text-[12px] text-[#52666a]">Store: {o.shop_name || '—'} · Shop Type: INTERNAL (ShopBase/Mamun)</p>
                 <dl className="mt-3 space-y-1.5 text-[12.5px]">
                   {[['Retail Price (Sell)', tk(o.sell_price)], ['Secret Purchase Cost (Hidden)', o.buy_cost == null ? '—' : tk(o.buy_cost)],
-                    ['Distributable Net Profit', tk(o.profit)], [`Reseller Share (${share}%)`, tk(o.commission)],
+                    ['Distributable Net Profit', tk(o.profit)], [`Publisher Share (${share}%)`, tk(o.commission)],
                     [`Platform Share (${100 - share}%)`, tk(o.network_share)]].map(([k, v], i) => (
                     <div key={k} className={`flex justify-between ${i >= 2 ? 'font-extrabold text-[#0b3436]' : 'text-[#52666a]'}`}>
                       <dt>{k}</dt><dd>{v}</dd>
@@ -3902,7 +3902,7 @@ export default function Reseller() {
                   <span className="flex-1 bg-[#087f72]" />
                 </div>
                 <p className="mt-1 flex justify-between text-[11px] font-bold">
-                  <span style={{ color: ORANGE }}>{share}% Reseller</span>
+                  <span style={{ color: ORANGE }}>{share}% Publisher</span>
                   <span className="text-[#087f72]">{100 - share}% Platform</span>
                 </p>
               </div>
@@ -3915,14 +3915,14 @@ export default function Reseller() {
               <table className="w-full min-w-[560px] text-left text-[12.5px]">
                 <thead><tr className="border-b border-[#d9e3df] text-[#52666a]">
                   <th className="py-2 pr-3 font-semibold">Order #</th><th className="py-2 pr-3 font-semibold">Shop</th>
-                  <th className="py-2 pr-3 font-semibold">Reseller</th><th className="py-2 pr-3 font-semibold">Call</th>
+                  <th className="py-2 pr-3 font-semibold">Publisher</th><th className="py-2 pr-3 font-semibold">Call</th>
                   <th className="py-2 font-semibold">Status</th></tr></thead>
                 <tbody>
                   {admin.orders.map((o: any) => (
                     <tr key={o.id} className="border-b border-[#d9e3df] align-top">
                       <td className="py-2.5 pr-3 font-bold text-[#0b3436]">{o.code}
                         <span className="block max-w-[220px] truncate text-[11.5px] font-normal text-[#52666a]">{o.product_name} · {o.customer_name} · {o.customer_phone}</span>
-                        <span className="block text-[11.5px] font-normal text-[#52666a]">Sell {tk(o.sell_price)} · কেনা {o.buy_cost == null ? '—' : tk(o.buy_cost)} · Reseller {tk(o.commission)} · আমাদের {tk(o.network_share)}</span>
+                        <span className="block text-[11.5px] font-normal text-[#52666a]">Sell {tk(o.sell_price)} · কেনা {o.buy_cost == null ? '—' : tk(o.buy_cost)} · Publisher {tk(o.commission)} · আমাদের {tk(o.network_share)}</span>
                       </td>
                       <td className="py-2.5 pr-3">{o.shop_name || '—'}</td>
                       <td className="py-2.5 pr-3">{o.reseller_name} ({o.reseller_code})</td>
@@ -3940,7 +3940,7 @@ export default function Reseller() {
                   ))}
                 </tbody>
               </table>
-              {!admin.orders.length && <p className="py-4 text-[13px] text-[#52666a]">এখনো reseller order নেই।</p>}
+              {!admin.orders.length && <p className="py-4 text-[13px] text-[#52666a]">এখনো publisher order নেই।</p>}
             </div>
           </div>
 
@@ -4113,7 +4113,7 @@ function RefTabs({ tab, setTab, isAdmin }: { tab: string; setTab: (t: any) => vo
   ];
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#d9e3df] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-24px_rgba(33,17,51,.5)] backdrop-blur sm:hidden"
-      aria-label="Reseller menu">
+      aria-label="Publisher menu">
       <div className="grid grid-cols-5">
         {items.map(({ k, label, icon: Icon, to }) => {
           const active = tab === k;
@@ -4131,7 +4131,7 @@ function RefTabs({ tab, setTab, isAdmin }: { tab: string; setTab: (t: any) => vo
   );
 }
 
-/* Buyer landing from a reseller tracking link: COD order form. */
+/* Buyer landing from a publisher tracking link: COD order form. */
 export function ResellerOrder() {
   const { slug } = useParams();
   const [params] = useSearchParams();

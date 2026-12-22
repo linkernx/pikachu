@@ -123,8 +123,8 @@ function RequireAuth({ children }: { children: React.ReactNode }) {
   if (!user) return <Navigate to={`/login?next=${encodeURIComponent(loc.pathname + loc.search)}`} replace />;
   return <>{children}</>;
 }
-/* Reseller panel is login-only (Huzaif 2026-12-20): guests land on the
-   separate reseller website entry, never on the panel/catalog. Buyer
+/* Publisher panel is login-only (Huzaif 2026-12-20): guests land on the
+   separate publisher website entry, never on the panel/catalog. Buyer
    order + tracking pages stay public (customers use those). */
 function RequireResellerAuth({ children }: { children: React.ReactNode }) {
   const { user, loading } = useAuth();
@@ -189,8 +189,8 @@ function PageTitle() {
       '/books': ['Books | RibhLife', 'বই | RibhLife'],
       '/vouchers': ['Vouchers & offers | RibhLife', 'ভাউচার ও অফার | RibhLife'],
       '/referral': ['Refer & Earn | RibhLife', 'রেফার করে আয় | RibhLife'],
-      '/reseller': ['Reseller Panel | RibhLife', 'রিসেলার প্যানেল | RibhLife'],
-      '/reseller-portal': ['RibhLife Reseller Website', 'RibhLife রিসেলার ওয়েবসাইট'],
+      '/reseller': ['Publisher Panel | RibhLife', 'পাবলিশার প্যানেল | RibhLife'],
+      '/reseller-portal': ['RibhLife Publisher Website', 'RibhLife পাবলিশার ওয়েবসাইট'],
     };
     let title = exact[pathname]?.[bn ? 1 : 0];
     if (!title && seg[0] === 'legal') {
@@ -223,7 +223,7 @@ function PageTitle() {
         || (bn ? 'আমার অ্যাকাউন্ট | RibhLife' : 'My account | RibhLife');
     }
     if (!title && seg[0] === 'admin') title = 'Admin | RibhLife';
-    if (!title && seg[0] === 'reseller') title = bn ? 'রিসেলার প্যানেল | RibhLife' : 'Reseller Panel | RibhLife';
+    if (!title && seg[0] === 'reseller') title = bn ? 'পাবলিশার প্যানেল | RibhLife' : 'Publisher Panel | RibhLife';
     if (!title && seg[0] === 'collections') title = bn ? 'কালেকশন | RibhLife' : 'Collections | RibhLife';
     if (!title && (seg[0] === 'usa' || seg[0] === 'amazon-finds')) return; // AmazonFinds titles itself
     if (!title && (seg[0] === 'product' || seg[0] === 'shop' || seg[0] === 'category')) return; // page titles itself from data
@@ -245,7 +245,7 @@ export default function App() {
   const onResellerHost = isResellerHost();
   const isReseller = onResellerHost || pathname === '/reseller-portal'
     || pathname === '/reseller' || pathname.startsWith('/reseller/');
-  /* On reseller.ribhlife.com only the reseller entry/panel/auth live;
+  /* On reseller.ribhlife.com only the publisher entry/panel/auth live;
      customer shopping paths belong to ribhlife.com. */
   React.useEffect(() => {
     if (!onResellerHost) return;

@@ -39,7 +39,7 @@ export default function Notifications() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h1 className="text-[20px] font-black tracking-tight text-[#0b3436] sm:text-[22px]">{bn ? 'নোটিফিকেশন ও অ্যালার্ট' : 'Notifications & Alerts'}</h1>
-          <p className="text-[12.5px] font-semibold text-[#5b7377]">{bn ? 'অর্ডারের অবস্থা, অফার ও আয়ের আপডেট এখানে পাবেন।' : 'Stay updated on order status, price drops, and reseller updates.'}</p>
+          <p className="text-[12.5px] font-semibold text-[#5b7377]">{bn ? 'অর্ডারের অবস্থা, অফার ও আয়ের আপডেট এখানে পাবেন।' : 'Stay updated on order status, price drops, and publisher updates.'}</p>
         </div>
         <div className="flex gap-2">
           <button onClick={readAll} className="flex items-center gap-1.5 rounded-xl border border-[#dce8e6] bg-white px-3.5 py-2 text-[12px] font-extrabold text-[#0b3436] hover:border-[#087f72]">

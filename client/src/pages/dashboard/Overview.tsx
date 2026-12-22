@@ -170,7 +170,7 @@ export default function Overview() {
         );
       })()}
 
-      {/* ---- recent orders + switch to reseller (reference) ---- */}
+      {/* ---- recent orders + switch to publisher (reference) ---- */}
       <div className="mt-3.5 grid gap-3.5 lg:grid-cols-[1.5fr_1fr]">
         <div className="overflow-hidden rounded-2xl bg-white ring-1 ring-[#dce8df]">
           <div className="flex items-center justify-between px-4 pt-4">
@@ -246,7 +246,7 @@ export default function Overview() {
               {bn ? 'রিসেলিং শুরু করে অতিরিক্ত আয় করুন' : 'Start Reselling & Earn Extra Income'}
             </p>
             <Link to="/reseller" className="shrink-0 rounded-lg bg-[#087f72] px-3.5 py-2.5 text-[12px] font-extrabold text-white shadow transition hover:bg-[#087f72]">
-              {bn ? 'রিসেলার প্যানেল' : 'Switch to Reseller'}
+              {bn ? 'পাবলিশার প্যানেল' : 'Switch to Publisher'}
             </Link>
           </div>
         </div>

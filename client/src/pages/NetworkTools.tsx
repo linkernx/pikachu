@@ -6,7 +6,7 @@ import {
 import { api } from '../lib/api';
 
 /* Five network systems (Huzaif 2026-12-21): brand creatives,
-   brand->reseller messages, publisher directory/invites,
+   brand->publisher messages, publisher directory/invites,
    transaction queries and CSV import. Teal Hybrid, phone-first.
    All brand/reseller text is rendered as plain React text. */
 
@@ -60,7 +60,7 @@ function QueryList({ queries, reload, canResolve, setMsg }: any) {
           {(q.messages || []).map((m: any) => (
             <div key={m.id} className="rounded-xl bg-white p-3 ring-1 ring-[#eef3f1]">
               <p className="text-[11px] font-extrabold uppercase tracking-wide text-[#087f72]">
-                {m.sender_role === 'brand' ? 'Brand' : m.sender_role === 'admin' ? 'RibhLife Admin' : 'Reseller'}
+                {m.sender_role === 'brand' ? 'Brand' : m.sender_role === 'admin' ? 'RibhLife Admin' : 'Publisher'}
                 <span className="ml-2 font-semibold normal-case text-[#7d9296]">{fmt(m.created_at)}</span></p>
               <p className="mt-1 whitespace-pre-wrap break-words text-[13px] font-semibold text-[#33565a]">{m.body}</p>
             </div>))}
@@ -278,7 +278,7 @@ function OwnerPlacements({ products }: any) {
   useEffect(() => { load(); }, []);
   const { msg, busy, act } = useLocalAct(load);
   return <div className="grid gap-3">
-    <FreeNote text="Publisher Placement এখন Free, কোনো fee কাটা হবে না। Reseller-এর জায়গায় (storefront/Facebook/TikTok/Instagram/WhatsApp) আপনার shop/product Featured হবে। Audience সংখ্যা publisher-এর নিজে জানানো (unverified)।" />
+    <FreeNote text="Publisher Placement এখন Free, কোনো fee কাটা হবে না। Publisher-এর জায়গায় (storefront/Facebook/TikTok/Instagram/WhatsApp) আপনার shop/product Featured হবে। Audience সংখ্যা publisher-এর নিজে জানানো (unverified)।" />
     <MsgLine msg={msg} />
     <div className="grid gap-2 sm:grid-cols-3">
       <select value={type} aria-label="Placement-এর জায়গা"
@@ -309,7 +309,7 @@ function OwnerPlacements({ products }: any) {
             এই offer-এ booking চাই</button>
         </article>))}
       {!offers.length && <p className="text-[13px] font-semibold text-[#5b7377]">
-        এখনো approved placement offer নেই। Reseller-রা offer দিলে এখানে দেখাবে।</p>}
+        এখনো approved placement offer নেই। Publisher-রা offer দিলে এখানে দেখাবে।</p>}
     </div>
     {form.offer_id && (
       <form className="grid gap-3 rounded-2xl border border-[#dce8e6] bg-white p-4 sm:grid-cols-2"
@@ -362,7 +362,7 @@ function OwnerPlacements({ products }: any) {
   </div>;
 }
 
-/* ----- Reseller (publisher): offers + incoming bookings ----- */
+/* ----- Publisher (publisher): offers + incoming bookings ----- */
 function ResellerPlacements() {
   const [data, setData] = useState<any>(null);
   const [form, setForm] = useState<any>({ place_type: 'storefront', title: '',
@@ -718,7 +718,7 @@ function AdminPlacements() {
         }), 'Future split setting save হয়েছে — এখনো Free');
       }}>
       <p className="font-extrabold text-[#0b3436] sm:col-span-2">
-        Future split setting (এখন বন্ধ — verified placement-এর পর brand deposit থেকে reseller পাবে, RibhLife অংশ রাখবে; এখনো বানানো হয়নি)</p>
+        Future split setting (এখন বন্ধ — verified placement-এর পর brand deposit থেকে publisher পাবে, RibhLife অংশ রাখবে; এখনো বানানো হয়নি)</p>
       <input type="number" min="0" max="90" value={cut}
         placeholder={`ভবিষ্যৎ RibhLife cut % — এখন ${data.settings?.future_ribhlife_cut_pct || 0}% রাখা`}
         onChange={e => setCut(e.target.value)} className={input} />
@@ -822,13 +822,13 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
       <h2 className="flex items-center gap-2 text-[17px] font-black text-[#0b3436]">
         <Megaphone size={19} className="text-[#087f72]" /> Brand Network Tools</h2>
       <p className="mt-1 text-[13px] font-semibold text-[#47665a]">
-        Creative, message, reseller invite, transaction query আর CSV import — সব এক জায়গায়।
+        Creative, message, publisher invite, transaction query আর CSV import — সব এক জায়গায়।
         Packing ও delivery আপনারই; RibhLife করবে না।</p>
       {msg && <p className="mt-3 break-words rounded-2xl bg-[#e8f6f3] px-4 py-3 text-[13px] font-bold text-[#075e59]">{msg}</p>}
       <div className="mt-4">
         <Tabs value={tab} setValue={setTab} items={[
           ['creatives', 'Offers & Creatives'], ['messages', 'Message'],
-          ['directory', 'Reseller খুঁজুন (Recommended)'],
+          ['directory', 'Publisher খুঁজুন (Recommended)'],
           ['rules', 'Commission Rules'], ['queries', 'Transaction Query'],
           ['featured', 'Homepage Featured'], ['placements', 'Publisher Placement'],
           ['statement', 'Statement PDF'], ['csv', 'CSV Import']]} />
@@ -848,7 +848,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
             setCreativeForm({ title: '', caption: '', offer_text: '', image_url: '',
               product_id: '', starts_at: '', ends_at: '', status: 'active' });
             return r;
-          }, editCreative ? 'Creative update হয়েছে' : 'Creative যোগ হয়েছে — joined reseller-রা দেখতে পাবে');
+          }, editCreative ? 'Creative update হয়েছে' : 'Creative যোগ হয়েছে — joined publisher-রা দেখতে পাবে');
         }}>
           <input required value={creativeForm.title} placeholder="Title *"
             onChange={e => setCreativeForm({ ...creativeForm, title: e.target.value })} className={input} />
@@ -858,7 +858,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
             {(products || []).map((p: any) => <option key={p.id} value={p.id}>{p.name_bn}</option>)}
           </select>
           <textarea required rows={4} value={creativeForm.caption}
-            placeholder="Reseller post করার caption *"
+            placeholder="Publisher post করার caption *"
             onChange={e => setCreativeForm({ ...creativeForm, caption: e.target.value })}
             className={`${input} sm:col-span-2`} />
           <input value={creativeForm.offer_text} placeholder="Offer / coupon text (যদি থাকে)"
@@ -911,13 +911,13 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
               </div>
             </article>))}
           {!creatives.length && <p className="text-[13px] font-semibold text-[#5b7377]">
-            এখনো creative নেই। Caption আর আসল ছবি দিলে joined reseller এক click-এ copy/download করতে পারবে।</p>}
+            এখনো creative নেই। Caption আর আসল ছবি দিলে joined publisher এক click-এ copy/download করতে পারবে।</p>}
         </div>
       </div>}
 
       {tab === 'messages' && <div className="mt-4">
         <p className="rounded-2xl bg-[#f4f7f7] px-4 py-3 text-[12.5px] font-semibold text-[#47665a]">
-          {messages?.note_bn || 'শুধু joined approved reseller-কে message যাবে।'}
+          {messages?.note_bn || 'শুধু joined approved publisher-কে message যাবে।'}
           {messages?.rate_limit && ` ২৪ ঘণ্টায় ${messages.rate_limit.sent_last_24h}/৫টা পাঠানো হয়েছে।`}</p>
         <form className="mt-3 grid gap-3" onSubmit={e => {
           e.preventDefault();
@@ -926,7 +926,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
             audience: messageForm.audience, recipient_ids: messageForm.recipient_ids,
             product_id: messageForm.product_id ? Number(messageForm.product_id) : null,
             creative_id: messageForm.creative_id ? Number(messageForm.creative_id) : null }),
-          'Message joined reseller-দের inbox-এ পাঠানো হয়েছে');
+          'Message joined publisher-দের inbox-এ পাঠানো হয়েছে');
         }}>
           <input required value={messageForm.subject} placeholder="Subject *"
             onChange={e => setMessageForm({ ...messageForm, subject: e.target.value })} className={input} />
@@ -935,8 +935,8 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
           <div className="grid gap-3 sm:grid-cols-3">
             <select value={messageForm.audience} aria-label="Message audience"
               onChange={e => setMessageForm({ ...messageForm, audience: e.target.value })} className={input}>
-              <option value="all">সব joined reseller ({recipients.length})</option>
-              <option value="selected">নির্দিষ্ট reseller</option>
+              <option value="all">সব joined publisher ({recipients.length})</option>
+              <option value="selected">নির্দিষ্ট publisher</option>
             </select>
             <select value={messageForm.product_id} aria-label="Linked product"
               onChange={e => setMessageForm({ ...messageForm, product_id: e.target.value })} className={input}>
@@ -961,7 +961,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
                   <span className="min-w-0 break-words">{r.name} · {r.tier}</span>
                 </label>))}
               {!recipients.length && <p className="text-[13px] font-semibold text-[#5b7377]">
-                এখনো joined approved reseller নেই।</p>}
+                এখনো joined approved publisher নেই।</p>}
             </div>)}
           <button disabled={busy} className={btn}>Message পাঠান</button>
         </form>
@@ -996,8 +996,8 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
             <Search size={15} className="mr-1 inline" /> খুঁজুন</button>
         </div>
         <p className="mt-2 text-[12.5px] font-semibold text-[#5b7377]">
-          শুধু opt-in করা approved reseller দেখা যাবে। Phone, email, ঠিকানা বা exact earning এখানে নেই।
-          Recommended order-এ সাজানো: আগে joined/invited নয় এমন reseller, তারপর match score।</p>
+          শুধু opt-in করা approved publisher দেখা যাবে। Phone, email, ঠিকানা বা exact earning এখানে নেই।
+          Recommended order-এ সাজানো: আগে joined/invited নয় এমন publisher, তারপর match score।</p>
         {scoreNote && <p className="mt-2 rounded-2xl bg-[#f4f7f7] px-4 py-3 text-[12.5px] font-semibold text-[#47665a]">{scoreNote}</p>}
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {directory.map((pub: any) => (
@@ -1030,7 +1030,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
               </button>
             </article>))}
           {!directory.length && <p className="text-[13px] font-semibold text-[#5b7377]">
-            Directory-তে এখনো কোনো opt-in reseller নেই।</p>}
+            Directory-তে এখনো কোনো opt-in publisher নেই।</p>}
         </div>
         {!!invites.length && <div className="mt-4">
           <h3 className="font-extrabold text-[#0b3436]">পাঠানো invite</h3>
@@ -1084,7 +1084,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
             <option value="min_basket">Condition: Minimum basket subtotal</option>
             <option value="coupon">Condition: Coupon/voucher code</option>
             <option value="reseller">Condition: নির্দিষ্ট joined reseller</option>
-            <option value="tier">Condition: Reseller tier</option>
+            <option value="tier">Condition: Publisher tier</option>
           </select>
           {ruleForm.condition_type === 'product' ? (
             <select required value={ruleForm.condition_value} aria-label="Rule product"
@@ -1094,9 +1094,9 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
                 <option key={p.id} value={p.id}>{p.name_bn} · {tk(p.price)}</option>))}
             </select>
           ) : ruleForm.condition_type === 'reseller' ? (
-            <select required value={ruleForm.condition_value} aria-label="Rule reseller"
+            <select required value={ruleForm.condition_value} aria-label="Rule publisher"
               onChange={e => setRuleForm({ ...ruleForm, condition_value: e.target.value })} className={input}>
-              <option value="">Joined reseller বেছে নিন</option>
+              <option value="">Joined publisher বেছে নিন</option>
               {(rulesData?.joined_resellers || []).map((r: any) => (
                 <option key={r.user_id} value={r.user_id}>{r.name}</option>))}
             </select>
@@ -1200,7 +1200,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
           <p className="font-extrabold text-[#0b3436]">CSV দিয়ে একসঙ্গে product যোগ করুন</p>
           <p>Column: name, price, stock, commission_percent, description, category, image_url, sku।
             একবারে সর্বোচ্চ ৫০০ row ও 512 KB। Commission percent থেকে টাকার commission হিসাব হবে;
-            reseller 70% ও RibhLife 30% পাবে।</p>
+            publisher 70% ও RibhLife 30% পাবে।</p>
           <p>ছবি না থাকলে product hidden/draft থাকবে। বাইরের https ছবি hotlink হতে পারে —
             পরে নিজের আসল ছবি upload করা নিরাপদ।</p>
         </div>
@@ -1243,7 +1243,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
                 <p className="mt-1 text-[12.5px] font-semibold text-[#47665a]">
                   দাম {tk(r.product.price)} · Stock {r.product.stock ?? '—'} ·
                   Commission {r.product.commission_percent ?? '—'}% = {tk(r.product.commission)}
-                  (Reseller {tk(r.product.reseller_gets)}) · {r.product.publish_status}</p>
+                  (Publisher {tk(r.product.reseller_gets)}) · {r.product.publish_status}</p>
                 {r.errors.map((e: string) => <p key={e} className="mt-1 break-words text-[12.5px] font-bold text-red-700">{e}</p>)}
                 {r.warnings.map((w: string) => <p key={w} className="mt-1 break-words text-[12.5px] font-semibold text-amber-700">{w}</p>)}
               </article>))}
@@ -1267,7 +1267,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
   );
 }
 
-/* ---------------- Reseller ---------------- */
+/* ---------------- Publisher ---------------- */
 export function ResellerNetworkTools({ orders }: any) {
   const [tab, setTab] = useState('creatives');
   const [msg, setMsg] = useState('');
@@ -1484,18 +1484,18 @@ function AdminStatements({ data, setMsg }: any) {
         : <p className="text-[12.5px] font-semibold text-[#5b7377]">আগে shop বেছে নিন।</p>}
     </div>
     <div className={card}>
-      <h3 className="mb-3 font-extrabold text-[#0b3436]">Reseller statement</h3>
-      <select value={resellerId} aria-label="Statement reseller" className={`${input} mb-3`}
+      <h3 className="mb-3 font-extrabold text-[#0b3436]">Publisher statement</h3>
+      <select value={resellerId} aria-label="Statement publisher" className={`${input} mb-3`}
         onChange={e => setResellerId(e.target.value)}>
-        <option value="">Reseller বেছে নিন</option>
+        <option value="">Publisher বেছে নিন</option>
         {(data.statement_resellers || []).map((r: any) => (
           <option key={r.id} value={r.id}>{r.name}</option>))}
       </select>
       {resellerId
         ? <StatementBox endpoint={`/api/admin/statements/reseller/${resellerId}.pdf`}
             filenamePrefix="ribhlife-reseller-statement" setMsg={setMsg}
-            note="নির্বাচিত reseller-এর earning/payout statement।" />
-        : <p className="text-[12.5px] font-semibold text-[#5b7377]">আগে reseller বেছে নিন।</p>}
+            note="নির্বাচিত publisher-এর earning/payout statement।" />
+        : <p className="text-[12.5px] font-semibold text-[#5b7377]">আগে publisher বেছে নিন।</p>}
     </div>
   </div>;
 }
@@ -1555,7 +1555,7 @@ export function AdminNetworkTools() {
             <p className="mt-1 break-words text-[13px] font-semibold text-[#47665a]">{a.reason_bn}</p>
             <p className="mt-1 break-words text-[12px] font-bold text-[#5b7377]">
               {a.shop_name ? `Shop: ${a.shop_name} · ` : ''}
-              {a.reseller_name ? `Reseller: ${a.reseller_name} · ` : ''}
+              {a.reseller_name ? `Publisher: ${a.reseller_name} · ` : ''}
               {a.order_code ? `Order: ${a.order_code}` : ''}</p>
             <div className="mt-3 flex flex-wrap gap-2">
               <button className={ghost} onClick={() => act(
@@ -1661,7 +1661,7 @@ export function AdminNetworkTools() {
       {tab === 'invites' && <div className="mt-4 overflow-x-auto rounded-2xl bg-white ring-1 ring-[#dce8e6]">
         <table className="min-w-[640px] w-full text-left text-[12.5px]">
           <thead className="bg-[#f4f7f7] text-[#5b7377]"><tr>
-            <th className="px-4 py-3">Brand</th><th className="px-4 py-3">Reseller</th>
+            <th className="px-4 py-3">Brand</th><th className="px-4 py-3">Publisher</th>
             <th className="px-4 py-3">Status</th><th className="px-4 py-3">Expires</th>
           </tr></thead>
           <tbody>{(data.invites || []).map((i: any) => (

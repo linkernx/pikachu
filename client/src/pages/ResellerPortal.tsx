@@ -7,7 +7,7 @@ import { useLang } from '../i18n';
 import { CUSTOMER_ORIGIN, isResellerHost } from '../lib/host';
 import { api } from '../lib/api';
 
-/* Separate reseller website entry (Huzaif 2026-12-20): this landing is
+/* Separate publisher website entry (Huzaif 2026-12-20): this landing is
    the front door of reseller.ribhlife.com (and /reseller-portal on the
    main domain until DNS is live). It is NOT the customer shop: customer
    pages never show commission/buy price/profit. This reseller-facing
@@ -116,24 +116,24 @@ export default function ResellerPortal() {
         </div>
       </header>
 
-      {/* Reseller link first shows the reseller option (Huzaif 2026-12-20):
+      {/* Publisher link first shows the publisher option (Huzaif 2026-12-20):
           role choice is the first thing on the page, before login. */}
       <section className="container-app pt-8 sm:pt-10 pb-2" style={{ maxWidth: 1180 }}>
         <h2 className="text-[22px] font-black tracking-tight">{bn ? 'আপনি কোনটা?' : 'Which one are you?'}</h2>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-3xl border-2 border-[#087f72] bg-white p-6 shadow-lg shadow-[#075e59]/10">
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#e8f6f3] text-[#087f72]"><Store size={22} /></span>
-            <h3 className="mt-3 text-[18px] font-black">{bn ? 'আমি রিসেলার' : 'I am a Reseller'}</h3>
+            <h3 className="mt-3 text-[18px] font-black">{bn ? 'আমি পাবলিশার' : 'I am a Publisher'}</h3>
             <p className="mt-1 text-[14px] leading-relaxed text-[#47665a]">{bn ? 'স্টক ছাড়াই RibhLife-এর পণ্য নিজের লিংকে বিক্রি করে commission আয় করুন।' : 'Sell RibhLife products with your own link, no stock, and earn commission.'}</p>
             <Link to={user ? '/reseller' : `/register?next=${encodeURIComponent('/reseller')}`}
               className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#087f72] px-6 py-3 text-[14px] font-extrabold text-white hover:bg-[#075e59] active:scale-[.97]">
-              {bn ? 'রিসেলার হিসেবে শুরু করুন' : 'Start as Reseller'} <ArrowRight size={16} />
+              {bn ? 'পাবলিশার হিসেবে শুরু করুন' : 'Start as Publisher'} <ArrowRight size={16} />
             </Link>
           </div>
           <div className="rounded-3xl border border-[#dce8e6] bg-white p-6 shadow-lg shadow-[#075e59]/10">
             <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#fff4e0] text-[#b45309]"><Megaphone size={22} /></span>
             <h3 className="mt-3 text-[18px] font-black">{bn ? 'আমার ব্র্যান্ড / শপ আছে' : 'I have a Brand / Shop'}</h3>
-            <p className="mt-1 text-[14px] leading-relaxed text-[#47665a]">{bn ? 'Website না থাকলেও চলবে — Facebook/TikTok page থাকলেই RibhLife-এ আপনার shop হবে, reseller-রা বিক্রি করবে। Join fee নেই।' : 'No website needed — with a Facebook/TikTok page you get a RibhLife shop resellers sell from. No join fee.'}</p>
+            <p className="mt-1 text-[14px] leading-relaxed text-[#47665a]">{bn ? 'Website না থাকলেও চলবে — Facebook/TikTok page থাকলেই RibhLife-এ আপনার shop হবে, publisher-রা বিক্রি করবে। Join fee নেই।' : 'No website needed — with a Facebook/TikTok page you get a RibhLife shop publishers sell from. No join fee.'}</p>
             <a href="#brand-apply"
               className="mt-4 inline-flex items-center gap-2 rounded-full border-2 border-[#087f72]/40 bg-white px-6 py-3 text-[14px] font-extrabold text-[#075e59] hover:border-[#087f72] active:scale-[.97]">
               {bn ? 'ব্র্যান্ড হিসেবে আবেদন করুন' : 'Apply as Brand'} <ArrowRight size={16} />
@@ -147,11 +147,11 @@ export default function ResellerPortal() {
         <div className="grid items-center gap-10 lg:grid-cols-[1.05fr_.95fr]">
           <div>
             <p className="inline-flex items-center gap-1.5 rounded-full bg-[#e8f6f3] px-3 py-1.5 text-[12px] font-extrabold text-[#075e59]">
-              <ShieldCheck size={14} /> {bn ? 'শুধু রিসেলারদের জন্য আলাদা ওয়েবসাইট' : 'A separate website, only for resellers'}
+              <ShieldCheck size={14} /> {bn ? 'শুধু পাবলিশারদের জন্য আলাদা ওয়েবসাইট' : 'A separate website, only for publishers'}
             </p>
             <h1 className="mt-4 text-[34px] font-black leading-[1.08] tracking-tight sm:text-[48px]">
-              {bn ? <>RibhLife রিসেলার<br /><span className="text-[#087f72]">ওয়েবসাইট</span></>
-                  : <>RibhLife Reseller<br /><span className="text-[#087f72]">Website</span></>}
+              {bn ? <>RibhLife পাবলিশার<br /><span className="text-[#087f72]">ওয়েবসাইট</span></>
+                  : <>RibhLife Publisher<br /><span className="text-[#087f72]">Website</span></>}
             </h1>
             <p className="mt-4 max-w-md text-[15px] font-medium leading-relaxed text-[#33565a] sm:text-[16.5px]">
               {bn
@@ -162,13 +162,13 @@ export default function ResellerPortal() {
               {user ? (
                 <Link to={next}
                   className="inline-flex items-center gap-2 rounded-full bg-[#087f72] px-7 py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#087f72]/30 hover:bg-[#075e59] active:scale-[.97]">
-                  {bn ? 'রিসেলার প্যানেল খুলুন' : 'Open Reseller Panel'} <ArrowRight size={17} />
+                  {bn ? 'পাবলিশার প্যানেল খুলুন' : 'Open Publisher Panel'} <ArrowRight size={17} />
                 </Link>
               ) : (
                 <>
                   <Link to={`/login?next=${encodeURIComponent(next)}`}
                     className="inline-flex items-center gap-2 rounded-full bg-[#087f72] px-7 py-3.5 text-[15px] font-extrabold text-white shadow-lg shadow-[#087f72]/30 hover:bg-[#075e59] active:scale-[.97]">
-                    {bn ? 'রিসেলার লগইন' : 'Reseller Login'} <ArrowRight size={17} />
+                    {bn ? 'পাবলিশার লগইন' : 'Publisher Login'} <ArrowRight size={17} />
                   </Link>
                   <Link to={`/register?next=${encodeURIComponent(next)}`}
                     className="inline-flex items-center gap-2 rounded-full border-2 border-[#087f72]/40 bg-white px-7 py-3.5 text-[15px] font-extrabold text-[#075e59] hover:border-[#087f72] active:scale-[.97]">
@@ -251,8 +251,8 @@ export default function ResellerPortal() {
             {user ? (
               <form onSubmit={submitBrand} className="mt-4 space-y-3">
                 <p className="text-[13.5px] font-semibold leading-relaxed text-[#47665a]">
-                  {bn ? 'Website লাগবে না। Shop-এর নাম, phone/WhatsApp আর Facebook বা TikTok link দিলেই আবেদন হবে। কোনো join fee নেই। Order এলে packing ও delivery আপনাকেই করতে হবে, RibhLife করবে না। Commission আপনি ঠিক করবেন — reseller 70%, RibhLife 30%, শুধু delivered order-এ।'
-                      : 'No website needed. Shop name, phone/WhatsApp and a Facebook or TikTok link is enough. No join fee. You pack and deliver orders yourself. You set commission — reseller 70%, RibhLife 30%, delivered orders only.'}
+                  {bn ? 'Website লাগবে না। Shop-এর নাম, phone/WhatsApp আর Facebook বা TikTok link দিলেই আবেদন হবে। কোনো join fee নেই। Order এলে packing ও delivery আপনাকেই করতে হবে, RibhLife করবে না। Commission আপনি ঠিক করবেন — publisher 70%, RibhLife 30%, শুধু delivered order-এ।'
+                      : 'No website needed. Shop name, phone/WhatsApp and a Facebook or TikTok link is enough. No join fee. You pack and deliver orders yourself. You set commission — publisher 70%, RibhLife 30%, delivered orders only.'}
                 </p>
                 <input required value={brand.brand_name} onChange={e => setBrand({ ...brand, brand_name: e.target.value })}
                   placeholder={bn ? 'ব্র্যান্ড / শপের নাম *' : 'Brand / shop name *'}
@@ -283,7 +283,7 @@ export default function ResellerPortal() {
                   placeholder={bn ? 'কী ধরনের পণ্য?' : 'Product category'}
                   className="w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[15px] font-semibold outline-none focus:border-[#087f72]" />
                 <input value={brand.commission_offer} onChange={e => setBrand({ ...brand, commission_offer: e.target.value })}
-                  placeholder={bn ? 'রিসেলারকে কত commission দিতে চান?' : 'Commission you offer resellers'}
+                  placeholder={bn ? 'পাবলিশারকে কত commission দিতে চান?' : 'Commission you offer publishers'}
                   className="w-full rounded-2xl border border-[#cfe0dc] px-4 py-3 text-[15px] font-semibold outline-none focus:border-[#087f72]" />
                 <textarea value={brand.contact_note} onChange={e => setBrand({ ...brand, contact_note: e.target.value })} rows={2}
                   placeholder={bn ? 'যোগাযোগের নম্বর / অন্য তথ্য' : 'Contact number / notes'}

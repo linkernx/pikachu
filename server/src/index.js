@@ -787,7 +787,7 @@ function shopForCategory(catSlug) {
   if (Date.now() - _shopByCat.at > 60000) {
     const map = new Map();
     try {
-      for (const sh of db.prepare('SELECT slug, name, category_slugs FROM reseller_shops WHERE active=1 ORDER BY sort_order').all()) {
+      for (const sh of db.prepare('SELECT slug, name, category_slugs FROM reseller_shops WHERE active=1 AND listed=1 ORDER BY sort_order').all()) {
         for (const c of JSON.parse(sh.category_slugs || '[]')) {
           if (!map.has(c)) map.set(c, { slug: sh.slug, name: sh.name });
         }
@@ -3723,7 +3723,7 @@ app.get('/sitemap.xml', (_req, res) => {
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/collections/${slug}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
     }
     try {
-      for (const sh of db.prepare('SELECT slug FROM reseller_shops WHERE active=1 ORDER BY sort_order').all()) {
+      for (const sh of db.prepare('SELECT slug FROM reseller_shops WHERE active=1 AND listed=1 ORDER BY sort_order').all()) {
         urls.push(`  <url><loc>${escXml(`${SITE_URL}/shop/${sh.slug}`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
       }
     } catch { /* publisher tables absent on very old DBs */ }

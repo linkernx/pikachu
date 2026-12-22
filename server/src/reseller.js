@@ -275,6 +275,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_shops', 'join_approval', "TEXT NOT NULL DEFAULT 'auto'");
   addCol('reseller_shops', 'program_terms', 'TEXT');
   addCol('reseller_shops', 'low_balance_threshold', 'REAL NOT NULL DEFAULT 500');
+  /* Huzaif 2026-12-22: website-এ বেশি product-এর ৫টা shop only.
+     listed=0 hides a shop from directory/programs/products/sitemap;
+     shop stays active so existing Publisher links/tracking/orders and
+     the main catalogue keep working. One-time, settings-guarded. */
+  addCol('reseller_shops', 'listed', 'INTEGER NOT NULL DEFAULT 1');
   addCol('reseller_orders', 'tier_name', 'TEXT');
   addCol('reseller_orders', 'tier_pct', 'REAL');
   addCol('reseller_orders', 'deposit_deducted', 'REAL NOT NULL DEFAULT 0');
@@ -682,6 +687,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   const insShop = db.prepare(`INSERT OR IGNORE INTO reseller_shops(slug,name,niche_bn,category_slugs,icon,sort_order)
     VALUES(?,?,?,?,?,?)`);
   SHOPS.forEach((s, i) => insShop.run(s[0], s[1], s[2], JSON.stringify(s[3]), s[4], i));
+  try {
+    const done = db.prepare("SELECT value FROM settings WHERE key='top5_shops_2026_12_22'").get();
+    if (!done) {
+      db.prepare(`UPDATE reseller_shops SET listed=0 WHERE slug IN
+        ('carrycraft','sheetbazar-bd','glownext-bd','ghursaj','fitmove-bd')`).run();
+      db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('top5_shops_2026_12_22','1')").run();
+    }
+  } catch {}
 
   const shopBySlug = slug => db.prepare('SELECT * FROM reseller_shops WHERE slug=? AND active=1').get(String(slug || ''));
   const shopForProduct = p => {
@@ -1147,7 +1160,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
 
   /* ---------- public: shop directory + products ---------- */
   app.get('/api/reseller/shops', (req, res) => {
-    const shops = db.prepare('SELECT * FROM reseller_shops WHERE active=1 ORDER BY sort_order').all();
+    const shops = db.prepare('SELECT * FROM reseller_shops WHERE active=1 AND listed=1 ORDER BY sort_order').all();
     /* One GROUP BY count for every shop instead of one query per shop
        (remote Turso: each query is a network round trip). */
     const counts = new Map(db.prepare(`SELECT c.slug, COUNT(*) c FROM products p
@@ -1186,13 +1199,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     ...(isResellerReq(req) && shop && (shop.type || 'internal') === 'external'
       ? { conditional_rules: conditionalRulesFor(shop, p) } : {}),
     ...(isResellerReq(req) && shop ? { my_tier: tierForPublisher(req.user.id, shop.id).name } : {}) });
-  /* Products tab: ready-to-post products across all 10 shops.
+  /* Products tab: ready-to-post products across listed shops.
      Filters: shop slug, in_stock=1, q; sort: commission | best_selling | newest.
      Filter/sort/page all in SQL: this used to load every product and run
      one category query per product (~1,172 remote queries, ~23s) just to
      show the first 60. Now: shops + count + one page = 3 queries. */
   app.get('/api/reseller/products', (req, res) => {
-    const shops = db.prepare('SELECT * FROM reseller_shops WHERE active=1 ORDER BY sort_order').all();
+    const shops = db.prepare('SELECT * FROM reseller_shops WHERE active=1 AND listed=1 ORDER BY sort_order').all();
     const byCat = new Map();
     shops.forEach(sh => JSON.parse(sh.category_slugs || '[]').forEach(c => { if (!byCat.has(c)) byCat.set(c, sh); }));
     let cats = [...byCat.keys()];
@@ -1265,7 +1278,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   /* Publisher program directory (Awin advertiser directory): every
      program with terms, tiers and real performance metrics. */
   app.get('/api/reseller/programs', (req, res) => {
-    const shops = db.prepare('SELECT * FROM reseller_shops WHERE active=1 ORDER BY sort_order').all();
+    const shops = db.prepare('SELECT * FROM reseller_shops WHERE active=1 AND listed=1 ORDER BY sort_order').all();
     const clickAgg = new Map(db.prepare(`SELECT shop_id,COUNT(*) clicks,
       COUNT(DISTINCT visitor_hash) uniques FROM reseller_clicks
       WHERE shop_id IS NOT NULL GROUP BY shop_id`).all().map(r => [r.shop_id, r]));
@@ -1352,7 +1365,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const prof = requireActiveReseller(req, res);
     if (!prof) return;
     const shop = shopBySlug(req.params.slug);
-    if (!shop) return res.status(404).json({ error: 'Shop not found' });
+    if (!shop || shop.listed === 0) return res.status(404).json({ error: 'Shop not found' });
     const joinStatus = shop.join_approval === 'manual' ? 'pending' : 'approved';
     db.prepare(`INSERT OR IGNORE INTO reseller_shop_joins(user_id,shop_id,status) VALUES(?,?,?)`)
       .run(req.user.id, shop.id, joinStatus);
@@ -1369,7 +1382,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   });
   app.get('/api/reseller/shops/:slug/products', (req, res) => {
     const shop = shopBySlug(req.params.slug);
-    if (!shop) return res.status(404).json({ error: 'Shop not found' });
+    if (!shop || shop.listed === 0) return res.status(404).json({ error: 'Shop not found' });
     const cats = JSON.parse(shop.category_slugs || '[]');
     const ph = cats.map(() => '?').join(',');
     const rows = (shop.type || 'internal') === 'external'

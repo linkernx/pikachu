@@ -787,7 +787,7 @@ export default function Publisher() {
           ) : <div className="mt-4">{joinBox}</div>}
           <h3 className="mt-6 text-[16px] font-extrabold tracking-tight text-[#0b3436]">How It Works</h3>
           <ol className="mt-3 grid grid-cols-2 gap-x-6 gap-y-4">
-            {[['Join Free', 'Quick registration'], ['Choose Shop', 'Select from 10 shops'],
+            {[['Join Free', 'Quick registration'], ['Choose Shop', 'Select from 5 shops'],
               ['Share Link', 'Post tracking link & coupon'], ['Earn on Delivery', 'Get paid on confirmed delivery']].map(([t, d], i) => (
               <li key={t} className="relative pl-5">
                 <span aria-hidden className="absolute left-0 top-1 h-2.5 w-2.5 rounded-full bg-[#087f72] ring-4 ring-[#d7ece6]" />

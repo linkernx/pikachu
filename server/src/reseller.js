@@ -25,7 +25,8 @@ const SHOPS = [
   ['chotemoni', 'ChoteMoni', 'বাচ্চাদের শপ', ['kids-baby'], '🧸'],
   ['carrycraft', 'CarryCraft', 'ব্যাগ, জুতা ও এক্সেসরিজ', ['bags', 'shoes', 'watches'], '👜'],
   ['fitmove-bd', 'FitMove BD', 'ফিটনেস ও স্পোর্টস', ['health-fitness', 'sports'], '💪'],
-  ['sheetbazar-bd', 'SheetBazar BD', 'শীতের পোশাক ও অন্যান্য', ['winter-collection', 'islamic', 'books', 'special'], '❄️'],
+  ['sheetbazar-bd', 'SheetBazar BD', 'শীতের পোশাক ও অন্যান্য', ['winter-collection', 'islamic', 'special'], '❄️'],
+  ['boighor', 'BoiGhor', 'বইঘর — বই', ['books'], '📚'],
 ];
 const STATUSES = ['new', 'call_confirmed', 'system_confirmed', 'supplier_ordered', 'shipped', 'delivered', 'returned', 'cancelled'];
 const CUSTOMER_CASHBACK_ENABLED = false; // temporary; publisher commission unchanged
@@ -693,6 +694,20 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       db.prepare(`UPDATE reseller_shops SET listed=0 WHERE slug IN
         ('carrycraft','sheetbazar-bd','glownext-bd','ghursaj','fitmove-bd')`).run();
       db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('top5_shops_2026_12_22','1')").run();
+    }
+    /* Huzaif 2026-12-22: book shop instead of smallest (ChoteMoni).
+       Listed shops stay 5: DeshAttire, UrbanThread, TechPulse,
+       RannaGhor, BoiGhor (empty until book products are added). */
+    const done2 = db.prepare("SELECT value FROM settings WHERE key='boighor_shop_2026_12_22'").get();
+    if (!done2) {
+      db.prepare("UPDATE reseller_shops SET listed=0 WHERE slug='chotemoni'").run();
+      db.prepare("UPDATE reseller_shops SET listed=1, active=1 WHERE slug='boighor'").run();
+      const sb = db.prepare("SELECT category_slugs FROM reseller_shops WHERE slug='sheetbazar-bd'").get();
+      if (sb) {
+        const cats = JSON.parse(sb.category_slugs || '[]').filter(c => c !== 'books');
+        db.prepare("UPDATE reseller_shops SET category_slugs=? WHERE slug='sheetbazar-bd'").run(JSON.stringify(cats));
+      }
+      db.prepare("INSERT OR IGNORE INTO settings(key,value) VALUES('boighor_shop_2026_12_22','1')").run();
     }
   } catch {}
 

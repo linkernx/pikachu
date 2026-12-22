@@ -45,7 +45,7 @@ const ORANGE = '#087f72'; /* orange CTA / active state */
 const NICHE_EN: Record<string, string> = {
   'techpulse-bd': 'Gadgets', 'rannaghor-hub': 'Kitchen', 'ghursaj': 'Home Decor',
   'glownext-bd': 'Skincare', 'deshattire': "Women's Fashion", 'urbanthread-bd': "Men's Fashion",
-  'chotemoni': 'Kids & Baby', 'carrycraft': 'Bags & Accessories',
+  'chotemoni': 'Kids & Baby', 'boighor': 'Books', 'carrycraft': 'Bags & Accessories',
   'fitmove-bd': 'Fitness & Sports', 'sheetbazar-bd': 'Winter Fashion',
 };
 const nicheEn = (s: any) => NICHE_EN[s.slug] || s.niche_bn;

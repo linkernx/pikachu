@@ -15,7 +15,7 @@ const NICHE_EN: Record<string, string> = {
   'techpulse-bd': 'Tech & Gadgets', 'rannaghor-hub': 'Kitchen Essentials',
   'ghursaj': 'Home Living', 'glownext-bd': 'Beauty & Care',
   'deshattire': "Women's Fashion", 'urbanthread-bd': "Men's Fashion",
-  'chotemoni': 'Kids Collection', 'carrycraft': 'Bags & Accessories',
+  'chotemoni': 'Kids Collection', 'boighor': 'Books', 'carrycraft': 'Bags & Accessories',
   'fitmove-bd': 'Fitness & Sports', 'sheetbazar-bd': 'Winter Collection',
 };
 

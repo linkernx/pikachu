@@ -3956,7 +3956,7 @@ if (fs.existsSync(CLIENT_DIST)) {
     if (REDIRECTS[path_]) return res.redirect(301, REDIRECTS[path_]);
     const base = {
       title: 'RibhLife — Profit in Every Step',
-      description: 'RibhLife — Profit in Every Step. Bangladesh publisher network: 10 separate shops, tracking links and coupons, commission on delivered orders, cash on delivery.',
+      description: 'RibhLife — Profit in Every Step. Bangladesh publisher network: 5 separate shops, tracking links and coupons, commission on delivered orders, cash on delivery.',
       /* Actual RibhLife logo (2026-12-13): v2 filename so Google/social
          caches drop the old logo instead of reusing the cached URL. */
       image: '/og-ribhlife-logo-v3.png',
@@ -4076,7 +4076,7 @@ if (fs.existsSync(CLIENT_DIST)) {
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });
     if (seg[0] === 'reseller' && seg.length <= 3) {
       return renderShell(req, res, { ...base, title: 'Publisher Panel | RibhLife',
-        description: 'RibhLife Publisher Network: 10 separate shops, tracking link and coupon for publishers, commission on every delivered order.' });
+        description: 'RibhLife Publisher Network: 5 separate shops, tracking link and coupon for publishers, commission on every delivered order.' });
     }
     /* Shop storefront: real shop name in the title (was falling through
        to the 404 shell); unknown slug is a real 404. */

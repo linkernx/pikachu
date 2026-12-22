@@ -48,7 +48,7 @@ const NICHE_EN: Record<string, string> = {
   'techpulse-bd': 'Tech & Gadgets', 'rannaghor-hub': 'Kitchen Essentials',
   'ghursaj': 'Home Living', 'glownext-bd': 'Beauty & Care',
   'deshattire': "Women's Fashion", 'urbanthread-bd': "Men's Fashion",
-  'chotemoni': 'Kids Collection', 'carrycraft': 'Bags & Accessories',
+  'chotemoni': 'Kids Collection', 'boighor': 'Books', 'carrycraft': 'Bags & Accessories',
   'fitmove-bd': 'Fitness & Sports', 'sheetbazar-bd': 'Winter Collection',
 };
 const nicheEn = (s: Shop) => NICHE_EN[s.slug] || s.niche_bn;
@@ -132,8 +132,8 @@ export default function Home() {
               transition={{ duration: 0.7, delay: 0.18, ease: APPLE_EASE }}
               className="mt-4 max-w-md text-[15px] font-medium leading-relaxed text-[#33565a] sm:text-[17px]">
               {bn
-                ? '১০টি আলাদা শপ থেকে পছন্দের পণ্য কিনুন — সারাদেশে ক্যাশ অন ডেলিভারি।'
-                : 'Discover products from 10 separate shops, with cash on delivery across Bangladesh.'}
+                ? '৫টি আলাদা শপ থেকে পছন্দের পণ্য কিনুন — সারাদেশে ক্যাশ অন ডেলিভারি।'
+                : 'Discover products from 5 separate shops, with cash on delivery across Bangladesh.'}
             </motion.p>
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.7, delay: 0.28, ease: APPLE_EASE }}
@@ -174,7 +174,7 @@ export default function Home() {
               <div>
                 <p className="text-[14px] font-black leading-tight">Premium Shopping Experience</p>
                 <p className="mt-0.5 text-[12px] font-semibold text-white/70">
-                  {shops.length || 10} {bn ? 'শপ' : 'shops'}
+                  {shops.length || 5} {bn ? 'শপ' : 'shops'}
                   {totalProducts > 0 && <> · {totalProducts.toLocaleString()} {bn ? 'পণ্য' : 'products'}</>}
                   {' '}· {bn ? 'ক্যাশ অন ডেলিভারি' : 'Cash on Delivery'}
                 </p>
@@ -301,7 +301,7 @@ export default function Home() {
               </div>
             </Link>
           ))}
-          {!shops.length && Array.from({ length: 10 }).map((_, i) => <div key={i} className="skeleton h-[168px] rounded-3xl" />)}
+          {!shops.length && Array.from({ length: 5 }).map((_, i) => <div key={i} className="skeleton h-[168px] rounded-3xl" />)}
         </div>
       </section>
 

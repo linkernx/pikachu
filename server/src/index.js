@@ -3770,7 +3770,7 @@ app.get('/sitemap.xml', (_req, res) => {
    active products only, real sell price (old_price becomes the
    pre-sale price only when it is genuinely higher, matching the
    product page), real stock, absolute image URLs, delivery charge
-   ৳60 Dhaka / ৳120 outside Dhaka. No buy cost, supplier or profit
+   ৳120 for BD in the feed (no Dhaka region block). No buy cost, supplier or profit
    fields ever leave through here. */
 const GOOGLE_PRODUCT_CATEGORY = {
   'mens-fashion': 'Apparel & Accessories > Clothing',
@@ -3833,7 +3833,6 @@ app.get(['/google-shopping-feed.xml', '/merchant-feed.xml'], (_req, res) => {
         GOOGLE_PRODUCT_CATEGORY[p.cat_slug]
           ? `      <g:google_product_category>${escXml(GOOGLE_PRODUCT_CATEGORY[p.cat_slug])}</g:google_product_category>` : '',
         p.cat_name ? `      <g:product_type>${escXml(p.cat_name)}</g:product_type>` : '',
-        ship('Dhaka', 60, 2, 4),
         ship('', 120, 3, 6),
         '    </item>'
       ].filter(Boolean).join('\n'));

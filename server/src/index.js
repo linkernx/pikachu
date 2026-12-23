@@ -6,11 +6,11 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   db, bootstrapDb, hashPassword, verifyPassword, getSetting, setSetting, num,
-  makeOrderCode, makeReferralCode, makeClickCode, audit, notify, nowISO,
+  makeOrderCode, makeReferralCode, makeClickCode, audit, notify, setNotificationEmailer, nowISO,
   voucherIsExpired, voucherDiscountFor, voucherLabel
 } from './db.js';
 import { registerReseller, recordFeaturedOrder, recordPlacementOrder } from './reseller.js';
-import { offerEmail } from './emailTemplate.js';
+import { offerEmail, noticeEmail } from './emailTemplate.js';
 
 bootstrapDb();
 /* Temporary (Huzaif 2026-12-19): customer cashback OFF. Existing balances stay; no new customer cashback is created/confirmed. Publisher commission unchanged. */
@@ -127,7 +127,7 @@ function createOrderFromPaymentSession(sess, ev) {
     try {
       if (result.user_id) notify(result.user_id, 'Order confirmed', 'অর্ডার confirm হয়েছে',
         `Advance received. Your order ${result.order_code} is confirmed.`,
-        `অ্যাডভান্স পৌঁছেছে। আপনার অর্ডার ${result.order_code} confirm হয়েছে।`, `/dashboard/orders/${result.order_code}`);
+        `অ্যাডভান্স পৌঁছেছে। আপনার অর্ডার ${result.order_code} confirm হয়েছে।`, `/dashboard/orders/${result.order_code}`, { email: false });
       notifyAdmins(`New paid order ${result.order_code}`, `নতুন paid অর্ডার ${result.order_code}`,
         `${result.payload.ship.name} paid the bKash advance — total ৳${result.payload.total}.`,
         `${result.payload.ship.name} বিকাশ অ্যাডভান্স পাঠিয়েছেন — মোট ৳${result.payload.total}।`,
@@ -178,7 +178,7 @@ function matchSmsEvent(ev) {
     db.prepare("UPDATE orders SET trx_id=?, sender_number=COALESCE(sender_number,?), payment_status='verified', status='confirmed', updated_at=datetime('now') WHERE id=?").run(ev.trx_id, ev.sender_number, o.id);
     db.prepare("UPDATE sms_events SET status='matched', order_id=? WHERE id=?").run(o.id, ev.id);
   })();
-  if (o.user_id) notify(o.user_id, 'Payment verified', 'পেমেন্ট যাচাই হয়েছে', `Advance payment for order ${o.code} is verified automatically. Your order is confirmed.`, `অর্ডার ${o.code} এর অ্যাডভান্স পেমেন্ট অটোমেটিক যাচাই হয়েছে। আপনার অর্ডার নিশ্চিত হয়েছে।`, `/dashboard/orders/${o.code}`);
+  if (o.user_id) notify(o.user_id, 'Payment verified', 'পেমেন্ট যাচাই হয়েছে', `Advance payment for order ${o.code} is verified automatically. Your order is confirmed.`, `অর্ডার ${o.code} এর অ্যাডভান্স পেমেন্ট অটোমেটিক যাচাই হয়েছে। আপনার অর্ডার নিশ্চিত হয়েছে।`, `/dashboard/orders/${o.code}`, { email: false });
   emailCustomerOrder(o.id, 'confirmed');
   return { ok: true, order_code: o.code };
 }
@@ -345,6 +345,22 @@ const mailer = (zohoConfigured || gmailConfigured || process.env.RESEND_API_KEY 
   }
 } : null;
 const SITE_URL = (process.env.PUBLIC_URL || 'https://ribhlife.com').replace(/\/$/, '');
+
+/* All notifications by email too (Huzaif 2026-12-23): every notify()
+   bell notification is mirrored to that user's email. Sites that
+   already send a dedicated email for the same event pass
+   { email: false } to notify() so nobody gets it twice. */
+if (mailer) setNotificationEmailer(({ user, title_en, title_bn, body_en, body_bn, link }) => {
+  const title = title_bn || title_en || 'RibhLife notification';
+  const body = body_bn || body_en || '';
+  const url = link ? SITE_URL + (link.startsWith('/') ? link : '/' + link) : SITE_URL;
+  mailer.sendMail({
+    to: user.email,
+    subject: `${title} — RibhLife`,
+    text: `আসসালামু আলাইকুম ${user.full_name || ''},\n\n${body}\n\nদেখুন: ${url}\n\nRibhLife — Profit in Every Step`,
+    html: noticeEmail({ siteUrl: SITE_URL, name: user.full_name, title, body, ctaUrl: url, ctaLabel: 'RibhLife-এ দেখুন', badge: 'Notification' })
+  }).catch(e => console.error('notification email failed', user.email, e.message));
+});
 
 const app = express();
 app.disable('x-powered-by');
@@ -1478,6 +1494,16 @@ app.post('/api/auth/register', (req, res) => {
     VALUES(?,?,?,?,?,?,?,?,1)`).run(String(full_name).trim(), String(email).toLowerCase(), mobile, hashPassword(password), hasPay ? pay_number : null, hasPay ? pay_type : null, code, referredBy);
   createSession(info.lastInsertRowid, res, req);
   notify(info.lastInsertRowid, 'Welcome to RibhLife', 'রিবহলাইফে স্বাগতম', 'Your account is ready. Start shopping or explore the Shop Directory.', 'আপনার অ্যাকাউন্ট প্রস্তুত। কেনাকাটা শুরু করুন বা Shop Directory দেখুন।', '/');
+  /* Owner notification (Huzaif 2026-12-23): every new account also
+     emails support@ + ribhlife@gmail.com and rings the admin bell.
+     Fire-and-forget — a mail failure never blocks signup. */
+  try {
+    const nu = db.prepare('SELECT id,full_name,email,mobile FROM users WHERE id=?').get(info.lastInsertRowid);
+    notifyAdmins('New account opened', 'নতুন account খুলেছে',
+      `${nu.full_name} (${nu.email}, ${nu.mobile}) opened a RibhLife account.`,
+      `${nu.full_name} (${nu.email}, ${nu.mobile}) RibhLife account খুলেছেন।`, '/admin/users');
+    emailAdminsNewAccount(nu);
+  } catch (e) { console.error('new account notify failed', e.message); }
   res.json({
     user: publicUser(db.prepare('SELECT * FROM users WHERE id=?').get(info.lastInsertRowid)),
     verification: { required: false }
@@ -1669,6 +1695,17 @@ function emailAdminsNewOrder({ code, ship, total, items, pay_method }) {
   for (const to of ['support@ribhlife.com', 'ribhlife@gmail.com']) {
     mailer.sendMail({ to, subject: `New order ${code} — ৳${total}`, text })
       .catch(e => console.error('admin order email failed', to, e.message));
+  }
+}
+/* Email copy for admin (Huzaif 2026-12-23): someone opened a new
+   RibhLife account — support@ + Gmail inbox, fire-and-forget. */
+function emailAdminsNewAccount(u) {
+  if (!mailer) return;
+  const when = new Date().toLocaleString('en-GB', { timeZone: 'Asia/Dhaka', day: 'numeric', month: 'long', year: 'numeric', hour: 'numeric', minute: '2-digit', hour12: true });
+  const text = `নতুন account খুলেছে RibhLife-এ।\n\nনাম: ${u.full_name}\nEmail: ${u.email}\nMobile: ${u.mobile}\nসময়: ${when} (Dhaka)\n\nAdmin: ${SITE_URL}/admin/users`;
+  for (const to of ['support@ribhlife.com', 'ribhlife@gmail.com']) {
+    mailer.sendMail({ to, subject: `নতুন account খুলেছে — ${u.full_name}`, text })
+      .catch(e => console.error('admin new-account email failed', to, e.message));
   }
 }
 
@@ -2045,7 +2082,7 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
     db.prepare("INSERT INTO payments(order_id,method,amount,trx_id,status) VALUES(?,?,?,?, 'verified')")
       .run(o.lastInsertRowid, 'cod', 0, null);
     if (req.user) notify(req.user.id, 'Order received', 'অর্ডার গৃহীত',
-      `Order ${code} has been created.`, `অর্ডার ${code} তৈরি হয়েছে।`, `/dashboard/orders/${code}`);
+      `Order ${code} has been created.`, `অর্ডার ${code} তৈরি হয়েছে।`, `/dashboard/orders/${code}`, { email: false });
     notifyAdmins(`New order ${code}`, `নতুন অর্ডার ${code}`,
       `${ship.name} ordered ${resolved.length} item${resolved.length > 1 ? 's' : ''} — total ৳${total}.`,
       `${ship.name} ${resolved.length}টি পণ্য অর্ডার করেছেন — মোট ৳${total}।`,
@@ -2265,7 +2302,7 @@ app.post('/api/orders/:code/cancel', requireUser, (req, res) => {
   });
   run();
   if (!done) return res.status(400).json({ error: 'This order can no longer be cancelled online. Please contact support.' });
-  notify(o.user_id, 'Order cancelled', 'অর্ডার বাতিল', `Order ${o.code} has been cancelled. Cashback for this order is not payable.`, `অর্ডার ${o.code} বাতিল হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।`, `/dashboard/orders/${o.code}`);
+  notify(o.user_id, 'Order cancelled', 'অর্ডার বাতিল', `Order ${o.code} has been cancelled. Cashback for this order is not payable.`, `অর্ডার ${o.code} বাতিল হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।`, `/dashboard/orders/${o.code}`, { email: false });
   notifyAdmins(`Order cancelled by customer ${o.code}`, `কাস্টমার অর্ডার বাতিল করেছেন ${o.code}`,
     `Customer cancelled order ${o.code}${reason ? ' — ' + reason : ''}. Stock restored.`,
     `কাস্টমার অর্ডার ${o.code} বাতিল করেছেন${reason ? ' — ' + reason : ''}। স্টক ফেরত গেছে।`, '/admin/orders');
@@ -2400,7 +2437,7 @@ function createOrderFromBookRequest(r, actorUser, ship, pay_method, trx_id, pay_
     bookRequestEvent(fresh.id, actorUser.id, actorUser.role, 'confirmed', 'ordered', `Order ${code} created`);
     notify(fresh.user_id, 'Book order placed', 'বইয়ের অর্ডার হয়েছে',
       `Order ${code} for "${fresh.title}" has been created${pay_method !== 'cod' ? ' and is awaiting payment verification' : ''}.`,
-      `“${fresh.title}” বইয়ের অর্ডার ${code} তৈরি হয়েছে${pay_method !== 'cod' ? ' এবং পেমেন্ট যাচাইয়ের অপেক্ষায় আছে' : ''}।`, `/dashboard/orders/${code}`);
+      `“${fresh.title}” বইয়ের অর্ডার ${code} তৈরি হয়েছে${pay_method !== 'cod' ? ' এবং পেমেন্ট যাচাইয়ের অপেক্ষায় আছে' : ''}।`, `/dashboard/orders/${code}`, { email: false });
     notifyAdmins(`New book order ${code}`, `নতুন বইয়ের অর্ডার ${code}`,
       `${ship.name} ordered "${fresh.title}" — total ৳${total}.`,
       `${ship.name} “${fresh.title}” বইটি অর্ডার করেছেন — মোট ৳${total}।`,
@@ -2946,10 +2983,10 @@ app.post('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
       if (pend) walletSetStatus('direct', o.id, o.user_id, pend.status === 'confirmed' ? 'reversed' : 'cancelled');
       notify(o.user_id, 'Order ' + status, status === 'cancelled' ? 'অর্ডার বাতিল' : 'অর্ডার রিটার্ন',
         CUSTOMER_CASHBACK_ENABLED ? `Order ${o.code} has been ${status}. Cashback for this order is not payable.` : `Order ${o.code} has been ${status}.`,
-        CUSTOMER_CASHBACK_ENABLED ? (status === 'cancelled' ? `অর্ডার ${o.code} বাতিল হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।` : `অর্ডার ${o.code} রিটার্ন হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।`) : (status === 'cancelled' ? `অর্ডার ${o.code} বাতিল হয়েছে।` : `অর্ডার ${o.code} রিটার্ন হয়েছে।`), `/dashboard/orders/${o.code}`);
+        CUSTOMER_CASHBACK_ENABLED ? (status === 'cancelled' ? `অর্ডার ${o.code} বাতিল হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।` : `অর্ডার ${o.code} রিটার্ন হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।`) : (status === 'cancelled' ? `অর্ডার ${o.code} বাতিল হয়েছে।` : `অর্ডার ${o.code} রিটার্ন হয়েছে।`), `/dashboard/orders/${o.code}`, { email: status !== 'cancelled' });
     }
     if (status === 'confirmed' || status === 'processing' || status === 'shipped')
-      notify(o.user_id, 'Order updated', 'অর্ডার আপডেট', `Order ${o.code} status: ${status.replace('_', ' ')}.`, `অর্ডার ${o.code} স্ট্যাটাস আপডেট হয়েছে।`, `/dashboard/orders/${o.code}`);
+      notify(o.user_id, 'Order updated', 'অর্ডার আপডেট', `Order ${o.code} status: ${status.replace('_', ' ')}.`, `অর্ডার ${o.code} স্ট্যাটাস আপডেট হয়েছে।`, `/dashboard/orders/${o.code}`, { email: status === 'shipped' });
     /* Book requests: keep the linked request in sync with its order. A
        cancelled/returned order sends the request back to 'confirmed' so the
        customer can place the order again (its stock was restored above). */
@@ -2990,7 +3027,7 @@ app.post('/api/admin/orders/:id/verify-payment', requireAdmin, (req, res) => {
       .run(approve ? 'verified' : 'rejected', req.user.id, o.id);
     if (approve) {
       db.prepare("UPDATE orders SET status='confirmed', updated_at=datetime('now') WHERE id=?").run(o.id);
-      if (o.user_id) notify(o.user_id, 'Payment verified', 'পেমেন্ট যাচাই হয়েছে', `Advance payment for order ${o.code} is verified. Your order is confirmed.`, `অর্ডার ${o.code} এর অ্যাডভান্স পেমেন্ট যাচাই হয়েছে। আপনার অর্ডার নিশ্চিত হয়েছে।`, `/dashboard/orders/${o.code}`);
+      if (o.user_id) notify(o.user_id, 'Payment verified', 'পেমেন্ট যাচাই হয়েছে', `Advance payment for order ${o.code} is verified. Your order is confirmed.`, `অর্ডার ${o.code} এর অ্যাডভান্স পেমেন্ট যাচাই হয়েছে। আপনার অর্ডার নিশ্চিত হয়েছে।`, `/dashboard/orders/${o.code}`, { email: false });
     } else {
       notify(o.user_id, 'Payment rejected', 'পেমেন্ট বাতিল', `The transaction ID for order ${o.code} could not be verified. Please contact support from your dashboard.`, `অর্ডার ${o.code} এর ট্রানজেকশন আইডি যাচাই করা যায়নি। ড্যাশবোর্ড থেকে সাপোর্টে যোগাযোগ করুন।`, `/dashboard/orders/${o.code}`);
     }

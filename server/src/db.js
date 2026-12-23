@@ -737,9 +737,27 @@ export function audit(adminId, action, entity, entityId, detail) {
   db.prepare('INSERT INTO admin_audit_logs(admin_id,action,entity,entity_id,detail) VALUES(?,?,?,?,?)')
     .run(adminId, action, entity || null, entityId != null ? String(entityId) : null, detail ? (typeof detail === 'string' ? detail : JSON.stringify(detail)) : null);
 }
-export function notify(userId, title_en, title_bn, body_en, body_bn, link = null) {
+/* Every notification also goes by email (Huzaif 2026-12-23: "সব
+   notification email-এ আসবে"). index.js registers the mailer here;
+   notify() stays sync and fire-and-forget. Pass { email: false } only
+   where a dedicated email for the same event is already sent, so the
+   user never gets two emails for one event. */
+let notificationEmailer = null;
+export function setNotificationEmailer(fn) { notificationEmailer = fn; }
+export function notify(userId, title_en, title_bn, body_en, body_bn, link = null, opts = {}) {
   db.prepare('INSERT INTO notifications(user_id,title_en,title_bn,body_en,body_bn,link) VALUES(?,?,?,?,?,?)')
     .run(userId, title_en, title_bn, body_en || null, body_bn || null, link);
+  if (notificationEmailer && opts.email !== false) {
+    try {
+      const u = db.prepare('SELECT full_name,email FROM users WHERE id=? AND COALESCE(is_active,1)=1').get(userId);
+      if (u?.email) {
+        const payload = { user: u, title_en, title_bn, body_en, body_bn, link };
+        /* setImmediate: notify() often runs inside a DB transaction —
+           send only after it commits, never block the request. */
+        setImmediate(() => { try { notificationEmailer(payload); } catch (e) { console.error('notification email failed', e.message); } });
+      }
+    } catch (e) { console.error('notification email lookup failed', e.message); }
+  }
 }
 
 /* ------------------------------------------------------------------ */

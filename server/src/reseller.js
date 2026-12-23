@@ -670,6 +670,16 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       return true;
     } catch (e) { console.error('shop notice email failed', userId, e.message); return false; }
   };
+  /* Owner notification (Huzaif 2026-12-23): new Publisher / shop
+     applications also email support@ + ribhlife@gmail.com so approval
+     is never missed. Fire-and-forget — never blocks the applicant. */
+  const emailAdmins = (subject, text) => {
+    if (!mailer) return;
+    for (const to of ['support@ribhlife.com', 'ribhlife@gmail.com']) {
+      mailer.sendMail({ to, subject, text })
+        .catch(e => console.error('admin application email failed', to, e.message));
+    }
+  };
   const eventsOf = orderId => db.prepare(
     'SELECT event_type,actor,note,created_at FROM reseller_order_events WHERE order_id=? ORDER BY id').all(orderId);
   setInterval(() => { try {
@@ -1633,7 +1643,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (isExternal && shop.owner_user_id) {
       try { notify(shop.owner_user_id, 'New shop order', 'আপনার shop-এ নতুন order',
         `${code}: ${p.name_bn || p.name_en} — packing ও delivery আপনাকেই করতে হবে।`,
-        `${code}: ${p.name_bn || p.name_en} — packing ও delivery আপনাকেই করতে হবে।`, '/shop-owner'); } catch {}
+        `${code}: ${p.name_bn || p.name_en} — packing ও delivery আপনাকেই করতে হবে।`, '/shop-owner', { email: false }); } catch {}
       sendNoticeEmail(shop.owner_user_id, `নতুন order ${code} — ${shop.name}`,
         `আপনার shop-এ নতুন order এসেছে: ${p.name_bn || p.name_en} × ${qty}, মোট ৳${money(sell + delivery)} (delivery সহ)। Packing ও delivery আপনাকেই করতে হবে — RibhLife করবে না। Publisher ক্রেতাকে কল করে confirm করলে panel থেকে shipped/delivered করুন। Delivered হলেই commission কাটবে; return হলে কাটবে না।`,
         '/shop-owner', 'Shop panel-এ order দেখুন');
@@ -1646,7 +1656,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   app.post('/api/reseller/join', requireUser, (req, res) => {
     let prof = profileOf(req.user.id);
     const bkash = String(req.body?.bkash_number || req.user.pay_number || '').replace(/[^\d+]/g, '').slice(0, 15) || null;
+    let freshApplication = false;
     if (!prof) {
+      freshApplication = true;
       let code;
       do { code = 'RL' + crypto.randomBytes(3).toString('hex').toUpperCase(); }
       while (db.prepare('SELECT 1 FROM reseller_profiles WHERE code=?').get(code));
@@ -1657,6 +1669,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       prof = profileOf(req.user.id);
       audit(req.user.id, 'reseller.application.create', 'user', req.user.id, { code });
     } else if (prof.status === 'rejected') {
+      freshApplication = true;
       /* Rejected applicants may reapply; back to pending for a fresh decision. */
       db.prepare("UPDATE reseller_profiles SET status='pending',bkash_number=COALESCE(?,bkash_number),applied_at=?,decided_at=NULL WHERE user_id=?")
         .run(bkash, nowISO(), req.user.id);
@@ -1665,6 +1678,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     } else if (prof.status === 'pending' && bkash) {
       db.prepare('UPDATE reseller_profiles SET bkash_number=? WHERE user_id=?').run(bkash, req.user.id);
       prof = profileOf(req.user.id);
+    }
+    if (freshApplication) {
+      try {
+        notifyAdminsLocal('নতুন Publisher আবেদন এসেছে',
+          `${req.user.full_name} (${req.user.email}, ${req.user.mobile}) Publisher হতে আবেদন করেছেন — approval বাকি।`, '/admin/users');
+        emailAdmins(`নতুন Publisher আবেদন — ${req.user.full_name}`,
+          `নতুন Publisher আবেদন এসেছে, approval বাকি।\n\nনাম: ${req.user.full_name}\nEmail: ${req.user.email}\nMobile: ${req.user.mobile}\nbKash: ${bkash || 'দেওয়া হয়নি'}\nPublisher code: ${prof.code}\n\nApprove করতে Admin: ${siteUrl}/admin/users`);
+      } catch (e) { console.error('publisher application notify failed', e.message); }
     }
     res.json({ profile: prof, status: prof.status,
       earnings: prof.status === 'active' ? earnings(req.user.id)
@@ -2059,6 +2080,12 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     sendNoticeEmail(req.user.id, 'RibhLife shop আবেদন পেয়েছি',
       `"${brand}" shop-এর আবেদন পেয়েছি। কোনো join fee নেই। RibhLife যাচাই করে approve করলেই আপনার shop চালু হবে, তখন product যোগ করতে পারবেন। Packing ও delivery আপনাকেই করতে হবে।`,
       '/reseller-portal#brand-apply', 'আবেদনের অবস্থা দেখুন');
+    try {
+      notifyAdminsLocal('নতুন shop আবেদন এসেছে',
+        `"${brand}" (${req.user.full_name}, ${phone}) shop খুলতে আবেদন করেছেন — approval বাকি।`, '/admin/users');
+      emailAdmins(`নতুন shop আবেদন — ${brand}`,
+        `নতুন shop আবেদন এসেছে, approval বাকি।\n\nShop: ${brand}\nআবেদনকারী: ${req.user.full_name}\nEmail: ${req.user.email}\nPhone/WhatsApp: ${phone}\nCategory: ${ba.category || '—'}\nCommission offer: ${ba.commission_offer || '—'}\n\nApprove করতে Admin: ${siteUrl}/admin/users`);
+    } catch (e) { console.error('brand application notify failed', e.message); }
     res.status(201).json({ ok: true, id: ba.id, status: 'pending',
       checklist: brandChecklist(ba), can_publish: false });
   });
@@ -2686,7 +2713,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       rate_limit: { max_per_24h: 5, sent_last_24h: sent24h,
         remaining: Math.max(0, 5 - sent24h) },
       delivery: 'in_app_only',
-      note_bn: 'Message শুধু joined approved publisher-দের inbox + notification-এ যাবে। Email পাঠানো হয় না, যাতে spam না হয়। Publisher-এর phone/email আপনি দেখতে পাবেন না।' });
+      note_bn: 'Message শুধু joined approved publisher-দের inbox + notification-এ যাবে, notification email-এও যাবে। Publisher-এর phone/email আপনি দেখতে পাবেন না।' });
   });
   app.post('/api/shop-owner/messages', requireUser, (req, res) => {
     const shop = requireShopOwner(req, res); if (!shop) return;
@@ -5372,7 +5399,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       status === 'active' ? 'পাবলিশার অনুমোদিত হয়েছে' : 'পাবলিশার আবেদনের আপডেট',
       status === 'active' ? 'Your publisher account is now active.' : 'Your application was not approved. You may reapply.',
       status === 'active' ? 'আপনার publisher account এখন চালু।' : 'আবেদনটি অনুমোদিত হয়নি। আবার আবেদন করতে পারবেন।',
-      '/reseller'); } catch {}
+      '/reseller', { email: status !== 'active' }); } catch {}
     let emailSent = false;
     if (status === 'active') {
       const applicant = db.prepare('SELECT full_name, email FROM users WHERE id=?').get(prof.user_id);
@@ -5435,7 +5462,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       .run(Number(info.lastInsertRowid), nowISO(), ba.id);
     audit(req.user.id, 'brand.application.approved', 'reseller_shop', Number(info.lastInsertRowid), { slug });
     try { notify(ba.user_id, 'Shop approved', 'আপনার shop approved হয়েছে',
-      `${ba.brand_name} shop চালু — product যোগ করুন।`, `${ba.brand_name} shop চালু — product যোগ করুন।`, '/shop-owner'); } catch {}
+      `${ba.brand_name} shop চালু — product যোগ করুন।`, `${ba.brand_name} shop চালু — product যোগ করুন।`, '/shop-owner', { email: false }); } catch {}
     const email_sent = await sendNoticeEmail(ba.user_id, `অভিনন্দন! ${ba.brand_name} shop চালু হয়েছে`,
       `আপনার shop approved হয়েছে: ribhlife.com/shop/${slug} — কোনো join fee নেই। Shop panel থেকে product যোগ করুন আর প্রতি product-এ commission ঠিক করুন (publisher 70% / RibhLife 30%)। Order এলে packing ও delivery আপনাকেই করতে হবে। Delivered হলেই commission, return হলে নয়।`,
       '/shop-owner', 'Product যোগ করুন');

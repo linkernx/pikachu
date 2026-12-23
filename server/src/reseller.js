@@ -340,6 +340,28 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   );
   CREATE INDEX IF NOT EXISTS ix_publisher_referrals_referrer
     ON publisher_referrals(referrer_id, status);
+  /* Shop referral (Huzaif 2026-12-23, Awin-style, NO fee): a Publisher's
+     shop invite link brings a new external shop; when that shop reaches
+     10 delivered orders, the referrer earns a one-time BDT 500 bonus
+     into payable balance. brand_application_id UNIQUE = bonus once per
+     shop application, ever. Self-referral blocked (same account / same
+     phone or payout number); referrer/owner own orders never count. */
+  CREATE TABLE IF NOT EXISTS shop_referrals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    referrer_id INTEGER NOT NULL REFERENCES users(id),
+    shop_owner_id INTEGER NOT NULL REFERENCES users(id),
+    brand_application_id INTEGER NOT NULL UNIQUE REFERENCES brand_applications(id),
+    shop_id INTEGER REFERENCES reseller_shops(id),
+    bonus_amount REAL NOT NULL DEFAULT 500,
+    delivered_needed INTEGER NOT NULL DEFAULT 10,
+    status TEXT NOT NULL DEFAULT 'pending',
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    paid_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS ix_shop_referrals_referrer
+    ON shop_referrals(referrer_id, status);
+  CREATE INDEX IF NOT EXISTS ix_shop_referrals_shop
+    ON shop_referrals(shop_id, status);
   CREATE INDEX IF NOT EXISTS ix_reseller_ledger_order ON reseller_ledger(order_id, entry_type);
   CREATE INDEX IF NOT EXISTS ix_reseller_clicks_visitor ON reseller_clicks(reseller_id, visitor_hash);
   CREATE INDEX IF NOT EXISTS ix_reseller_clicks_click ON reseller_clicks(click_id);
@@ -1056,6 +1078,91 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
           WHERE p.reseller_id=rp.user_id AND p.status='paid')`).all();
     for (const r of existing) ensurePublisherReferral(r.user_id);
   } catch (e) { console.error('publisher referral backfill', e.message); }
+  /* ---------- shop referral: 10 delivered -> BDT 500, no fee ---------- */
+  const SHOP_REFERRAL_BONUS = 500;
+  const SHOP_REFERRAL_DELIVERED = 10;
+  const normPhone = v => { const d = String(v || '').replace(/\D/g, ''); return d.length >= 11 ? d.slice(-11) : ''; };
+  const userNumbers = uid => {
+    const u = db.prepare('SELECT mobile,pay_number FROM users WHERE id=?').get(uid);
+    const prof = profileOf(uid);
+    return [u?.mobile, u?.pay_number, prof?.bkash_number].map(normPhone).filter(Boolean);
+  };
+  /* Capture at brand application: applicant came via an active
+     Publisher's invite link (users.referred_by set at register). */
+  const ensureShopReferral = ba => {
+    try {
+      if (!ba) return null;
+      const owner = db.prepare('SELECT id,referred_by,mobile FROM users WHERE id=?').get(ba.user_id);
+      if (!owner?.referred_by || owner.referred_by === ba.user_id) return null;
+      const refProf = profileOf(owner.referred_by);
+      if (!refProf || refProf.status !== 'active') return null;
+      const refNums = userNumbers(owner.referred_by);
+      const ownerNums = [...userNumbers(ba.user_id), normPhone(ba.phone_whatsapp)].filter(Boolean);
+      if (ownerNums.some(n => refNums.includes(n))) return null;
+      db.prepare(`INSERT OR IGNORE INTO shop_referrals
+        (referrer_id,shop_owner_id,brand_application_id,shop_id,bonus_amount,delivered_needed)
+        VALUES(?,?,?,?,?,?)`).run(owner.referred_by, ba.user_id, ba.id, ba.shop_id || null,
+        SHOP_REFERRAL_BONUS, SHOP_REFERRAL_DELIVERED);
+      if (ba.shop_id) db.prepare(`UPDATE shop_referrals SET shop_id=?
+        WHERE brand_application_id=? AND shop_id IS NULL`).run(ba.shop_id, ba.id);
+      return db.prepare('SELECT * FROM shop_referrals WHERE brand_application_id=?').get(ba.id);
+    } catch (e) { console.error('shop referral capture', e.message); return null; }
+  };
+  /* Delivered orders that count: real customer deliveries only —
+     orders sold by the referrer/owner themself, or to their own
+     phone numbers, never count toward the 10. */
+  const shopReferralDelivered = row => {
+    if (!row?.shop_id) return 0;
+    const nums = [...userNumbers(row.referrer_id), ...userNumbers(row.shop_owner_id)];
+    const orders = db.prepare(`SELECT reseller_id,customer_phone FROM reseller_orders
+      WHERE shop_id=? AND status='delivered'`).all(row.shop_id);
+    return orders.filter(o => o.reseller_id !== row.referrer_id
+      && o.reseller_id !== row.shop_owner_id
+      && !nums.includes(normPhone(o.customer_phone))).length;
+  };
+  /* Credit exactly once when the shop reaches 10 delivered:
+     guarded status flip first, then ledger entry into payable. */
+  const checkShopReferral = shopId => {
+    try {
+      if (!shopId) return null;
+      const shop = db.prepare("SELECT id,name,type,owner_user_id,owner_phone FROM reseller_shops WHERE id=?").get(shopId);
+      if (!shop || shop.type !== 'external') return null;
+      let row = db.prepare(`SELECT * FROM shop_referrals
+        WHERE shop_id=? AND status='pending'`).get(shopId);
+      if (!row) {
+        const ba = db.prepare(`SELECT * FROM brand_applications
+          WHERE shop_id=? AND status='approved' ORDER BY id DESC LIMIT 1`).get(shopId);
+        if (ba) ensureShopReferral(ba);
+        row = db.prepare(`SELECT * FROM shop_referrals
+          WHERE shop_id=? AND status='pending'`).get(shopId);
+      }
+      if (!row || row.referrer_id === row.shop_owner_id) return null;
+      const refNums = userNumbers(row.referrer_id);
+      const ownerNums = [...userNumbers(row.shop_owner_id), normPhone(shop.owner_phone)].filter(Boolean);
+      if (ownerNums.some(n => refNums.includes(n))) {
+        db.prepare(`UPDATE shop_referrals SET status='blocked' WHERE id=? AND status='pending'`).run(row.id);
+        return null;
+      }
+      if (shopReferralDelivered(row) < row.delivered_needed) return null;
+      const info = db.prepare(`UPDATE shop_referrals
+        SET status='paid',paid_at=? WHERE id=? AND status='pending'`).run(nowISO(), row.id);
+      if (!info.changes) return null;
+      ledgerAdd(row.referrer_id, null, null, 'shop_referral_bonus', row.bonus_amount,
+        `Shop referral bonus — ${shop.name} reached ${row.delivered_needed} delivered orders`);
+      try { notify(row.referrer_id, 'Shop referral bonus', 'Shop referral bonus',
+        `BDT ${row.bonus_amount} bonus added — your referred shop ${shop.name} reached ${row.delivered_needed} delivered orders.`,
+        `৳${row.bonus_amount} bonus যোগ হয়েছে — আপনার আনা shop ${shop.name} ${row.delivered_needed}টা delivery পূর্ণ করেছে।`,
+        '/reseller?tab=team'); } catch {}
+      return row;
+    } catch (e) { console.error('shop referral bonus', e.message); return null; }
+  };
+  /* Backfill: already-approved external shops whose owner came via a
+     Publisher invite get a pending row; check pays if already at 10. */
+  try {
+    const approved = db.prepare(`SELECT * FROM brand_applications
+      WHERE status='approved' AND shop_id IS NOT NULL`).all();
+    for (const ba of approved) { ensureShopReferral(ba); checkShopReferral(ba.shop_id); }
+  } catch (e) { console.error('shop referral backfill', e.message); }
   /* One-time backfill so the ledger matches pre-ledger history:
      already-confirmed commissions get hold+release, past payouts get a
      payout entry, delivered-but-pending legacy orders enter hold. */
@@ -1136,7 +1243,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       + q(`SELECT SUM(override_amount) s FROM reseller_orders WHERE override_reseller_id=?
       AND override_status='hold' AND status='delivered'`));
     const confirmed = q(`SELECT SUM(amount) s FROM reseller_ledger WHERE reseller_id=?
-      AND entry_type IN ('commission_release','commission_reversal','override_release','override_reversal','referral_bonus')`);
+      AND entry_type IN ('commission_release','commission_reversal','override_release','override_reversal','referral_bonus','shop_referral_bonus')`);
     const paid = money(-q(`SELECT SUM(amount) s FROM reseller_ledger WHERE reseller_id=?
       AND entry_type='payout'`));
     /* balance can go negative if a return reverses commission that was
@@ -2157,6 +2264,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       String(b.contact_note || '').trim().slice(0, 400) || null,
       phone || null, logo || null, fbUrl, ttUrl);
     const ba = db.prepare('SELECT * FROM brand_applications WHERE id=?').get(Number(info.lastInsertRowid));
+    ensureShopReferral(ba);
     audit(req.user.id, 'brand.application.create', 'brand_application', ba.id, { brand });
     sendNoticeEmail(req.user.id, 'RibhLife shop আবেদন পেয়েছি',
       `"${brand}" shop-এর আবেদন পেয়েছি। কোনো join fee নেই। RibhLife যাচাই করে approve করলেই আপনার shop চালু হবে, তখন product যোগ করতে পারবেন। Packing ও delivery আপনাকেই করতে হবে।`,
@@ -2237,6 +2345,21 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       m.referral_status = r ? r.status : null;
       m.referral_bonus = r ? r.bonus_amount : 0;
     }
+    const shopRefRows = db.prepare(`SELECT sr.*, s.name shop_name, ba.brand_name, ba.status application_status
+      FROM shop_referrals sr
+      LEFT JOIN reseller_shops s ON s.id=sr.shop_id
+      LEFT JOIN brand_applications ba ON ba.id=sr.brand_application_id
+      WHERE sr.referrer_id=? ORDER BY sr.id DESC LIMIT 100`).all(req.user.id);
+    for (const r of shopRefRows) if (r.status === 'pending' && r.shop_id) checkShopReferral(r.shop_id);
+    const shopRefs = db.prepare(`SELECT sr.*, s.name shop_name, ba.brand_name, ba.status application_status
+      FROM shop_referrals sr
+      LEFT JOIN reseller_shops s ON s.id=sr.shop_id
+      LEFT JOIN brand_applications ba ON ba.id=sr.brand_application_id
+      WHERE sr.referrer_id=? ORDER BY sr.id DESC LIMIT 100`).all(req.user.id)
+      .map(r => ({ shop_name: r.shop_name || r.brand_name, status: r.status,
+        application_status: r.application_status, bonus: r.bonus_amount,
+        delivered: shopReferralDelivered(r), delivered_needed: r.delivered_needed,
+        paid_at: r.paid_at }));
     const me = db.prepare('SELECT referral_code FROM users WHERE id=?').get(req.user.id);
     res.json({ tier: t.tier, rate: t.rate, next_tier: t.next, next_at: t.next_at,
       team_sales: sales, members, override,
@@ -2250,6 +2373,18 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         earned: money(refRows.filter(r => r.status === 'paid')
           .reduce((a, r) => a + r.bonus_amount, 0)),
         rule_bn: 'আপনার invite link দিয়ে নতুন Publisher এলে, তিনি প্রথম payout পেলেই আপনি একবার ৳100 bonus পাবেন। নিজেকে নিজে referral করা যাবে না।',
+      },
+      shop_referral: {
+        bonus: SHOP_REFERRAL_BONUS,
+        delivered_needed: SHOP_REFERRAL_DELIVERED,
+        invite_link: me?.referral_code
+          ? `${siteUrl}/register?ref=${me.referral_code}&next=${encodeURIComponent('/reseller-portal#brand-apply')}` : null,
+        pending: shopRefs.filter(r => r.status === 'pending').length,
+        paid: shopRefs.filter(r => r.status === 'paid').length,
+        earned: money(shopRefs.filter(r => r.status === 'paid')
+          .reduce((a, r) => a + r.bonus, 0)),
+        shops: shopRefs,
+        rule_bn: 'আপনার shop invite link দিয়ে নতুন shop এলে (join free, কোনো fee নেই), সেই shop ১০টা order delivery করলেই আপনি একবার ৳500 bonus পাবেন। নিজের shop নিজে referral করা যাবে না।',
       } });
   });
 
@@ -2582,6 +2717,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       String(req.body?.tracking_code || '').trim().slice(0, 80) || null,
       status, declineReason || null, status, status, nowISO(),
       status, nowISO(), nowISO(), o.id);
+    if (status === 'delivered') checkShopReferral(o.shop_id);
     logEvent(o.id, 'shop_owner', 'status_' + status,
       `Shop owner: ${o.status} → ${status}${declineReason ? ' — কারণ: ' + declineReason : ''}`);
     if (['returned', 'cancelled'].includes(status) && status !== o.status)
@@ -3815,7 +3951,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const prof = db.prepare('SELECT display_name,code FROM reseller_profiles WHERE user_id=?')
       .get(userId);
     const balanceTypes = ['commission_release', 'commission_reversal',
-      'override_release', 'override_reversal', 'referral_bonus', 'payout'];
+      'override_release', 'override_reversal', 'referral_bonus', 'shop_referral_bonus', 'payout'];
     const opening = money(db.prepare(`SELECT COALESCE(SUM(amount),0) s
       FROM reseller_ledger WHERE reseller_id=? AND date(created_at)<?
       AND entry_type IN (${balanceTypes.map(() => '?').join(',')})`)
@@ -3840,7 +3976,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       commission_reversal: 'Commission reversal (return/cancel)',
       override_release: 'Team override validated',
       override_reversal: 'Team override reversal',
-      referral_bonus: 'Publisher referral bonus', payout: 'Payout paid' };
+      referral_bonus: 'Publisher referral bonus',
+      shop_referral_bonus: 'Shop referral bonus', payout: 'Payout paid' };
     const number = `RL-RESELLER-${userId}-${range.from}-${range.to}`;
     let running = opening;
     const rows = entries.map(e => {
@@ -5399,6 +5536,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       if (['returned','cancelled'].includes(status))
         db.prepare("UPDATE wallet_transactions SET status='cancelled' WHERE user_id=? AND source_type='adjustment' AND source_id=? AND status IN ('pending','confirmed')").run(o.customer_user_id, sid);
     }
+    if (status === 'delivered') checkShopReferral(o.shop_id);
     logEvent(o.id, 'admin', 'status_' + status, `Status: ${o.status} → ${status}${declineReason && ['returned','cancelled'].includes(status) ? ' — কারণ: ' + declineReason : ''}`);
     if (['returned', 'cancelled'].includes(status) && status !== o.status)
       checkReturnRate(o.reseller_id, o.shop_id, o.id);
@@ -5566,6 +5704,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         ba.facebook_url || null, ba.tiktok_url || null, ba.phone_whatsapp || null);
     db.prepare("UPDATE brand_applications SET status='approved',shop_id=?,decided_at=? WHERE id=?")
       .run(Number(info.lastInsertRowid), nowISO(), ba.id);
+    ensureShopReferral({ ...ba, shop_id: Number(info.lastInsertRowid) });
     audit(req.user.id, 'brand.application.approved', 'reseller_shop', Number(info.lastInsertRowid), { slug });
     try { notify(ba.user_id, 'Shop approved', 'আপনার shop approved হয়েছে',
       `${ba.brand_name} shop চালু — product যোগ করুন।`, `${ba.brand_name} shop চালু — product যোগ করুন।`, '/shop-owner', { email: false }); } catch {}

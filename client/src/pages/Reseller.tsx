@@ -3240,6 +3240,32 @@ export default function Publisher() {
               Team member-এর commission-এর উপর override পাবে (Bronze 3% · Silver 5% · Gold 7%) — তাদের commission কমবে না।
               {team?.referral && <><br />Referral bonus: পেয়েছো ৳{team.referral.earned || 0} ({team.referral.paid || 0} জন) · অপেক্ষায় {team.referral.pending || 0} জন।</>}
             </p>
+            <div className="mt-3 border-t border-[#e2e8f0] pt-3">
+              <h4 className="text-[12.5px] font-extrabold text-[#0f172a]">Invite a Shop — ৳500 bonus</h4>
+              <div className="mt-2 flex gap-2">
+                <input readOnly value={(team?.shop_referral?.invite_link || '').replace(/^https?:\/\//, '')} aria-label="Shop invite link"
+                  className="min-w-0 flex-1 truncate rounded-lg border border-[#e2e8f0] bg-[#f8fafc] px-3 py-2.5 text-[12px] font-bold text-[#334155] outline-none" />
+                <button onClick={() => team?.shop_referral?.invite_link && copy(team.shop_referral.invite_link)}
+                  className="flex shrink-0 items-center gap-1.5 rounded-lg border border-[#e2e8f0] bg-white px-3.5 py-2.5 text-[12.5px] font-extrabold text-[#0f172a] hover:border-[#059669]">
+                  Copy <Copy size={13} />
+                </button>
+              </div>
+              <p className="mt-2 text-[11.5px] leading-relaxed text-[#64748b]">
+                এই link দিয়ে নতুন shop এলে <b>join free, কোনো fee নেই</b>। সেই shop <b>১০টা order delivery</b> করলেই তুমি একবার <b>৳500 bonus</b> পাবে। নিজের shop নিজে referral করা যাবে না।
+                {team?.shop_referral && <><br />Shop bonus: পেয়েছো ৳{team.shop_referral.earned || 0} ({team.shop_referral.paid || 0}টা shop) · অপেক্ষায় {team.shop_referral.pending || 0}টা।</>}
+              </p>
+              {(team?.shop_referral?.shops || []).map((sh: any, i: number) => (
+                <div key={i} className="mt-2">
+                  <div className="flex justify-between text-[11.5px] font-bold text-[#334155]">
+                    <span>{sh.shop_name}</span>
+                    <span>{sh.status === 'paid' ? 'Paid ৳500' : `${sh.delivered} / ${sh.delivered_needed} delivery`}</span>
+                  </div>
+                  <div className="mt-1 h-1.5 overflow-hidden rounded-full bg-[#e2e8f0]">
+                    <div className="h-full rounded-full bg-[#059669]" style={{ width: `${Math.min(100, (sh.delivered / sh.delivered_needed) * 100)}%` }} />
+                  </div>
+                </div>
+              ))}
+            </div>
           </section>
         );
         return panelShell('Team Network', 'Team & Sub-Publisher Network', 'Team Network', (

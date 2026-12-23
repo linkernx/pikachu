@@ -870,12 +870,13 @@ export default function Publisher() {
         {body}
       </main>
       <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Publisher menu">
-        <div className="grid grid-cols-5">
+        <div className="grid grid-cols-6">
           {[
             { label: 'Home', icon: Home, go: () => setTab('dashboard') },
             { label: 'Catalog', icon: LayoutGrid, go: () => setTab('products') },
             { label: 'Earn', icon: Wallet, go: () => setTab('ledger') },
             { label: 'Orders', icon: ShoppingCart, go: () => setTab('orders') },
+            { label: 'Team', icon: Users, go: () => setTab('team') },
             { label: 'Profile', icon: User, go: () => setTab('account') },
           ].map(m => (
             <button key={m.label} onClick={m.go}
@@ -1350,14 +1351,15 @@ export default function Publisher() {
             </>)}
           </div>
 
-          {/* reference bottom nav: Dashboard / Products / Wallet / Settings */}
+          {/* reference bottom nav: Dashboard / Products / Wallet / Team / Settings */}
           <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] backdrop-blur lg:hidden"
             aria-label="Publisher dashboard menu">
-            <div className="mx-auto grid max-w-[760px] grid-cols-4 px-2 py-1">
+            <div className="mx-auto grid max-w-[760px] grid-cols-5 px-2 py-1">
               {[
                 { k: 'dashboard', label: 'Dashboard', icon: Home },
                 { k: 'products', label: 'Products', icon: ShoppingBag },
                 { k: 'payout', label: 'Wallet', icon: Wallet },
+                { k: 'team', label: 'Team', icon: Users },
                 { k: 'account', label: 'Settings', icon: Settings },
               ].map(({ k, label, icon: Icon }) => (
                 <button key={k} onClick={() => { setTab(k as any); window.scrollTo({ top: 0 }); }}
@@ -1881,14 +1883,15 @@ export default function Publisher() {
             )}
           </main>
 
-          {/* mobile bottom nav (reference 16970): Home / Catalog / Earn / Orders / Profile */}
+          {/* mobile bottom nav (reference 16970): Home / Catalog / Earn / Orders / Team / Profile */}
           <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
-            <div className="grid grid-cols-5">
+            <div className="grid grid-cols-6">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
                 { label: 'Catalog', icon: LayoutGrid, go: () => setTab('products'), active: true },
                 { label: 'Earn', icon: Wallet, go: () => setTab('ledger') },
                 { label: 'Orders', icon: ShoppingCart, go: () => setTab('orders') },
+                { label: 'Team', icon: Users, go: () => setTab('team') },
                 { label: 'Profile', icon: User, go: () => setTab('account') },
               ].map(m => (
                 <button key={m.label} onClick={() => { m.go(); window.scrollTo({ top: 0 }); }}
@@ -2197,14 +2200,15 @@ export default function Publisher() {
             </div>
           </main>
 
-          {/* mobile bottom nav (reference 16972): Home / Catalog / Earn / Orders / Profile */}
+          {/* mobile bottom nav (reference 16972): Home / Catalog / Earn / Orders / Team / Profile */}
           <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
-            <div className="grid grid-cols-5">
+            <div className="grid grid-cols-6">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
                 { label: 'Catalog', icon: LayoutGrid, go: () => setTab('products') },
                 { label: 'Earn', icon: Wallet, go: () => openCampaign(), active: true },
                 { label: 'Orders', icon: ShoppingCart, go: () => setTab('orders') },
+                { label: 'Team', icon: Users, go: () => setTab('team') },
                 { label: 'Profile', icon: User, go: () => setTab('account') },
               ].map(m => (
                 <button key={m.label} onClick={() => { m.go(); window.scrollTo({ top: 0 }); }}
@@ -2617,14 +2621,15 @@ export default function Publisher() {
             </>)}
           </main>
 
-          {/* mobile bottom nav (reference 16974): Home / Catalog / Earn / Orders / Profile */}
+          {/* mobile bottom nav (reference 16974): Home / Catalog / Earn / Orders / Team / Profile */}
           <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
-            <div className="grid grid-cols-5">
+            <div className="grid grid-cols-6">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
                 { label: 'Catalog', icon: LayoutGrid, go: () => setTab('products') },
                 { label: 'Earn', icon: Wallet, go: () => setTab('ledger') },
                 { label: 'Orders', icon: ShoppingCart, go: () => setTab('orders'), active: true },
+                { label: 'Team', icon: Users, go: () => setTab('team') },
                 { label: 'Profile', icon: User, go: () => setTab('account') },
               ].map(m => (
                 <button key={m.label} onClick={() => { m.go(); window.scrollTo({ top: 0 }); }}
@@ -3031,14 +3036,15 @@ export default function Publisher() {
             </>)}
           </main>
 
-          {/* mobile bottom nav (reference 16975): Home / Catalog / Earn / Orders / Profile */}
+          {/* mobile bottom nav (reference 16975): Home / Catalog / Earn / Orders / Team / Profile */}
           <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
-            <div className="grid grid-cols-5">
+            <div className="grid grid-cols-6">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
                 { label: 'Catalog', icon: LayoutGrid, go: () => setTab('products') },
                 { label: 'Earn', icon: Wallet, go: () => setTab('ledger'), active: true },
                 { label: 'Orders', icon: ShoppingCart, go: () => setTab('orders') },
+                { label: 'Team', icon: Users, go: () => setTab('team') },
                 { label: 'Profile', icon: User, go: () => setTab('account') },
               ].map(m => (
                 <button key={m.label} onClick={() => { m.go(); window.scrollTo({ top: 0 }); }}
@@ -3391,7 +3397,7 @@ export default function Publisher() {
               )}
             </section>
           </>
-        ), <button onClick={() => inviteLink && copy(inviteLink)} aria-label="Share invite link" className="text-[#0f172a]"><Share2 size={19} /></button>);
+        ), <button onClick={() => inviteLink && copy(inviteLink)} aria-label="Share invite link" className="text-[#0f172a]"><Share2 size={19} /></button>, 'Team');
       })()}
 
       {/* Storefront Settings (16978): name/bio real account save; margin estimate only */}
@@ -4130,19 +4136,20 @@ function DashChart({ orders, days, series }: { orders: any[]; days: number; seri
   );
 }
 
-/* mobile 5-tab bar — new design: Home / Catalog / Earn / Orders / Profile */
+/* mobile 6-tab bar — new design: Home / Catalog / Earn / Orders / Team / Profile */
 function RefTabs({ tab, setTab, isAdmin }: { tab: string; setTab: (t: any) => void; isAdmin?: boolean }) {
   const items = [
     { k: 'dashboard', label: 'Home', icon: Home, to: '' },
     { k: 'products', label: 'Catalog', icon: LayoutGrid, to: '' },
     { k: 'ledger', label: 'Earn', icon: Wallet, to: '' },
     { k: 'orders', label: 'Orders', icon: ShoppingCart, to: '' },
+    { k: 'team', label: 'Team', icon: Users, to: '' },
     { k: 'account', label: 'Profile', icon: User, to: '' },
   ];
   return (
     <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#d9e3df] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-24px_rgba(33,17,51,.5)] backdrop-blur sm:hidden"
       aria-label="Publisher menu">
-      <div className="grid grid-cols-5">
+      <div className="grid grid-cols-6">
         {items.map(({ k, label, icon: Icon, to }) => {
           const active = tab === k;
           const cls = `relative flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold transition-colors ${active ? 'text-[#087f72]' : 'text-[#52666a]'}`;

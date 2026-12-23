@@ -323,6 +323,23 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     note TEXT, created_at TEXT NOT NULL DEFAULT (datetime('now'))
   );
   CREATE INDEX IF NOT EXISTS ix_reseller_ledger_user ON reseller_ledger(reseller_id, id);
+  /* Publisher referral (Huzaif 2026-12-23, Awin-style): a Publisher's
+     invite link brings a new Publisher; when that new Publisher gets
+     their FIRST payout, the referrer earns a one-time BDT 100 bonus
+     into payable balance. referee_id UNIQUE = bonus once per person,
+     ever. Self-referral blocked (same account / same payout number). */
+  CREATE TABLE IF NOT EXISTS publisher_referrals (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    referrer_id INTEGER NOT NULL REFERENCES users(id),
+    referee_id INTEGER NOT NULL UNIQUE REFERENCES users(id),
+    bonus_amount REAL NOT NULL DEFAULT 100,
+    status TEXT NOT NULL DEFAULT 'pending',
+    payout_id INTEGER REFERENCES reseller_payouts(id),
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    paid_at TEXT
+  );
+  CREATE INDEX IF NOT EXISTS ix_publisher_referrals_referrer
+    ON publisher_referrals(referrer_id, status);
   CREATE INDEX IF NOT EXISTS ix_reseller_ledger_order ON reseller_ledger(order_id, entry_type);
   CREATE INDEX IF NOT EXISTS ix_reseller_clicks_visitor ON reseller_clicks(reseller_id, visitor_hash);
   CREATE INDEX IF NOT EXISTS ix_reseller_clicks_click ON reseller_clicks(click_id);
@@ -976,6 +993,69 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     db.prepare(`INSERT INTO reseller_ledger(reseller_id,order_id,payout_id,entry_type,amount,note)
       VALUES(?,?,?,?,?,?)`).run(resellerId, orderId || null, payoutId || null, type, money(amount), note || null);
   };
+  const PUBLISHER_REFERRAL_BONUS = 100;
+  /* Capture: referee applied as Publisher and was referred by an
+     active Publisher (invite link sets users.referred_by at register).
+     Idempotent — UNIQUE referee_id keeps one row per person. */
+  const ensurePublisherReferral = refereeId => {
+    try {
+      const u = db.prepare('SELECT id,referred_by,mobile FROM users WHERE id=?').get(refereeId);
+      if (!u?.referred_by || u.referred_by === refereeId) return null;
+      const refProf = profileOf(u.referred_by);
+      if (!refProf || refProf.status !== 'active') return null;
+      const refUser = db.prepare('SELECT mobile,pay_number FROM users WHERE id=?').get(u.referred_by);
+      const myProf = profileOf(refereeId);
+      const sameNumber = v => v && [refProf.bkash_number, refUser?.pay_number, refUser?.mobile]
+        .filter(Boolean).includes(v);
+      if (sameNumber(u.mobile) || sameNumber(myProf?.bkash_number)) return null;
+      db.prepare(`INSERT OR IGNORE INTO publisher_referrals(referrer_id,referee_id,bonus_amount)
+        VALUES(?,?,?)`).run(u.referred_by, refereeId, PUBLISHER_REFERRAL_BONUS);
+      return db.prepare('SELECT * FROM publisher_referrals WHERE referee_id=?').get(refereeId);
+    } catch (e) { console.error('publisher referral capture', e.message); return null; }
+  };
+  /* Credit on the referee's FIRST paid payout only, exactly once:
+     guarded status flip first, then ledger entry into payable. */
+  const creditPublisherReferralBonus = (refereeId, payoutId, payoutNumber) => {
+    try {
+      const paidCount = db.prepare(`SELECT COUNT(*) c FROM reseller_payouts
+        WHERE reseller_id=? AND status='paid'`).get(refereeId).c;
+      if (paidCount !== 1) return null;
+      ensurePublisherReferral(refereeId);
+      const row = db.prepare(`SELECT * FROM publisher_referrals
+        WHERE referee_id=? AND status='pending'`).get(refereeId);
+      if (!row || row.referrer_id === refereeId) return null;
+      const refProf = profileOf(row.referrer_id);
+      const refUser = db.prepare('SELECT mobile,pay_number FROM users WHERE id=?').get(row.referrer_id);
+      const referee = db.prepare('SELECT full_name,mobile FROM users WHERE id=?').get(refereeId);
+      const sameNumber = v => v && [refProf?.bkash_number, refUser?.pay_number, refUser?.mobile]
+        .filter(Boolean).includes(v);
+      if (sameNumber(payoutNumber) || sameNumber(referee?.mobile)) {
+        db.prepare(`UPDATE publisher_referrals SET status='blocked' WHERE id=? AND status='pending'`).run(row.id);
+        return null;
+      }
+      const info = db.prepare(`UPDATE publisher_referrals
+        SET status='paid',payout_id=?,paid_at=? WHERE id=? AND status='pending'`)
+        .run(payoutId || null, nowISO(), row.id);
+      if (!info.changes) return null;
+      ledgerAdd(row.referrer_id, null, null, 'referral_bonus', row.bonus_amount,
+        `Publisher referral bonus — ${referee?.full_name || 'new Publisher'} first payout`);
+      try { notify(row.referrer_id, 'Publisher referral bonus', 'Publisher referral bonus',
+        `BDT ${row.bonus_amount} bonus added — your referred Publisher got their first payout.`,
+        `৳${row.bonus_amount} bonus যোগ হয়েছে — আপনার আনা Publisher প্রথম payout পেয়েছেন।`,
+        '/reseller?tab=team'); } catch {}
+      return row;
+    } catch (e) { console.error('publisher referral bonus', e.message); return null; }
+  };
+  /* Backfill: existing referred Publishers who have not had a payout
+     yet get a pending row, so their first payout still pays the bonus. */
+  try {
+    const existing = db.prepare(`SELECT rp.user_id FROM reseller_profiles rp
+      JOIN users u ON u.id=rp.user_id
+      WHERE u.referred_by IS NOT NULL AND u.referred_by<>rp.user_id
+        AND NOT EXISTS (SELECT 1 FROM reseller_payouts p
+          WHERE p.reseller_id=rp.user_id AND p.status='paid')`).all();
+    for (const r of existing) ensurePublisherReferral(r.user_id);
+  } catch (e) { console.error('publisher referral backfill', e.message); }
   /* One-time backfill so the ledger matches pre-ledger history:
      already-confirmed commissions get hold+release, past payouts get a
      payout entry, delivered-but-pending legacy orders enter hold. */
@@ -1056,7 +1136,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       + q(`SELECT SUM(override_amount) s FROM reseller_orders WHERE override_reseller_id=?
       AND override_status='hold' AND status='delivered'`));
     const confirmed = q(`SELECT SUM(amount) s FROM reseller_ledger WHERE reseller_id=?
-      AND entry_type IN ('commission_release','commission_reversal','override_release','override_reversal')`);
+      AND entry_type IN ('commission_release','commission_reversal','override_release','override_reversal','referral_bonus')`);
     const paid = money(-q(`SELECT SUM(amount) s FROM reseller_ledger WHERE reseller_id=?
       AND entry_type='payout'`));
     /* balance can go negative if a return reverses commission that was
@@ -1679,6 +1759,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       db.prepare('UPDATE reseller_profiles SET bkash_number=? WHERE user_id=?').run(bkash, req.user.id);
       prof = profileOf(req.user.id);
     }
+    ensurePublisherReferral(req.user.id);
     if (freshApplication) {
       try {
         notifyAdminsLocal('নতুন Publisher আবেদন এসেছে',
@@ -2148,9 +2229,28 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       confirmed: money(db.prepare(`SELECT COALESCE(SUM(amount),0) s FROM reseller_ledger
         WHERE reseller_id=? AND entry_type IN ('override_release','override_reversal')`).get(req.user.id).s),
     };
+    const refRows = db.prepare(`SELECT referee_id,status,bonus_amount,paid_at
+      FROM publisher_referrals WHERE referrer_id=?`).all(req.user.id);
+    const refByReferee = new Map(refRows.map(r => [r.referee_id, r]));
+    for (const m of members) {
+      const r = refByReferee.get(m.id);
+      m.referral_status = r ? r.status : null;
+      m.referral_bonus = r ? r.bonus_amount : 0;
+    }
+    const me = db.prepare('SELECT referral_code FROM users WHERE id=?').get(req.user.id);
     res.json({ tier: t.tier, rate: t.rate, next_tier: t.next, next_at: t.next_at,
       team_sales: sales, members, override,
-      rates: { Bronze: 3, Silver: 5, Gold: 7 } });
+      rates: { Bronze: 3, Silver: 5, Gold: 7 },
+      referral: {
+        bonus: PUBLISHER_REFERRAL_BONUS,
+        invite_link: me?.referral_code
+          ? `${siteUrl}/register?ref=${me.referral_code}&next=${encodeURIComponent('/reseller-portal')}` : null,
+        pending: refRows.filter(r => r.status === 'pending').length,
+        paid: refRows.filter(r => r.status === 'paid').length,
+        earned: money(refRows.filter(r => r.status === 'paid')
+          .reduce((a, r) => a + r.bonus_amount, 0)),
+        rule_bn: 'আপনার invite link দিয়ে নতুন Publisher এলে, তিনি প্রথম payout পেলেই আপনি একবার ৳100 bonus পাবেন। নিজেকে নিজে referral করা যাবে না।',
+      } });
   });
 
   /* ---------- storefront: own slug + public store page ---------- */
@@ -3715,7 +3815,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const prof = db.prepare('SELECT display_name,code FROM reseller_profiles WHERE user_id=?')
       .get(userId);
     const balanceTypes = ['commission_release', 'commission_reversal',
-      'override_release', 'override_reversal', 'payout'];
+      'override_release', 'override_reversal', 'referral_bonus', 'payout'];
     const opening = money(db.prepare(`SELECT COALESCE(SUM(amount),0) s
       FROM reseller_ledger WHERE reseller_id=? AND date(created_at)<?
       AND entry_type IN (${balanceTypes.map(() => '?').join(',')})`)
@@ -3739,7 +3839,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const labels = { commission_release: 'Commission validated',
       commission_reversal: 'Commission reversal (return/cancel)',
       override_release: 'Team override validated',
-      override_reversal: 'Team override reversal', payout: 'Payout paid' };
+      override_reversal: 'Team override reversal',
+      referral_bonus: 'Publisher referral bonus', payout: 'Payout paid' };
     const number = `RL-RESELLER-${userId}-${range.from}-${range.to}`;
     let running = opening;
     const rows = entries.map(e => {
@@ -5328,8 +5429,12 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         WHERE id=? AND reseller_id=? AND status IN ('pending','approved')`)
         .run(Number(info.lastInsertRowid), nowISO(), num(req.body.payout_request_id), userId);
     }
+    const referralBonus = creditPublisherReferralBonus(userId,
+      Number(info.lastInsertRowid),
+      String(req.body?.number || prof.bkash_number || '') || null);
     audit(req.user.id, 'reseller.payout', 'user', userId, { amount });
-    res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), earnings: earnings(userId) });
+    res.status(201).json({ ok: true, id: Number(info.lastInsertRowid), earnings: earnings(userId),
+      referral_bonus_paid: referralBonus ? referralBonus.bonus_amount : 0 });
   });
   /* Courier tracking code on an order (buyer sees it on tracking page). */
   app.post('/api/admin/reseller/orders/:id/tracking', requireAdmin, (req, res) => {
@@ -5359,6 +5464,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       ledgerAdd(pr.reseller_id, null, Number(info.lastInsertRowid), 'payout', -pr.amount, (method === 'rocket' ? 'Rocket' : 'bKash') + ' payout (request #' + pr.id + ')');
       db.prepare('UPDATE reseller_payout_requests SET status=?,payout_id=?,admin_note=?,decided_at=? WHERE id=?')
         .run('paid', Number(info.lastInsertRowid), String(req.body?.note || '').slice(0, 200) || null, nowISO(), pr.id);
+      creditPublisherReferralBonus(pr.reseller_id, Number(info.lastInsertRowid), pr.number);
     } else {
       if (pr.status !== 'pending') return res.status(400).json({ error: 'Request already ' + pr.status });
       db.prepare('UPDATE reseller_payout_requests SET status=?,admin_note=?,decided_at=? WHERE id=?')

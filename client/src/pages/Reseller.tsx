@@ -3186,7 +3186,7 @@ export default function Publisher() {
       {/* Team Network (16977): tier / team sales / override are three
           separate cards exactly as reference, all real data. */}
       {tab === 'team' && (() => {
-        const inviteLink = user?.referral_code ? `${window.location.origin}/register?ref=${user.referral_code}` : '';
+        const inviteLink = team?.referral?.invite_link || (user?.referral_code ? `${window.location.origin}/register?ref=${user.referral_code}&next=${encodeURIComponent('/reseller-portal')}` : '');
         const joined30 = refDates.filter(d => inWin(d, winNow - 30 * dayMs, winNow + dayMs)).length;
         const members: any[] = team?.members || [];
         const activeMembers = members.filter(m => m.status === 'active').length;
@@ -3236,7 +3236,9 @@ export default function Publisher() {
             </div>
             <p className="mt-2.5 text-[11.5px] leading-relaxed text-[#64748b]">
               নিজের creator / পরিচিত publisher-কে এই link দাও। এই link দিয়ে register করলেই সে <b>স্থায়ীভাবে তোমার team-এ</b> থাকবে — পরে বদলানো যায় না।
+              সে <b>প্রথম payout</b> পেলেই তুমি একবার <b>৳100 referral bonus</b> পাবে। নিজেকে নিজে referral করা যাবে না।
               Team member-এর commission-এর উপর override পাবে (Bronze 3% · Silver 5% · Gold 7%) — তাদের commission কমবে না।
+              {team?.referral && <><br />Referral bonus: পেয়েছো ৳{team.referral.earned || 0} ({team.referral.paid || 0} জন) · অপেক্ষায় {team.referral.pending || 0} জন।</>}
             </p>
           </section>
         );

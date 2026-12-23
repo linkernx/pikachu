@@ -3760,6 +3760,93 @@ app.get('/sitemap.xml', (_req, res) => {
   }
 });
 
+/* Google Shopping / Merchant Center product feed (2026-12-23).
+   Search Console told Huzaif 495 active products are not on the Search
+   Shopping tab. A feed alone does not publish listings: the parent
+   still has to add this URL as a data source in Merchant Center
+   (free listings, target country Bangladesh, language English) and
+   finish business/shipping/returns settings there. This endpoint
+   keeps the catalogue side correct and always current: direct,
+   active products only, real sell price (old_price becomes the
+   pre-sale price only when it is genuinely higher, matching the
+   product page), real stock, absolute image URLs, delivery charge
+   ৳60 Dhaka / ৳120 outside Dhaka. No buy cost, supplier or profit
+   fields ever leave through here. */
+const GOOGLE_PRODUCT_CATEGORY = {
+  'mens-fashion': 'Apparel & Accessories > Clothing',
+  'womens-fashion': 'Apparel & Accessories > Clothing',
+  'kids-baby': 'Baby & Toddler',
+  'winter-collection': 'Apparel & Accessories > Clothing',
+  'electronics': 'Electronics',
+  'mobile-accessories': 'Electronics > Communications > Telephony > Mobile Phone Accessories',
+  'home-kitchen': 'Home & Garden > Kitchen & Dining',
+  'watches': 'Apparel & Accessories > Jewelry > Watches',
+  'bags-accessories': 'Apparel & Accessories > Handbags, Wallets & Cases',
+  'beauty-cosmetics': 'Health & Beauty',
+  'beauty-care': 'Health & Beauty',
+  'personal-care': 'Health & Beauty > Personal Care',
+  'sports-outdoors': 'Sporting Goods',
+  'books': 'Media > Books'
+};
+app.get(['/google-shopping-feed.xml', '/merchant-feed.xml'], (_req, res) => {
+  try {
+    const escXml = (v) => String(v == null ? '' : v)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&apos;');
+    const abs = (u) => (!u ? '' : (/^https?:\/\//.test(u) ? u : SITE_URL + (u.startsWith('/') ? u : '/' + u)));
+    const rows = db.prepare(
+      `SELECT p.*, c.slug AS cat_slug, c.name_en AS cat_name
+       FROM products p LEFT JOIN categories c ON c.id = p.category_id
+       WHERE p.status='active' AND p.product_type='direct' AND p.price > 0
+       ORDER BY p.id`).all();
+    const items = [];
+    for (const p of rows) {
+      const imgs = parseImages(p).map(abs).filter(Boolean);
+      const title = String(p.name_en || p.name_bn || '').replace(/\s+/g, ' ').trim().slice(0, 150);
+      const desc = String(p.desc_en || p.desc_bn || title).replace(/\s+/g, ' ').trim().slice(0, 5000);
+      if (!title || !desc || !imgs.length || !p.slug) continue;
+      const onSale = Number(p.old_price || 0) > Number(p.price);
+      const ship = (region, price, minT, maxT) => [
+        '      <g:shipping>',
+        '        <g:country>BD</g:country>',
+        region ? `        <g:region>${region}</g:region>` : '',
+        '        <g:service>Standard</g:service>',
+        `        <g:price>${price.toFixed(2)} BDT</g:price>`,
+        `        <g:min_transit_time>${minT}</g:min_transit_time>`,
+        `        <g:max_transit_time>${maxT}</g:max_transit_time>`,
+        '      </g:shipping>'
+      ].filter(Boolean).join('\n');
+      items.push([
+        '    <item>',
+        `      <g:id>ribhlife-${p.id}</g:id>`,
+        `      <g:title>${escXml(title)}</g:title>`,
+        `      <g:description>${escXml(desc)}</g:description>`,
+        `      <g:link>${escXml(`${SITE_URL}/product/${p.slug}`)}</g:link>`,
+        `      <g:image_link>${escXml(imgs[0])}</g:image_link>`,
+        ...imgs.slice(1, 11).map(u => `      <g:additional_image_link>${escXml(u)}</g:additional_image_link>`),
+        '      <g:condition>new</g:condition>',
+        `      <g:availability>${Number(p.stock || 0) > 0 ? 'in_stock' : 'out_of_stock'}</g:availability>`,
+        `      <g:price>${Number(onSale ? p.old_price : p.price).toFixed(2)} BDT</g:price>`,
+        onSale ? `      <g:sale_price>${Number(p.price).toFixed(2)} BDT</g:sale_price>` : '',
+        '      <g:brand>RibhLife</g:brand>',
+        '      <g:identifier_exists>no</g:identifier_exists>',
+        GOOGLE_PRODUCT_CATEGORY[p.cat_slug]
+          ? `      <g:google_product_category>${escXml(GOOGLE_PRODUCT_CATEGORY[p.cat_slug])}</g:google_product_category>` : '',
+        p.cat_name ? `      <g:product_type>${escXml(p.cat_name)}</g:product_type>` : '',
+        ship('Dhaka', 60, 2, 4),
+        ship('', 120, 3, 6),
+        '    </item>'
+      ].filter(Boolean).join('\n'));
+    }
+    res.setHeader('Content-Type', 'application/xml; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=3600');
+    res.send(`<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0">\n  <channel>\n    <title>RibhLife</title>\n    <link>${escXml(SITE_URL)}</link>\n    <description>RibhLife products — cash on delivery all over Bangladesh</description>\n${items.join('\n')}\n  </channel>\n</rss>\n`);
+  } catch (e) {
+    console.error('google shopping feed error', e.message);
+    res.status(500).send('feed error');
+  }
+});
+
 /* IndexNow key file (Bing/Yandex instant indexing). Key is public by
    design — it only proves domain ownership to IndexNow endpoints. */
 const INDEXNOW_KEY = 'ribhlife-indexnow-7f3a9c2e5b1d48a6';
@@ -3887,30 +3974,66 @@ if (fs.existsSync(CLIENT_DIST)) {
 
   app.get('/product/:slug', (req, res, next) => {
     try {
-      const p = db.prepare("SELECT * FROM products WHERE slug = ? AND status = 'active'").get(req.params.slug);
+      const p = db.prepare(
+        `SELECT p.*, c.name_en AS cat_name FROM products p
+         LEFT JOIN categories c ON c.id = p.category_id
+         WHERE p.slug = ? AND p.status = 'active'`).get(req.params.slug);
       if (!p) return renderNotFound(req, res);
       const imgs = parseImages(p);
       const first = imgs[0] || '';
       const desc = (p.desc_en || '').replace(/\s+/g, ' ').slice(0, 180);
       const reviewAgg = db.prepare(
         "SELECT COUNT(*) AS n, AVG(rating) AS avg FROM reviews WHERE product_id=? AND status='approved'").get(p.id);
+      /* Merchant-listing structured data (2026-12-23): Google Shopping
+         needs shipping + returns alongside price/availability, and
+         every gallery image, not just the first. Delivery is the real
+         site rule (৳60 Dhaka 2–4 days, ৳120 outside 3–6 days); the
+         return window is the live setting, never a guessed number.
+         Affiliate products are sold by the partner, not RibhLife, so
+         they get no Offer claiming RibhLife as seller. */
+      const returnDays = num(getSetting('return_period_days', 7), 7);
+      const shipDetail = (region, price, minT, maxT) => ({
+        '@type': 'OfferShippingDetails',
+        shippingRate: { '@type': 'MonetaryAmount', value: price, currency: 'BDT' },
+        shippingDestination: {
+          '@type': 'DefinedRegion', addressCountry: 'BD',
+          ...(region ? { addressRegion: region } : {})
+        },
+        deliveryTime: {
+          '@type': 'ShippingDeliveryTime',
+          handlingTime: { '@type': 'QuantitativeValue', minValue: 0, maxValue: 0, unitCode: 'DAY' },
+          transitTime: { '@type': 'QuantitativeValue', minValue: minT, maxValue: maxT, unitCode: 'DAY' }
+        }
+      });
       const schema = {
         '@context': 'https://schema.org',
         '@type': 'Product',
         name: p.name_en,
-        description: desc || p.name_en,
-        sku: p.slug,
+        description: (p.desc_en || '').replace(/\s+/g, ' ').trim() || p.name_en,
+        sku: `ribhlife-${p.id}`,
+        ...(p.cat_name ? { category: p.cat_name } : {}),
         brand: { '@type': 'Brand', name: 'RibhLife' },
-        ...(first ? { image: [absUrl(first)] } : {}),
-        offers: {
-          '@type': 'Offer',
-          url: `${SITE_URL}/product/${p.slug}`,
-          priceCurrency: 'BDT',
-          price: Number(p.price || 0),
-          availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
-          itemCondition: 'https://schema.org/NewCondition',
-          seller: { '@type': 'Organization', name: 'RibhLife' }
-        },
+        ...(imgs.length ? { image: imgs.slice(0, 10).map(absUrl) } : {}),
+        ...(p.product_type === 'direct' && Number(p.price || 0) > 0 ? {
+          offers: {
+            '@type': 'Offer',
+            url: `${SITE_URL}/product/${p.slug}`,
+            priceCurrency: 'BDT',
+            price: Number(p.price || 0),
+            priceValidUntil: new Date(Date.now() + 30 * 86400000).toISOString().slice(0, 10),
+            availability: p.stock > 0 ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            itemCondition: 'https://schema.org/NewCondition',
+            seller: { '@type': 'Organization', name: 'RibhLife' },
+            shippingDetails: [shipDetail('Dhaka', 60, 2, 4), shipDetail('', 120, 3, 6)],
+            hasMerchantReturnPolicy: {
+              '@type': 'MerchantReturnPolicy',
+              applicableCountry: 'BD',
+              returnPolicyCategory: 'https://schema.org/MerchantReturnFiniteReturnWindow',
+              merchantReturnDays: returnDays,
+              merchantReturnLink: `${SITE_URL}/legal/returns`
+            }
+          }
+        } : {}),
         ...(reviewAgg && reviewAgg.n > 0 ? {
           aggregateRating: {
             '@type': 'AggregateRating',

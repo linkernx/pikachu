@@ -810,15 +810,15 @@ export default function Publisher() {
   const panelShell = (active: string, crumb: string, mobileTitle: string,
     body: React.ReactNode, mobileRight?: React.ReactNode, bottomActive = 'Earn') => (
     <div key={active} className="rl-tab-in mx-auto w-full max-w-[1440px] min-h-[100dvh] bg-[#fbfdfc] lg:grid lg:min-h-screen lg:bg-[#f4f7f7] lg:grid-cols-[196px_minmax(0,1fr)]">
-      <aside className="hidden border-r border-[#e2e8f0] bg-white px-3 py-4 lg:block">
+      <aside className="hidden border-r border-[#0f2233] bg-[#0f2233] px-3 py-4 lg:block">
         <div className="flex items-center gap-2.5 px-1">
           {me?.profile?.avatar_url
             ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
             : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
           <span className="min-w-0 leading-tight">
-            <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
-            <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-            {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
+            <span className="block truncate text-[13px] font-extrabold text-white">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
+            <span className="block text-[10.5px] font-semibold text-white/60">ID: {code || '—'}</span>
+            {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-emerald-400"><BadgeCheck size={12} /> Verified Publisher</span>}
           </span>
         </div>
         <nav className="mt-5 space-y-1" aria-label="Publisher panel">
@@ -834,13 +834,10 @@ export default function Publisher() {
             { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
           ].map(m => (
             <button key={m.label} onClick={m.go}
-              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.label === active ? 'bg-[#059669] text-white shadow' : 'text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]'}`}>
+              className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.label === active ? 'bg-[#059669] text-white shadow' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
               <m.icon size={16} /> {m.label}
             </button>
           ))}
-          <Link to="/help" className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-bold text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]">
-            <Headphones size={16} /> Help & Support
-          </Link>
         </nav>
       </aside>
       <main className="min-w-0 px-3 pb-[84px] pt-3 sm:px-5 lg:px-6 lg:py-5">
@@ -869,7 +866,7 @@ export default function Publisher() {
         </div>
         {body}
       </main>
-      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Publisher menu">
+      <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0f2233] bg-[#0f2233] pb-[env(safe-area-inset-bottom)] lg:hidden" aria-label="Publisher menu">
         <div className="grid grid-cols-6">
           {[
             { label: 'Home', icon: Home, go: () => setTab('dashboard') },
@@ -880,7 +877,7 @@ export default function Publisher() {
             { label: 'Profile', icon: User, go: () => setTab('account') },
           ].map(m => (
             <button key={m.label} onClick={m.go}
-              className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${m.label === bottomActive ? 'text-[#059669]' : 'text-[#64748b]'}`}>
+              className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${m.label === bottomActive ? 'text-emerald-400' : 'text-white/60'}`}>
               <m.icon size={20} strokeWidth={m.label === bottomActive ? 2.4 : 1.8} />{m.label}
             </button>
           ))}
@@ -979,15 +976,15 @@ export default function Publisher() {
       {tab === 'dashboard' && (
         <div key="dashboard" className="rl-tab-in mx-auto w-full max-w-[1440px] min-h-[100dvh] bg-[#fbfdfc] lg:grid lg:min-h-screen lg:bg-[#f4f7f7] lg:grid-cols-[196px_minmax(0,1fr)] lg:pb-0">
           {/* desktop sidebar (reference 16967) */}
-          <aside className="hidden border-r border-[#e2e8f0] bg-white px-3 py-4 lg:row-span-2 lg:block">
+          <aside className="hidden border-r border-[#0f2233] bg-[#0f2233] px-3 py-4 lg:row-span-2 lg:block">
             <div className="flex items-center gap-2.5 px-1">
               {me?.profile?.avatar_url
                 ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
                 : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
-                <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
+                <span className="block truncate text-[13px] font-extrabold text-white">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
+                <span className="block text-[10.5px] font-semibold text-white/60">ID: {code || '—'}</span>
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-emerald-400"><BadgeCheck size={12} /> Verified Publisher</span>}
               </span>
             </div>
             <nav className="mt-5 space-y-1" aria-label="Publisher panel">
@@ -1003,13 +1000,10 @@ export default function Publisher() {
                 { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
               ].map(m => (
                 <button key={m.label} onClick={m.go}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]'}`}>
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
                   <m.icon size={16} /> {m.label}
                 </button>
               ))}
-              <Link to="/help" className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-bold text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]">
-                <Headphones size={16} /> Help & Support
-              </Link>
             </nav>
           </aside>
           {/* dark teal wave header */}
@@ -1352,7 +1346,7 @@ export default function Publisher() {
           </div>
 
           {/* reference bottom nav: Dashboard / Products / Wallet / Team / Settings */}
-          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] backdrop-blur lg:hidden"
+          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0f2233] bg-[#0f2233] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden"
             aria-label="Publisher dashboard menu">
             <div className="mx-auto grid max-w-[760px] grid-cols-5 px-2 py-1">
               {[
@@ -1363,7 +1357,7 @@ export default function Publisher() {
                 { k: 'account', label: 'Settings', icon: Settings },
               ].map(({ k, label, icon: Icon }) => (
                 <button key={k} onClick={() => { setTab(k as any); window.scrollTo({ top: 0 }); }}
-                  className={`flex flex-col items-center gap-0.5 rounded-[12px] py-1 text-[10.5px] font-extrabold transition ${k === 'dashboard' ? 'bg-[#dcf5e9] text-[#065f57]' : 'text-[#475569] hover:text-[#065f57]'}`}>
+                  className={`flex flex-col items-center gap-0.5 rounded-[12px] py-1 text-[10.5px] font-extrabold transition ${k === 'dashboard' ? 'bg-[#059669] text-white' : 'text-white/60 hover:text-white'}`}>
                   <Icon size={20} strokeWidth={k === 'dashboard' ? 2.4 : 1.9} />{label}
                 </button>
               ))}
@@ -1631,15 +1625,15 @@ export default function Publisher() {
       {tab === 'products' && (
         <div key="products" className="rl-tab-in mx-auto w-full max-w-[1440px] min-h-[100dvh] bg-[#fbfdfc] lg:grid lg:min-h-screen lg:bg-[#f4f7f7] lg:grid-cols-[196px_minmax(0,1fr)]">
           {/* desktop sidebar (reference 16970) */}
-          <aside className="hidden border-r border-[#e2e8f0] bg-white px-3 py-4 lg:block">
+          <aside className="hidden border-r border-[#0f2233] bg-[#0f2233] px-3 py-4 lg:block">
             <div className="flex items-center gap-2.5 px-1">
               {me?.profile?.avatar_url
                 ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
                 : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
-                <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
+                <span className="block truncate text-[13px] font-extrabold text-white">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
+                <span className="block text-[10.5px] font-semibold text-white/60">ID: {code || '—'}</span>
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-emerald-400"><BadgeCheck size={12} /> Verified Publisher</span>}
               </span>
             </div>
             <nav className="mt-5 space-y-1" aria-label="Publisher panel">
@@ -1655,13 +1649,10 @@ export default function Publisher() {
                 { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
               ].map(m => (
                 <button key={m.label} onClick={m.go}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]'}`}>
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
                   <m.icon size={16} /> {m.label}
                 </button>
               ))}
-              <Link to="/help" className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-bold text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]">
-                <Headphones size={16} /> Help & Support
-              </Link>
             </nav>
           </aside>
 
@@ -1884,7 +1875,7 @@ export default function Publisher() {
           </main>
 
           {/* mobile bottom nav (reference 16970): Home / Catalog / Earn / Orders / Team / Profile */}
-          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
+          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0f2233] bg-[#0f2233] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
             <div className="grid grid-cols-6">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
@@ -1895,8 +1886,8 @@ export default function Publisher() {
                 { label: 'Profile', icon: User, go: () => setTab('account') },
               ].map(m => (
                 <button key={m.label} onClick={() => { m.go(); window.scrollTo({ top: 0 }); }}
-                  className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${m.active ? 'text-[#059669]' : 'text-[#64748b]'}`}>
-                  <span className={m.active ? 'rounded-full bg-[#dcfce7] px-3.5 py-0.5' : 'px-3.5 py-0.5'}><m.icon size={20} strokeWidth={m.active ? 2.4 : 1.8} /></span>
+                  className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${m.active ? 'text-emerald-400' : 'text-white/60'}`}>
+                  <span className={m.active ? 'rounded-full bg-white/15 px-3.5 py-0.5' : 'px-3.5 py-0.5'}><m.icon size={20} strokeWidth={m.active ? 2.4 : 1.8} /></span>
                   {m.label}
                 </button>
               ))}
@@ -1909,15 +1900,15 @@ export default function Publisher() {
       {tab === 'campaigns' && (
         <div key="campaigns" className="rl-tab-in mx-auto w-full max-w-[1440px] min-h-[100dvh] bg-[#fbfdfc] lg:grid lg:min-h-screen lg:bg-[#f4f7f7] lg:grid-cols-[196px_minmax(0,1fr)]">
           {/* desktop sidebar (reference 16972) */}
-          <aside className="hidden border-r border-[#e2e8f0] bg-white px-3 py-4 lg:block">
+          <aside className="hidden border-r border-[#0f2233] bg-[#0f2233] px-3 py-4 lg:block">
             <div className="flex items-center gap-2.5 px-1">
               {me?.profile?.avatar_url
                 ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
                 : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
-                <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
+                <span className="block truncate text-[13px] font-extrabold text-white">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
+                <span className="block text-[10.5px] font-semibold text-white/60">ID: {code || '—'}</span>
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-emerald-400"><BadgeCheck size={12} /> Verified Publisher</span>}
               </span>
             </div>
             <nav className="mt-5 space-y-1" aria-label="Publisher panel">
@@ -1933,13 +1924,10 @@ export default function Publisher() {
                 { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
               ].map(m => (
                 <button key={m.label} onClick={m.go}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]'}`}>
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
                   <m.icon size={16} /> {m.label}
                 </button>
               ))}
-              <Link to="/help" className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-bold text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]">
-                <Headphones size={16} /> Help & Support
-              </Link>
             </nav>
           </aside>
 
@@ -2201,7 +2189,7 @@ export default function Publisher() {
           </main>
 
           {/* mobile bottom nav (reference 16972): Home / Catalog / Earn / Orders / Team / Profile */}
-          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
+          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0f2233] bg-[#0f2233] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
             <div className="grid grid-cols-6">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
@@ -2212,8 +2200,8 @@ export default function Publisher() {
                 { label: 'Profile', icon: User, go: () => setTab('account') },
               ].map(m => (
                 <button key={m.label} onClick={() => { m.go(); window.scrollTo({ top: 0 }); }}
-                  className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${m.active ? 'text-[#059669]' : 'text-[#64748b]'}`}>
-                  <span className={m.active ? 'rounded-full bg-[#dcfce7] px-3.5 py-0.5' : 'px-3.5 py-0.5'}><m.icon size={20} strokeWidth={m.active ? 2.4 : 1.8} /></span>
+                  className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${m.active ? 'text-emerald-400' : 'text-white/60'}`}>
+                  <span className={m.active ? 'rounded-full bg-white/15 px-3.5 py-0.5' : 'px-3.5 py-0.5'}><m.icon size={20} strokeWidth={m.active ? 2.4 : 1.8} /></span>
                   {m.label}
                 </button>
               ))}
@@ -2327,15 +2315,15 @@ export default function Publisher() {
         return (
         <div key="orders" className="rl-tab-in mx-auto w-full max-w-[1440px] min-h-[100dvh] bg-[#fbfdfc] lg:grid lg:min-h-screen lg:bg-[#f4f7f7] lg:grid-cols-[196px_minmax(0,1fr)]">
           {/* desktop sidebar (reference 16974) */}
-          <aside className="hidden border-r border-[#e2e8f0] bg-white px-3 py-4 lg:block">
+          <aside className="hidden border-r border-[#0f2233] bg-[#0f2233] px-3 py-4 lg:block">
             <div className="flex items-center gap-2.5 px-1">
               {me?.profile?.avatar_url
                 ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
                 : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
-                <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
+                <span className="block truncate text-[13px] font-extrabold text-white">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
+                <span className="block text-[10.5px] font-semibold text-white/60">ID: {code || '—'}</span>
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-emerald-400"><BadgeCheck size={12} /> Verified Publisher</span>}
               </span>
             </div>
             <nav className="mt-5 space-y-1" aria-label="Publisher panel">
@@ -2351,13 +2339,10 @@ export default function Publisher() {
                 { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
               ].map(m => (
                 <button key={m.label} onClick={m.go}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]'}`}>
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
                   <m.icon size={16} /> {m.label}
                 </button>
               ))}
-              <Link to="/help" className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-bold text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]">
-                <Headphones size={16} /> Help & Support
-              </Link>
             </nav>
           </aside>
 
@@ -2622,7 +2607,7 @@ export default function Publisher() {
           </main>
 
           {/* mobile bottom nav (reference 16974): Home / Catalog / Earn / Orders / Team / Profile */}
-          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
+          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0f2233] bg-[#0f2233] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
             <div className="grid grid-cols-6">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
@@ -2633,8 +2618,8 @@ export default function Publisher() {
                 { label: 'Profile', icon: User, go: () => setTab('account') },
               ].map(m => (
                 <button key={m.label} onClick={() => { m.go(); window.scrollTo({ top: 0 }); }}
-                  className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${m.active ? 'text-[#059669]' : 'text-[#64748b]'}`}>
-                  <span className={m.active ? 'rounded-full bg-[#dcfce7] px-3.5 py-0.5' : 'px-3.5 py-0.5'}><m.icon size={20} strokeWidth={m.active ? 2.4 : 1.8} /></span>
+                  className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${m.active ? 'text-emerald-400' : 'text-white/60'}`}>
+                  <span className={m.active ? 'rounded-full bg-white/15 px-3.5 py-0.5' : 'px-3.5 py-0.5'}><m.icon size={20} strokeWidth={m.active ? 2.4 : 1.8} /></span>
                   {m.label}
                 </button>
               ))}
@@ -2781,15 +2766,15 @@ export default function Publisher() {
         return (
         <div key="ledger" className="rl-tab-in mx-auto w-full max-w-[1440px] min-h-[100dvh] bg-[#fbfdfc] lg:grid lg:min-h-screen lg:bg-[#f4f7f7] lg:grid-cols-[196px_minmax(0,1fr)]">
           {/* desktop sidebar (reference 16975) */}
-          <aside className="hidden border-r border-[#e2e8f0] bg-white px-3 py-4 lg:block">
+          <aside className="hidden border-r border-[#0f2233] bg-[#0f2233] px-3 py-4 lg:block">
             <div className="flex items-center gap-2.5 px-1">
               {me?.profile?.avatar_url
                 ? <img src={me.profile.avatar_url} alt="" className="h-10 w-10 rounded-full object-cover" />
                 : <span className="grid h-10 w-10 place-items-center rounded-full bg-[#bfdbfe] text-[17px] font-extrabold text-[#1e3a5f]">{firstName.slice(0, 1).toUpperCase()}</span>}
               <span className="min-w-0 leading-tight">
-                <span className="block truncate text-[13px] font-extrabold text-[#0f172a]">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
-                <span className="block text-[10.5px] font-semibold text-[#64748b]">ID: {code || '—'}</span>
-                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-[#059669]"><BadgeCheck size={12} /> Verified Publisher</span>}
+                <span className="block truncate text-[13px] font-extrabold text-white">{me?.profile?.display_name || user?.full_name || 'Publisher'}</span>
+                <span className="block text-[10.5px] font-semibold text-white/60">ID: {code || '—'}</span>
+                {code && <span className="flex items-center gap-0.5 text-[10.5px] font-bold text-emerald-400"><BadgeCheck size={12} /> Verified Publisher</span>}
               </span>
             </div>
             <nav className="mt-5 space-y-1" aria-label="Publisher panel">
@@ -2805,13 +2790,10 @@ export default function Publisher() {
                 { label: 'Store Settings', icon: Settings, go: () => setTab('store') },
               ].map(m => (
                 <button key={m.label} onClick={m.go}
-                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]'}`}>
+                  className={`flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-left text-[12.5px] font-bold ${m.active ? 'bg-[#059669] text-white shadow' : 'text-white/70 hover:bg-white/10 hover:text-white'}`}>
                   <m.icon size={16} /> {m.label}
                 </button>
               ))}
-              <Link to="/help" className="flex w-full items-center gap-2.5 rounded-lg px-3 py-2 text-[12.5px] font-bold text-[#334155] hover:bg-[#ecfdf5] hover:text-[#065f57]">
-                <Headphones size={16} /> Help & Support
-              </Link>
             </nav>
           </aside>
 
@@ -3037,7 +3019,7 @@ export default function Publisher() {
           </main>
 
           {/* mobile bottom nav (reference 16975): Home / Catalog / Earn / Orders / Team / Profile */}
-          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#e2e8f0] bg-white pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
+          <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0f2233] bg-[#0f2233] pb-[env(safe-area-inset-bottom)] shadow-[0_-10px_28px_-20px_rgba(6,63,58,.5)] lg:hidden" aria-label="Publisher menu">
             <div className="grid grid-cols-6">
               {[
                 { label: 'Home', icon: Home, go: () => setTab('dashboard') },
@@ -3048,8 +3030,8 @@ export default function Publisher() {
                 { label: 'Profile', icon: User, go: () => setTab('account') },
               ].map(m => (
                 <button key={m.label} onClick={() => { m.go(); window.scrollTo({ top: 0 }); }}
-                  className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${m.active ? 'text-[#059669]' : 'text-[#64748b]'}`}>
-                  <span className={m.active ? 'rounded-full bg-[#dcfce7] px-3.5 py-0.5' : 'px-3.5 py-0.5'}><m.icon size={20} strokeWidth={m.active ? 2.4 : 1.8} /></span>
+                  className={`flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold ${m.active ? 'text-emerald-400' : 'text-white/60'}`}>
+                  <span className={m.active ? 'rounded-full bg-white/15 px-3.5 py-0.5' : 'px-3.5 py-0.5'}><m.icon size={20} strokeWidth={m.active ? 2.4 : 1.8} /></span>
                   {m.label}
                 </button>
               ))}
@@ -4147,14 +4129,14 @@ function RefTabs({ tab, setTab, isAdmin }: { tab: string; setTab: (t: any) => vo
     { k: 'account', label: 'Profile', icon: User, to: '' },
   ];
   return (
-    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#d9e3df] bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-24px_rgba(33,17,51,.5)] backdrop-blur sm:hidden"
+    <nav className="fixed inset-x-0 bottom-0 z-50 border-t border-[#0f2233] bg-[#0f2233] pb-[env(safe-area-inset-bottom)] shadow-[0_-12px_32px_-24px_rgba(33,17,51,.5)] backdrop-blur sm:hidden"
       aria-label="Publisher menu">
       <div className="grid grid-cols-6">
         {items.map(({ k, label, icon: Icon, to }) => {
           const active = tab === k;
-          const cls = `relative flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold transition-colors ${active ? 'text-[#087f72]' : 'text-[#52666a]'}`;
+          const cls = `relative flex flex-col items-center gap-0.5 py-2 text-[10.5px] font-bold transition-colors ${active ? 'text-emerald-400' : 'text-white/60'}`;
           const inner = (<>
-            {active && <span className="rl-pop absolute top-0 h-[3px] w-9 rounded-full bg-[#087f72]" />}
+            {active && <span className="rl-pop absolute top-0 h-[3px] w-9 rounded-full bg-emerald-400" />}
             <span key={String(active)} className={active ? 'rl-pop' : ''}><Icon size={20} strokeWidth={active ? 2.4 : 1.8} /></span>{label}
           </>);
           return to

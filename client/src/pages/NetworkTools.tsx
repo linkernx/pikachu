@@ -1004,7 +1004,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
             <article key={pub.user_id} className={card}>
               <p className="break-words font-extrabold text-[#0b3436]">{pub.display_name}
                 <span className="ml-2 rounded-full bg-[#e8f6f3] px-2 py-0.5 text-[11px] text-[#075e59]">{pub.tier}</span>
-                {pub.is_new_reseller && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700">নতুন reseller</span>}
+                {pub.is_new_reseller && <span className="ml-2 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] text-amber-700">নতুন Publisher</span>}
                 {pub.joined_my_program && <span className="ml-2 rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] text-emerald-700">Joined</span>}
                 {pub.invite_status === 'pending' && <span className="ml-2 rounded-full bg-sky-50 px-2 py-0.5 text-[11px] text-sky-700">Invited</span>}</p>
               <p className="mt-2 text-[13px] font-black text-[#087f72]">
@@ -1083,7 +1083,7 @@ export function ShopOwnerTools({ products, onProductsChanged }: any) {
             <option value="new_customer">Condition: এই shop-এ নতুন customer</option>
             <option value="min_basket">Condition: Minimum basket subtotal</option>
             <option value="coupon">Condition: Coupon/voucher code</option>
-            <option value="reseller">Condition: নির্দিষ্ট joined reseller</option>
+            <option value="reseller">Condition: নির্দিষ্ট joined Publisher</option>
             <option value="tier">Condition: Publisher tier</option>
           </select>
           {ruleForm.condition_type === 'product' ? (

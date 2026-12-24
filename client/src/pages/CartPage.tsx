@@ -1,9 +1,9 @@
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Heart, Lock, Minus, Plus, RotateCcw, ShoppingBag, Store, Trash2 } from 'lucide-react';
 import { api } from '../lib/api';
 import { useLang } from '../i18n';
-import { useCart, useToast, useWishlist } from '../lib/store';
+import { cartItemKey, revalidateCartItems, setCheckoutSelection, useCart, useToast, useWishlist } from '../lib/store';
 import { useFetch } from '../lib/useFetch';
 import { useSite } from '../lib/site';
 import { ProductGrid } from '../components/ProductCard';
@@ -24,7 +24,7 @@ export default function CartPage() {
   const [area, setArea] = useState<'dhaka'|'outside'>('dhaka');
   const dDhaka = area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 60) : (site?.settings.delivery_outside ?? 120);
   const { data: homeData } = useFetch<{ sections: { key: string; items: any[] }[] }>('/api/home');
-  const keyOf = (it: any) => it.productId + '|' + Object.values(it.variant || {}).join(',');
+  const keyOf = cartItemKey;
   const [deselected, setDeselected] = useState<string[]>([]);
   const [coupon, setCoupon] = useState('');
   const [applied, setApplied] = useState<{ code: string; discount: number } | null>(null);
@@ -41,6 +41,29 @@ export default function CartPage() {
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [cart.items.map(i => i.slug).join(',')]);
+  /* Live price/stock revalidation once on entry: stale lines are
+     dropped/clamped, prices refreshed (guest cart kept on network error). */
+  const revalidated = useRef(false);
+  useEffect(() => {
+    if (revalidated.current || !cart.items.length) return;
+    revalidated.current = true;
+    revalidateCartItems(cart.items).then(r => {
+      if (r.changed) {
+        cart.replaceItems(r.items);
+        push(bn ? 'কার্টের দাম/স্টক আপডেট হয়েছে' : 'Cart prices/stock were updated', 'info');
+      }
+    }).catch(() => { /* keep cart as-is */ });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  /* Forget deselections for items no longer in the cart. */
+  useEffect(() => {
+    setDeselected(d => {
+      const keys = new Set(cart.items.map(keyOf));
+      const next = d.filter(k => keys.has(k));
+      return next.length === d.length ? d : next;
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cart.items]);
   const shopOf = (it: any) => ({ name: it.shop_name || shopMap[it.slug]?.name || 'RibhLife Shops', slug: it.shop_slug || shopMap[it.slug]?.slug || '' });
   const groups = useMemo(() => {
     const map = new Map<string, { name: string; slug: string; items: any[] }>();
@@ -58,6 +81,37 @@ export default function CartPage() {
   const discount = applied?.discount || 0;
   const total = Math.max(0, subtotal + dDhaka - discount);
   const allSelected = deselected.length === 0 && cart.items.length > 0;
+
+  /* An applied coupon must follow the cart: qty/selection/price changes
+     re-validate it against the new subtotal, or clear it if it no longer
+     applies (never show a stale discount). */
+  const appliedCode = applied?.code;
+  useEffect(() => {
+    if (!appliedCode) return;
+    if (subtotal <= 0) {
+      setApplied(null);
+      try { sessionStorage.removeItem('ribhlife-voucher'); } catch { /* ignore */ }
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api.get<any>(`/api/public/voucher?code=${encodeURIComponent(appliedCode)}&spend=${subtotal}`)
+        .then(r => {
+          if (cancelled) return;
+          if (r?.valid && Number(r.discount || 0) > 0) {
+            setApplied(a => (a && a.code === appliedCode && a.discount !== Number(r.discount)
+              ? { code: appliedCode, discount: Number(r.discount) } : a));
+          } else {
+            setApplied(null);
+            try { sessionStorage.removeItem('ribhlife-voucher'); } catch { /* ignore */ }
+            setCouponErr(bn ? 'কার্ট বদলানোয় ভাউচারটি আর প্রযোজ্য নয়।' : 'That voucher no longer applies to this cart.');
+          }
+        })
+        .catch(() => { /* transient failure: keep shown discount, server re-checks */ });
+    }, 400);
+    return () => { cancelled = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal, appliedCode]);
 
   const applyCoupon = async () => {
     setCouponErr('');
@@ -83,9 +137,9 @@ export default function CartPage() {
 
   const proceed = () => {
     if (!selected.length) return;
-    /* Checkout orders the whole cart — keep only the selected items. */
-    cart.items.filter(it => deselected.includes(keyOf(it)))
-      .forEach(it => cart.remove(it.productId, Object.values(it.variant || {}).join(',')));
+    /* Selected-only checkout: hand the ticked keys to Checkout.
+       Unselected items stay in the cart — never deleted here. */
+    setCheckoutSelection(selected.map(keyOf));
     nav('/checkout');
   };
 
@@ -260,7 +314,7 @@ export default function CartPage() {
           </button>
           {deselected.length > 0 && (
             <p className="mt-2 text-center text-[11px] font-semibold text-[#7d8f86]">
-              {bn ? 'শুধু সিলেক্ট করা পণ্য চেকআউট হবে।' : 'Only selected items will be checked out.'}
+              {bn ? 'শুধু সিলেক্ট করা পণ্য চেকআউট হবে, বাকিগুলো কার্টেই থাকবে।' : 'Only selected items will be checked out; the rest stay in your cart.'}
             </p>
           )}
           <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-[11.5px] font-semibold text-[#5b7377]">

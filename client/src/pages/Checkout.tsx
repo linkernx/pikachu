@@ -1,10 +1,10 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { CUSTOMER_CASHBACK_ENABLED } from '../lib/features';
 import { Link, useNavigate } from 'react-router-dom';
 import { Banknote, Check, CheckCircle2, ChevronRight, Clock, Copy, Hash, Info, MapPin, Minus, Plus, ShieldCheck, Store, Truck, Wallet, XCircle } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { useLang } from '../i18n';
-import { useAuth, useCart } from '../lib/store';
+import { cartItemKey, clearCheckoutSelection, getCheckoutSelection, revalidateCartItems, useAuth, useCart } from '../lib/store';
 import { useSite } from '../lib/site';
 import { Field, ImageWithFallback, LogoMark, Price, } from '../components/ui';
 import { SavedAddress, addressLine, areaFromRegion } from '../components/AddressForm';
@@ -12,11 +12,39 @@ import { SavedAddress, addressLine, areaFromRegion } from '../components/Address
 export default function Checkout() {
   const { t, fmt, lang } = useLang();
   const { user } = useAuth();
+  const bn = lang === 'bn';
   const cart = useCart();
   const site = useSite();
   const nav = useNavigate();
 
-  const [ship, setShip] = useState({ name: user?.full_name || '', phone: user?.mobile || '', address: '', area: 'dhaka', region: '', landmark: '', category: 'home' as 'home' | 'office' });
+  /* Selected-only checkout (CartPage tick-boxes / Buy Now): order only
+     the handed-over keys; everything else stays in the cart. No stored
+     selection (direct visit) = whole cart, as before. A selection that
+     matches nothing is stale — drop it and use the whole cart. */
+  const [selectedKeys] = useState<string[] | null>(() => getCheckoutSelection());
+  const items = useMemo(() => {
+    if (!selectedKeys) return cart.items;
+    const picked = cart.items.filter(it => selectedKeys.includes(cartItemKey(it)));
+    return picked.length ? picked : cart.items;
+  }, [cart.items, selectedKeys]);
+  const subtotal = useMemo(() => items.reduce((sum, i) => sum + i.price * i.qty, 0), [items]);
+  const itemCount = useMemo(() => items.reduce((n, i) => n + i.qty, 0), [items]);
+
+  const [ship, setShip] = useState({ name: '', phone: '', address: '', area: 'dhaka', region: '', landmark: '', category: 'home' as 'home' | 'office' });
+  /* Auth resolves after first render: prefill when the user arrives,
+     but never overwrite anything the customer already typed. */
+  const shipTouched = useRef(false);
+  const editShip = (patch: Partial<typeof ship>) => { shipTouched.current = true; setShip(x => ({ ...x, ...patch })); };
+  useEffect(() => {
+    if (!user) return;
+    setShip(x => ({
+      ...x,
+      name: x.name || user.full_name || '',
+      phone: x.phone || user.mobile || ''
+    }));
+    setPayNumber(v => v || user.pay_number || '');
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [user?.id]);
   const [addresses, setAddresses] = useState<SavedAddress[]>([]);
   const [selectedAddrId, setSelectedAddrId] = useState<number | null>(null);
   const [editAddr, setEditAddr] = useState(true);
@@ -29,17 +57,21 @@ export default function Checkout() {
   // Saved addresses from the account: default shipping one is pre-selected.
   useEffect(() => {
     if (!user) return;
+    let cancelled = false;
     api.get<any>('/api/addresses').then(r => {
+      if (cancelled) return;
       const list: SavedAddress[] = r.addresses || [];
       setAddresses(list);
       const def = list.find(a => a.is_default_shipping) || list[0];
-      if (def) applyAddress(def);
+      /* Auto-apply only if the customer hasn't started typing. */
+      if (def && !shipTouched.current) applyAddress(def);
     }).catch(() => { /* checkout still works with the form */ });
+    return () => { cancelled = true; };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [user?.id]);
   const [payMethod, setPayMethod] = useState<'bkash' | 'cod'>('cod');
   const [trxId, setTrxId] = useState('');
-  const [payNumber, setPayNumber] = useState(user?.pay_number || '');
+  const [payNumber, setPayNumber] = useState('');
   const [voucher, setVoucher] = useState('');
   const [voucherApplied, setVoucherApplied] = useState<{ code: string; discount: number } | null>(null);
   const [voucherErr, setVoucherErr] = useState('');
@@ -51,17 +83,61 @@ export default function Checkout() {
   const VOUCHER_KEY = 'ribhlife-voucher';
   const voucherRestored = useRef(false);
   useEffect(() => {
-    if (voucherRestored.current || !cart.items.length) return;
+    if (voucherRestored.current || !items.length) return;
     voucherRestored.current = true;
     let code = '';
     try { code = sessionStorage.getItem(VOUCHER_KEY) || ''; } catch { /* ignore */ }
     if (!code) return;
     setVoucher(code);
-    const q = `code=${encodeURIComponent(code)}&spend=${cart.subtotal}`;
+    const q = `code=${encodeURIComponent(code)}&spend=${subtotal}`;
     api.get<any>('/api/public/voucher?' + q).then(r => {
       if (r?.valid && Number(r.discount || 0) > 0) setVoucherApplied({ code: r.code, discount: Number(r.discount) });
       else { try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* ignore */ } }
     }).catch(() => { /* leave the voucher box empty on restore failure */ });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  /* Applied voucher follows the (selected) cart: qty/price changes
+     re-validate the discount; if it no longer applies, clear it. */
+  const appliedCode = voucherApplied?.code;
+  useEffect(() => {
+    if (!appliedCode) return;
+    if (subtotal <= 0) {
+      setVoucherApplied(null);
+      try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* ignore */ }
+      return;
+    }
+    let cancelled = false;
+    const timer = setTimeout(() => {
+      api.get<any>(`/api/public/voucher?code=${encodeURIComponent(appliedCode)}&spend=${subtotal}`)
+        .then(r => {
+          if (cancelled) return;
+          if (r?.valid && Number(r.discount || 0) > 0) {
+            setVoucherApplied(a => (a && a.code === appliedCode && a.discount !== Number(r.discount)
+              ? { code: appliedCode, discount: Number(r.discount) } : a));
+          } else {
+            setVoucherApplied(null);
+            try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* ignore */ }
+            setVoucherErr(bn ? 'কার্ট বদলানোয় ভাউচারটি আর প্রযোজ্য নয়।' : 'That voucher no longer applies to this cart.');
+          }
+        })
+        .catch(() => { /* transient: keep shown discount, server re-checks */ });
+    }, 400);
+    return () => { cancelled = true; clearTimeout(timer); };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [subtotal, appliedCode]);
+
+  /* Live price/stock revalidation of the whole cart once on entry
+     (unselected lines too, so the cart left behind is fresh). Stale
+     out-of-stock/gone lines drop, qty clamps; network errors keep
+     everything (guest flow never breaks), server re-checks at order. */
+  const revalidated = useRef(false);
+  useEffect(() => {
+    if (revalidated.current || !cart.items.length) return;
+    revalidated.current = true;
+    revalidateCartItems(cart.items).then(r => {
+      if (r.changed) cart.replaceItems(r.items);
+    }).catch(() => { /* keep cart as-is */ });
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
   const [note, setNote] = useState('');
@@ -79,7 +155,7 @@ export default function Checkout() {
   const [galleries, setGalleries] = useState<Record<string, string[]>>({});
   const [picked, setPicked] = useState<Record<string, string>>({});
   useEffect(() => {
-    const slugs = [...new Set(cart.items.map(i => i.slug).filter(Boolean))];
+    const slugs = [...new Set(items.map(i => i.slug).filter(Boolean))];
     slugs.forEach(slug => {
       api.get<any>(`/api/products/${slug}`).then(r => {
         const imgs = [...new Set([...(r.images || []), r.image].filter(Boolean))];
@@ -87,7 +163,7 @@ export default function Checkout() {
       }).catch(() => {});
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [cart.items.map(i => i.slug).join(',')]);
+  }, [items.map(i => i.slug).join(',')]);
 
   // Waiting screen: poll until the payment SMS auto-confirms the order.
   useEffect(() => {
@@ -102,9 +178,9 @@ export default function Checkout() {
     return () => clearInterval(iv);
   }, [done?.code, done?.status, done?.paymentCode]);
 
-  const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 0) : (site?.settings.delivery_outside ?? 0);
+  const delivery = ship.area === 'dhaka' ? (site?.settings.delivery_dhaka ?? 60) : (site?.settings.delivery_outside ?? 120);
   const discount = voucherApplied?.discount || 0;
-  const total = Math.max(0, cart.subtotal - discount) + delivery;
+  const total = Math.max(0, subtotal - discount) + delivery;
   const advance = payMethod === 'cod' ? 0 : delivery;
   const payNum = payMethod === 'bkash' ? (site?.settings.payment_numbers?.bkash?.number || '') : '';
 
@@ -114,7 +190,7 @@ export default function Checkout() {
     // Send the cart subtotal so the server can return the EXACT money off
     // (a flat "৳50 off" voucher cannot be computed without it).
     try {
-      const q = `code=${encodeURIComponent(voucher.trim())}&spend=${cart.subtotal}`;
+      const q = `code=${encodeURIComponent(voucher.trim())}&spend=${subtotal}`;
       const r = await api.get<any>('/api/public/voucher?' + q).catch(() => null);
       if (!r) { setVoucherErr(lang === 'bn' ? 'ভাউচার যাচাই করা যায়নি — আবার চেষ্টা করুন।' : 'Could not check the voucher — please try again.'); return; }
       if (!r.valid) {
@@ -133,25 +209,31 @@ export default function Checkout() {
     }
   };
 
+  const placing = useRef(false);
   const placeOrder = async () => {
+    if (placing.current) return; // double-tap guard
     setErr('');
     if (!ship.name.trim()) { setErr('আপনার নাম দিন। / Enter your name.'); return; }
     if (!/^01[3-9]\d{8}$/.test(ship.phone.replace(/[^\d]/g,'').slice(-11))) { setErr('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)। / Enter a valid mobile number.'); return; }
     if (!ship.address.trim()) { setErr('আপনার ঠিকানা দিন। / Enter your address.'); return; }
+    if (!items.length) { setErr(bn ? 'কার্ট খালি।' : 'Your cart is empty.'); return; }
+    placing.current = true;
     setBusy(true);
     try {
       const r = await api.post<{ order_code?: string; payment_code?: string; status: string; advance?: number }>('/api/checkout', {
-        items: cart.items.map(i => ({ productId: i.productId, qty: i.qty, variant: i.variant })),
+        items: items.map(i => ({ productId: i.productId, qty: i.qty, variant: i.variant })),
         ship: { name: ship.name, phone: ship.phone, address: ship.address, area: ship.area },
         pay_method: payMethod,
         customer_note: note || undefined, voucher_code: voucherApplied?.code
       });
-      cart.clear();
+      /* Remove only the ordered lines — unselected items stay in cart. */
+      cart.removeMany(items.map(cartItemKey));
+      clearCheckoutSelection();
       try { sessionStorage.removeItem(VOUCHER_KEY); } catch { /* ignore */ }
       setDone({ code: r.payment_code || r.order_code || '', paymentCode: r.payment_code, orderCode: r.order_code || undefined, status: r.status, advance: r.advance ?? advance, method: payMethod, number: payNum, phone: ship.phone });
     } catch (e: any) {
       setErr(e instanceof ApiError ? (e.data?.error || t('c.error')) : t('c.error'));
-    } finally { setBusy(false); }
+    } finally { placing.current = false; setBusy(false); }
   };
 
   if (done) {
@@ -240,7 +322,9 @@ export default function Checkout() {
             </>
           )}
           <div className="mt-5 flex justify-center gap-2">
-            <Link to={done.orderCode ? `/dashboard/orders/${done.orderCode}` : '/products'} className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">{t('dash.orders')}</Link>
+            {user
+              ? <Link to={done.orderCode ? `/dashboard/orders/${done.orderCode}` : '/dashboard/orders'} className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">{t('dash.orders')}</Link>
+              : <Link to={`/login?next=${encodeURIComponent(done.orderCode ? `/dashboard/orders/${done.orderCode}` : '/dashboard/orders')}`} className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">{bn ? 'লগইন করে অর্ডার দেখুন' : 'Log in to view your order'}</Link>}
             <Link to="/products" className="rounded-xl border border-[#d9e3df] bg-white px-5 py-2.5 text-sm font-bold text-[#52666a]">{t('cart.continue')}</Link>
           </div>
         </div>
@@ -248,14 +332,14 @@ export default function Checkout() {
     );
   }
 
-  if (!cart.items.length) {
+  if (!items.length) {
     return <div className="container-app py-16 text-center">
       <p className="text-lg font-bold text-[#52666a]">{t('cart.empty')}</p>
       <Link to="/products" className="link mt-3 inline-block">{t('cart.continue')}</Link>
     </div>;
   }
 
-  const cashbackTotal = CUSTOMER_CASHBACK_ENABLED ? cart.items.reduce((a, i) => a + i.cashback * i.qty, 0) : 0;
+  const cashbackTotal = CUSTOMER_CASHBACK_ENABLED ? items.reduce((a, i) => a + i.cashback * i.qty, 0) : 0;
   const addrFilled = ship.name.trim() && ship.phone.trim() && ship.address.trim();
   const payRows = [
     { v: 'cod' as const, label: t('co.cod'), sub: lang === 'bn' ? 'পণ্য হাতে পেয়ে টাকা দিন' : 'Pay when you receive', badge: <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-[#e8f6f3] text-[#087f72]"><Banknote size={20} /></span> },
@@ -342,13 +426,13 @@ export default function Checkout() {
               )}
               <div className="space-y-3">
                 <Field label={lang === 'bn' ? 'আপনার নাম *' : 'Your name *'}>
-                  <input className="input" autoComplete="name" value={ship.name} onChange={e => setShip(x => ({ ...x, name: e.target.value }))} placeholder={lang === 'bn' ? 'নাম লিখুন' : 'Enter your name'} />
+                  <input className="input" autoComplete="name" value={ship.name} onChange={e => editShip({ name: e.target.value })} placeholder={lang === 'bn' ? 'নাম লিখুন' : 'Enter your name'} />
                 </Field>
                 <Field label={lang === 'bn' ? 'মোবাইল নম্বর *' : 'Mobile number *'}>
-                  <input className="input" inputMode="tel" autoComplete="tel" value={ship.phone} onChange={e => setShip(x => ({ ...x, phone: e.target.value }))} placeholder="01XXXXXXXXX" />
+                  <input className="input" inputMode="tel" autoComplete="tel" value={ship.phone} onChange={e => editShip({ phone: e.target.value })} placeholder="01XXXXXXXXX" />
                 </Field>
                 <Field label={lang === 'bn' ? 'ঠিকানা *' : 'Address *'}>
-                  <textarea className="input" rows={2} autoComplete="street-address" value={ship.address} onChange={e => setShip(x => ({ ...x, address: e.target.value }))} placeholder={lang === 'bn' ? 'বাসা/হোল্ডিং, রাস্তা, এলাকা, জেলা' : 'House, road, area, district'} />
+                  <textarea className="input" rows={2} autoComplete="street-address" value={ship.address} onChange={e => editShip({ address: e.target.value })} placeholder={lang === 'bn' ? 'বাসা/হোল্ডিং, রাস্তা, এলাকা, জেলা' : 'House, road, area, district'} />
                 </Field>
                 <p className="text-[11px] font-semibold text-[#52666a]">{lang === 'bn' ? 'শুধু এই ৩টা তথ্যই লাগবে। অ্যাকাউন্ট ছাড়াও অর্ডার করা যাবে।' : 'Only these 3 details are needed. You can order without an account.'}</p>
               </div>
@@ -361,7 +445,7 @@ export default function Checkout() {
           <h2 className="mb-3 flex items-center gap-1.5 text-[15px] font-extrabold text-[#0b3436]"><Truck size={16} className="text-[#087f72]" /> 2. {lang === 'bn' ? 'ডেলিভারি অপশন' : 'Delivery Option'}</h2>
           <div className="grid gap-2 sm:grid-cols-2">
             {([['dhaka', lang === 'bn' ? 'ঢাকার ভিতরে' : 'Inside Dhaka', site?.settings.delivery_dhaka ?? 60], ['outside', lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka', site?.settings.delivery_outside ?? 120]] as const).map(([v, label, charge]) => (
-              <button key={v} type="button" onClick={() => setShip(x => ({ ...x, area: v }))}
+              <button key={v} type="button" onClick={() => editShip({ area: v })}
                 className={`flex items-center gap-2.5 rounded-xl border px-3.5 py-3 text-left transition ${ship.area === v ? 'border-[#087f72] bg-[#e8f6f3]' : 'border-[#d9e3df] bg-white hover:border-[#087f72]'}`}>
                 <span className={`grid h-5 w-5 shrink-0 place-items-center rounded-full border-2 ${ship.area === v ? 'border-[#087f72] bg-[#087f72]' : 'border-[#d9e3df] bg-white'}`}>
                   {ship.area === v && <span className="h-1.5 w-1.5 rounded-full bg-white" />}
@@ -400,7 +484,7 @@ export default function Checkout() {
         <section className="rounded-2xl border-[#d9e3df] bg-white p-4 shadow-card sm:p-5">
           <p className="mb-3 flex items-center gap-1.5 text-[14px] font-extrabold text-[#0b3436]">4. {lang === 'bn' ? 'অর্ডারের পণ্য' : 'Order Items Summary'} <LogoMark className="h-5 w-auto" /></p>
           <div className="divide-y divide-[#d9e3df]">
-            {cart.items.map(it => {
+            {items.map(it => {
               const key = Object.values(it.variant || {}).join(',');
               return (
                 <div key={it.productId + key} className="flex gap-3 py-3 first:pt-0 last:pb-0">
@@ -460,7 +544,7 @@ export default function Checkout() {
             </div>
             <div className="rounded-xl border border-[#d9e3df] p-3.5">
               <p className="flex items-center gap-1.5 text-[13px] font-extrabold text-[#0b3436]"><Truck size={14} className="text-[#087f72]" /> {lang === 'bn' ? 'স্ট্যান্ডার্ড ডেলিভারি' : 'Standard Delivery'} — {delivery === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(delivery)}</p>
-              <p className="mt-1 text-[12px] text-[#52666a]">{ship.area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে' : 'Inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka')} · {cart.items.reduce((n, i) => n + i.qty, 0)} {lang === 'bn' ? 'টি পণ্য' : 'items'}</p>
+              <p className="mt-1 text-[12px] text-[#52666a]">{ship.area === 'dhaka' ? (lang === 'bn' ? 'ঢাকার ভিতরে' : 'Inside Dhaka') : (lang === 'bn' ? 'ঢাকার বাইরে' : 'Outside Dhaka')} · {itemCount} {lang === 'bn' ? 'টি পণ্য' : 'items'}</p>
             </div>
           </div>
           <button type="button" onClick={() => setStep('checkout')} className="mt-3 text-[12.5px] font-extrabold text-[#087f72] hover:underline">
@@ -554,7 +638,7 @@ export default function Checkout() {
             </div>
           </details>
           <dl className="mt-3 space-y-1.5 text-[13px]">
-            <div className="flex justify-between"><dt className="text-[#52666a]">{lang === 'bn' ? 'পণ্যের দাম' : 'Merchandise Subtotal'}</dt><dd className="font-semibold">{fmt(cart.subtotal)}</dd></div>
+            <div className="flex justify-between"><dt className="text-[#52666a]">{lang === 'bn' ? 'পণ্যের দাম' : 'Merchandise Subtotal'}</dt><dd className="font-semibold">{fmt(subtotal)}</dd></div>
             {discount > 0 && <div className="flex justify-between text-[#087f72]"><dt>{t('c.discount')}</dt><dd className="font-semibold">−{fmt(discount)}</dd></div>}
             <div className="flex justify-between"><dt className="text-[#52666a]">{lang === 'bn' ? 'ডেলিভারি চার্জ' : 'Shipping Fee Total'}</dt><dd className="font-semibold text-[#087f72]">{delivery === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(delivery)}</dd></div>
             {discount > 0 && <div className="flex justify-between text-[12px] font-bold text-[#087f72]"><dt>{lang === 'bn' ? 'মোট সাশ্রয়' : 'Total Saving'}</dt><dd>{fmt(discount)}</dd></div>}
@@ -562,7 +646,7 @@ export default function Checkout() {
               <div className="mt-1 rounded-lg bg-[#e8f6f3] px-2.5 py-2">
                 <div className="flex justify-between text-[12px] font-bold text-[#087f72]">
                   <dt>💰 {lang === 'bn' ? 'ক্যাশব্যাক পাবেন' : 'Cashback you will earn'}</dt>
-                  <dd>{cart.subtotal ? Math.round(cashbackTotal/cart.subtotal*100) : 0}%</dd>
+                  <dd>{subtotal ? Math.round(cashbackTotal/subtotal*100) : 0}%</dd>
                 </div>
                 <p className="mt-0.5 text-[10.5px] leading-snug text-[#087f72]">
                   {lang === 'bn'

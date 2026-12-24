@@ -277,6 +277,7 @@ export default function App() {
         initial={{ opacity: 0, y: 14 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.45, ease: APPLE_EASE }}>
+        <ErrorBoundary>
         <Routes>
           <Route path="/" element={onResellerHost ? <ResellerPortal /> : <Home />} />
           <Route path="/reseller-portal" element={<ResellerPortal />} />
@@ -364,6 +365,7 @@ export default function App() {
 
           <Route path="*" element={<NotFound />} />
         </Routes>
+        </ErrorBoundary>
       </motion.main>
       {/* Footer homepage only (Huzaif 2026-12-19) — other pages none. */}
       {pathname === '/' && !onResellerHost && <Footer />}

@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 import { api, ApiError } from '../lib/api';
 import { useLang } from '../i18n';
-import { useAuth, useCart, useToast, useWishlist, pushRecent } from '../lib/store';
+import { cartItemKey, setCheckoutSelection, useAuth, useCart, useToast, useWishlist, pushRecent } from '../lib/store';
 import { flyToCart } from '../lib/flyToCart';
 import { ImageWithFallback, LogoMark, Spinner } from '../components/ui';
 import ProductCard, { Product } from '../components/ProductCard';
@@ -55,8 +55,10 @@ export default function ProductPage() {
   const { push } = useToast();
   const nav = useNavigate();
   const site = useSite();
-  const dDhaka = site?.settings?.delivery_dhaka ?? 0;
-  const dOutside = site?.settings?.delivery_outside ?? 0;
+  /* Missing settings must never read as Free delivery (real: 60/120).
+     An explicit 0 from admin still shows Free. */
+  const dDhaka = site?.settings?.delivery_dhaka ?? 60;
+  const dOutside = site?.settings?.delivery_outside ?? 120;
   const returnDays = site?.settings?.return_period_days ?? 7;
 
   const [p, setP] = useState<ProductDetail | null>(null);
@@ -147,7 +149,11 @@ export default function ProductPage() {
       variant: cleanVariant, qty,
       ...({ shop_name: p.shop?.name || 'RibhLife Shops', shop_slug: p.shop?.slug || '' } as any)
     });
-    if (buyNow) nav('/checkout');
+    if (buyNow) {
+      /* Buy Now orders this item only; the rest of the cart stays put. */
+      setCheckoutSelection([cartItemKey({ productId: p.id, variant: cleanVariant })]);
+      nav('/checkout');
+    }
     else push(lang === 'bn' ? 'কার্টে যোগ হয়েছে' : 'Added to cart');
   };
 

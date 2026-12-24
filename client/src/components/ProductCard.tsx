@@ -1,6 +1,6 @@
 import React from 'react';
 import { CUSTOMER_CASHBACK_ENABLED } from '../lib/features';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { ExternalLink, Heart, ShoppingCart, Store, Tag, X } from 'lucide-react';
 import { useLang } from '../i18n';
 import { useCart, useToast, useWishlist } from '../lib/store';
@@ -33,6 +33,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   const cart = useCart();
   const wish = useWishlist();
   const { push } = useToast();
+  const nav = useNavigate();
   const isDirect = p.product_type === 'direct';
   const out = isDirect && (p.stock ?? 0) <= 0;
   const img = p.images?.[0] || '';
@@ -42,14 +43,22 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
   const save = p.old_price && p.old_price > p.price ? p.old_price - p.price : 0;
   const [zoom, setZoom] = React.useState(false);
 
+  /* Products with real choices (size/colour/…) must never silently add
+     the first option — send the customer to the product page to pick. */
+  const hasVariants = (p.variants || []).some(v => (v.options || []).length > 1);
   const addCart = (e: React.MouseEvent) => {
     e.preventDefault(); e.stopPropagation();
     if (!isDirect || out) return;
+    if (hasVariants) {
+      push(lang === 'bn' ? 'সাইজ/রঙ বেছে নিন' : 'Please choose your options first', 'info');
+      nav(`/product/${p.slug}`);
+      return;
+    }
     flyToCart((e.currentTarget as HTMLElement).closest('.dz-card')?.querySelector('img') || e.currentTarget, img);
     cart.add({
       productId: p.id, slug: p.slug, name_en: p.name_en, name_bn: p.name_bn,
       price: p.price, image: img, stock: p.stock || 0, cashback: p.cashback || 0,
-      variant: Object.fromEntries((p.variants || []).map(v => [v.name, v.options[0]]))
+      variant: Object.fromEntries((p.variants || []).filter(v => v.options?.length === 1).map(v => [v.name, v.options[0]]))
     });
     push(lang === 'bn' ? 'কার্টে যোগ হয়েছে' : 'Added to cart');
   };
@@ -131,7 +140,7 @@ export default function ProductCard({ p, compact }: { p: Product; compact?: bool
             disabled={out}
             className="dz-add mt-auto flex w-full items-center justify-center gap-1.5 rounded-full bg-[#087f72] py-2.5 text-[11.5px] font-extrabold text-white shadow-sm shadow-[#087f72]/25 transition hover:bg-[#075e59] active:scale-[0.97] disabled:cursor-not-allowed disabled:bg-[#d9e3df] disabled:shadow-none"
           >
-            <ShoppingCart size={13} />{out ? t('c.outStock') : t('c.addToCart')}
+            <ShoppingCart size={13} />{out ? t('c.outStock') : hasVariants ? (lang === 'bn' ? 'অপশন বেছে নিন' : 'Choose Options') : t('c.addToCart')}
           </button>
         ) : (
           <Link

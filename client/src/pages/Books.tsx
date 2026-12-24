@@ -51,13 +51,26 @@ export default function Books() {
   };
 
   useEffect(() => {
-    // Fetch the books category directly (limit 120 covers the whole
-    // category). The old unfiltered /api/products call only returned the
+    // Fetch the books category directly, paging with limit+offset so
+    // a category larger than one page is never truncated. The old unfiltered /api/products call only returned the
     // first 60 products by sales, so the single book (0 sold) never
     // appeared and the page wrongly said "no books listed".
-    api.get('/api/products?category=books&limit=120')
-      .then(d => setProducts(((d.products || d || []) as Product[]).filter(isBookProduct)))
-      .catch(() => setProducts([]));
+    let cancelled = false;
+    (async () => {
+      const all: Product[] = [];
+      const PAGE = 120;
+      try {
+        for (let offset = 0; offset < PAGE * 25; offset += PAGE) {
+          const d = await api.get(`/api/products?category=books&limit=${PAGE}&offset=${offset}`);
+          const list = (d.products || d || []) as Product[];
+          if (!Array.isArray(list) || !list.length) break;
+          all.push(...list);
+          if (list.length < PAGE) break;
+        }
+      } catch { /* show what loaded */ }
+      if (!cancelled) setProducts(all.filter(isBookProduct));
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   return (

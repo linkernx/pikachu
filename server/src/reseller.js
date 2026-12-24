@@ -31,6 +31,16 @@ const SHOPS = [
 const STATUSES = ['new', 'call_confirmed', 'system_confirmed', 'supplier_ordered', 'shipped', 'delivered', 'returned', 'cancelled'];
 const CUSTOMER_CASHBACK_ENABLED = false; // temporary; publisher commission unchanged
 const money = v => Math.round(num(v) * 100) / 100;
+
+/* Upload magic-byte check: declared mime must match file signature. */
+const imageSignatureOk = (buf, mime) => {
+  if (!buf || buf.length < 12) return false;
+  if (mime === 'image/png') return buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  if (mime === 'image/jpeg') return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  if (mime === 'image/gif') return buf.toString('ascii', 0, 4) === 'GIF8';
+  if (mime === 'image/webp') return buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP';
+  return false;
+};
 /* First product picture, whatever shape images were stored in:
    JSON array (normal), plain URL string, or array of objects.
    Top Performing Products must show the real picture (Huzaif
@@ -227,6 +237,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   addCol('reseller_shops', 'owner_user_id', 'INTEGER');
   addCol('reseller_clicks', 'visitor_hash', 'TEXT');
   addCol('reseller_clicks', 'markup', 'REAL NOT NULL DEFAULT 0');
+  addCol('reseller_clicks', 'discount', 'REAL NOT NULL DEFAULT 0');
+  addCol('reseller_orders', 'stock_reserved', 'INTEGER NOT NULL DEFAULT 0');
   addCol('reseller_orders', 'guard_note', 'TEXT');
   addCol('reseller_payout_requests', 'admin_note', 'TEXT');
   addCol('reseller_payout_requests', 'decided_at', 'TEXT');
@@ -778,6 +790,50 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     return db.prepare('SELECT * FROM reseller_shops WHERE active=1 ORDER BY sort_order').all()
       .find(s => JSON.parse(s.category_slugs || '[]').includes(cat.slug)) || null;
   };
+  /* Shop-join gate (bug audit 2026-12-24): external / manual-approval
+     shops require an APPROVED join before tracking or orders earn.
+     Internal auto-approval shops are explicitly exempt (joining them
+     approves instantly); a pending/rejected join row always blocks. */
+  const canEarnFromShop = (userId, shop) => {
+    if (!shop) return true;
+    const join = db.prepare('SELECT status FROM reseller_shop_joins WHERE user_id=? AND shop_id=?')
+      .get(userId, shop.id);
+    if (join) return join.status === 'approved';
+    return (shop.type || 'internal') !== 'external' && (shop.join_approval || 'auto') !== 'manual';
+  };
+  /* Voucher codes in publisher orders must be real: an active,
+     unexpired voucher meeting min-spend, or the publisher's own coupon
+     code. Anything else is dropped so a guessed code can never trigger
+     a higher commission rule. */
+  const validOrderVoucher = (code, subtotal, prof) => {
+    if (!code) return null;
+    if (prof && code === String(prof.code || '').toUpperCase()) return code;
+    const v = db.prepare('SELECT * FROM vouchers WHERE code=? AND active=1').get(code);
+    if (!v) return null;
+    if (v.expires_at && String(v.expires_at).slice(0, 10) < new Date(Date.now() + 6 * 3600000).toISOString().slice(0, 10)) return null;
+    if (num(v.min_spend, 0) > 0 && subtotal < num(v.min_spend, 0)) return null;
+    return v.code;
+  };
+  /* Stock reserve/restore for publisher orders (bug audit 2026-12-24).
+     New orders reserve at creation (stock_reserved=1); cancel/return
+     restores exactly once. Legacy orders (flag 0) reserve on delivery,
+     except already-delivered external orders whose stock was taken at
+     delivery by the old code — returning those restores. */
+  const restoreOrderStock = o => {
+    const legacyExternalDelivered = !o.stock_reserved && o.status === 'delivered'
+      && o.fulfillment === 'owner';
+    if (!o.stock_reserved && !legacyExternalDelivered) return;
+    db.prepare('UPDATE products SET stock=stock+?, sold=MAX(0,sold-?) WHERE id=?')
+      .run(o.qty, o.qty, o.product_id);
+    if (o.stock_reserved)
+      db.prepare('UPDATE reseller_orders SET stock_reserved=0 WHERE id=?').run(o.id);
+  };
+  const reserveOrderStockOnDelivery = o => {
+    if (o.stock_reserved) return;
+    db.prepare('UPDATE products SET stock=MAX(0,stock-?), sold=sold+? WHERE id=?')
+      .run(o.qty, o.qty, o.product_id);
+    db.prepare('UPDATE reseller_orders SET stock_reserved=1 WHERE id=?').run(o.id);
+  };
   const programTiers = () => db.prepare(
     'SELECT name,min_sales_30d,internal_share_pct,external_reseller_pct FROM program_tiers ORDER BY min_sales_30d').all();
   const tierForPublisher = (userId, shopId) => {
@@ -918,10 +974,14 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       .get(orderId, type)) return null;
     const shop = db.prepare('SELECT deposit_balance,owner_user_id,name,low_balance_threshold FROM reseller_shops WHERE id=?').get(shopId);
     if (!shop) return null;
-    const balance = money((shop.deposit_balance || 0) + amount);
-    db.prepare('UPDATE reseller_shops SET deposit_balance=? WHERE id=?').run(balance, shopId);
-    const info = db.prepare(`INSERT INTO brand_wallet_ledger(shop_id,order_id,entry_type,amount,balance_after,note)
-      VALUES(?,?,?,?,?,?)`).run(shopId, orderId || null, type, amount, balance, note || null);
+    let balance, info;
+    db.transaction(() => {
+      const fresh = db.prepare('SELECT deposit_balance FROM reseller_shops WHERE id=?').get(shopId);
+      balance = money((fresh.deposit_balance || 0) + amount);
+      db.prepare('UPDATE reseller_shops SET deposit_balance=? WHERE id=?').run(balance, shopId);
+      info = db.prepare(`INSERT INTO brand_wallet_ledger(shop_id,order_id,entry_type,amount,balance_after,note)
+        VALUES(?,?,?,?,?,?)`).run(shopId, orderId || null, type, amount, balance, note || null);
+    })();
     if (shop.owner_user_id && balance < (shop.low_balance_threshold ?? 500) && amount < 0) {
       try { notify(shop.owner_user_id, 'Deposit balance low', 'Deposit balance কম',
         `${shop.name}: deposit balance ৳${balance}. Top-up করুন, নাহলে validated commission আটকে থাকবে।`,
@@ -1532,12 +1592,13 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       const ec = extComm.get(s.id);
       return { ...publicShop(s, undefined, req),
         publishers: pubAgg.get(s.id) || 0,
-        metrics: { clicks, unique_clicks: c.uniques || 0, orders,
+        /* Performance metrics are publisher-only (profit privacy). */
+        ...(isResellerReq(req) ? { metrics: { clicks, unique_clicks: c.uniques || 0, orders,
           delivered: o.delivered || 0, declined: o.declined || 0,
           conversion_pct: clicks ? Math.round(orders / clicks * 1000) / 10 : null,
           approval_pct: orders ? Math.round((o.delivered || 0) / orders * 1000) / 10 : null,
           reversal_pct: orders ? Math.round((o.declined || 0) / orders * 1000) / 10 : null,
-          epc: clicks ? money(commission / clicks) : null },
+          epc: clicks ? money(commission / clicks) : null } } : {}),
         commission_terms: ext
           ? { type: 'fixed_per_sale', brand_commission_min: ec?.lo ?? null,
               brand_commission_max: ec?.hi ?? null,
@@ -1624,6 +1685,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (prof && p) {
       const subId = cleanSub(req.query.clickref || req.query.sub_id);
       const shop = shopForProduct(p);
+      /* No approved join for this shop: buyer still reaches the product,
+         but no click/attribution is recorded. */
+      if (!canEarnFromShop(prof.user_id, shop))
+        return res.redirect(302, `/product/${p.slug}`);
       const ua = String(req.headers['user-agent'] || '').slice(0, 300);
       /* Bot/preview crawlers and the publisher's own clicks never count. */
       const isBot = /bot|crawl|spider|preview|facebookexternalhit|whatsapp|telegram|slackbot|discordbot|headless/i.test(ua);
@@ -1643,9 +1708,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         AND product_id=? AND visitor_hash=? AND created_at >= datetime('now','-60 seconds')
         ORDER BY id DESC LIMIT 1`).get(prof.user_id, p.id, visitorHash);
       const clickId = recent?.click_id || 'CLK' + crypto.randomBytes(6).toString('hex').toUpperCase();
-      if (!recent) try { db.prepare(`INSERT INTO reseller_clicks(reseller_id,product_id,click_id,shop_id,sub_id,referrer,user_agent,visitor_hash,markup)
-        VALUES(?,?,?,?,?,?,?,?,?)`).run(prof.user_id, p.id, clickId, shop?.id || null, subId,
-        String(req.headers.referer || '').slice(0, 300) || null, ua || null, visitorHash, mk);
+      if (!recent) try { db.prepare(`INSERT INTO reseller_clicks(reseller_id,product_id,click_id,shop_id,sub_id,referrer,user_agent,visitor_hash,markup,discount)
+        VALUES(?,?,?,?,?,?,?,?,?,?)`).run(prof.user_id, p.id, clickId, shop?.id || null, subId,
+        String(req.headers.referer || '').slice(0, 300) || null, ua || null, visitorHash, mk,
+        req.query.discount === '50' ? 50 : 0);
         const clickSpam = db.prepare(`SELECT COUNT(*) c FROM reseller_clicks
           WHERE visitor_hash=? AND created_at>=datetime('now','-1 hour')`).get(visitorHash).c;
         if (clickSpam >= 30)
@@ -1655,10 +1721,10 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
             reason: `একই visitor থেকে ১ ঘণ্টায় ${clickSpam}টা tracking click এসেছে — fake click কিনা যাচাই করুন।`,
             details: { clicks_last_hour: clickSpam } });
       } catch {}
-      else if (mk > 0) try { db.prepare('UPDATE reseller_clicks SET markup=? WHERE click_id=?').run(mk, clickId); } catch {}
+      else if (mk > 0 || req.query.discount === '50') try { db.prepare('UPDATE reseller_clicks SET markup=?,discount=? WHERE click_id=?').run(mk, req.query.discount === '50' ? 50 : 0, clickId); } catch {}
       /* Last-click attribution cookie, 30 days (Awin-style cookie window). */
       res.setHeader('Set-Cookie',
-        `rl_attr=${encodeURIComponent([prof.code, clickId, subId || ''].join('.'))}; Max-Age=${30 * 86400}; Path=/; SameSite=Lax`);
+        `rl_attr=${encodeURIComponent([prof.code, clickId, subId || ''].join('.'))}; Max-Age=${30 * 86400}; Path=/; SameSite=Lax; HttpOnly${String(req.headers['x-forwarded-proto'] || '').includes('https') || req.secure ? '; Secure' : ''}`);
       return res.redirect(302, `/reseller/order/${p.slug}?ref=${encodeURIComponent(prof.code)}&click=${clickId}${sub}${disc}${mkQs}`);
     }
     return res.redirect(302, '/reseller-portal');
@@ -1693,6 +1759,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (name.length < 3 || phone.replace(/\D/g, '').length < 11 || address.length < 8)
       return res.status(400).json({ error: 'নাম, সঠিক mobile number আর ঠিকানা দাও' });
     const shop = shopForProduct(p);
+    if (!canEarnFromShop(prof.user_id, shop))
+      return res.status(403).json({ error: 'Publisher এই shop-এ approved নয় — order নেওয়া যাচ্ছে না' });
     /* Duplicate guard: same click already ordered, or same phone ordered
        the same product in the last 24h (still active) — likely a double
        submit / repeat tap, not a second real order. */
@@ -1723,15 +1791,20 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
        and keeps 100% of it; base commission (60% of base profit) unchanged. */
     /* Markup comes from the server-side click record when present;
        client-sent markup is only a fallback for old coupon links. */
+    /* Markup/discount proof: only the server-side click record counts
+       (bound to this publisher + product, 30-day window). Client-sent
+       markup / coupon_discount are ignored — they were forgeable. */
     const clickRow = String(b.click_id || '').trim()
-      ? db.prepare('SELECT markup FROM reseller_clicks WHERE click_id=? AND reseller_id=?')
-          .get(String(b.click_id).trim(), prof.user_id) : null;
+      ? db.prepare(`SELECT markup,discount FROM reseller_clicks WHERE click_id=?
+          AND reseller_id=? AND product_id=?
+          AND created_at >= datetime('now','-30 days')`)
+          .get(String(b.click_id).trim(), prof.user_id, p.id) : null;
     const isExternal = shop && (shop.type || 'internal') === 'external';
-    const markup = isExternal || isSelfOrder ? 0
-      : clickRow ? cleanMarkup(clickRow.markup) : cleanMarkup(b.markup);
+    const markup = isExternal || isSelfOrder || !clickRow ? 0 : cleanMarkup(clickRow.markup);
     const sell = money((p.price + markup) * qty);
-    const voucherCode = String(b.voucher_code || b.coupon_code || '')
-      .trim().toUpperCase().slice(0, 40) || null;
+    const voucherCode = validOrderVoucher(
+      String(b.voucher_code || b.coupon_code || '').trim().toUpperCase().slice(0, 40) || null,
+      money(p.price * qty), prof);
     /* External: owner-set commission per unit; publisher tier share /
        RibhLife rest. Owner keeps sell price minus that commission and
        does packing/delivery. One advanced commission rule (highest
@@ -1758,7 +1831,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       : money((buy == null ? 0 : Math.max(0, (p.price - p.supplier_cost) * qty) * share / 100) + markup * qty);
     /* Buyer ৳50 coupon discount comes out of the publisher's own
        commission (e.g. 276 -> 226); capped so commission never < 0. */
-    const couponDiscount = num(b.coupon_discount) === 50
+    const couponDiscount = clickRow && num(clickRow.discount) === 50 && !isSelfOrder
       ? money(Math.min(50, baseCommission)) : 0;
     const commission = money(baseCommission - couponDiscount);
     /* Team override: upline (who invited this publisher) earns tier % of
@@ -1789,18 +1862,26 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         clickId = attr[1]; subId = subId || cleanSub(attr[2]); source = 'cookie';
       }
     }
-    if (clickId && !db.prepare('SELECT 1 FROM reseller_clicks WHERE click_id=? AND reseller_id=?').get(clickId, prof.user_id)) {
+    if (clickId && !db.prepare(`SELECT 1 FROM reseller_clicks WHERE click_id=?
+        AND reseller_id=? AND product_id=? AND created_at >= datetime('now','-30 days')`)
+        .get(clickId, prof.user_id, p.id)) {
       clickId = null; source = 'coupon';
     }
     const validationDue = null; // set on delivery: delivered_at + HOLD_DAYS
     const code = 'RLR' + crypto.randomBytes(4).toString('hex').toUpperCase();
-    const info = db.prepare(`INSERT INTO reseller_orders(code,reseller_id,shop_id,product_id,product_name,
+    /* Reserve stock atomically; insert failure restores it. */
+    const reserved = db.prepare(`UPDATE products SET stock=stock-?, sold=sold+?
+      WHERE id=? AND stock>=?`).run(qty, qty, p.id, qty);
+    if (!reserved.changes) return res.status(400).json({ error: 'Stock শেষ / এতগুলো নেই' });
+    let info;
+    try {
+    info = db.prepare(`INSERT INTO reseller_orders(code,reseller_id,shop_id,product_id,product_name,
       qty,sell_price,buy_cost,profit,commission,network_share,delivery_charge,total,
       customer_name,customer_phone,customer_address,customer_area,coupon_discount,
       click_id,sub_id,source,validation_due_at,customer_user_id,customer_cashback,guard_note,
       markup,override_reseller_id,override_amount,override_status,owner_user_id,owner_commission_total,fulfillment,tier_name,tier_pct,
-      commission_rule_id,commission_rule_name,commission_rule_snapshot,base_owner_commission_total,rule_bonus_total,voucher_code)
-      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
+      commission_rule_id,commission_rule_name,commission_rule_snapshot,base_owner_commission_total,rule_bonus_total,voucher_code,stock_reserved)
+      VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(code, prof.user_id, shop?.id || null, p.id,
       p.name_bn || p.name_en, qty, sell, buy, money(profit - couponDiscount), commission,
       money(profit - baseCommission - overrideAmount),
       delivery, money(sell - couponDiscount + delivery), name, phone, address, area, couponDiscount,
@@ -1812,7 +1893,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       ruleApplied.snapshot ? JSON.stringify(ruleApplied.snapshot) : null,
       isExternal ? baseOwnerCommissionTotal : null,
       isExternal ? money(ownerCommissionTotal - baseOwnerCommissionTotal) : 0,
-      voucherCode);
+      voucherCode, 1);
+    } catch (e) {
+      db.prepare('UPDATE products SET stock=stock+?, sold=MAX(0,sold-?) WHERE id=?').run(qty, qty, p.id);
+      throw e;
+    }
     logEvent(Number(info.lastInsertRowid), 'buyer', 'order_created',
       `Order created via ${source}${subId ? ' · clickref ' + subId : ''}${guardNote ? ' · ' + guardNote : ''}` +
       (ruleApplied.rule ? ` · commission rule: ${ruleApplied.rule.name}` : ''));
@@ -1927,6 +2012,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (o.call_status === 'confirmed' && result !== 'confirmed')
       return res.status(400).json({ error: 'Call confirm হয়ে গেছে — বদলানো যাবে না' });
     if (result === 'refused') {
+      restoreOrderStock(o);
       db.prepare(`UPDATE reseller_orders SET call_status='refused',status='cancelled',
         commission_status='cancelled',decline_reason=?,decline_reason_by='reseller',
         decline_reason_at=?,updated_at=? WHERE id=?`)
@@ -2157,6 +2243,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (!buf.length) return res.status(400).json({ error: 'ছবি খালি' });
     if (buf.length > 2 * 1024 * 1024)
       return res.status(413).json({ error: 'ছবি অনেক বড় — 2 MB-এর নিচে দাও' });
+    if (!imageSignatureOk(buf, m[1].toLowerCase()))
+      return res.status(400).json({ error: 'ছবির file ঠিক নেই — আসল PNG/JPG/WebP/GIF দাও' });
     const clean = String(req.body?.filename || `${kind}.jpg`).replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
     const info = db.prepare('INSERT INTO media_assets(filename,mime,bytes,data,uploaded_by) VALUES(?,?,?,?,?)')
       .run(clean, m[1].toLowerCase(), buf.length, buf, req.user.id);
@@ -2189,9 +2277,11 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   app.post('/api/reseller/link-builder', requireUser, (req, res) => {
     const prof = requireActiveReseller(req, res);
     if (!prof) return;
-    const p = db.prepare("SELECT slug FROM products WHERE slug=? AND status='active'")
+    const p = db.prepare("SELECT * FROM products WHERE slug=? AND status='active'")
       .get(String(req.body?.product_slug || ''));
     if (!p) return res.status(404).json({ error: 'Product পাওয়া যায়নি' });
+    if (!canEarnFromShop(req.user.id, shopForProduct(p)))
+      return res.status(403).json({ error: 'আগে এই shop program-এ join করে approval নিন' });
     const subId = cleanSub(req.body?.clickref);
     const mk = cleanMarkup(req.body?.markup);
     const qs = [subId ? `clickref=${encodeURIComponent(subId)}` : '',
@@ -2223,6 +2313,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (!buf.length) return res.status(400).json({ error: 'Logo খালি' });
     if (buf.length > 2 * 1024 * 1024)
       return res.status(413).json({ error: 'Logo অনেক বড় — 2 MB-এর নিচে দাও' });
+    if (!imageSignatureOk(buf, m[1].toLowerCase()))
+      return res.status(400).json({ error: 'ছবির file ঠিক নেই — আসল PNG/JPG/WebP/GIF দাও' });
     const clean = String(req.body?.filename || 'brand-logo.jpg').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
     const info = db.prepare('INSERT INTO media_assets(filename,mime,bytes,data,uploaded_by) VALUES(?,?,?,?,?)')
       .run(clean, m[1].toLowerCase(), buf.length, buf, req.user.id);
@@ -2695,7 +2787,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
       validationDue = new Date(Date.now() + HOLD_DAYS * 86400000).toISOString();
       ledgerAdd(o.reseller_id, o.id, null, 'commission_hold', o.commission,
         `External shop delivered — return-period hold (${HOLD_DAYS} days)`);
-      db.prepare('UPDATE products SET sold=sold+?,stock=MAX(0,stock-?) WHERE id=?').run(o.qty, o.qty, o.product_id);
+      reserveOrderStockOnDelivery(o);
     } else if (['returned', 'cancelled'].includes(status)) {
       if (o.commission_status === 'hold') {
         commissionStatus = 'cancelled';
@@ -2705,6 +2797,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         ledgerAdd(o.reseller_id, o.id, null, 'commission_reversal', -o.commission, `External order ${status} after release — commission reversed`);
       } else commissionStatus = 'cancelled';
       refundDepositForOrder(o);
+      restoreOrderStock(o);
     }
     db.prepare(`UPDATE reseller_orders SET status=?,commission_status=?,validation_due_at=?,
       courier_name=COALESCE(?,courier_name),tracking_code=COALESCE(?,tracking_code),
@@ -2789,6 +2882,8 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     if (!buf.length) return res.status(400).json({ error: 'ছবি খালি' });
     if (buf.length > 2 * 1024 * 1024)
       return res.status(413).json({ error: 'ছবি অনেক বড় — 2 MB-এর নিচে দাও' });
+    if (!imageSignatureOk(buf, m[1].toLowerCase()))
+      return res.status(400).json({ error: 'ছবির file ঠিক নেই — আসল PNG/JPG/WebP/GIF দাও' });
     const clean = String(req.body?.filename || 'creative.jpg')
       .replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
     const info = db.prepare('INSERT INTO media_assets(filename,mime,bytes,data,uploaded_by) VALUES(?,?,?,?,?)')
@@ -5472,6 +5567,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const firstDelivery = status === 'delivered' && o.status !== 'delivered';
     let overrideStatus = o.override_status || 'none';
     const hasOverride = o.override_reseller_id && o.override_amount > 0;
+    if (status === 'delivered') reserveOrderStockOnDelivery(o);
     if (status === 'delivered' && ['pending', 'cancelled', 'reversed'].includes(o.commission_status)) {
       commissionStatus = 'hold';
       validationDue = new Date(Date.now() + HOLD_DAYS * 86400000).toISOString();
@@ -5500,6 +5596,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
         ledgerAdd(o.reseller_id, o.id, null, 'commission_reversal', -o.commission, `Order ${status} after release`);
       } else commissionStatus = 'cancelled';
       refundDepositForOrder(o);
+      if (status !== o.status) restoreOrderStock(o);
     } else if (status !== 'delivered') {
       if (hasOverride) {
         if (overrideStatus === 'hold') {
@@ -5555,6 +5652,22 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const payable = earnings(userId).payable;
     if (amount <= 0 || amount > payable)
       return res.status(400).json({ error: `Payable ৳${payable} — এর বেশি দেওয়া যাবে না` });
+    /* A payout tied to a request must match it exactly; a direct payout
+       cannot spend balance already reserved by pending requests. */
+    if (req.body?.payout_request_id) {
+      const pr = db.prepare(`SELECT amount,status FROM reseller_payout_requests
+        WHERE id=? AND reseller_id=?`).get(num(req.body.payout_request_id), userId);
+      if (!pr || !['pending', 'approved'].includes(pr.status))
+        return res.status(400).json({ error: 'Payout request পাওয়া যায়নি / pending নেই' });
+      if (money(pr.amount) !== amount)
+        return res.status(400).json({ error: `Request-এর amount ৳${money(pr.amount)} — হুবহু সেই amount দিন` });
+    } else {
+      const reservedAmt = money(db.prepare(`SELECT COALESCE(SUM(amount),0) s
+        FROM reseller_payout_requests WHERE reseller_id=? AND status IN ('pending','approved')`)
+        .get(userId).s);
+      if (amount > money(payable - reservedAmt))
+        return res.status(400).json({ error: `Pending payout request-এ ৳${reservedAmt} reserved — সরাসরি সর্বোচ্চ ৳${money(payable - reservedAmt)} দেওয়া যাবে` });
+    }
     const method = req.body?.method === 'rocket' ? 'rocket' : 'bkash';
     const info = db.prepare(`INSERT INTO reseller_payouts(reseller_id,amount,method,number,note)
       VALUES(?,?,?,?,?)`).run(userId, amount, method,

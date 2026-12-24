@@ -5,6 +5,7 @@ import { api, ApiError, fmtDate } from '../../lib/api';
 import { useLang } from '../../i18n';
 import { useAuth } from '../../lib/store';
 import { useSite } from '../../lib/site';
+import { CUSTOMER_CASHBACK_ENABLED } from '../../lib/features';
 import { Field, Modal, Spinner, StatusChip } from '../../components/ui';
 
 export default function BookRequests() {
@@ -108,11 +109,11 @@ export default function BookRequests() {
                 <div className="mt-3 rounded-xl bg-[#eef6f1] p-3">
                   <div className="flex flex-wrap gap-x-5 gap-y-1 text-[12.5px]">
                     <span><b className="text-[#5f7269]">{t('br.quotedPrice')}:</b> <b className="text-[#087f72]">{fmt(r.quoted_price)}</b></span>
-                    {r.cashback_amount != null && <span><b className="text-[#5f7269]">{t('c.cashback')}:</b> <b className="text-[#087f72]">{fmt(r.cashback_amount)}</b></span>}
+                    {CUSTOMER_CASHBACK_ENABLED && r.cashback_amount != null && <span><b className="text-[#5f7269]">{t('c.cashback')}:</b> <b className="text-[#087f72]">{fmt(r.cashback_amount)}</b></span>}
                     {r.store_name && <span><b className="text-[#5f7269]">{t('br.foundAt')}:</b> {r.store_name}</span>}
                     {r.delivery_estimate && <span><b className="text-[#5f7269]">{t('br.deliveryEstimate')}:</b> {r.delivery_estimate}</span>}
                   </div>
-                  {r.cashback_amount > 0 && <p className="mt-1.5 text-[11.5px] font-semibold text-[#087f72]">💰 {t('br.cashbackAfterDelivery', { n: fmt(r.cashback_amount) })}</p>}
+                  {CUSTOMER_CASHBACK_ENABLED && r.cashback_amount > 0 && <p className="mt-1.5 text-[11.5px] font-semibold text-[#087f72]">💰 {t('br.cashbackAfterDelivery', { n: fmt(r.cashback_amount) })}</p>}
                   <button onClick={() => confirmPrice(r)} disabled={busyId === r.id}
                     className="mt-3 rounded-xl bg-[#087f72] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#087f72] disabled:opacity-60">
                     {busyId === r.id ? t('c.loading') : t('br.confirmPrice')}
@@ -125,11 +126,11 @@ export default function BookRequests() {
                   <p className="rounded-xl bg-[#eef6f1] px-3 py-2 text-[12px] font-semibold text-[#087f72]">{t('br.confirmedNote')}</p>
                   <div className="mt-2 flex flex-wrap gap-x-5 gap-y-1 text-[12.5px] text-[#5f7269]">
                     <span><b>{t('br.quotedPrice')}:</b> {fmt(r.quoted_price)}</span>
-                    {r.cashback_amount != null && <span><b>{t('c.cashback')}:</b> <b className="text-[#087f72]">{fmt(r.cashback_amount)}</b></span>}
+                    {CUSTOMER_CASHBACK_ENABLED && r.cashback_amount != null && <span><b>{t('c.cashback')}:</b> <b className="text-[#087f72]">{fmt(r.cashback_amount)}</b></span>}
                     {r.store_name && <span><b>{t('br.foundAt')}:</b> {r.store_name}</span>}
                     {r.delivery_estimate && <span><b>{t('br.deliveryEstimate')}:</b> {r.delivery_estimate}</span>}
                   </div>
-                  {r.cashback_amount > 0 && <p className="mt-1.5 text-[11.5px] font-semibold text-[#087f72]">💰 {t('br.cashbackAfterDelivery', { n: fmt(r.cashback_amount) })}</p>}
+                  {CUSTOMER_CASHBACK_ENABLED && r.cashback_amount > 0 && <p className="mt-1.5 text-[11.5px] font-semibold text-[#087f72]">💰 {t('br.cashbackAfterDelivery', { n: fmt(r.cashback_amount) })}</p>}
                   <button onClick={() => openOrder(r)} className="mt-3 rounded-xl bg-[#087f72] px-5 py-2.5 text-[12.5px] font-bold text-white hover:bg-[#087f72]">
                     {t('br.placeOrder')}
                   </button>
@@ -161,11 +162,11 @@ export default function BookRequests() {
             <div className="rounded-xl bg-[#eef6f1] p-3 text-[12.5px] text-[#5f7269]">
               <div className="flex justify-between"><span>{t('br.quotedPrice')}</span><b>{fmt(ordering.quoted_price + includedDelivery)}</b></div>
               <div className="flex justify-between"><span>{t('c.delivery')}</span><b className="text-[#087f72]">{delivery === 0 ? (lang === 'bn' ? 'ফ্রি' : 'Free') : fmt(delivery)}</b></div>
-              {ordering.cashback_amount > 0 && (
+              {CUSTOMER_CASHBACK_ENABLED && ordering.cashback_amount > 0 && (
                 <div className="flex justify-between text-[#087f72]"><span>{t('c.cashback')}</span><b>+{fmt(ordering.cashback_amount)}</b></div>
               )}
               <div className="mt-1 flex justify-between border-t border-[#dce8df] pt-1.5 text-[14px]"><span className="font-extrabold">{t('c.total')}</span><b className="font-extrabold text-[#0b3436]">{fmt(ordering.quoted_price + includedDelivery + delivery)}</b></div>
-              {ordering.cashback_amount > 0 && <p className="mt-1 text-[11.5px] font-semibold text-[#087f72]">💰 {t('br.cashbackAfterDelivery', { n: fmt(ordering.cashback_amount) })}</p>}
+              {CUSTOMER_CASHBACK_ENABLED && ordering.cashback_amount > 0 && <p className="mt-1 text-[11.5px] font-semibold text-[#087f72]">💰 {t('br.cashbackAfterDelivery', { n: fmt(ordering.cashback_amount) })}</p>}
               {payMethod !== 'cod' && delivery > 0 && <p className="mt-1 text-[11.5px] text-[#087f72]">{t('co.advance')}: {fmt(delivery)}</p>}
             </div>
             <div className="grid gap-3 sm:grid-cols-2">

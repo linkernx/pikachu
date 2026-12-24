@@ -16,6 +16,16 @@ bootstrapDb();
 /* Temporary (Huzaif 2026-12-19): customer cashback OFF. Existing balances stay; no new customer cashback is created/confirmed. Publisher commission unchanged. */
 const CUSTOMER_CASHBACK_ENABLED = false;
 
+/* Upload magic-byte check: declared mime must match file signature. */
+const imageSignatureOk = (buf, mime) => {
+  if (!buf || buf.length < 12) return false;
+  if (mime === 'image/png') return buf[0] === 0x89 && buf[1] === 0x50 && buf[2] === 0x4e && buf[3] === 0x47;
+  if (mime === 'image/jpeg') return buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  if (mime === 'image/gif') return buf.toString('ascii', 0, 4) === 'GIF8';
+  if (mime === 'image/webp') return buf.toString('ascii', 0, 4) === 'RIFF' && buf.toString('ascii', 8, 12) === 'WEBP';
+  return false;
+};
+
 /* Own SMS auto-verify (Huzaif 2026-12-20, free — no PipraPay/panel):
    buyer sends the delivery-charge advance to our own bKash/Rocket number
    with the order code as the Send Money Reference; a forwarder app on
@@ -1230,6 +1240,8 @@ app.post('/api/admin/usa/media', requireOwner, (req, res) => {
   const buf = Buffer.from(m[2], 'base64');
   if (!buf.length || buf.length > 5 * 1024 * 1024)
     return res.status(413).json({ error: 'Picture must be under 5 MB' });
+  if (!imageSignatureOk(buf, m[1].toLowerCase()))
+    return res.status(400).json({ error: 'Picture file is not a real PNG/JPG/WebP/GIF' });
   const clean = String(filename || 'usa-product').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
   const info = db.prepare('INSERT INTO media_assets(filename,mime,bytes,data,uploaded_by) VALUES(?,?,?,?,?)')
     .run(clean, m[1].toLowerCase(), buf.length, buf, req.user.id);
@@ -1248,6 +1260,8 @@ app.get('/api/public/bootstrap', (_req, res) => {
   const pub = {};
   publicKeys.forEach(k => { if (s[k] !== undefined) pub[k] = s[k]; });
   pub.customer_cashback_enabled = CUSTOMER_CASHBACK_ENABLED;
+  if (pub.flash_sale && pub.flash_sale.end_at && String(pub.flash_sale.end_at) < nowISO())
+    pub.flash_sale = { ...pub.flash_sale, enabled: false };
   pub.sms_auto_enabled = smsAutoEnabled();
   if (!CUSTOMER_CASHBACK_ENABLED) { pub.affiliate_cashback_pct = 0; pub.direct_cashback_note_en = ''; pub.direct_cashback_note_bn = ''; }
   /* Customer advance is bKash-only (Huzaif 2026-12-20): never expose a
@@ -1272,8 +1286,12 @@ app.get('/api/public/bootstrap', (_req, res) => {
 app.get('/api/home', (_req, res) => {
   const sections = db.prepare('SELECT * FROM homepage_sections WHERE enabled = 1 ORDER BY sort_order').all();
   const now = nowISO();
-  const banners = db.prepare(`SELECT * FROM promotional_banners WHERE enabled = 1
+  let banners = db.prepare(`SELECT * FROM promotional_banners WHERE enabled = 1
       AND (starts_at IS NULL OR starts_at <= ?) AND (ends_at IS NULL OR ends_at >= ?) ORDER BY sort_order`).all(now, now);
+  /* Cashback OFF: never serve a banner promising cashback. */
+  if (!CUSTOMER_CASHBACK_ENABLED)
+    banners = banners.filter(b => !/cashback|ক্যাশব্যাক/i.test(
+      [b.title_en, b.title_bn, b.subtitle_en, b.subtitle_bn, b.text_en, b.text_bn].filter(Boolean).join(' ')));
   const vouchers = db.prepare('SELECT * FROM vouchers WHERE active = 1 ORDER BY id DESC').all();
   const out = [];
   for (const s of sections) {
@@ -1635,7 +1653,7 @@ app.post('/api/auth/forgot-password', async (req, res) => {
       to: u.email,
       subject: 'RibhLife — পাসওয়ার্ড রিসেট করুন / Reset your password',
       text: `Assalamu Alaikum ${u.full_name || ''},\n\nআপনার RibhLife password reset code: ${code}\nCode-টি copy করে RibhLife login page-এ paste করুন, তারপর নতুন password দিন।\nReset page: https://ribhlife.com/reset-password\n\nYour RibhLife password reset code is: ${code}\nCopy the code and paste it on the RibhLife login / reset page, then set a new password.\nValid for 30 minutes, one-time use only.\n\nআপনি না চাইলে এই email ignore করুন। If you did not ask for this, ignore this email.\n— RibhLife`,
-      html: `<p>Assalamu Alaikum ${u.full_name || ''},</p><p>আপনার RibhLife password reset code:</p><p><b style="font-size:26px;letter-spacing:6px">${code}</b></p><p>Code-টি <b>copy করে</b> <a href="https://ribhlife.com/reset-password">RibhLife reset page</a>-এ <b>paste</b> করুন, তারপর নতুন password দিন।</p><p>Copy the code and paste it on the RibhLife reset page, then set a new password. Valid for <b>30 minutes</b>, one-time use only.</p><p>আপনি না চাইলে ignore করুন। If you did not ask for this, ignore this email.</p><p>— RibhLife</p>`
+      html: `<p>Assalamu Alaikum ${escHtml(u.full_name || '')},</p><p>আপনার RibhLife password reset code:</p><p><b style="font-size:26px;letter-spacing:6px">${code}</b></p><p>Code-টি <b>copy করে</b> <a href="https://ribhlife.com/reset-password">RibhLife reset page</a>-এ <b>paste</b> করুন, তারপর নতুন password দিন।</p><p>Copy the code and paste it on the RibhLife reset page, then set a new password. Valid for <b>30 minutes</b>, one-time use only.</p><p>আপনি না চাইলে ignore করুন। If you did not ask for this, ignore this email.</p><p>— RibhLife</p>`
     });
   } catch { return res.status(503).json({ error: 'email_failed' }); }
   res.json({ ok: true });
@@ -1981,6 +1999,18 @@ app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+ad
     if (!p) return res.status(400).json({ error: 'A product in your cart is no longer available' });
     const qty = Math.max(1, Math.min(20, Math.floor(num(it.qty, 1))));
     if (p.stock < qty) return res.status(400).json({ error: `Insufficient stock for ${p.name_en}` });
+    /* Variant must be a real option; Size is mandatory when offered. */
+    const pVariants = parseVariants(p);
+    if (Array.isArray(pVariants) && pVariants.length) {
+      const chosen = (it.variant && typeof it.variant === 'object') ? it.variant : {};
+      for (const v of pVariants) {
+        const val = chosen[v.name];
+        if (val !== undefined && val !== '' && !(v.options || []).includes(val))
+          return res.status(400).json({ error: `Invalid ${v.name} for ${p.name_en}` });
+        if (String(v.name).toLowerCase() === 'size' && !val)
+          return res.status(400).json({ error: `Select a size for ${p.name_en}` });
+      }
+    }
     resolved.push({ p, qty, variant: it.variant ? JSON.stringify(it.variant) : null });
   }
   { const agg={}; for(const r of resolved){agg[r.p.id]=(agg[r.p.id]||0)+r.qty; if(agg[r.p.id]>r.p.stock) return res.status(400).json({error:`Insufficient stock for ${r.p.name_en}`});} }
@@ -2144,7 +2174,7 @@ app.post('/api/payment-sessions/:code/verify-sms', (req, res) => {
   }
   if (sess.status === 'pending') {
     const trx = String(req.body?.trx_id || '').trim().toUpperCase();
-    if (trx) db.prepare('UPDATE payment_sessions SET trx_id=? WHERE id=?').run(trx, sess.id);
+    if (trx) db.prepare('UPDATE payment_sessions SET trx_id=? WHERE id=? AND (trx_id IS NULL OR trx_id=?)').run(trx, sess.id, trx);
     const evs = db.prepare("SELECT * FROM sms_events WHERE status='unmatched' AND method='bkash' AND created_at >= datetime('now','-3 days') ORDER BY id DESC LIMIT 30").all();
     for (const ev of evs) { const r = matchSmsEvent(ev); if (r?.payment_code === sess.code) break; }
   }
@@ -2165,7 +2195,7 @@ app.post('/api/orders/:code/verify-sms', (req, res) => {
   if (!o) return res.status(404).json({ error: 'Order not found' });
   if (o.status === 'payment_verification' || o.status === 'pending_payment') {
     const trx = String(req.body?.trx_id || '').trim().toUpperCase();
-    if (trx) db.prepare('UPDATE orders SET trx_id=? WHERE id=?').run(trx, o.id);
+    if (trx) db.prepare('UPDATE orders SET trx_id=? WHERE id=? AND (trx_id IS NULL OR trx_id=?)').run(trx, o.id, trx);
     const evs = db.prepare("SELECT * FROM sms_events WHERE status='unmatched' AND method=? AND created_at >= datetime('now','-3 days') ORDER BY id DESC LIMIT 30").all(o.pay_method);
     for (const ev of evs) { const r = matchSmsEvent(ev); if (r.ok && r.order_code === o.code) break; }
   }
@@ -2960,7 +2990,7 @@ app.post('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
   if (!o) return res.status(404).json({ error: 'Not found' });
   /* A-Z audit: valid transitions only — no delivered->cancelled loops,
      no repeated stock restore. */
-  const TRANSITIONS = { pending: ['confirmed','cancelled'], payment_verification: ['confirmed','cancelled'],
+  const TRANSITIONS = { pending: ['confirmed','cancelled'], pending_payment: ['confirmed','cancelled'], payment_verification: ['confirmed','cancelled'],
     confirmed: ['processing','cancelled'], processing: ['shipped','cancelled'],
     shipped: ['delivered','returned'], delivered: ['returned'], cancelled: [], returned: [] };
   if (status !== o.status && !(TRANSITIONS[o.status] || []).includes(status))
@@ -2981,6 +3011,14 @@ app.post('/api/admin/orders/:id/status', requireAdmin, (req, res) => {
       for (const it of items) db.prepare('UPDATE products SET stock = stock + ? WHERE id = ?').run(it.qty, it.product_id);
       const pend = db.prepare("SELECT status FROM wallet_transactions WHERE source_type='direct' AND source_id=? AND user_id=?").get(o.id, o.user_id);
       if (pend) walletSetStatus('direct', o.id, o.user_id, pend.status === 'confirmed' ? 'reversed' : 'cancelled');
+      /* Referral reward for a returned/cancelled order is reversed too. */
+      const rw = db.prepare("SELECT * FROM referral_rewards WHERE order_id=? AND status IN ('pending','confirmed')").get(o.id);
+      if (rw) {
+        db.prepare("UPDATE referral_rewards SET status=? WHERE id=?")
+          .run(rw.status === 'confirmed' ? 'reversed' : 'rejected', rw.id);
+        const rpend = db.prepare("SELECT status FROM wallet_transactions WHERE source_type='referral' AND source_id=? AND user_id=?").get(rw.id, rw.referrer_id);
+        if (rpend) walletSetStatus('referral', rw.id, rw.referrer_id, rpend.status === 'confirmed' ? 'reversed' : 'cancelled');
+      }
       notify(o.user_id, 'Order ' + status, status === 'cancelled' ? 'অর্ডার বাতিল' : 'অর্ডার রিটার্ন',
         CUSTOMER_CASHBACK_ENABLED ? `Order ${o.code} has been ${status}. Cashback for this order is not payable.` : `Order ${o.code} has been ${status}.`,
         CUSTOMER_CASHBACK_ENABLED ? (status === 'cancelled' ? `অর্ডার ${o.code} বাতিল হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।` : `অর্ডার ${o.code} রিটার্ন হয়েছে। এই অর্ডারের ক্যাশব্যাক প্রযোজ্য নয়।`) : (status === 'cancelled' ? `অর্ডার ${o.code} বাতিল হয়েছে।` : `অর্ডার ${o.code} রিটার্ন হয়েছে।`), `/dashboard/orders/${o.code}`, { email: status !== 'cancelled' });
@@ -3029,7 +3067,12 @@ app.post('/api/admin/orders/:id/verify-payment', requireAdmin, (req, res) => {
       db.prepare("UPDATE orders SET status='confirmed', updated_at=datetime('now') WHERE id=?").run(o.id);
       if (o.user_id) notify(o.user_id, 'Payment verified', 'পেমেন্ট যাচাই হয়েছে', `Advance payment for order ${o.code} is verified. Your order is confirmed.`, `অর্ডার ${o.code} এর অ্যাডভান্স পেমেন্ট যাচাই হয়েছে। আপনার অর্ডার নিশ্চিত হয়েছে।`, `/dashboard/orders/${o.code}`, { email: false });
     } else {
-      notify(o.user_id, 'Payment rejected', 'পেমেন্ট বাতিল', `The transaction ID for order ${o.code} could not be verified. Please contact support from your dashboard.`, `অর্ডার ${o.code} এর ট্রানজেকশন আইডি যাচাই করা যায়নি। ড্যাশবোর্ড থেকে সাপোর্টে যোগাযোগ করুন।`, `/dashboard/orders/${o.code}`);
+      /* Rejected payment: cancel the held order and restore its stock,
+         so it cannot strand inventory forever. */
+      db.prepare("UPDATE orders SET status='cancelled', updated_at=datetime('now') WHERE id=?").run(o.id);
+      const items = db.prepare('SELECT * FROM order_items WHERE order_id=?').all(o.id);
+      for (const it of items) db.prepare('UPDATE products SET stock = stock + ?, sold = MAX(0, sold - ?) WHERE id = ?').run(it.qty, it.qty, it.product_id);
+      if (o.user_id) notify(o.user_id, 'Payment rejected', 'পেমেন্ট বাতিল', `The transaction ID for order ${o.code} could not be verified. The order has been cancelled; please order again or contact support.`, `অর্ডার ${o.code} এর ট্রানজেকশন আইডি যাচাই করা যায়নি। অর্ডার বাতিল হয়েছে; আবার অর্ডার করুন বা সাপোর্টে যোগাযোগ করুন।`, `/dashboard/orders/${o.code}`);
     }
   });
   run();
@@ -3176,7 +3219,7 @@ app.post('/api/support-admin/tickets/:id/update', requireSupport, (req, res) => 
 const supportOrderSelect = `SELECT o.id,o.code,o.user_id,o.status,o.subtotal,o.delivery_charge,o.total,
   o.ship_name,o.ship_phone,o.ship_address,o.ship_area,
   o.customer_note,o.delivered_at,o.created_at,o.updated_at,
-  u.full_name,u.email,u.mobile FROM orders o JOIN users u ON u.id=o.user_id`;
+  u.full_name,u.email,u.mobile FROM orders o LEFT JOIN users u ON u.id=o.user_id`;
 app.get('/api/support-admin/orders', requireSupport, (req, res) => {
   const where = ['1=1']; const args = [];
   if (ORDER_STATUSES.includes(req.query.status)) { where.push('o.status=?'); args.push(req.query.status); }
@@ -3197,13 +3240,13 @@ app.post('/api/support-admin/orders/:id/status', requireSupport, (req, res) => {
   if (!allowed.includes(status)) return res.status(403).json({ error: 'Support can set Confirmed, Processing or Shipped. Delivered, Cancelled, Returned and payment verification are admin-only.' });
   const o = db.prepare('SELECT * FROM orders WHERE id=?').get(num(req.params.id));
   if (!o) return res.status(404).json({ error: 'Order not found' });
-  const SUP_TRANSITIONS = { pending: ['confirmed'], confirmed: ['processing'], processing: ['shipped'] };
-  if (req.user.role !== 'admin' && status !== o.status && !(SUP_TRANSITIONS[o.status] || []).includes(status))
+  const SUP_TRANSITIONS = { pending: ['confirmed'], pending_payment: ['confirmed'], payment_verification: ['confirmed'], confirmed: ['processing'], processing: ['shipped'] };
+  if (status !== o.status && !(SUP_TRANSITIONS[o.status] || []).includes(status))
     return res.status(400).json({ error: `Support: order ${o.status} থেকে ${status} করা যাবে না` });
   const note = cleanText(req.body?.note, 500);
   const adminNote = note ? [o.admin_note, `[Support ${req.user.full_name}] ${note}`].filter(Boolean).join('\n') : o.admin_note;
   db.prepare(`UPDATE orders SET status=?,admin_note=?,supplier_order_ref=COALESCE(?,supplier_order_ref),updated_at=datetime('now') WHERE id=?`)
-    .run(status, adminNote, cleanText(req.body?.supplier_order_ref, 100) || null, o.id);
+    .run(status, adminNote, req.user.role === 'admin' ? (cleanText(req.body?.supplier_order_ref, 100) || null) : null, o.id);
   notify(o.user_id, 'Order updated', 'অর্ডার আপডেট', `Order ${o.code} status: ${status}.`,
     `আপনার ${o.code} অর্ডারের অবস্থা আপডেট হয়েছে।`, `/dashboard/orders/${o.code}`);
   audit(req.user.id, 'support.order.status', 'order', o.id, { from: o.status, to: status, note: note || null });
@@ -3412,8 +3455,9 @@ app.get('/api/admin/customers', requireAdmin, (_req, res) => {
 app.post('/api/admin/customers/:id/reset-password', requireAdmin, (req, res) => {
   const u = db.prepare("SELECT id, full_name, email FROM users WHERE id=? AND role='customer'").get(num(req.params.id));
   if (!u) return res.status(404).json({ error: 'Not found' });
-  const temp = crypto.randomBytes(5).toString('hex');
+  const temp = 'Ribh-' + crypto.randomBytes(8).toString('hex');
   db.prepare('UPDATE users SET password_hash = ? WHERE id = ?').run(hashPassword(temp), u.id);
+  db.prepare('DELETE FROM sessions WHERE user_id = ?').run(u.id);
   audit(req.user.id, 'customer.reset-password', 'user', u.id, { email: u.email });
   res.json({ ok: true, temp_password: temp });
 });
@@ -3580,11 +3624,18 @@ app.delete('/api/admin/vouchers/:id', requireAdmin, (req, res) => {
 
 /* ---------- settings ---------- */
 app.get('/api/admin/settings', requireAdmin, (_req, res) => {
-  const rows = db.prepare('SELECT key,value FROM settings').all();
+  /* Allowlist only: internal secrets/markers never leave the server. */
+  const allowed = ['site_name', 'delivery_dhaka', 'delivery_outside', 'affiliate_cashback_pct',
+    'min_withdrawal', 'referral_bonus', 'return_period_days', 'payment_numbers', 'contact',
+    'flash_sale', 'affiliate_disclosure_en', 'affiliate_disclosure_bn',
+    'direct_cashback_note_en', 'direct_cashback_note_bn', 'demo_mode'];
   const out = {};
-  for (const r of rows) { try { out[r.key] = JSON.parse(r.value); } catch { out[r.key] = r.value; } }
+  for (const k of allowed) {
+    const r = db.prepare('SELECT value FROM settings WHERE key=?').get(k);
+    if (!r) continue;
+    try { out[k] = JSON.parse(r.value); } catch { out[k] = r.value; }
+  }
   if (out.payment_numbers) out.payment_numbers = { bkash: out.payment_numbers.bkash || { number: '', label: 'bKash' } };
-  delete out.sms_webhook_secret_hash;
   res.json(out);
 });
 app.put('/api/admin/settings', requireAdmin, (req, res) => {
@@ -3683,6 +3734,8 @@ app.post('/api/admin/media', requireAdmin, (req, res) => {
   if (buf.length > MEDIA_MAX_BYTES) {
     return res.status(413).json({ error: `Image is ${(buf.length / 1048576).toFixed(1)} MB — maximum is 5 MB` });
   }
+  if (!imageSignatureOk(buf, mime))
+    return res.status(400).json({ error: 'Image file is not a real PNG/JPG/WebP/GIF' });
 
   const clean = String(filename || 'image').replace(/[^a-zA-Z0-9._-]/g, '_').slice(0, 60);
   const info = db.prepare('INSERT INTO media_assets(filename,mime,bytes,data,uploaded_by) VALUES(?,?,?,?,?)')
@@ -4205,7 +4258,7 @@ if (fs.existsSync(CLIENT_DIST)) {
         description: `${u.name} — curated USA find on Ribhly. Affiliate link: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad`,
         image: u.image_url || base.image
       });
-      return renderShell(req, res, { ...base, title: exact['/usa'], noindex: true });
+      return renderNotFound(req, res);
     }
     if (path_ === '/usa' || path_ === '/amazon-finds' || path_ === '/usa/amazon-finds') return renderShell(req, res, { ...base, canonical: `${SITE_URL}/usa`, title: exact['/usa'], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
     /* USA blog (2026-12-21): index + known articles are real 200 pages
@@ -4314,6 +4367,10 @@ if (fs.existsSync(CLIENT_DIST)) {
 
 /* global error handler */
 app.use((err, _req, res, _next) => {
+  if (err && (err.type === 'entity.parse.failed' || (err instanceof SyntaxError && err.status === 400)))
+    return res.status(400).json({ error: 'Invalid JSON' });
+  if (err && err.type === 'entity.too.large')
+    return res.status(413).json({ error: 'Request too large' });
   console.error(err);
   res.status(500).json({ error: 'Server error' });
 });

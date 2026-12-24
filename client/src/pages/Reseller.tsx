@@ -764,9 +764,9 @@ export default function Publisher() {
                   <Tag size={15} /> ৳{disc} ছাড়সহ Link Copy (commission {tk(comm - disc)})
                 </button>
               )}
-              <button onClick={() => copy(`${window.location.origin}/reseller?ref=${code}`)}
+              <button onClick={() => copy(`${window.location.origin}/register?ref=${code}&next=${encodeURIComponent('/reseller-portal')}`)}
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#d9e3df] py-3 text-[14px] font-bold text-[#0b3436]">
-                <Tag size={15} /> Copy Coupon: {code}
+                <Tag size={15} /> Copy Invite Link: {code}
               </button>
               <button onClick={() => copy(captionFor(offer))}
                 className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#d9e3df] py-3 text-[14px] font-bold text-[#0b3436]">
@@ -1271,25 +1271,25 @@ export default function Publisher() {
                     <span className="mt-0.5 block text-[10px] font-medium leading-snug text-white/85">Share your link and get more orders.</span>
                   </span>
                 </div>
-                <button onClick={() => copy(`${window.location.origin}/reseller?ref=${code}`)}
+                <button onClick={() => copy(`${window.location.origin}/register?ref=${code}&next=${encodeURIComponent('/reseller-portal')}`)}
                   className="relative mt-2 flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#fbbf24] px-3 py-1.5 text-[11px] font-extrabold text-[#451a03] shadow transition hover:bg-[#f59e0b] lg:mt-3 lg:w-auto lg:bg-white lg:px-4 lg:py-2 lg:text-[12px] lg:text-[#065f57] lg:hover:bg-[#ecfdf5]">
                   Copy Your Link <CopyIcon size={12} />
                 </button>
-                <p className="relative mt-1.5 truncate text-center text-[10px] font-semibold text-white/75 lg:hidden">ribhlife.com/reseller?ref={code}</p>
+                <p className="relative mt-1.5 truncate text-center text-[10px] font-semibold text-white/75 lg:hidden">ribhlife.com/register?ref={code}&amp;next=/reseller-portal</p>
                 <div className="relative mt-4 hidden rounded-xl bg-white p-3 text-[#0f172a] lg:block">
                   <p className="text-[12.5px] font-extrabold">Quick Storefront Share</p>
                   <span className="mt-2 flex items-center gap-2">
-                    <input readOnly value={`ribhlife.com/reseller?ref=${code}`} aria-label="Your publisher link"
+                    <input readOnly value={`ribhlife.com/register?ref=${code}&next=/reseller-portal`} aria-label="Your publisher link"
                       className="min-w-0 flex-1 rounded-lg border border-[#e2e8f0] px-2.5 py-2 text-[11.5px] font-semibold text-[#475569]" />
-                    <button onClick={() => copy(`${window.location.origin}/reseller?ref=${code}`)}
+                    <button onClick={() => copy(`${window.location.origin}/register?ref=${code}&next=${encodeURIComponent('/reseller-portal')}`)}
                       className="flex shrink-0 items-center gap-1 rounded-lg border border-[#e2e8f0] px-2.5 py-2 text-[11.5px] font-extrabold text-[#334155]">
                       <CopyIcon size={12} /> Copy
                     </button>
                   </span>
                   <span className="mt-2 flex gap-2">
-                    <a href={`https://wa.me/?text=${encodeURIComponent(window.location.origin + '/reseller?ref=' + code)}`} target="_blank" rel="noreferrer"
+                    <a href={`https://wa.me/?text=${encodeURIComponent(window.location.origin + '/register?ref=' + code + '&next=' + encodeURIComponent('/reseller-portal'))}`} target="_blank" rel="noreferrer"
                       className="rounded-full bg-[#ecfdf5] px-3 py-1.5 text-[11px] font-extrabold text-[#059669]">WhatsApp</a>
-                    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin + '/reseller?ref=' + code)}`} target="_blank" rel="noreferrer"
+                    <a href={`https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(window.location.origin + '/register?ref=' + code + '&next=' + encodeURIComponent('/reseller-portal'))}`} target="_blank" rel="noreferrer"
                       className="rounded-full bg-[#eff6ff] px-3 py-1.5 text-[11px] font-extrabold text-[#2563eb]">Facebook</a>
                   </span>
                 </div>
@@ -3686,9 +3686,9 @@ export default function Publisher() {
                       <span><b className="text-[#0b3436]">{Number(me.clicks || 0).toLocaleString('en-IN')}</b> Link clicks</span>
                       {me.profile?.created_at && <span>Joined {new Date(String(me.profile.created_at).replace(' ', 'T') + 'Z').toLocaleDateString('en-GB', { month: 'long', year: 'numeric' })}</span>}
                     </p>
-                    <button onClick={() => copy(`${window.location.origin}/reseller?ref=${code}`)}
+                    <button onClick={() => copy(`${window.location.origin}/register?ref=${code}&next=${encodeURIComponent('/reseller-portal')}`)}
                       className="flex w-full items-center justify-center gap-1.5 rounded-lg bg-[#e6f4f1] py-2.5 text-[12.5px] font-extrabold text-[#0b3436]">
-                      <Tag size={14} /> Coupon: {code} <Copy size={13} />
+                      <Tag size={14} /> Invite Link: {code} <Copy size={13} />
                     </button>
                   </div>
                 )}
@@ -4181,21 +4181,50 @@ export function ResellerOrder() {
   const couponDiscount = params.get('discount') === '50' ? 50 : 0;
   const markup = Math.min(1000, Math.max(0, Math.round(Number(params.get('markup') || 0) / 10) * 10));
   const [quotePrice, setQuotePrice] = useState<number | null>(null);
-  useEffect(() => { api.get(`/api/products/${slug}`).then(setProduct).catch(() => {}); }, [slug]);
+  const [loadFailed, setLoadFailed] = useState(false);
+  const [reloadTick, setReloadTick] = useState(0);
+  const [submitting, setSubmitting] = useState(false);
+  const submittingRef = useRef(false);
+  const [formErr, setFormErr] = useState('');
+  useEffect(() => {
+    setLoadFailed(false);
+    api.get(`/api/products/${slug}`).then(setProduct).catch(() => setLoadFailed(true));
+  }, [slug, reloadTick]);
   useEffect(() => {
     const click = params.get('click');
     if (!click) return;
     api.get(`/api/reseller/quote?click=${encodeURIComponent(click)}&slug=${encodeURIComponent(slug || '')}`)
       .then(r => { if (r.price != null) setQuotePrice(Number(r.price)); }).catch(() => {});
   }, [slug]); // eslint-disable-line
+  const unitPrice = product ? Math.max(0, (quotePrice ?? product.price + markup) - couponDiscount) : 0;
+  const deliveryCharge = form.customer_area === 'dhaka' ? 60 : 120;
+  const orderTotal = unitPrice * (form.qty || 1) + deliveryCharge;
+  const outOfStock = !!product && product.stock != null && Number(product.stock) <= 0;
   const submit = async () => {
+    if (submittingRef.current || !product) return; // double-submit guard
+    setFormErr('');
+    if (!form.customer_name.trim()) { setFormErr('আপনার নাম দিন।'); return; }
+    if (!/^01[3-9]\d{8}$/.test(form.customer_phone.replace(/[^\d]/g, '').slice(-11))) {
+      setFormErr('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।'); return;
+    }
+    if (!form.customer_address.trim()) { setFormErr('পুরো ঠিকানা দিন।'); return; }
+    if (outOfStock) { setFormErr('এই পণ্যটি এখন স্টকে নেই।'); return; }
+    submittingRef.current = true;
+    setSubmitting(true);
     try {
-      const r = await api.post('/api/reseller/orders', { ...form, product_id: product.id, reseller_code: ref,
+      const r = await api.post('/api/reseller/orders', { ...form,
+        customer_name: form.customer_name.trim(),
+        customer_phone: form.customer_phone.replace(/[^\d]/g, '').slice(-11),
+        customer_address: form.customer_address.trim(),
+        product_id: product.id, reseller_code: ref,
         coupon_discount: couponDiscount, markup: markup || undefined,
         click_id: params.get('click') || undefined,
         clickref: params.get('clickref') || undefined });
       setDone(r.code);
-    } catch (e: any) { toast.push(e.message || 'Order হয়নি', 'error'); }
+    } catch (e: any) {
+      setFormErr(e.message || 'Order হয়নি — আবার চেষ্টা করুন।');
+      toast.push(e.message || 'Order হয়নি', 'error');
+    } finally { submittingRef.current = false; setSubmitting(false); }
   };
   if (done) return (
     <div className="mx-auto w-full max-w-[560px] bg-white px-4 py-16 text-center sm:my-6 sm:rounded-2xl sm:border sm:border-[#d9e3df]">
@@ -4208,7 +4237,15 @@ export function ResellerOrder() {
       </div>
     </div>
   );
-  if (!product) return <div className="py-16 text-center text-[13px] text-[#52666a]">Product load হচ্ছে…</div>;
+  if (!product) return loadFailed ? (
+    <div className="mx-auto w-full max-w-[560px] px-4 py-16 text-center">
+      <p className="text-[15px] font-extrabold text-[#0b3436]">Product load করা যায়নি</p>
+      <p className="mt-1 text-[13px] text-[#52666a]">ইন্টারনেট সংযোগ দেখে আবার চেষ্টা করুন।</p>
+      <button onClick={() => setReloadTick(v => v + 1)}
+        className="mt-4 rounded-lg px-6 py-3 text-[13.5px] font-extrabold text-white" style={{ background: ORANGE }}>
+        আবার চেষ্টা করুন</button>
+    </div>
+  ) : <div className="py-16 text-center text-[13px] text-[#52666a]">Product load হচ্ছে…</div>;
   const input = 'w-full rounded-lg border border-[#d9e3df] px-3 py-2.5 text-[13.5px] outline-none focus:border-[#087f72]';
   return (
     <div className="mx-auto w-full max-w-[880px] bg-white px-4 py-5 sm:my-6 sm:rounded-2xl sm:border sm:border-[#d9e3df] sm:px-6">
@@ -4224,7 +4261,15 @@ export function ResellerOrder() {
           </p>
           {couponDiscount > 0 &&
             <p className="text-[12.5px] font-bold text-emerald-600">কুপন ছাড়: ৳{couponDiscount} বাদ দেওয়া হয়েছে</p>}
-          <p className="text-[12px] text-[#52666a]">ডেলিভারি চার্জ: ঢাকায় ৬০ টাকা, ঢাকার বাইরে ১২০ টাকা। ক্যাশ অন ডেলিভারি।</p>
+          {outOfStock && <p className="mt-1 text-[12.5px] font-bold text-red-600">স্টক শেষ — এখন order করা যাবে না।</p>}
+          <dl className="mt-3 space-y-1 rounded-xl bg-[#f4f7f7] px-3.5 py-3 text-[13px] font-semibold text-[#47665a]">
+            <div className="flex justify-between"><dt>পণ্যের দাম</dt><dd>{tk(unitPrice * (form.qty || 1))}</dd></div>
+            <div className="flex justify-between"><dt>ডেলিভারি চার্জ ({form.customer_area === 'dhaka' ? 'ঢাকার ভিতরে' : 'ঢাকার বাইরে'})</dt><dd>{tk(deliveryCharge)}</dd></div>
+            <div className="flex justify-between border-t border-[#dce8e6] pt-1.5 text-[15px] font-extrabold text-[#0b3436]">
+              <dt>সর্বমোট (ক্যাশ অন ডেলিভারি)</dt><dd>{tk(orderTotal)}</dd></div>
+            {!!form.voucher_code.trim() && couponDiscount === 0 &&
+              <p className="text-[11.5px] font-semibold text-[#6b7f83]">Voucher code দিলে ছাড় confirm-এর সময় হিসাব হবে।</p>}
+          </dl>
         </div>
         <div>
           <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-[#0b3436]"><Package size={18} /> অর্ডার করুন</h2>
@@ -4232,17 +4277,19 @@ export function ResellerOrder() {
             ? <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[12.5px] font-bold text-emerald-700">আপনি লগইন করা আছেন। Order-এর status আপনার account-এ দেখতে পারবেন।</p>
             : <p className="mt-2 rounded-lg bg-[#eef7f4] px-3 py-2 text-[12.5px] font-bold text-[#087f72]">Login ছাড়াও order করা যাবে। Account থাকলে order status সহজে দেখতে পারবেন। <a className="underline" href={`/login?next=${encodeURIComponent(location.pathname+location.search)}`}>লগইন</a> · <a className="underline" href="/register">অ্যাকাউন্ট খুলুন</a></p>}
           <div className="mt-3 space-y-3">
-            <input className={input} placeholder="তোমার নাম" value={form.customer_name} onChange={e => setForm({ ...form, customer_name: e.target.value })} />
-            <input className={input} placeholder="মোবাইল নম্বর" value={form.customer_phone} onChange={e => setForm({ ...form, customer_phone: e.target.value })} />
-            <textarea className={input} placeholder="পুরো ঠিকানা" value={form.customer_address} onChange={e => setForm({ ...form, customer_address: e.target.value })} />
+            <input className={input} placeholder="তোমার নাম" autoComplete="name" value={form.customer_name} onChange={e => setForm({ ...form, customer_name: e.target.value })} />
+            <input className={input} placeholder="মোবাইল নম্বর (01XXXXXXXXX)" inputMode="tel" autoComplete="tel" value={form.customer_phone} onChange={e => setForm({ ...form, customer_phone: e.target.value })} />
+            <textarea className={input} placeholder="পুরো ঠিকানা" autoComplete="street-address" value={form.customer_address} onChange={e => setForm({ ...form, customer_address: e.target.value })} />
             <select className={input} value={form.customer_area} onChange={e => setForm({ ...form, customer_area: e.target.value })}>
               <option value="outside">ঢাকার বাইরে</option><option value="dhaka">ঢাকার ভিতরে</option>
             </select>
             <input className={input} placeholder="Coupon/voucher code থাকলে লিখুন (optional)"
               value={form.voucher_code}
               onChange={e => setForm({ ...form, voucher_code: e.target.value.toUpperCase() })} />
-            <button onClick={submit} className="w-full rounded-xl py-3.5 text-[15px] font-extrabold text-white" style={{ background: ORANGE }}>
-              অর্ডার নিশ্চিত করুন
+            {formErr && <p className="rounded-lg bg-red-50 px-3 py-2 text-[12.5px] font-bold text-red-600">{formErr}</p>}
+            <button onClick={submit} disabled={submitting || outOfStock}
+              className="w-full rounded-xl py-3.5 text-[15px] font-extrabold text-white disabled:opacity-50" style={{ background: ORANGE }}>
+              {submitting ? 'Order হচ্ছে…' : outOfStock ? 'স্টক শেষ' : `অর্ডার নিশ্চিত করুন — ${tk(orderTotal)}`}
             </button>
           </div>
         </div>

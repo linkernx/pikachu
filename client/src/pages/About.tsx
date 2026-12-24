@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { ShieldCheck, Store } from 'lucide-react';
 import { useLang } from '../i18n';
 import ContactSupport from '../components/ContactSupport';
+import { CUSTOMER_CASHBACK_ENABLED } from '../lib/features';
 
 /* About RibhLife — plain, honest description of what the site is and how it
    works. No invented claims: no founding year, no customer counts, no
@@ -40,9 +41,16 @@ export default function About() {
       </div>
 
       <div className="mt-6 flex flex-wrap gap-2">
-        <Link to="/cashback" className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">
-          {t('ft.howItWorks')}
-        </Link>
+        {/* Cashback is OFF: no cashback CTA — point to Publisher instead. */}
+        {CUSTOMER_CASHBACK_ENABLED ? (
+          <Link to="/cashback" className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">
+            {t('ft.howItWorks')}
+          </Link>
+        ) : (
+          <Link to="/reseller-portal" className="rounded-xl bg-[#0b3436] px-5 py-2.5 text-sm font-bold text-white">
+            {lang === 'bn' ? 'Publisher হিসেবে যোগ দিন' : 'Join as a Publisher'}
+          </Link>
+        )}
         <Link to="/shops" className="rounded-xl border border-[#d9e3df] px-5 py-2.5 text-sm font-bold text-[#52666a]">
           {t('nav.store')}
         </Link>

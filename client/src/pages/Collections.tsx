@@ -31,7 +31,24 @@ export default function Collections() {
   const [products, setProducts] = useState<any[] | null>(null);
 
   useEffect(() => {
-    api.get('/api/products?type=direct&limit=120').then(d => setProducts(d.products || d || [])).catch(() => setProducts([]));
+    let cancelled = false;
+    /* Page through the whole direct catalogue (limit+offset) instead of
+       only the first 120, so collections never miss later products. */
+    (async () => {
+      const all: any[] = [];
+      const PAGE = 120;
+      try {
+        for (let offset = 0; offset < PAGE * 25; offset += PAGE) {
+          const d = await api.get(`/api/products?type=direct&limit=${PAGE}&offset=${offset}`);
+          const list = d.products || d || [];
+          if (!Array.isArray(list) || !list.length) break;
+          all.push(...list);
+          if (list.length < PAGE) break;
+        }
+      } catch { /* show what loaded */ }
+      if (!cancelled) setProducts(all);
+    })();
+    return () => { cancelled = true; };
   }, []);
 
   const active = BUDGET_COLLECTIONS.find(c => c.slug === slug) || BUDGET_COLLECTIONS[0];

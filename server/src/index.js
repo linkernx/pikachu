@@ -4286,6 +4286,28 @@ if (fs.existsSync(CLIENT_DIST)) {
     if (path_ === '/reseller-portal') return renderShell(req, res, { ...base, title: exact[path_],
       description: 'RibhLife publishers log in here: separate publisher website for your panel, products, links, orders and earnings.' });
     if (exact[path_]) return renderShell(req, res, { ...base, title: exact[path_] });
+    /* Publisher tracking link (/r/<code>/<slug>) redirects buyers AND
+       preview crawlers (WhatsApp/Facebook) to /reseller/order/<slug>.
+       That page must preview as the PRODUCT — its own photo, name and
+       price — not the generic Publisher Panel logo (Huzaif 2026-12-25:
+       shared product link showed the RibhLife logo). Markup/discount in
+       the link are reflected so the preview price matches checkout. */
+    if (seg[0] === 'reseller' && seg[1] === 'order' && seg.length === 3) {
+      let p = null;
+      try { p = db.prepare("SELECT * FROM products WHERE slug=? AND status='active'").get(seg[2]); } catch { /* ignore */ }
+      if (p) {
+        const mk = Math.min(1000, Math.max(0, Math.round((Number(req.query.markup) || 0) / 10) * 10));
+        const price = Math.max(0, Number(p.price || 0) + mk - (req.query.discount === '50' ? 50 : 0));
+        const desc = (p.desc_en || '').replace(/\s+/g, ' ').slice(0, 180);
+        return renderShell(req, res, {
+          type: 'product', noindex: true,
+          canonical: `${SITE_URL}/product/${p.slug}`,
+          title: `${p.name_en} — ${money(price)} | RibhLife`,
+          description: `${desc} Cash on delivery all over Bangladesh. Delivery charge ৳60 inside Dhaka, ৳120 outside Dhaka.`,
+          image: parseImages(p)[0] || base.image
+        });
+      }
+    }
     if (seg[0] === 'reseller' && seg.length <= 3) {
       return renderShell(req, res, { ...base, title: 'Publisher Panel | RibhLife',
         description: 'RibhLife Publisher Network: 5 separate shops, tracking link and coupon for publishers, commission on every delivered order.' });

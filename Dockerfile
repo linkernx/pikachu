@@ -15,6 +15,11 @@ RUN cd server && npm ci --omit=dev --no-audit --no-fund
 
 FROM node:20-bookworm-slim AS runtime
 ENV NODE_ENV=production
+# libsql (Turso) needs CA certificates for its TLS connection; the slim
+# image ships none, which made every DB query fail with "Server error"
+# while /api/health stayed OK (2026-12-25).
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates \
+    && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY --from=build /app/client/dist ./client/dist
 COPY --from=build /app/server/node_modules ./server/node_modules

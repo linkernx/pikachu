@@ -895,7 +895,20 @@ registerReseller(app, { requireUser, requireAdmin, publicProduct, mailer, siteUr
 /* ================================================================== */
 /* PUBLIC API                                                          */
 /* ================================================================== */
-app.get('/api/health', (_req, res) => res.json({ ok: true, name: 'RibhLife API', time: nowISO() }));
+/* Health must prove the database answers too — on 2026-12-25 every DB
+   API returned "Server error" while this endpoint still said ok and
+   Railway showed the service Online. A failed DB check returns 503 so
+   Railway/monitoring see the truth. No internal error detail is exposed. */
+app.get('/api/health', (_req, res) => {
+  try {
+    const row = db.prepare('SELECT 1 AS ok').get();
+    if (!row || Number(row.ok) !== 1) throw new Error('db check returned no row');
+    res.json({ ok: true, name: 'RibhLife API', time: nowISO(), db: 'ok' });
+  } catch (e) {
+    console.error('health db check failed:', e.message);
+    res.status(503).json({ ok: false, name: 'RibhLife API', time: nowISO(), db: 'error' });
+  }
+});
 
 /* Visitor analytics beacon (2026-12-17): the client sends one POST per
    public route change. Anonymous — visitor_id is a random browser id,

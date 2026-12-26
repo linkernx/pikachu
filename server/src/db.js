@@ -580,6 +580,18 @@ CREATE TABLE IF NOT EXISTS usa_affiliate_banners (
   created_at TEXT NOT NULL DEFAULT (datetime('now')),
   updated_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS usa_blog_posts (
+  id INTEGER PRIMARY KEY AUTOINCREMENT,
+  slug TEXT NOT NULL UNIQUE,
+  title TEXT NOT NULL,
+  category TEXT NOT NULL DEFAULT '',
+  excerpt TEXT NOT NULL DEFAULT '',
+  body TEXT NOT NULL DEFAULT '',
+  image_url TEXT NOT NULL DEFAULT '',
+  published INTEGER NOT NULL DEFAULT 1,
+  created_at TEXT NOT NULL DEFAULT (datetime('now')),
+  updated_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE INDEX IF NOT EXISTS ix_page_views_visitor ON page_views(visitor_id);
 CREATE INDEX IF NOT EXISTS ix_subs_status ON daraz_order_submissions(status);
 CREATE INDEX IF NOT EXISTS ix_subs_user ON daraz_order_submissions(user_id);

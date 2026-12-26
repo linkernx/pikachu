@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 
 /* USA blog (Huzaif 2026-12-21: fastest growth / buyer-intent first).
@@ -129,9 +129,26 @@ export const USA_ARTICLES: Article[] = [
   },
 ];
 
+type DbPost = { slug: string; title: string; category: string; excerpt: string; body: string; image_url: string };
+const dbToArticle = (r: DbPost): Article => ({
+  slug: r.slug, title: r.title, category: r.category || 'Small-Space Ideas',
+  intro: r.excerpt || '', img: r.image_url || '',
+  blocks: String(r.body || '').split(/\n\s*\n/).map(t => t.trim()).filter(Boolean)
+    .map(t => t.startsWith('## ') ? { h: t.slice(3).trim() } : { p: t }),
+  picks: [{ label: 'See our latest USA home finds', href: '/usa' }]
+});
+
 export default function UsaBlog() {
   const { slug } = useParams();
-  const article = USA_ARTICLES.find(a => a.slug === slug);
+  const [dbPosts, setDbPosts] = useState<Article[]>([]);
+  useEffect(() => {
+    fetch('/api/usa/blog').then(r => r.ok ? r.json() : null)
+      .then(d => { if (d?.posts) setDbPosts(d.posts.map(dbToArticle)); })
+      .catch(() => { /* hardcoded articles still show */ });
+  }, []);
+  const seen = new Set<string>();
+  const all = [...dbPosts, ...USA_ARTICLES].filter(a => !seen.has(a.slug) && seen.add(a.slug));
+  const article = all.find(a => a.slug === slug);
   useEffect(() => {
     document.title = article ? `${article.title} | Ribhly` : 'Cozy Corners & Small-Space Ideas | Ribhly Blog';
   }, [article]);
@@ -151,7 +168,7 @@ export default function UsaBlog() {
             <p className="mt-2 text-[#52666a]">Kitchen organization, storage, and cozy corners for small homes.</p>
             <p className="mt-4 rounded-xl bg-white p-3 text-xs text-[#52666a]">{DISCLOSURE}</p>
             <div className="mt-6 grid gap-4 sm:grid-cols-2">
-              {USA_ARTICLES.map(a => (
+              {all.map(a => (
                 <Link key={a.slug} to={`/usa/blog/${a.slug}`} className="overflow-hidden rounded-2xl bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
                   <img src={a.img} alt="" className="h-44 w-full object-cover" loading="lazy" />
                   <div className="p-4">
@@ -168,7 +185,7 @@ export default function UsaBlog() {
             <div className="text-[11px] font-bold uppercase tracking-wider text-[#087f72]">{article.category}</div>
             <h1 className="mt-1 text-3xl font-extrabold leading-tight tracking-tight">{article.title}</h1>
             <p className="mt-3 rounded-xl bg-white p-3 text-xs text-[#52666a]">{DISCLOSURE}</p>
-            <img src={article.img} alt="" className="mt-5 max-h-[420px] w-full rounded-2xl object-cover" />
+            {article.img && <img src={article.img} alt="" className="mt-5 max-h-[420px] w-full rounded-2xl object-cover" />}
             <p className="mt-5 text-lg leading-relaxed">{article.intro}</p>
             {article.blocks.map((b, i) => (
               <div key={i} className="mt-5">

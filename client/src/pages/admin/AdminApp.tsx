@@ -20,6 +20,7 @@ import Customers from './Customers';
 import Content from './Content';
 import SupportCenter from './Support';
 import UsaAffiliate from './UsaAffiliate';
+import UsaBlogAdmin from './UsaBlogAdmin';
 import { AdminUsers, AdminCatalog, AdminCourier, AdminDisputes } from './AdminOps';
 import { AdminPayouts, AdminPromotions, AdminSettingsAudit } from './AdminFinance';
 import { AdminNetworkTools } from '../NetworkTools';
@@ -86,7 +87,7 @@ export default function AdminApp() {
       { to: '/admin/support', icon: Headset, label: lang === 'bn' ? 'সাপোর্ট সেন্টার' : 'Support Center' },
       { to: '/admin/book-requests', icon: BookOpen, label: t('a.bookRequests') },
       /* USA Affiliate is owner-only (Huzaif): other admins never see it */
-      ...(isOwnerUser(user) ? [{ to: '/admin/usa', icon: MousePointerClick, label: 'USA Affiliate' }] : []),
+      ...(isOwnerUser(user) ? [{ to: '/admin/usa', icon: MousePointerClick, label: 'USA Affiliate' }, { to: '/admin/blog', icon: ScrollText, label: 'USA Blog' }] : []),
     ] },
   ];
 
@@ -181,6 +182,8 @@ export default function AdminApp() {
             {/* Products and Categories & Suppliers are two tabs of one screen */}
             <Route path="products" element={<Products />} />
             <Route path="usa" element={<UsaAffiliate />} />
+            <Route path="blog" element={<UsaBlogAdmin />} />
+            <Route path="usa/blog" element={<UsaBlogAdmin />} />
             <Route path="categories" element={<Navigate to="/admin/products" replace />} />
             <Route path="content" element={<Content />} />
             {/* Deep links into the Homepage Sections / Banners / Vouchers tabs */}

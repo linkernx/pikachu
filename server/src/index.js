@@ -11,6 +11,7 @@ import {
 } from './db.js';
 import { registerReseller, recordFeaturedOrder, recordPlacementOrder } from './reseller.js';
 import { offerEmail, noticeEmail } from './emailTemplate.js';
+import { USA_BLOG_SEED } from './usaBlogSeed.js';
 
 bootstrapDb();
 /* Temporary (Huzaif 2026-12-19): customer cashback OFF. Existing balances stay; no new customer cashback is created/confirmed. Publisher commission unchanged. */
@@ -1103,6 +1104,80 @@ const usaContent = () => ({
     category_images: getSetting('usa_category_images', {}) || {}
   }
 });
+
+/* USA blog editor (Huzaif 2026-12-26): DB posts managed in Admin ->
+   USA Blog, OWNER ONLY (requireOwner). Public list/detail merge with
+   the 6 hardcoded articles on the client, deduped by slug. Seed of
+   the 6 Blogger posts is INSERT OR IGNORE by slug, so owner edits
+   are never overwritten and re-runs never duplicate. */
+try {
+  const insBlog = db.prepare(`INSERT OR IGNORE INTO usa_blog_posts(slug,title,category,excerpt,body,image_url,published)
+    VALUES(?,?,?,?,?,?,1)`);
+  USA_BLOG_SEED.forEach(r => insBlog.run(r.slug, r.title, r.category, r.excerpt, r.body, r.image_url));
+} catch (e) { console.error('usa blog seed failed:', e.message); }
+const blogPublic = r => ({ id: r.id, slug: r.slug, title: r.title, category: r.category,
+  excerpt: r.excerpt, body: r.body, image_url: r.image_url, published: r.published,
+  created_at: r.created_at, updated_at: r.updated_at });
+app.get('/api/usa/blog', (_req, res) => {
+  const rows = db.prepare(`SELECT * FROM usa_blog_posts WHERE published = 1
+    ORDER BY created_at DESC, id DESC`).all();
+  res.json({ posts: rows.map(blogPublic) });
+});
+app.get('/api/usa/blog/:slug', (req, res) => {
+  const row = db.prepare('SELECT * FROM usa_blog_posts WHERE slug = ? AND published = 1')
+    .get(String(req.params.slug || '').slice(0, 200));
+  if (!row) return res.status(404).json({ error: 'Post not found' });
+  res.json({ post: blogPublic(row) });
+});
+function blogValidate(b) {
+  const title = String(b.title || '').trim().slice(0, 300);
+  const category = String(b.category || '').trim().slice(0, 80);
+  const excerpt = String(b.excerpt || '').trim().slice(0, 600);
+  const body = String(b.body || '').trim().slice(0, 30000);
+  const image_url = String(b.image_url || '').trim().slice(0, 1000);
+  let slug = slugifyUsa(b.slug || title).slice(0, 200);
+  if (!title) return { error: 'Post title is required' };
+  if (!slug) return { error: 'Post slug is required' };
+  if (!body) return { error: 'Post body is required' };
+  if (image_url && !/^https:\/\//.test(image_url) && !image_url.startsWith('/'))
+    return { error: 'Picture must be an https:// URL or an uploaded picture' };
+  return { title, category, excerpt, body, image_url, slug,
+    published: b.published === false || b.published === 0 ? 0 : 1 };
+}
+app.get('/api/admin/usa/blog', requireOwner, (_req, res) => {
+  const rows = db.prepare('SELECT * FROM usa_blog_posts ORDER BY created_at DESC, id DESC').all();
+  res.json({ posts: rows.map(blogPublic) });
+});
+app.post('/api/admin/usa/blog', requireOwner, (req, res) => {
+  const v = blogValidate(req.body || {});
+  if (v.error) return res.status(400).json({ error: v.error });
+  if (db.prepare('SELECT id FROM usa_blog_posts WHERE slug = ?').get(v.slug))
+    return res.status(409).json({ error: 'A post with this slug already exists' });
+  const info = db.prepare(`INSERT INTO usa_blog_posts(slug,title,category,excerpt,body,image_url,published)
+    VALUES(?,?,?,?,?,?,?)`).run(v.slug, v.title, v.category, v.excerpt, v.body, v.image_url, v.published);
+  audit(req.user.id, 'usa.blog.create', 'usa_blog_post', info.lastInsertRowid, { slug: v.slug });
+  res.json({ ok: true, id: info.lastInsertRowid, slug: v.slug });
+});
+app.put('/api/admin/usa/blog/:id', requireOwner, (req, res) => {
+  const row = db.prepare('SELECT id FROM usa_blog_posts WHERE id = ?').get(num(req.params.id));
+  if (!row) return res.status(404).json({ error: 'Post not found' });
+  const v = blogValidate(req.body || {});
+  if (v.error) return res.status(400).json({ error: v.error });
+  const clash = db.prepare('SELECT id FROM usa_blog_posts WHERE slug = ? AND id != ?').get(v.slug, row.id);
+  if (clash) return res.status(409).json({ error: 'A post with this slug already exists' });
+  db.prepare(`UPDATE usa_blog_posts SET slug=?,title=?,category=?,excerpt=?,body=?,image_url=?,published=?,updated_at=datetime('now') WHERE id=?`)
+    .run(v.slug, v.title, v.category, v.excerpt, v.body, v.image_url, v.published, row.id);
+  audit(req.user.id, 'usa.blog.update', 'usa_blog_post', row.id, { slug: v.slug, published: v.published });
+  res.json({ ok: true, slug: v.slug });
+});
+app.delete('/api/admin/usa/blog/:id', requireOwner, (req, res) => {
+  const row = db.prepare('SELECT id,slug FROM usa_blog_posts WHERE id = ?').get(num(req.params.id));
+  if (!row) return res.status(404).json({ error: 'Post not found' });
+  db.prepare('DELETE FROM usa_blog_posts WHERE id = ?').run(row.id);
+  audit(req.user.id, 'usa.blog.delete', 'usa_blog_post', row.id, { slug: row.slug });
+  res.json({ ok: true });
+});
+
 app.get('/api/usa/products', (_req, res) => {
   const rows = db.prepare(`SELECT * FROM usa_affiliate_products WHERE active = 1
     ORDER BY section, sort_order, id`).all();
@@ -3835,7 +3910,9 @@ app.get('/sitemap.xml', (_req, res) => {
         urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/p/${slugifyUsa(u.name)}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
       }
     } catch { /* usa table absent on very old DBs — sitemap still works */ }
-    for (const slug of ['small-kitchen-organization-ideas','kitchen-gadgets-worth-it-small-kitchen','small-apartment-storage-ideas','prayer-corner-small-apartment','reading-nook-small-spaces','cozy-corner-bedroom-no-renovation']) {
+    const blogSlugs = new Set(['small-kitchen-organization-ideas','kitchen-gadgets-worth-it-small-kitchen','small-apartment-storage-ideas','prayer-corner-small-apartment','reading-nook-small-spaces','cozy-corner-bedroom-no-renovation']);
+    try { for (const r of db.prepare('SELECT slug FROM usa_blog_posts WHERE published = 1').all()) blogSlugs.add(r.slug); } catch { /* table absent on very old DBs */ }
+    for (const slug of blogSlugs) {
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/blog/${slug}`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
     }
     urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/blog`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
@@ -4289,7 +4366,8 @@ if (fs.existsSync(CLIENT_DIST)) {
       title: 'Cozy Corners & Small-Space Ideas | Ribhly Blog',
       description: 'Small-space ideas that work: kitchen organization, apartment storage, prayer corners and cozy reading nooks. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
     if (seg[0] === 'usa' && seg[1] === 'blog' && seg.length === 3) {
-      const blogTitle = BLOG_ARTICLES[seg[2]];
+      let blogTitle = BLOG_ARTICLES[seg[2]];
+      if (!blogTitle) { try { blogTitle = db.prepare('SELECT title FROM usa_blog_posts WHERE slug = ? AND published = 1').get(seg[2])?.title; } catch { /* ignore */ } }
       if (!blogTitle) return renderNotFound(req, res);
       return renderShell(req, res, { ...base, type: 'article',
         canonical: `${SITE_URL}/usa/blog/${seg[2]}`,

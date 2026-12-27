@@ -4254,7 +4254,11 @@ export function ResellerOrder() {
           <p className="mt-1 text-[17px] font-extrabold text-[#0b3436]">
             {tk(Math.max(0, (quotePrice ?? product.price + markup) - couponDiscount))}
             {couponDiscount > 0 && <span className="ml-2 text-[13px] font-semibold text-[#6b7f83] line-through">{tk(quotePrice ?? product.price + markup)}</span>}
+            {product.old_price && product.old_price > unitPrice && <>
+              <span className="ml-2 text-[13px] font-semibold text-[#6b7f83] line-through">{tk(product.old_price)}</span>
+              <span className="ml-1.5 rounded bg-orange-100 px-1.5 py-0.5 text-[12px] font-extrabold text-orange-600">-{Math.round((1 - unitPrice / product.old_price) * 100)}%</span></>}
           </p>
+          {Number(product.sold) > 0 && <p className="mt-0.5 text-[12px] font-bold text-[#6b7f83]">{product.sold}টি বিক্রি হয়েছে</p>}
           {couponDiscount > 0 &&
             <p className="text-[12.5px] font-bold text-emerald-600">কুপন ছাড়: ৳{couponDiscount} বাদ দেওয়া হয়েছে</p>}
           {outOfStock && <p className="mt-1 text-[12.5px] font-bold text-red-600">স্টক শেষ — এখন order করা যাবে না।</p>}
@@ -4292,6 +4296,14 @@ export function ResellerOrder() {
             <input className={input} placeholder="তোমার নাম" autoComplete="name" value={form.customer_name} onChange={e => setForm({ ...form, customer_name: e.target.value })} />
             <input className={input} placeholder="মোবাইল নম্বর (01XXXXXXXXX)" inputMode="tel" autoComplete="tel" value={form.customer_phone} onChange={e => setForm({ ...form, customer_phone: e.target.value })} />
             <textarea className={input} placeholder="পুরো ঠিকানা" autoComplete="street-address" value={form.customer_address} onChange={e => setForm({ ...form, customer_address: e.target.value })} />
+            <div className="flex items-center gap-3">
+              <span className="text-[13px] font-extrabold text-[#0b3436]">পরিমাণ</span>
+              <button onClick={() => setForm({ ...form, qty: Math.max(1, (form.qty || 1) - 1) })}
+                className="grid h-9 w-9 place-items-center rounded-lg border border-[#d9e3df] text-[16px] font-extrabold">−</button>
+              <span className="min-w-6 text-center text-[15px] font-extrabold">{form.qty || 1}</span>
+              <button onClick={() => setForm({ ...form, qty: Math.min(10, (form.qty || 1) + 1) })}
+                className="grid h-9 w-9 place-items-center rounded-lg border border-[#d9e3df] text-[16px] font-extrabold">+</button>
+            </div>
             <select className={input} value={form.customer_area} onChange={e => setForm({ ...form, customer_area: e.target.value })}>
               <option value="outside">ঢাকার বাইরে</option><option value="dhaka">ঢাকার ভিতরে</option>
             </select>
@@ -4306,6 +4318,19 @@ export function ResellerOrder() {
           </div>
         </div>
       </div>
+      <div className="fixed inset-x-0 bottom-0 z-40 border-t border-[#d9e3df] bg-white px-4 py-2.5 sm:hidden">
+        <div className="mx-auto flex max-w-[560px] items-center gap-3">
+          <div className="shrink-0">
+            <p className="text-[11px] font-bold text-[#6b7f83]">সর্বমোট</p>
+            <p className="text-[16px] font-extrabold text-[#0b3436]">{tk(orderTotal)}</p>
+          </div>
+          <a href="tel:+8801942172123" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#087f72] text-[18px]">📞</a>
+          <button onClick={submit} disabled={submitting || outOfStock}
+            className="h-11 flex-1 rounded-xl text-[14px] font-extrabold text-white disabled:opacity-50" style={{ background: ORANGE }}>
+            {submitting ? 'Order হচ্ছে…' : 'অর্ডার করুন'}</button>
+        </div>
+      </div>
+      <div className="h-16 sm:hidden" />
       {related.length > 0 && (
         <div className="mt-7">
           <h2 className="text-[16px] font-extrabold text-[#0b3436]">আরো পণ্য দেখুন</h2>

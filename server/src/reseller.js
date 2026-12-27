@@ -1756,8 +1756,9 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
     const phone = String(b.customer_phone || '').replace(/[^\d+]/g, '').slice(0, 15);
     const address = String(b.customer_address || '').trim().slice(0, 400);
     const area = b.customer_area === 'dhaka' ? 'dhaka' : 'outside';
-    if (name.length < 3 || phone.replace(/\D/g, '').length < 11 || address.length < 8)
-      return res.status(400).json({ error: 'নাম, সঠিক mobile number আর ঠিকানা দাও' });
+    if (name.length < 3) return res.status(400).json({ error: 'আপনার পুরো নাম লিখুন' });
+    if (phone.replace(/\D/g, '').length < 11) return res.status(400).json({ error: 'সঠিক ১১ সংখ্যার mobile number লিখুন' });
+    if (address.length < 8) return res.status(400).json({ error: 'পুরো ঠিকানা লিখুন — বাসা/রাস্তা, এলাকা, জেলা' });
     const shop = shopForProduct(p);
     if (!canEarnFromShop(prof.user_id, shop))
       return res.status(403).json({ error: 'Publisher এই shop-এ approved নয় — order নেওয়া যাচ্ছে না' });

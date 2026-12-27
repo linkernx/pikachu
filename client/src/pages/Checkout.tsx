@@ -435,7 +435,7 @@ export default function Checkout() {
                 <Field label={lang === 'bn' ? 'ঠিকানা *' : 'Address *'}>
                   <textarea className="input" rows={2} autoComplete="street-address" value={ship.address} onChange={e => editShip({ address: e.target.value })} placeholder={lang === 'bn' ? 'বাসা/হোল্ডিং, রাস্তা, এলাকা, জেলা' : 'House, road, area, district'} />
                 </Field>
-                <p className="text-[11px] font-semibold text-[#52666a]">{lang === 'bn' ? 'শুধু এই ৩টা তথ্যই লাগবে। অ্যাকাউন্ট ছাড়াও অর্ডার করা যাবে।' : 'Only these 3 details are needed. You can order without an account.'}</p>
+                <p className="text-[11px] font-semibold text-[#52666a]">{lang === 'bn' ? 'Order করতে আগে account খুলুন / লগইন করুন।' : 'Please create an account / log in to order.'}</p>
               </div>
             </div>
           )}

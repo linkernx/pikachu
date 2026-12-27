@@ -4170,6 +4170,7 @@ export function ResellerOrder() {
   const [formErr, setFormErr] = useState('');
   const [imgIdx, setImgIdx] = useState(0);
   const [related, setRelated] = useState<any[]>([]);
+  const [selVariant, setSelVariant] = useState<Record<string,string>>({});
   useEffect(() => {
     setLoadFailed(false); setImgIdx(0);
     api.get(`/api/products/${slug}`).then(setProduct).catch(() => setLoadFailed(true));
@@ -4196,6 +4197,8 @@ export function ResellerOrder() {
       setFormErr('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।'); return;
     }
     if (!form.customer_address.trim()) { setFormErr('পুরো ঠিকানা দিন।'); return; }
+    const missingVariant = (product.variants || []).find((v:any) => (v.options || []).length && !selVariant[v.name]);
+    if (missingVariant) { setFormErr(`${missingVariant.name} বেছে নিন।`); return; }
     if (outOfStock) { setFormErr('এই পণ্যটি এখন স্টকে নেই।'); return; }
     submittingRef.current = true;
     setSubmitting(true);
@@ -4203,7 +4206,7 @@ export function ResellerOrder() {
       const r = await api.post('/api/reseller/orders', { ...form,
         customer_name: form.customer_name.trim(),
         customer_phone: form.customer_phone.replace(/[^\d]/g, '').slice(-11),
-        customer_address: form.customer_address.trim(),
+        customer_address: form.customer_address.trim() + (Object.keys(selVariant).length ? ` [${Object.entries(selVariant).map(([k,v]) => `${k}: ${v}`).join(', ')}]` : ''),
         product_id: product.id, reseller_code: ref,
         coupon_discount: couponDiscount, markup: markup || undefined,
         click_id: params.get('click') || undefined,
@@ -4269,14 +4272,14 @@ export function ResellerOrder() {
               <p className="text-[12px] font-extrabold text-[#0b3436]">{v.name}</p>
               <div className="mt-1 flex flex-wrap gap-1.5">
                 {(v.options || []).map((o:string) => (
-                  <span key={o} className="rounded-lg border border-[#d9e3df] px-2.5 py-1 text-[12px] font-bold text-[#3d555a]">{o}</span>))}
+                  <button key={o} onClick={() => setSelVariant({ ...selVariant, [v.name]: o })}
+                    className={`rounded-lg border px-3 py-1.5 text-[12.5px] font-extrabold ${selVariant[v.name]===o ? 'border-[#087f72] bg-[#087f72] text-white' : 'border-[#d9e3df] text-[#3d555a]'}`}>{o}</button>))}
               </div>
             </div>))}
           <div className="mt-3 space-y-1.5 rounded-xl bg-[#f4f7f7] px-3.5 py-3 text-[12.5px] font-semibold text-[#47665a]">
             <p>🚚 সারা দেশে হোম ডেলিভারি — ঢাকার ভিতরে ৳60, বাইরে ৳120</p>
             <p>💵 ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন</p>
             <p>↩️ পণ্যে সমস্যা থাকলে ডেলিভারি ম্যানের সামনে দেখে ফেরত দেওয়া যাবে</p>
-            <p>📞 Call / WhatsApp: <a className="font-extrabold text-[#087f72]" href="tel:+8801942172123">01942172123</a></p>
           </div>
           <dl className="mt-3 space-y-1 rounded-xl bg-[#f4f7f7] px-3.5 py-3 text-[13px] font-semibold text-[#47665a]">
             <div className="flex justify-between"><dt>পণ্যের দাম</dt><dd>{tk(unitPrice * (form.qty || 1))}</dd></div>
@@ -4324,7 +4327,6 @@ export function ResellerOrder() {
             <p className="text-[11px] font-bold text-[#6b7f83]">সর্বমোট</p>
             <p className="text-[16px] font-extrabold text-[#0b3436]">{tk(orderTotal)}</p>
           </div>
-          <a href="tel:+8801942172123" className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#087f72] text-[18px]">📞</a>
           <button onClick={submit} disabled={submitting || outOfStock}
             className="h-11 flex-1 rounded-xl text-[14px] font-extrabold text-white disabled:opacity-50" style={{ background: ORANGE }}>
             {submitting ? 'Order হচ্ছে…' : 'অর্ডার করুন'}</button>

@@ -213,6 +213,7 @@ export default function Checkout() {
   const placeOrder = async () => {
     if (placing.current) return; // double-tap guard
     setErr('');
+    if (!user) { window.location.href = '/login?next=/checkout'; return; }
     if (!ship.name.trim()) { setErr('আপনার নাম দিন। / Enter your name.'); return; }
     if (!/^01[3-9]\d{8}$/.test(ship.phone.replace(/[^\d]/g,'').slice(-11))) { setErr('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)। / Enter a valid mobile number.'); return; }
     if (!ship.address.trim()) { setErr('আপনার ঠিকানা দিন। / Enter your address.'); return; }

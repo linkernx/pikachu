@@ -1743,7 +1743,7 @@ export function registerReseller(app, { requireUser, requireAdmin, publicProduct
   });
 
   /* ---------- buyer order (guest, COD) via publisher link/coupon ---------- */
-  app.post('/api/reseller/orders', (req, res) => {
+  app.post('/api/reseller/orders', requireUser, (req, res) => {
     const b = req.body || {};
     const prof = profileByCode(b.reseller_code);
     if (!prof) return res.status(400).json({ error: 'Publisher code ঠিক নেই' });

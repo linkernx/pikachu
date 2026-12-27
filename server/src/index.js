@@ -2069,7 +2069,7 @@ app.delete('/api/addresses/:id', requireUser, (req, res) => {
   res.json({ ok: true, addresses: listAddresses(req.user.id) });
 });
 
-app.post('/api/checkout', async (req, res) => { // guest checkout: name+phone+address only
+app.post('/api/checkout', requireUser, async (req, res) => { // account required to order (Huzaif 2026-12-27, Daraz-style)
   const { items, ship, pay_method, trx_id, pay_number, customer_note, voucher_code } = req.body || {};
   if (!Array.isArray(items) || !items.length || items.length>50) return res.status(400).json({ error: 'Your cart is empty' });
   if (!ship || !ship.name || !ship.phone || !ship.address) return res.status(400).json({ error: 'Delivery information is required' });

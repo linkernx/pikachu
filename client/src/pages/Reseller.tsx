@@ -4192,6 +4192,7 @@ export function ResellerOrder() {
   const submit = async () => {
     if (submittingRef.current || !product) return; // double-submit guard
     setFormErr('');
+    if (!user) { navigate(`/login?next=${encodeURIComponent(location.pathname+location.search)}`); return; }
     if (!form.customer_name.trim()) { setFormErr('আপনার নাম দিন।'); return; }
     if (!/^01[3-9]\d{8}$/.test(form.customer_phone.replace(/[^\d]/g, '').slice(-11))) {
       setFormErr('সঠিক মোবাইল নম্বর দিন (01XXXXXXXXX)।'); return;
@@ -4294,7 +4295,7 @@ export function ResellerOrder() {
           <h2 className="flex items-center gap-2 text-[16px] font-extrabold text-[#0b3436]"><Package size={18} /> অর্ডার করুন</h2>
           {user
             ? <p className="mt-2 rounded-lg bg-emerald-50 px-3 py-2 text-[12.5px] font-bold text-emerald-700">আপনি লগইন করা আছেন। Order-এর status আপনার account-এ দেখতে পারবেন।</p>
-            : <p className="mt-2 rounded-lg bg-[#eef7f4] px-3 py-2 text-[12.5px] font-bold text-[#087f72]">Login ছাড়াও order করা যাবে। Account থাকলে order status সহজে দেখতে পারবেন। <a className="underline" href={`/login?next=${encodeURIComponent(location.pathname+location.search)}`}>লগইন</a> · <a className="underline" href="/register">অ্যাকাউন্ট খুলুন</a></p>}
+            : <p className="mt-2 rounded-lg bg-[#eef7f4] px-3 py-2 text-[12.5px] font-bold text-[#087f72]">Order করতে আগে account খুলুন / লগইন করুন। <a className="underline" href={`/login?next=${encodeURIComponent(location.pathname+location.search)}`}>লগইন</a> · <a className="underline" href="/register">অ্যাকাউন্ট খুলুন</a></p>}
           <div className="mt-3 space-y-3">
             <input className={input} placeholder="তোমার নাম" autoComplete="name" value={form.customer_name} onChange={e => setForm({ ...form, customer_name: e.target.value })} />
             <input className={input} placeholder="মোবাইল নম্বর (01XXXXXXXXX)" inputMode="tel" autoComplete="tel" value={form.customer_phone} onChange={e => setForm({ ...form, customer_phone: e.target.value })} />

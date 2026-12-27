@@ -4168,9 +4168,15 @@ export function ResellerOrder() {
   const [submitting, setSubmitting] = useState(false);
   const submittingRef = useRef(false);
   const [formErr, setFormErr] = useState('');
+  const [imgIdx, setImgIdx] = useState(0);
+  const [related, setRelated] = useState<any[]>([]);
   useEffect(() => {
-    setLoadFailed(false);
+    setLoadFailed(false); setImgIdx(0);
     api.get(`/api/products/${slug}`).then(setProduct).catch(() => setLoadFailed(true));
+    api.get('/api/products?limit=24').then((r:any) => {
+      const list = Array.isArray(r) ? r : (r.products || []);
+      setRelated(list.filter((x:any) => x.slug !== slug && x.product_type === 'direct').slice(0, 8));
+    }).catch(() => {});
   }, [slug, reloadTick]);
   useEffect(() => {
     const click = params.get('click');
@@ -4234,8 +4240,16 @@ export function ResellerOrder() {
       <div className="grid gap-6 sm:grid-cols-2">
         <div>
           <div className="overflow-hidden rounded-2xl border border-[#d9e3df] bg-[#eef4f3]">
-            <img src={product.images?.[0] || ''} alt={product.name_bn || product.name_en} className="aspect-square w-full bg-white object-contain" />
+            <img src={product.images?.[imgIdx] || product.images?.[0] || ''} alt={product.name_bn || product.name_en} className="aspect-square w-full bg-white object-contain" />
           </div>
+          {(product.images?.length || 0) > 1 && (
+            <div className="mt-2 flex gap-2 overflow-x-auto pb-1">
+              {product.images.map((im:string, i:number) => (
+                <button key={i} onClick={() => setImgIdx(i)}
+                  className={`h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 ${i===imgIdx ? 'border-[#087f72]' : 'border-[#d9e3df]'}`}>
+                  <img src={im} alt="" className="h-full w-full bg-white object-contain" />
+                </button>))}
+            </div>)}
           <h1 className="mt-3 text-[19px] font-extrabold text-[#0b3436]">{product.name_bn || product.name_en}</h1>
           <p className="mt-1 text-[17px] font-extrabold text-[#0b3436]">
             {tk(Math.max(0, (quotePrice ?? product.price + markup) - couponDiscount))}
@@ -4244,6 +4258,22 @@ export function ResellerOrder() {
           {couponDiscount > 0 &&
             <p className="text-[12.5px] font-bold text-emerald-600">কুপন ছাড়: ৳{couponDiscount} বাদ দেওয়া হয়েছে</p>}
           {outOfStock && <p className="mt-1 text-[12.5px] font-bold text-red-600">স্টক শেষ — এখন order করা যাবে না।</p>}
+          {(product.desc_bn || product.desc_en) &&
+            <p className="mt-2 whitespace-pre-line text-[13px] leading-relaxed text-[#3d555a]">{product.desc_bn || product.desc_en}</p>}
+          {(product.variants || []).map((v:any, vi:number) => (
+            <div key={vi} className="mt-2.5">
+              <p className="text-[12px] font-extrabold text-[#0b3436]">{v.name}</p>
+              <div className="mt-1 flex flex-wrap gap-1.5">
+                {(v.options || []).map((o:string) => (
+                  <span key={o} className="rounded-lg border border-[#d9e3df] px-2.5 py-1 text-[12px] font-bold text-[#3d555a]">{o}</span>))}
+              </div>
+            </div>))}
+          <div className="mt-3 space-y-1.5 rounded-xl bg-[#f4f7f7] px-3.5 py-3 text-[12.5px] font-semibold text-[#47665a]">
+            <p>🚚 সারা দেশে হোম ডেলিভারি — ঢাকার ভিতরে ৳60, বাইরে ৳120</p>
+            <p>💵 ক্যাশ অন ডেলিভারি — পণ্য হাতে পেয়ে টাকা দিন</p>
+            <p>↩️ পণ্যে সমস্যা থাকলে ডেলিভারি ম্যানের সামনে দেখে ফেরত দেওয়া যাবে</p>
+            <p>📞 Call / WhatsApp: <a className="font-extrabold text-[#087f72]" href="tel:+8801942172123">01942172123</a></p>
+          </div>
           <dl className="mt-3 space-y-1 rounded-xl bg-[#f4f7f7] px-3.5 py-3 text-[13px] font-semibold text-[#47665a]">
             <div className="flex justify-between"><dt>পণ্যের দাম</dt><dd>{tk(unitPrice * (form.qty || 1))}</dd></div>
             <div className="flex justify-between"><dt>ডেলিভারি চার্জ ({form.customer_area === 'dhaka' ? 'ঢাকার ভিতরে' : 'ঢাকার বাইরে'})</dt><dd>{tk(deliveryCharge)}</dd></div>
@@ -4276,6 +4306,21 @@ export function ResellerOrder() {
           </div>
         </div>
       </div>
+      {related.length > 0 && (
+        <div className="mt-7">
+          <h2 className="text-[16px] font-extrabold text-[#0b3436]">আরো পণ্য দেখুন</h2>
+          <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-4">
+            {related.map((r:any) => (
+              <a key={r.id} href={ref ? `/r/${ref}/${r.slug}` : `/product/${r.slug}`}
+                className="overflow-hidden rounded-xl border border-[#d9e3df] bg-white">
+                <img src={r.images?.[0] || ''} alt={r.name_bn || r.name_en} className="aspect-square w-full bg-white object-contain" loading="lazy" />
+                <div className="px-2.5 py-2">
+                  <p className="line-clamp-2 text-[12px] font-bold text-[#0b3436]">{r.name_bn || r.name_en}</p>
+                  <p className="mt-0.5 text-[13px] font-extrabold text-[#087f72]">{tk(r.price)}</p>
+                </div>
+              </a>))}
+          </div>
+        </div>)}
     </div>
   );
 }

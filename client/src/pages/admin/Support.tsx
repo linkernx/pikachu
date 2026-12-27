@@ -194,6 +194,10 @@ export default function SupportCenter() {
           <div className="flex justify-between gap-3"><span className="min-w-0"><b className="block truncate text-[13.5px]">{u.full_name}</b>
             <span className="block truncate text-[11.5px] text-[#52666a]">{u.email} · {u.mobile || 'No mobile'}</span></span>
             <span className={badge(u.role === 'admin' ? 'confirmed' : u.is_active ? 'open' : 'cancelled')}>{u.role}{u.is_active ? '' : ' · disabled'}</span></div>
+          {u.role === 'admin' && u.email !== 'abuhuzaifasnote@gmail.com' && <div className="mt-3 flex flex-wrap gap-2">
+            <button onClick={() => act(async () => { await api.post(`/api/admin/support-access/${u.id}`, { role: 'customer', is_active: true }); load(); }, 'Admin access removed')}
+              className="rounded-full border border-red-200 px-3 py-2 text-[11px] font-extrabold text-red-700">Remove admin</button>
+          </div>}
           {u.role === 'support' && <div className="mt-3 flex flex-wrap gap-2">
             <button onClick={() => act(async () => { await api.post(`/api/admin/support-access/${u.id}`, { role: 'support', is_active: !u.is_active }); load(); }, u.is_active ? 'Access disabled' : 'Access enabled')}
               className="rounded-full border border-[#d9e3df] px-3 py-2 text-[11px] font-extrabold">{u.is_active ? 'Disable' : 'Enable'}</button>

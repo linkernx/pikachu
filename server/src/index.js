@@ -3403,7 +3403,7 @@ app.post('/api/admin/support-access/:id', requireOwner, (req, res) => {
   if (!u) return res.status(404).json({ error: 'User not found' });
   if (u.id === req.user.id) return res.status(403).json({ error: 'You cannot change your own access here' });
   if (String(u.email || '').toLowerCase() === ADMIN_EMAIL) return res.status(403).json({ error: 'Owner admin access cannot be changed' });
-  if (u.role === 'admin') return res.status(403).json({ error: 'Admin access cannot be changed here' });
+  /* Owner may demote/remove another admin (2026-12-27, Huzaif's order); owner/self protected above. */
   if (req.body?.role !== undefined && !['customer','support','admin'].includes(req.body.role))
     return res.status(400).json({ error: 'Choose Customer, Support or Admin access' });
   const role = req.body?.role === undefined ? u.role : req.body.role;

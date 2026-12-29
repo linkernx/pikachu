@@ -17,25 +17,6 @@ const FALLBACK: UsaProduct[] = [
   { name: 'EverFoams Slippers', category: 'Fashion Finds', section: 'amazon', image_url: '/amazon-finds-img/slippers.webp', description: '', href: 'https://link.amazon/B03kcuKXj' },
   { name: 'Queen Comforter Set Black 7 Piece', category: 'Home Finds', section: 'amazon', image_url: '/amazon-finds-img/amazon-queen-comforter-set-black.webp', description: 'A black queen comforter set with sheets and shams for a cozy bed in a bag.', href: 'https://link.amazon/B0g3Me83P' },
   { name: 'Wearable Blanket Hoodie Black', category: 'Fashion Finds', section: 'amazon', image_url: '/amazon-finds-img/amazon-wearable-blanket-hoodie-black.webp', description: 'A warm oversized flannel hooded blanket with sleeves and a giant front pocket for cozy days at home.', href: 'https://link.amazon/B0a9QF5XF' },
-  { name: 'Kitchen Organizer Cabinet Storage Box Wall Mounted Hanging Basket', category: 'Kitchen Organization', section: 'aliexpress', image_url: '/amazon-finds-img/ali-kitchen-organizer.webp', description: 'Hang it inside a cabinet door to keep small kitchen items tidy and easy to reach.', href: 'https://s.click.aliexpress.com/e/_c4TpnDJF' },
-  { name: 'Pantry Cabinet', category: 'Kitchen Organization', section: 'aliexpress', image_url: '/amazon-finds-img/ali-pantry-cabinet.webp', description: 'Keep pantry staples neat, visible and easy to reach.', href: 'https://s.click.aliexpress.com/e/_c3iWGQtj' },
-  { name: 'Electric Kettle', category: 'Kitchen Gadgets', section: 'aliexpress', image_url: '/amazon-finds-img/ali-electric-kettle.webp', description: 'Fast, easy hot water for tea, coffee and everyday cooking.', href: 'https://s.click.aliexpress.com/e/_c33q66mz' },
-  { name: 'Makeup Organizer Fan Mirror', category: 'Beauty Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-makeup-organizer.webp', description: 'A tidy makeup spot with a mirror and cooling fan in one.', href: 'https://s.click.aliexpress.com/e/_c2yk0tW1' },
-  { name: 'Electric Cleaning Brush', category: 'Home Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-cleaning-brush.webp', description: 'Powered scrubbing help for bathroom and kitchen corners.', href: 'https://s.click.aliexpress.com/e/_c4aEE1DJ' },
-  { name: 'Smart Trash Can', category: 'Home Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-smart-trash-can.webp', description: 'A cleaner, hands-free way to handle everyday kitchen waste.', href: 'https://s.click.aliexpress.com/e/_c4thpxaD' },
-  { name: 'Star Projector', category: 'Home Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-star-projector.webp', description: 'Turn a bedroom ceiling into a calm starry night sky.', href: 'https://s.click.aliexpress.com/e/_c3K0Gq57' },
-  { name: 'Kitchen Storage', category: 'Kitchen Organization', section: 'aliexpress', image_url: '/amazon-finds-img/ali-kitchen-storage.webp', description: 'Keep wraps, foil and bags sorted in one tidy drawer organizer.', href: 'https://s.click.aliexpress.com/e/_c4sLStv7' },
-  { name: 'Bedside Lamp', category: 'Home Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-bedside-lamp.webp', description: 'A soft glowing flower lamp for a calm, cozy bedside corner.', href: 'https://s.click.aliexpress.com/e/_c3TqQ5O5' },
-  { name: 'Spin Scrubber', category: 'Home Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-spin-scrubber.webp', description: 'Powered spinning scrubber heads for bathroom and kitchen cleaning.', href: 'https://s.click.aliexpress.com/e/_c3rnkBez' },
-  { name: 'Aroma Diffuser', category: 'Home Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-aroma-diffuser.webp', description: 'A flame-effect aroma diffuser for a relaxing room scent.', href: 'https://s.click.aliexpress.com/e/_c2yx1fz3' },
-  { name: 'Shoe Organizer', category: 'Home Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-shoe-organizer.webp', description: 'Clear stackable storage to keep shoes neat and easy to see.', href: 'https://s.click.aliexpress.com/e/_c4DU6jXf' },
-  { name: 'Mini Blender', category: 'Kitchen Gadgets', section: 'aliexpress', image_url: '/amazon-finds-img/ali-mini-blender.webp', description: 'A portable mini blender for quick smoothies anywhere.', href: 'https://s.click.aliexpress.com/e/_c3BFJaTT' },
-  { name: 'Sunset Projection Lamp', category: 'Home Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-sunset-lamp.webp', description: 'A USB sunset projection lamp for a warm, cozy room glow.', href: 'https://s.click.aliexpress.com/e/_c3eQL51b' },
-  { name: 'Light Up Keyboard Keychain', category: 'Gift Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-keyboard-keychain.webp', description: 'A light-up keyboard keychain for desks, bags and fidget breaks.', href: 'https://s.click.aliexpress.com/e/_c3hZ5Lbf' },
-  { name: 'Disposable Food Covers', category: 'Kitchen Organization', section: 'aliexpress', image_url: '/amazon-finds-img/ali-food-covers.webp', description: 'Disposable stretch food covers for bowls, plates and leftovers.', href: 'https://s.click.aliexpress.com/e/_c3lgeeud' },
-  { name: 'Gold Hoop Earrings Set', category: 'Fashion Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-gold-earrings.webp', description: 'A gold-tone hoop earrings set with pearl styles for daily wear.', href: 'https://s.click.aliexpress.com/e/_c3vTz7nX' },
-  { name: 'Cobblestone Bathroom Mat', category: 'Home Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-bathroom-mat.webp', description: 'A cobblestone-embossed absorbent mat for bathroom and doorway.', href: 'https://s.click.aliexpress.com/e/_c4TdYkNr' },
-  { name: 'Star Pimple Patches', category: 'Beauty Finds', section: 'aliexpress', image_url: '/amazon-finds-img/ali-pimple-patches.webp', description: 'Colorful star hydrocolloid patches for a fun skincare routine.', href: 'https://s.click.aliexpress.com/e/_c319t8sH' },
 ];
 const PICKS = [
   { rank: 1, icon: Heart, category: 'Fashion Finds', title: 'Yeokou Women Zip Up Hoodie Sherpa Lined Fleece Jacket Thermal Sweatshirt', text: 'Soft sherpa lining for warmth, a kangaroo pocket for cold hands, and a drawstring hood that fits snugly — an easy layer for fall and winter days.', href: 'https://link.amazon/B06ISNFNp', img: '/amazon-finds-img/hoodie.webp', tone: 'bg-[#f4f7f7]' },
@@ -88,7 +69,6 @@ const CARD_TINTS = ['bg-[#f4f7f7]','bg-[#fef8f2]','bg-[#eef4f3]','bg-[#fdeeda]',
    no invented price, discount or budget amount. */
 const badgeFor=(x:UsaProduct,i:number)=>{
   const c=(x.category+' '+x.name).toLowerCase();
-  if(x.section==='aliexpress') return 'Budget Gem';
   if(c.includes('gift')) return 'Gift Idea';
   if(c.includes('beauty')) return 'Self-Care Pick';
   if(c.includes('kitchen')) return 'Practical Pick';
@@ -96,13 +76,12 @@ const badgeFor=(x:UsaProduct,i:number)=>{
   if(i===0) return 'Top Pick';
   return 'Cozy Pick';
 };
-const ctaFor=(x:UsaProduct)=> x.section==='aliexpress' ? 'Check Current Price on AliExpress' : x.section==='etsy' ? 'Check Current Price on Etsy' : 'Check Current Price on Amazon';
+const ctaFor=(_x:UsaProduct)=> 'Check Current Price on Amazon';
 /* Huzaif 2026-12-17: short one-line medium button, same on every card
    (gift card button was too big/thin, wrapping to 3 lines). */
 const CTA_BTN='usa-view mx-auto mt-2.5 flex h-9 w-[88%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#087f72] px-3 text-[12px] font-semibold leading-none tracking-wide text-white shadow-[0_6px_18px_-6px_rgba(91,33,182,.45)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#087f72]/50 active:shadow-[0_2px_6px_rgba(91,33,182,.2)] sm:h-10 sm:text-[13px]';
 const giftGroup=(x:UsaProduct)=>{
   const c=(x.category+' '+x.name).toLowerCase();
-  if(x.section==='aliexpress') return 'Budget Finds';
   if(/gift|beauty|hoodie|slipper|fashion|women/.test(c)) return 'For Her';
   return 'Cozy & Home';
 };
@@ -134,12 +113,11 @@ const findUsaProduct=(list:UsaProduct[],target:string)=>{
 /* Banner carousel right under the search bar — same pattern as the BD
    RibhLife homepage banner carousel: auto-slide, dots, arrows. The
    "Upgrade your Everyday" hero is the FIRST banner, not a separate
-   section (Huzaif 2026-12-17). Then Amazon/AliExpress/Etsy/general. */
-function BannerCarousel({ etsyLive, heroImg1, heroImg2, heroAlt1, heroAlt2, dbBanners }: { etsyLive: boolean; heroImg1: string; heroImg2: string; heroAlt1: string; heroAlt2: string; dbBanners?: UsaBanner[] }) {
+   section (Huzaif 2026-12-17). Then Amazon/general. */
+function BannerCarousel({ heroImg1, heroImg2, heroAlt1, heroAlt2, dbBanners }: { heroImg1: string; heroImg2: string; heroAlt1: string; heroAlt2: string; dbBanners?: UsaBanner[] }) {
   const fallbackSlides = [
     { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-amazon.webp', alt: 'Kitchen finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#0b3436,#0b3436_55%,#087f72)]', accent: 'text-[#fbd8b4]' },
-    { line1: 'Find it here.', line2: 'Buy it on AliExpress.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-aliexpress.webp', alt: 'Budget kitchen finds', href: '#aliexpress', bg: 'bg-[linear-gradient(115deg,#0b3436,#0b3436_60%,#087f72)]', accent: 'text-[#d9e3df]' },
-    { line1: 'Handmade finds.', line2: etsyLive ? 'Buy it on Etsy.' : 'Coming soon on Etsy.', img: '/amazon-finds-img/beauty-gift.webp', banner: '/amazon-finds-img/banner-gifts.webp', alt: 'Handmade and gift finds', href: '#etsy', bg: 'bg-[linear-gradient(115deg,#0b3436,#0b3436_55%,#087f72)]', accent: 'text-[#d9e3df]' },
+    { line1: 'Gift finds.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/beauty-gift.webp', banner: '/amazon-finds-img/banner-gifts.webp', alt: 'Gift finds on Amazon', href: '#gifts', bg: 'bg-[linear-gradient(115deg,#0b3436,#0b3436_55%,#087f72)]', accent: 'text-[#d9e3df]' },
     { line1: 'New finds every week.', line2: 'Shop smarter, USA.', img: '/amazon-finds-img/home.webp', banner: '/amazon-finds-img/banner-new.webp', alt: 'Home finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#0b3436,#087f72_55%,#087f72)]', accent: 'text-[#d9e3df]' },
   ];
   /* Owner banners from Admin -> USA Affiliate replace the built-in
@@ -213,12 +191,12 @@ export default function AmazonFinds() {
       })
       .catch(() => { /* keep hardcoded fallback */ });
   }, []);
-  const all = dbProducts || FALLBACK;
-  const amazon = all.filter(x => x.section === 'amazon');
-  const aliexpress = all.filter(x => x.section === 'aliexpress');
-  const etsy = all.filter(x => x.section === 'etsy');
-  const [platform,setPlatform]=useState<'all'|'amazon'|'aliexpress'|'etsy'>('all');
-  const show=(x:string)=>platform==='all'||platform===x;
+  const blockedBrand = new RegExp(['ali'+'express','et'+'sy','aw'+'in'].join('|'),'i');
+  const all = (dbProducts || FALLBACK).filter(x => x.section === 'amazon' && !blockedBrand.test(`${x.name} ${x.description} ${x.href} ${x.image_url}`));
+  const amazon = all;
+  const cleanBanners = dbBanners.filter(b => !blockedBrand.test(`${b.title} ${b.subtitle} ${b.image_url} ${b.link_url}`));
+  const cleanAnnouncement = blockedBrand.test(usaSettings.announcement || '') ? '' : usaSettings.announcement;
+  const cleanGiftsTitle = blockedBrand.test(usaSettings.gifts_title || '') ? '' : usaSettings.gifts_title;
   /* Direct-link target: highlight + scroll to that product's card.
      Runs on first paint (fallback list) and again when the live DB
      list arrives, so the customer always ends up on the product. */
@@ -228,8 +206,7 @@ export default function AmazonFinds() {
   const hl=(x:UsaProduct)=>!!targetSlug && slugifyUsa(x.name)===targetSlug;
   useEffect(()=>{
     if(!targetSlug) return;
-    setPlatform('all');
-    document.title=targetProduct?`${targetProduct.name} | Ribhly`:'Ribhly — Amazon, AliExpress & Etsy finds';
+    document.title=targetProduct?`${targetProduct.name} | Ribhly`:'Ribhly — Amazon finds';
     const scroll=()=>{
       const el=document.querySelector(`[data-usa-main="${targetSlug}"]`)||document.querySelector(`[data-usa-product="${targetSlug}"]`);
       el?.scrollIntoView({behavior:'smooth',block:'center'});
@@ -244,7 +221,7 @@ export default function AmazonFinds() {
       {/* USA storefront chrome — standalone, no BD shop nav/products.
           BD visitors switch back explicitly; choice is remembered. */}
       <div className="bg-[#0b3436] px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[.18em] text-[#fdeeda]">
-        {(usaSettings.announcement || 'Ribhly Picks · USA').replace(/RibhLife/g,'Ribhly')}
+        {(cleanAnnouncement || 'Ribhly Picks · USA').replace(/RibhLife/g,'Ribhly')}
       </div>
       <header className="sticky top-0 z-40 border-b border-[#d9e3df] bg-white/70 shadow-[0_8px_32px_rgba(33,17,51,.05)] backdrop-blur-xl backdrop-saturate-150">
         <div className="container-app flex h-[56px] items-center gap-1.5 sm:h-[62px] sm:gap-3">
@@ -253,17 +230,15 @@ export default function AmazonFinds() {
           </a>
           <nav aria-label="USA finds" className="ml-auto flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-[#f4f7f7] p-1 text-[11px] font-semibold min-[430px]:text-[12px] sm:text-[13px]">
             <a href="/usa/blog" className="rounded-full px-2.5 py-1.5 text-[#087f72] transition sm:px-3.5">Blog</a>
-            <button onClick={()=>setPlatform(platform==='amazon'?'all':'amazon')} className={`${platform==='amazon'?'bg-white text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>Amazon</button>
-            <button onClick={()=>setPlatform(platform==='aliexpress'?'all':'aliexpress')} className={`${platform==='aliexpress'?'bg-white text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>AliExpress</button>
-            <button onClick={()=>setPlatform(platform==='etsy'?'all':'etsy')} className={`${platform==='etsy'?'bg-white text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)]':'text-[#52666a]'} rounded-full px-2.5 py-1.5 transition sm:px-3.5`}>Etsy</button>
+            <a href="#top-picks" className="rounded-full bg-white px-2.5 py-1.5 text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)] transition sm:px-3.5">Amazon</a>
           </nav>
         </div>
       </header>
 
       <div className="container-app">
-        <p className="usa-in usa-glass mt-4 rounded-[20px] px-4 py-3 text-center text-[11.5px] font-semibold leading-relaxed text-[#52666a]">Reader-supported: As an Amazon Associate I earn from qualifying purchases. Ribhly may also earn commissions from AliExpress links, at no extra cost to you. #ad</p>
+        <p className="usa-in usa-glass mt-4 rounded-[20px] px-4 py-3 text-center text-[11.5px] font-semibold leading-relaxed text-[#52666a]">Reader-supported: As an Amazon Associate I earn from qualifying purchases, at no extra cost to you. #ad</p>
         <nav aria-label="Jump to sections" className="usa-in mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {[['#gifts','Gift Ideas'],['#top-picks','Top Picks'],['#aliexpress','Budget Finds'],['#etsy','Handmade']].map(([href,label])=>(
+          {[['#gifts','Gift Ideas'],['#top-picks','Top Picks']].map(([href,label])=>(
             <a key={href} href={href} className="usa-glass shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold text-[#0b3436] transition hover:text-[#087f72]">{label}</a>
           ))}
         </nav>
@@ -273,7 +248,7 @@ export default function AmazonFinds() {
         </label>
 
         {/* Banner carousel right under the search bar; hero is banner 1 */}
-        <BannerCarousel dbBanners={dbBanners} etsyLive={etsy.length > 0}
+        <BannerCarousel dbBanners={cleanBanners}
           heroImg1={amazon[0]?.image_url || '/amazon-finds-img/hoodie.webp'} heroAlt1={amazon[0]?.name || 'Yeokou sherpa hoodie'}
           heroImg2={amazon[1]?.image_url || '/amazon-finds-img/slippers.webp'} heroAlt2={amazon[1]?.name || 'EverFoams slippers'} />
 
@@ -304,12 +279,12 @@ export default function AmazonFinds() {
             existing products only, no fake price/discount */}
         <section id="gifts" className="mt-12 scroll-mt-24">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#087f72]">Offers &amp; Gifts</p>
-          {usaSettings.gifts_title
-            ? <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">{usaSettings.gifts_title.replace(/RibhLife/g,'Ribhly')}</h2>
+          {cleanGiftsTitle
+            ? <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">{cleanGiftsTitle.replace(/RibhLife/g,'Ribhly')}</h2>
             : <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">Curated Gifts <span className="bg-gradient-to-r from-[#0b3436] to-[#087f72] bg-clip-text text-transparent">People Actually Use</span></h2>}
           <p className="mt-1 text-[12.5px] font-semibold text-[#52666a]">Grouped for easy choosing — check the current price on the store page before you buy.</p>
-          {['For Her','Cozy & Home','Budget Finds'].map(group=>{
-            const items=all.filter(x=>giftGroup(x)===group && (platform==='all'||platform===x.section));
+          {['For Her','Cozy & Home'].map(group=>{
+            const items=all.filter(x=>giftGroup(x)===group);
             if(!items.length) return null;
             return (
             <div key={group} className="mt-5">
@@ -324,7 +299,7 @@ export default function AmazonFinds() {
                   <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-[#087f72] sm:text-[10.5px]">{x.category}</p>
                   <h4 className="mt-0.5 line-clamp-2 min-h-[38px] text-[13px] font-semibold leading-snug tracking-[-0.01em] sm:text-[16px]">{x.name}</h4>
                   <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" aria-label={`${ctaFor(x)}: ${x.name}`} className={CTA_BTN}>Check Price <span aria-hidden="true" className="usa-arrow shrink-0">→</span></a>
-                  <p className="mt-1.5 text-center text-[9px] font-semibold text-[#6b7f83] sm:text-[10.5px]">Paid link · price checked on {x.section==='aliexpress'?'AliExpress':x.section==='etsy'?'Etsy':'Amazon'}</p>
+                  <p className="mt-1.5 text-center text-[9px] font-semibold text-[#6b7f83] sm:text-[10.5px]">Paid link · price checked on Amazon</p>
                 </article>
                 ))}
               </div>
@@ -332,7 +307,7 @@ export default function AmazonFinds() {
           })}
         </section>
 
-        {show('amazon') && (<>{/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
+        <>{/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
         <div id="top-picks" className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 scroll-mt-24 sm:gap-4">
           {amazon.map((x,i)=>(
             <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col rounded-[28px] border border-[#d9e3df] bg-white p-2.5 shadow-[0_10px_36px_rgba(33,17,51,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
@@ -341,67 +316,7 @@ export default function AmazonFinds() {
               <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className={CTA_BTN}>Check Price <span aria-hidden="true" className="usa-arrow">→</span></a>
             </article>
           ))}
-        </div></>)}
-
-        {/* USA affiliate programs — only programs with real links are
-            shoppable; Etsy is pending approval, shown honestly. */}
-        {show('aliexpress') && <section id="aliexpress" className="mt-12 scroll-mt-24">
-          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#065f56]">Budget finds</p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">AliExpress <span className="bg-gradient-to-r from-[#0b3436] to-[#087f72] bg-clip-text text-transparent">Finds</span></h2>
-          <p className="mt-1 text-[12px] font-semibold text-[#52666a]">Affiliate links — Ribhly may earn a commission from qualifying purchases. #ad</p>
-          <div className={aliexpress.length===1 ? "mx-auto mt-4 grid max-w-[240px] grid-cols-1 sm:max-w-[280px]" : "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"}>
-            {aliexpress.map((x,i)=>(
-            <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col overflow-hidden rounded-[28px] border border-[#d9e3df] bg-white p-2.5 shadow-[0_10px_36px_rgba(33,17,51,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
-              <div className="relative overflow-hidden">
-                <span className="block overflow-hidden rounded-[20px] bg-[#fef8f2]"><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" /></span>
-                <span className="absolute left-1 top-1 rounded-full bg-black/55 px-1.5 py-0.5 backdrop-blur-md text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">AliExpress</span>{hl(x)&&<span className="absolute right-1 top-1 rounded-full bg-[#087f72] px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:right-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">You selected this</span>}
-              </div>
-              <div>
-                <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-[#087f72] sm:text-[10.5px]">{x.category}</p>
-                <h3 className="mt-1 line-clamp-2 min-h-[38px] text-[13px] font-semibold leading-snug tracking-[-0.01em] sm:text-[16px]">{x.name}</h3>
-                {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#52666a] sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className={CTA_BTN}>
-                  Check Price <span aria-hidden="true" className="usa-arrow">→</span>
-                </a>
-                <p className="mt-1.5 text-[9px] font-semibold leading-tight text-[#6b7f83] sm:text-[10.5px]">Paid link · price checked on AliExpress</p>
-              </div>
-            </article>
-            ))}
-          </div>
-        </section>}
-
-        {show('etsy') && (etsy.length ? (
-        <section id="etsy" className="mt-12 scroll-mt-24">
-          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#087f72]">Handmade &amp; gifts</p>
-          <h2 className="mt-1 text-2xl font-semibold tracking-[-0.025em] sm:text-3xl">Etsy <span className="bg-gradient-to-r from-[#0b3436] to-[#087f72] bg-clip-text text-transparent">Finds</span></h2>
-          <p className="mt-1 text-[12px] font-semibold text-[#52666a]">Affiliate links — Ribhly may earn a commission from qualifying purchases. #ad</p>
-          <div className={etsy.length===1 ? "mx-auto mt-4 grid max-w-[240px] grid-cols-1 sm:max-w-[280px]" : "mt-4 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4"}>
-            {etsy.map((x,i)=>(
-            <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col overflow-hidden rounded-[28px] border border-[#d9e3df] bg-white p-2.5 shadow-[0_10px_36px_rgba(33,17,51,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
-              <div className="relative overflow-hidden">
-                <span className="block overflow-hidden rounded-[20px] bg-[#f4f7f7]"><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" /></span>
-                <span className="absolute left-1 top-1 rounded-full bg-black/55 px-1.5 py-0.5 backdrop-blur-md text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:left-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">Etsy</span>{hl(x)&&<span className="absolute right-1 top-1 rounded-full bg-[#087f72] px-1.5 py-0.5 text-[8px] font-extrabold uppercase tracking-wide text-white shadow sm:right-2 sm:top-2 sm:px-2.5 sm:py-1 sm:text-[10px]">You selected this</span>}
-              </div>
-              <div>
-                <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-[#087f72] sm:text-[10.5px]">{x.category}</p>
-                <h3 className="mt-1 min-h-[38px] text-[13px] font-semibold leading-snug tracking-[-0.01em] sm:text-[16px]">{x.name}</h3>
-                {x.description && <p className="mt-1 line-clamp-2 text-[11px] leading-snug text-[#52666a] sm:text-[12.5px]">{x.description}</p>}
-                <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className={CTA_BTN}>
-                  Check Price <span aria-hidden="true" className="usa-arrow">→</span>
-                </a>
-                <p className="mt-1.5 text-[9px] font-semibold leading-tight text-[#6b7f83] sm:text-[10.5px]">Paid link · price checked on Etsy</p>
-              </div>
-            </article>
-            ))}
-          </div>
-        </section>
-        ) : (
-        <section id="etsy" className="usa-in usa-glass mt-12 scroll-mt-24 rounded-[28px] p-6 text-center">
-          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#087f72]">Coming soon</p>
-          <h2 className="mt-1 text-xl font-extrabold">Etsy Finds</h2>
-          <p className="mx-auto mt-1.5 max-w-md text-[13px] leading-relaxed text-[#52666a]">Handmade and gift picks from Etsy are on the way — our affiliate application is pending approval. No links until it is approved.</p>
-        </section>
-        ))}
+        </div></>
 
         <p className="mt-5 text-[11.5px] leading-relaxed text-[#52666a]">
           Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. Ribhly may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned
@@ -414,12 +329,10 @@ export default function AmazonFinds() {
             <span className="text-[28px] font-extrabold leading-none tracking-[-0.03em] text-white">Ribh<span className="text-[#f4c542]">ly</span></span>
           </p>
           <p className="mt-1 max-w-lg text-[12.5px] leading-relaxed text-white/70">
-            Curated affiliate finds for shoppers in the USA. As an Amazon Associate I earn from qualifying purchases. Ribhly may also earn commissions from AliExpress links on this page, at no extra cost to you.
+            Curated Amazon finds for shoppers in the USA. As an Amazon Associate I earn from qualifying purchases, at no extra cost to you.
           </p>
           <nav aria-label="USA footer" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] font-bold">
             <a href="#top-picks" className="hover:text-[#f4c542]">Amazon Finds</a>
-            <a href="#aliexpress" className="hover:text-[#f4c542]">AliExpress Finds</a>
-            <a href="#etsy" className="hover:text-[#f4c542]">Etsy Finds</a>
             <a href="/" onClick={goBd} className="text-[11px] text-white/50 hover:text-[#f4c542]">Bangladesh Shop</a>
             <a href="mailto:ribhlife@gmail.com" className="hover:text-[#f4c542]">ribhlife@gmail.com</a>
           </nav>

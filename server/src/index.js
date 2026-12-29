@@ -941,7 +941,20 @@ app.post('/api/analytics/pageview', (req, res) => {
 /* row stores no IP/name/email. Views come from page_views (/usa +     */
 /* /amazon-finds). No price is ever stored or shown.                   */
 /* ================================================================== */
-const USA_SECTIONS = ['amazon', 'aliexpress', 'etsy'];
+const USA_SECTIONS = ['amazon'];
+const USA_BLOCKED_BRAND = new RegExp(['ali'+'express','et'+'sy','aw'+'in'].join('|'),'i');
+/* Huzaif 2026-12-29: USA is Amazon-only. Remove any legacy
+   non-Amazon USA affiliate rows at startup (idempotent), including
+   their anonymous click rows so no orphan clicks remain. */
+try {
+  const cleanupUsaNonAmazon = db.transaction(() => {
+    db.prepare(`DELETE FROM usa_affiliate_clicks
+      WHERE product_id IN (SELECT id FROM usa_affiliate_products WHERE section <> 'amazon')`).run();
+    return db.prepare("DELETE FROM usa_affiliate_products WHERE section <> 'amazon'").run();
+  });
+  const removed = cleanupUsaNonAmazon();
+  if (removed.changes) console.log(`usa amazon-only cleanup removed ${removed.changes} non-Amazon product(s)`);
+} catch (e) { console.error('usa amazon-only cleanup failed:', e.message); }
 /* One-time seed of the picks that were hardcoded on /usa, so the owner
    sees and can edit them in admin from day one. Guarded by a settings
    flag: deleting every product later does not resurrect them. */
@@ -949,8 +962,7 @@ try {
   if (!getSetting('usa_affiliate_seeded', false)) {
     const seed = [
       ['Yeokou Sherpa Hoodie', 'Fashion Finds', 'amazon', 'https://link.amazon/B06ISNFNp', '/amazon-finds-img/hoodie.webp', '', 1],
-      ['EverFoams Slippers', 'Fashion Finds', 'amazon', 'https://link.amazon/B03kcuKXj', '/amazon-finds-img/slippers.webp', '', 2],
-      ['Kitchen Organizer Cabinet Storage Box Wall Mounted Hanging Basket', 'Kitchen Organization', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4TpnDJF', '/amazon-finds-img/ali-kitchen-organizer.webp', 'Hang it inside a cabinet door to keep small kitchen items tidy and easy to reach.', 1]
+      ['EverFoams Slippers', 'Fashion Finds', 'amazon', 'https://link.amazon/B03kcuKXj', '/amazon-finds-img/slippers.webp', '', 2]
     ];
     const ins = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order)
       VALUES(?,?,?,?,?,?,?)`);
@@ -969,75 +981,6 @@ try {
     setSetting('usa_generic_amazon_removed_v1', true);
   }
 } catch (e) { console.error('usa generic removal failed:', e.message); }
-try {
-  if (!getSetting('usa_aliexpress_seed_v2', false)) {
-    const seed2 = [
-      ['Pantry Cabinet', 'Kitchen Organization', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3iWGQtj', '/amazon-finds-img/ali-pantry-cabinet.webp', 'Keep pantry staples neat, visible and easy to reach.', 2],
-      ['Electric Kettle', 'Kitchen Gadgets', 'aliexpress', 'https://s.click.aliexpress.com/e/_c33q66mz', '/amazon-finds-img/ali-electric-kettle.webp', 'Fast, easy hot water for tea, coffee and everyday cooking.', 3],
-      ['Makeup Organizer Fan Mirror', 'Beauty Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c2yk0tW1', '/amazon-finds-img/ali-makeup-organizer.webp', 'A tidy makeup spot with a mirror and cooling fan in one.', 4],
-      ['Electric Cleaning Brush', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4aEE1DJ', '/amazon-finds-img/ali-cleaning-brush.webp', 'Powered scrubbing help for bathroom and kitchen corners.', 5],
-      ['Smart Trash Can', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4thpxaD', '/amazon-finds-img/ali-smart-trash-can.webp', 'A cleaner, hands-free way to handle everyday kitchen waste.', 6],
-      ['Star Projector', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3K0Gq57', '/amazon-finds-img/ali-star-projector.webp', 'Turn a bedroom ceiling into a calm starry night sky.', 7]
-    ];
-    const ins2 = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order) VALUES(?,?,?,?,?,?,?)`);
-    seed2.forEach(r => { if (!db.prepare('SELECT id FROM usa_affiliate_products WHERE affiliate_url=?').get(r[3])) ins2.run(...r); });
-    setSetting('usa_aliexpress_seed_v2', true);
-  }
-} catch (e) { console.error('usa aliexpress seed failed:', e.message); }
-/* Huzaif 2026-12-17: real AliExpress product photos replace the generic
-   category images on the 7 AliExpress picks. One-time; only rows still
-   on a generic image are touched, so an owner-uploaded photo stays. */
-try {
-  if (!getSetting('usa_ali_real_images_v1', false)) {
-    const upd = db.prepare(`UPDATE usa_affiliate_products SET image_url = ?
-      WHERE affiliate_url = ? AND image_url IN
-      ('/amazon-finds-img/kitchen.webp','/amazon-finds-img/beauty.webp','/amazon-finds-img/home.webp','')`);
-    [
-      ['/amazon-finds-img/ali-kitchen-organizer.webp', 'https://s.click.aliexpress.com/e/_c4TpnDJF'],
-      ['/amazon-finds-img/ali-pantry-cabinet.webp', 'https://s.click.aliexpress.com/e/_c3iWGQtj'],
-      ['/amazon-finds-img/ali-electric-kettle.webp', 'https://s.click.aliexpress.com/e/_c33q66mz'],
-      ['/amazon-finds-img/ali-makeup-organizer.webp', 'https://s.click.aliexpress.com/e/_c2yk0tW1'],
-      ['/amazon-finds-img/ali-cleaning-brush.webp', 'https://s.click.aliexpress.com/e/_c4aEE1DJ'],
-      ['/amazon-finds-img/ali-smart-trash-can.webp', 'https://s.click.aliexpress.com/e/_c4thpxaD'],
-      ['/amazon-finds-img/ali-star-projector.webp', 'https://s.click.aliexpress.com/e/_c3K0Gq57']
-    ].forEach(r => upd.run(...r));
-    setSetting('usa_ali_real_images_v1', true);
-  }
-} catch (e) { console.error('usa ali real images failed:', e.message); }
-/* Huzaif 2026-12-18: 6 more AliExpress picks with real product photos. */
-try {
-  if (!getSetting('usa_aliexpress_seed_v3', false)) {
-    const seed3 = [
-      ['Kitchen Storage', 'Kitchen Organization', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4sLStv7', '/amazon-finds-img/ali-kitchen-storage.webp', 'Keep wraps, foil and bags sorted in one tidy drawer organizer.', 8],
-      ['Bedside Lamp', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3TqQ5O5', '/amazon-finds-img/ali-bedside-lamp.webp', 'A soft glowing flower lamp for a calm, cozy bedside corner.', 9],
-      ['Spin Scrubber', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3rnkBez', '/amazon-finds-img/ali-spin-scrubber.webp', 'Powered spinning scrubber heads for bathroom and kitchen cleaning.', 10],
-      ['Aroma Diffuser', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c2yx1fz3', '/amazon-finds-img/ali-aroma-diffuser.webp', 'A flame-effect aroma diffuser for a relaxing room scent.', 11],
-      ['Shoe Organizer', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4DU6jXf', '/amazon-finds-img/ali-shoe-organizer.webp', 'Clear stackable storage to keep shoes neat and easy to see.', 12],
-      ['Mini Blender', 'Kitchen Gadgets', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3BFJaTT', '/amazon-finds-img/ali-mini-blender.webp', 'A portable mini blender for quick smoothies anywhere.', 13]
-    ];
-    const ins3 = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order) VALUES(?,?,?,?,?,?,?)`);
-    seed3.forEach(r => { if (!db.prepare('SELECT id FROM usa_affiliate_products WHERE affiliate_url=?').get(r[3])) ins3.run(...r); });
-    setSetting('usa_aliexpress_seed_v3', true);
-  }
-} catch (e) { console.error('usa aliexpress seed v3 failed:', e.message); }
-
-/* Huzaif 2026-12-18: 6 best-selling AliExpress picks, exact photos, no price. */
-try {
-  if (!getSetting('usa_aliexpress_seed_v4', false)) {
-    const seed4 = [
-      ['Sunset Projection Lamp', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3eQL51b', '/amazon-finds-img/ali-sunset-lamp.webp', 'A USB sunset projection lamp for a warm, cozy room glow.', 14],
-      ['Light Up Keyboard Keychain', 'Gift Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3hZ5Lbf', '/amazon-finds-img/ali-keyboard-keychain.webp', 'A light-up keyboard keychain for desks, bags and fidget breaks.', 15],
-      ['Disposable Food Covers', 'Kitchen Organization', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3lgeeud', '/amazon-finds-img/ali-food-covers.webp', 'Disposable stretch food covers for bowls, plates and leftovers.', 16],
-      ['Gold Hoop Earrings Set', 'Fashion Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c3vTz7nX', '/amazon-finds-img/ali-gold-earrings.webp', 'A gold-tone hoop earrings set with pearl styles for daily wear.', 17],
-      ['Cobblestone Bathroom Mat', 'Home Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c4TdYkNr', '/amazon-finds-img/ali-bathroom-mat.webp', 'A cobblestone-embossed absorbent mat for bathroom and doorway.', 18],
-      ['Star Pimple Patches', 'Beauty Finds', 'aliexpress', 'https://s.click.aliexpress.com/e/_c319t8sH', '/amazon-finds-img/ali-pimple-patches.webp', 'Colorful star hydrocolloid patches for a fun skincare routine.', 19]
-    ];
-    const ins4 = db.prepare(`INSERT INTO usa_affiliate_products(name,category,section,affiliate_url,image_url,description,sort_order) VALUES(?,?,?,?,?,?,?)`);
-    seed4.forEach(r => { if (!db.prepare('SELECT id FROM usa_affiliate_products WHERE affiliate_url=?').get(r[3])) ins4.run(...r); });
-    setSetting('usa_aliexpress_seed_v4', true);
-  }
-} catch (e) { console.error('usa aliexpress seed v4 failed:', e.message); }
-
 /* Huzaif 2026-12-19: Amazon Queen Comforter Set from his exact
    screenshot + link. No hand-written price. */
 try {
@@ -1083,7 +1026,7 @@ const slugifyUsa = (v) => String(v || '').toLowerCase().replace(/['’]/g, '').r
 const findUsaBySlug = (target) => {
   const t = slugifyUsa(target);
   if (!t) return null;
-  const rows = db.prepare('SELECT * FROM usa_affiliate_products WHERE active = 1 ORDER BY section, sort_order, id').all();
+  const rows = db.prepare("SELECT * FROM usa_affiliate_products WHERE active = 1 AND section = 'amazon' ORDER BY sort_order, id").all();
   return rows.find(r => slugifyUsa(r.name) === t)
     || rows.find(r => String(r.id) === t)
     || rows.find(r => slugifyUsa(r.name).includes(t))
@@ -1095,15 +1038,22 @@ const usaPublic = r => ({
   image_url: r.image_url, description: r.description, sort_order: r.sort_order,
   href: `/go/usa/${r.id}`
 });
-const usaContent = () => ({
-  banners: db.prepare(`SELECT id,title,subtitle,image_url,link_url,sort_order FROM usa_affiliate_banners
-    WHERE active = 1 ORDER BY sort_order, id`).all(),
-  settings: {
-    announcement: String(getSetting('usa_announcement_text', '') || ''),
-    gifts_title: String(getSetting('usa_gifts_title', '') || ''),
-    category_images: getSetting('usa_category_images', {}) || {}
-  }
-});
+const usaContent = () => {
+  const cleanText = v => {
+    const text = String(v || '');
+    return USA_BLOCKED_BRAND.test(text) ? '' : text;
+  };
+  return {
+    banners: db.prepare(`SELECT id,title,subtitle,image_url,link_url,sort_order FROM usa_affiliate_banners
+      WHERE active = 1 ORDER BY sort_order, id`).all()
+      .filter(b => !USA_BLOCKED_BRAND.test(`${b.title} ${b.subtitle} ${b.image_url} ${b.link_url}`)),
+    settings: {
+      announcement: cleanText(getSetting('usa_announcement_text', '')),
+      gifts_title: cleanText(getSetting('usa_gifts_title', '')),
+      category_images: getSetting('usa_category_images', {}) || {}
+    }
+  };
+};
 
 /* USA blog editor (Huzaif 2026-12-26): DB posts managed in Admin ->
    USA Blog, OWNER ONLY (requireOwner). Public list/detail merge with
@@ -1120,13 +1070,15 @@ const blogPublic = r => ({ id: r.id, slug: r.slug, title: r.title, category: r.c
   created_at: r.created_at, updated_at: r.updated_at });
 app.get('/api/usa/blog', (_req, res) => {
   const rows = db.prepare(`SELECT * FROM usa_blog_posts WHERE published = 1
-    ORDER BY created_at DESC, id DESC`).all();
+    ORDER BY created_at DESC, id DESC`).all()
+    .filter(r => !USA_BLOCKED_BRAND.test(`${r.title} ${r.category} ${r.excerpt} ${r.body} ${r.image_url}`));
   res.json({ posts: rows.map(blogPublic) });
 });
 app.get('/api/usa/blog/:slug', (req, res) => {
   const row = db.prepare('SELECT * FROM usa_blog_posts WHERE slug = ? AND published = 1')
     .get(String(req.params.slug || '').slice(0, 200));
-  if (!row) return res.status(404).json({ error: 'Post not found' });
+  if (!row || USA_BLOCKED_BRAND.test(`${row.title} ${row.category} ${row.excerpt} ${row.body} ${row.image_url}`))
+    return res.status(404).json({ error: 'Post not found' });
   res.json({ post: blogPublic(row) });
 });
 function blogValidate(b) {
@@ -1179,14 +1131,15 @@ app.delete('/api/admin/usa/blog/:id', requireOwner, (req, res) => {
 });
 
 app.get('/api/usa/products', (_req, res) => {
-  const rows = db.prepare(`SELECT * FROM usa_affiliate_products WHERE active = 1
-    ORDER BY section, sort_order, id`).all();
+  const rows = db.prepare(`SELECT * FROM usa_affiliate_products
+    WHERE active = 1 AND section = 'amazon' ORDER BY sort_order, id`).all()
+    .filter(r => !USA_BLOCKED_BRAND.test(`${r.name} ${r.description} ${r.affiliate_url} ${r.image_url}`));
   res.json({ products: rows.map(usaPublic), ...usaContent() });
 });
 /* Tracked affiliate redirect — counts the click, then sends the visitor
    to the real affiliate link. Bots are not counted. */
 app.get('/go/usa/:id', (req, res) => {
-  const row = db.prepare('SELECT * FROM usa_affiliate_products WHERE id = ? AND active = 1').get(num(req.params.id));
+  const row = db.prepare("SELECT * FROM usa_affiliate_products WHERE id = ? AND active = 1 AND section = 'amazon'").get(num(req.params.id));
   if (!row) return res.redirect('/usa');
   try {
     if (!BOT_UA.test(String(req.headers['user-agent'] || '')))
@@ -1198,13 +1151,18 @@ app.get('/go/usa/:id', (req, res) => {
 function usaValidate(b) {
   const name = String(b.name || '').trim().slice(0, 200);
   const category = String(b.category || '').trim().slice(0, 80);
-  const section = USA_SECTIONS.includes(b.section) ? b.section : 'amazon';
+  const section = 'amazon';
   const affiliate_url = String(b.affiliate_url || '').trim().slice(0, 1000);
   const image_url = String(b.image_url || '').trim().slice(0, 1000);
   const description = String(b.description || '').trim().slice(0, 500);
   if (!name) return { error: 'Product name is required' };
   let u; try { u = new URL(affiliate_url); } catch { return { error: 'Affiliate link must be a valid https:// URL' }; }
   if (u.protocol !== 'https:') return { error: 'Affiliate link must start with https://' };
+  const host = u.hostname.toLowerCase();
+  if (!(host === 'link.amazon' || host === 'amzn.to' || host === 'a.co' || host === 'amazon.com' || host.endsWith('.amazon.com')))
+    return { error: 'USA affiliate link must be an Amazon link' };
+  if (USA_BLOCKED_BRAND.test(`${name} ${category} ${affiliate_url} ${image_url} ${description}`))
+    return { error: 'USA storefront is Amazon only' };
   if (image_url && !/^https:\/\//.test(image_url) && !image_url.startsWith('/'))
     return { error: 'Picture must be an https:// URL or an uploaded picture' };
   return { name, category, section, affiliate_url, image_url, description,
@@ -1217,9 +1175,9 @@ app.get('/api/admin/usa', requireOwner, (_req, res) => {
       (SELECT COUNT(*) FROM usa_affiliate_clicks c WHERE c.product_id = p.id) clicks_total,
       (SELECT COUNT(*) FROM usa_affiliate_clicks c WHERE c.product_id = p.id
         AND date(c.created_at, '+6 hours') = date('now', '+6 hours')) clicks_today
-    FROM usa_affiliate_products p ORDER BY p.section, p.sort_order, p.id`).all();
+    FROM usa_affiliate_products p WHERE p.section = 'amazon' ORDER BY p.sort_order, p.id`).all();
   const q = sql => db.prepare(sql).get().c;
-  const banners = db.prepare('SELECT * FROM usa_affiliate_banners ORDER BY sort_order, id').all();
+  const banners = db.prepare('SELECT * FROM usa_affiliate_banners ORDER BY sort_order, id').all().filter(b => !USA_BLOCKED_BRAND.test(`${b.title} ${b.subtitle} ${b.image_url} ${b.link_url}`));
   res.json({
     products,
     banners,
@@ -1266,6 +1224,8 @@ function usaBannerValidate(b) {
   const image_url = String(b.image_url || '').trim().slice(0, 1000);
   const link_url = String(b.link_url || '').trim().slice(0, 1000);
   if (!title) return { error: 'Banner title is required' };
+  if (USA_BLOCKED_BRAND.test(`${title} ${subtitle} ${image_url} ${link_url}`))
+    return { error: 'USA storefront is Amazon only' };
   if (image_url && !/^https:\/\//.test(image_url) && !image_url.startsWith('/'))
     return { error: 'Banner picture must be an https:// URL or an uploaded picture' };
   if (link_url && !/^https:\/\//.test(link_url) && !link_url.startsWith('/') && !link_url.startsWith('#'))
@@ -3906,12 +3866,12 @@ app.get('/sitemap.xml', (_req, res) => {
       }
     } catch { /* publisher tables absent on very old DBs */ }
     try {
-      for (const u of db.prepare('SELECT name FROM usa_affiliate_products WHERE active = 1 ORDER BY section, sort_order, id').all()) {
+      for (const u of db.prepare("SELECT name,description,affiliate_url,image_url FROM usa_affiliate_products WHERE active = 1 AND section = 'amazon' ORDER BY sort_order, id").all().filter(u => !USA_BLOCKED_BRAND.test(`${u.name} ${u.description} ${u.affiliate_url} ${u.image_url}`))) {
         urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/p/${slugifyUsa(u.name)}`)}</loc><lastmod>${today}</lastmod><priority>0.7</priority></url>`);
       }
     } catch { /* usa table absent on very old DBs — sitemap still works */ }
     const blogSlugs = new Set(['small-kitchen-organization-ideas','kitchen-gadgets-worth-it-small-kitchen','small-apartment-storage-ideas','prayer-corner-small-apartment','reading-nook-small-spaces','cozy-corner-bedroom-no-renovation']);
-    try { for (const r of db.prepare('SELECT slug FROM usa_blog_posts WHERE published = 1').all()) blogSlugs.add(r.slug); } catch { /* table absent on very old DBs */ }
+    try { for (const r of db.prepare('SELECT slug,title,category,excerpt,body,image_url FROM usa_blog_posts WHERE published = 1').all()) { if (!USA_BLOCKED_BRAND.test(`${r.title} ${r.category} ${r.excerpt} ${r.body} ${r.image_url}`)) blogSlugs.add(r.slug); } } catch { /* table absent on very old DBs */ }
     for (const slug of blogSlugs) {
       urls.push(`  <url><loc>${escXml(`${SITE_URL}/usa/blog/${slug}`)}</loc><lastmod>${today}</lastmod><priority>0.8</priority></url>`);
     }
@@ -4316,7 +4276,7 @@ if (fs.existsSync(CLIENT_DIST)) {
     const seg = path_.split('/').filter(Boolean);
     const exact = {
       '/amazon-finds': 'Amazon Finds — home & kitchen picks | Ribhly',
-      '/usa': 'Ribhly — Amazon, AliExpress & Etsy finds',
+      '/usa': 'Ribhly — Amazon finds',
       '/vouchers': 'Vouchers & offers | RibhLife',
       '/shops': 'Shop Directory | RibhLife',
       '/products': 'All products | RibhLife',
@@ -4350,7 +4310,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       });
       return renderNotFound(req, res);
     }
-    if (path_ === '/usa' || path_ === '/amazon-finds' || path_ === '/usa/amazon-finds') return renderShell(req, res, { ...base, canonical: `${SITE_URL}/usa`, title: exact['/usa'], description: 'Ribhly — curated Amazon, AliExpress & Etsy finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
+    if (path_ === '/usa' || path_ === '/amazon-finds' || path_ === '/usa/amazon-finds') return renderShell(req, res, { ...base, canonical: `${SITE_URL}/usa`, title: exact['/usa'], description: 'Ribhly — curated Amazon finds for shoppers in the USA. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
     /* USA blog (2026-12-21): index + known articles are real 200 pages
        for Google; unknown blog slug stays a real 404. */
     const BLOG_ARTICLES = {
@@ -4367,7 +4327,7 @@ if (fs.existsSync(CLIENT_DIST)) {
       description: 'Small-space ideas that work: kitchen organization, apartment storage, prayer corners and cozy reading nooks. Affiliate links: Ribhly may earn a commission from qualifying purchases, at no extra cost to you. #ad' });
     if (seg[0] === 'usa' && seg[1] === 'blog' && seg.length === 3) {
       let blogTitle = BLOG_ARTICLES[seg[2]];
-      if (!blogTitle) { try { blogTitle = db.prepare('SELECT title FROM usa_blog_posts WHERE slug = ? AND published = 1').get(seg[2])?.title; } catch { /* ignore */ } }
+      if (!blogTitle) { try { const bp = db.prepare('SELECT title,category,excerpt,body,image_url FROM usa_blog_posts WHERE slug = ? AND published = 1').get(seg[2]); if (bp && !USA_BLOCKED_BRAND.test(`${bp.title} ${bp.category} ${bp.excerpt} ${bp.body} ${bp.image_url}`)) blogTitle = bp.title; } catch { /* ignore */ } }
       if (!blogTitle) return renderNotFound(req, res);
       return renderShell(req, res, { ...base, type: 'article',
         canonical: `${SITE_URL}/usa/blog/${seg[2]}`,

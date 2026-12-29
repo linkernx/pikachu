@@ -1,5 +1,5 @@
 /* Premium RibhLife email design (Huzaif 2026-12-20: "Design shundor
-   hoini") — Daraz/AliExpress-style: white header with logo + name,
+   hoini") — marketplace-style: white header with logo + name,
    orange gradient hero, ticket-style coupon box, benefit strip,
    big CTA. Table-based + inline styles for email clients, fluid
    600px max so it fits phones. */

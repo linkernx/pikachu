@@ -15,11 +15,7 @@ type P = {
   affiliate_url: string; image_url: string; description: string;
   active: number; sort_order: number; clicks_today: number; clicks_total: number;
 };
-const SECTIONS = [
-  { v: 'amazon', label: 'Amazon' },
-  { v: 'aliexpress', label: 'AliExpress' },
-  { v: 'etsy', label: 'Etsy' }
-];
+const SECTIONS = [{ v: 'amazon', label: 'Amazon' }];
 const empty = { name: '', category: '', section: 'amazon', affiliate_url: '', image_url: '', description: '', active: true, sort_order: 0 };
 type B = { id: number; title: string; subtitle: string; image_url: string; link_url: string; active: number; sort_order: number };
 const emptyBanner = { title: '', subtitle: '', image_url: '', link_url: '', active: true, sort_order: 0 };
@@ -88,8 +84,9 @@ export default function UsaAffiliate() {
     if (!/^https:\/\//.test(form.affiliate_url.trim())) return toast('Affiliate link https:// দিয়ে শুরু হতে হবে', 'error');
     setSaving(true);
     try {
-      if (editId) await api.put(`/api/admin/usa/products/${editId}`, form);
-      else await api.post('/api/admin/usa/products', form);
+      const payload = { ...form, section: 'amazon' };
+      if (editId) await api.put(`/api/admin/usa/products/${editId}`, payload);
+      else await api.post('/api/admin/usa/products', payload);
       toast(editId ? 'Product update হয়েছে' : 'Product add হয়েছে — /usa page-এ দেখা যাবে');
       setForm(empty); setEditId(null); load();
     } catch (e: any) {
@@ -98,12 +95,12 @@ export default function UsaAffiliate() {
   };
   const edit = (p: P) => {
     setEditId(p.id);
-    setForm({ name: p.name, category: p.category, section: p.section, affiliate_url: p.affiliate_url,
+    setForm({ name: p.name, category: p.category, section: 'amazon', affiliate_url: p.affiliate_url,
       image_url: p.image_url, description: p.description, active: !!p.active, sort_order: p.sort_order });
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
   const toggle = async (p: P) => {
-    try { await api.put(`/api/admin/usa/products/${p.id}`, { ...p, active: !p.active }); load(); }
+    try { await api.put(`/api/admin/usa/products/${p.id}`, { ...p, section: 'amazon', active: !p.active }); load(); }
     catch (e: any) { toast(e?.data?.error || 'হয়নি', 'error'); }
   };
   const remove = async (p: P) => {
@@ -183,16 +180,14 @@ export default function UsaAffiliate() {
             <input className={input} value={form.name} onChange={e => setForm({ ...form, name: e.target.value })} placeholder="Yeokou Sherpa Hoodie" /></div>
           <div><label className={label}>Category</label>
             <input className={input} value={form.category} onChange={e => setForm({ ...form, category: e.target.value })} placeholder="Fashion Finds" /></div>
-          <div><label className={label}>কোন section-এ যাবে</label>
-            <select className={input} value={form.section} onChange={e => setForm({ ...form, section: e.target.value })}>
-              {SECTIONS.map(x => <option key={x.v} value={x.v}>{x.label}</option>)}
-            </select></div>
+          <div><label className={label}>Section</label>
+            <input className={input} value="Amazon" disabled readOnly /></div>
           <div><label className={label}>সাজানোর নম্বর (ছোট = আগে)</label>
             <input type="number" min={0} className={input} value={form.sort_order}
               onChange={e => setForm({ ...form, sort_order: Number(e.target.value) || 0 })} /></div>
           <div className="sm:col-span-2"><label className={label}>Affiliate link *</label>
             <input className={input} value={form.affiliate_url} onChange={e => setForm({ ...form, affiliate_url: e.target.value })}
-              placeholder="https://link.amazon/... বা AliExpress/Etsy link" /></div>
+              placeholder="https://link.amazon/..." /></div>
           <div className="sm:col-span-2"><label className={label}>Product-এর ছবি</label>
             <div className="flex flex-wrap items-center gap-2">
               <label className={`flex cursor-pointer items-center gap-1.5 rounded-xl px-3 py-2.5 text-[12px] font-bold text-white ${uploading ? 'bg-[#b9cdc9]' : 'bg-[#087f72] hover:bg-[#065f56]'}`}>
@@ -204,7 +199,7 @@ export default function UsaAffiliate() {
                 onChange={e => setForm({ ...form, image_url: e.target.value })} placeholder="অথবা ছবির https:// link বসাও" />
               {form.image_url && <img src={form.image_url} alt="Preview" className="h-14 w-14 rounded-xl border border-[#d9e3df] object-contain" />}
             </div></div>
-          <div className="sm:col-span-2"><label className={label}>ছোট বর্ণনা (AliExpress/Etsy card-এ দেখায়)</label>
+          <div className="sm:col-span-2"><label className={label}>ছোট বর্ণনা (Amazon card-এ দেখায়)</label>
             <textarea className={input} rows={2} value={form.description}
               onChange={e => setForm({ ...form, description: e.target.value })} placeholder="এক লাইনে product-টা কেন কাজের" /></div>
         </div>

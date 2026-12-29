@@ -39,8 +39,11 @@ export default function Auth({ mode }: { mode: 'login' | 'register' }) {
      where you land — Customer dashboard or Publisher portal. */
   /* Arriving from the publisher website entry (or publisher subdomain)
      preselects the Publisher tab and lands in the panel after login. */
+  const isPublisherOrderNext = next.startsWith('/reseller/order/');
+  const isPublisherNext = next === '/reseller' || next.startsWith('/reseller?') ||
+    (next.startsWith('/reseller/') && !isPublisherOrderNext);
   const [roleTab, setRoleTab] = useState<'customer' | 'reseller'>(
-    isResellerHost() || next.startsWith('/reseller') ? 'reseller' : 'customer');
+    !isPublisherOrderNext && (isResellerHost() || isPublisherNext) ? 'reseller' : 'customer');
   const [remember, setRemember] = useState(() => !!localStorage.getItem('lnx_remember_email'));
 
   const sendForgot = async () => {

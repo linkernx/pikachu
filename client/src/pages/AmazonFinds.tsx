@@ -201,6 +201,9 @@ export default function AmazonFinds() {
      Runs on first paint (fallback list) and again when the live DB
      list arrives, so the customer always ends up on the product. */
   const [target]=useState(usaTargetFromUrl);
+  const [query,setQuery]=useState('');
+  const visible=all.filter(x=>!query || (x.name+' '+x.category+' '+x.description).toLowerCase().includes(query.toLowerCase()));
+  const ideaLists=[['January Home Reset',/pantry|storage|organizer|comforter|towel|slipper|hoodie/i],['Kitchen Organization',/kitchen|pantry|chopper|egg|frother|skillet|scale|organizer/i],['Cozy Winter',/hoodie|slipper|comforter|robe|blanket|towel/i],['Small Apartment Finds',/storage|organizer|lamp|pantry|kitchen|comforter/i]].map(([title,re]:any)=>({title,items:visible.filter(x=>re.test(x.name+' '+x.category+' '+x.description)).slice(0,6)})).filter(x=>x.items.length);
   const targetProduct=findUsaProduct(all,target);
   const targetSlug=targetProduct?slugifyUsa(targetProduct.name):'';
   const hl=(x:UsaProduct)=>!!targetSlug && slugifyUsa(x.name)===targetSlug;
@@ -243,7 +246,7 @@ export default function AmazonFinds() {
           ))}
         </nav>
         <label className="usa-in usa-glass mt-2 flex items-center gap-3 rounded-full px-5 py-3.5 transition focus-within:ring-4 focus-within:ring-[#0b3436]/10">
-          <input aria-label="Search finds" placeholder="Search home, kitchen, fashion finds" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#52666a]" />
+          <input value={query} onChange={e=>setQuery(e.target.value)} aria-label="Search finds" placeholder="Search home, kitchen, fashion finds" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#52666a]" />
           <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0b3436] text-[16px] font-semibold leading-none text-white">Q</span>
         </label>
 
@@ -275,6 +278,25 @@ export default function AmazonFinds() {
         </div>
 
 
+        <section id="idea-lists" className="mt-12 scroll-mt-24">
+          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#087f72]">Idea Lists</p>
+          <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">Shop by <span className="bg-gradient-to-r from-[#0b3436] to-[#087f72] bg-clip-text text-transparent">List</span></h2>
+          {ideaLists.map(list=>(
+            <div key={list.title} className="mt-6">
+              <h3 className="text-[17px] font-extrabold">{list.title}</h3>
+              <div className="mt-2.5 flex gap-2.5 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                {list.items.map(x=>(
+                  <article key={list.title+x.name} className="usa-card w-[150px] shrink-0 rounded-[24px] border border-[#d9e3df] bg-white p-2.5 shadow-sm sm:w-[190px]">
+                    <img src={x.image_url} alt={x.name} className="aspect-square w-full rounded-[18px] object-contain bg-[#fef8f2]" loading="lazy" />
+                    <h4 className="mt-2 line-clamp-2 min-h-[36px] text-[13px] font-semibold leading-snug">{x.name}</h4>
+                    <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className={CTA_BTN}>Check Price <span aria-hidden="true" className="usa-arrow">→</span></a>
+                  </article>
+                ))}
+              </div>
+            </div>
+          ))}
+        </section>
+
         {/* Gift / Offer section — grouped by recipient & budget style,
             existing products only, no fake price/discount */}
         <section id="gifts" className="mt-12 scroll-mt-24">
@@ -284,7 +306,7 @@ export default function AmazonFinds() {
             : <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">Curated Gifts <span className="bg-gradient-to-r from-[#0b3436] to-[#087f72] bg-clip-text text-transparent">People Actually Use</span></h2>}
           <p className="mt-1 text-[12.5px] font-semibold text-[#52666a]">Grouped for easy choosing — check the current price on the store page before you buy.</p>
           {['For Her','Cozy & Home'].map(group=>{
-            const items=all.filter(x=>giftGroup(x)===group);
+            const items=visible.filter(x=>giftGroup(x)===group);
             if(!items.length) return null;
             return (
             <div key={group} className="mt-5">
@@ -309,7 +331,7 @@ export default function AmazonFinds() {
 
         <>{/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
         <div id="top-picks" className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 scroll-mt-24 sm:gap-4">
-          {amazon.map((x,i)=>(
+          {visible.map((x,i)=>(
             <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col rounded-[28px] border border-[#d9e3df] bg-white p-2.5 shadow-[0_10px_36px_rgba(33,17,51,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
               <span className={`relative block overflow-hidden rounded-[20px] ${CARD_TINTS[i%CARD_TINTS.length]}`}><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" />{hl(x)&&<span className="absolute left-1.5 top-1.5 rounded-full bg-[#087f72] px-2 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-white shadow sm:text-[10px]">You selected this</span>}</span>
               <h3 className="mt-2 line-clamp-2 min-h-[38px] text-[13px] font-semibold leading-snug tracking-[-0.01em] sm:text-[16px]">{x.name}</h3>

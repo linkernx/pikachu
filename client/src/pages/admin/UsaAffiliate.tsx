@@ -42,6 +42,8 @@ export default function UsaAffiliate() {
   const [bSaving, setBSaving] = useState(false);
   const [settings, setSettings] = useState<any>(null);
   const [sSaving, setSSaving] = useState(false);
+  const [bulk, setBulk] = useState('');
+  const [bulkBusy, setBulkBusy] = useState(false);
 
   const load = () => api.get('/api/admin/usa').then(d => {
     setData(d); setError(null);
@@ -109,6 +111,30 @@ export default function UsaAffiliate() {
     catch (e: any) { toast(e?.data?.error || 'Delete হয়নি', 'error'); }
   };
 
+
+  const asinOf=(v:string)=>{const m=v.match(/\/(?:dp|gp\/product)\/([A-Z0-9]{10})/i)||v.match(/\b([A-Z0-9]{10})\b/i);return m?m[1].toUpperCase():'';};
+  const nameFromUrl=(v:string)=>{try{const parts=new URL(v).pathname.split('/').filter(Boolean);const i=parts.findIndex(x=>['dp','gp'].includes(x));const slug=(i>0?parts[i-1]:parts[0]||'Amazon Product').replace(/-/g,' ');return slug.replace(/\b\w/g,c=>c.toUpperCase());}catch{return 'Amazon Product';}};
+  const bulkImport=async()=>{
+    const lines=bulk.split(/\n+/).map(x=>x.trim()).filter(Boolean);
+    if(!lines.length) return toast('Amazon product link/ASIN বসাও','error');
+    setBulkBusy(true); let ok=0,skip=0;
+    const existing=new Set(products.map(p=>p.affiliate_url));
+    for(const line of lines){
+      const parts=line.split('|').map(x=>x.trim());
+      const source=parts.find(x=>asinOf(x))||parts[0];
+      const asin=asinOf(source);
+      if(!asin){skip++;continue;}
+      const affiliate=`https://www.amazon.com/dp/${asin}/?tag=ribhlife26-20`;
+      if(existing.has(affiliate)){skip++;continue;}
+      const name=(parts.length>1&&!asinOf(parts[0])?parts[0]:nameFromUrl(source));
+      const category=parts[2]||'Home Finds';
+      const image=parts.find(x=>/^https:\/\//.test(x)&&x!==source)||'';
+      try{await api.post('/api/admin/usa/products',{name,category,section:'amazon',affiliate_url:affiliate,image_url:image,description:'',active:true,sort_order:0});ok++;existing.add(affiliate);}catch{skip++;}
+    }
+    setBulkBusy(false); setBulk(''); load();
+    toast(`${ok}টা product automation-এ add হয়েছে${skip?`, ${skip}টা skip`:''}`);
+  };
+
   const saveBanner = async () => {
     if (!bForm.title.trim()) return toast('Banner-এর title দাও', 'error');
     setBSaving(true);
@@ -172,6 +198,14 @@ export default function UsaAffiliate() {
         <span className="flex items-center gap-1"><Users size={12} /> Visitor = আলাদা মানুষ (anonymous)</span>
         <span className="flex items-center gap-1"><MousePointerClick size={12} /> Click = product link-এ চাপ</span>
       </p>
+
+
+      <section className="mt-4 rounded-3xl border-2 border-[#087f72] bg-[#eef4f3] p-4 shadow-card">
+        <h2 className="text-[15px] font-extrabold">Amazon Link Automation</h2>
+        <p className="mt-1 text-[12px] leading-relaxed text-[#52666a]">Amazon product link বা ASIN বসাও, এক লাইনে একটা। System নিজে তোমার tag <b>ribhlife26-20</b> দিয়ে affiliate link বানিয়ে USA page-এ product add করবে। নাম দিতে চাইলে: <b>Product Name | Amazon Link | Category | Image Link</b></p>
+        <textarea className={`${input} mt-3`} rows={5} value={bulk} onChange={e=>setBulk(e.target.value)} placeholder={'https://www.amazon.com/.../dp/B00BAGTNAQ\nB07XYZ1234'} />
+        <button onClick={bulkImport} disabled={bulkBusy} className="mt-3 rounded-xl bg-[#087f72] px-4 py-2.5 text-[13px] font-extrabold text-white disabled:bg-[#b9cdc9]">{bulkBusy?'Automation চলছে…':'Link বানিয়ে সব add করো'}</button>
+      </section>
 
       <section className="mt-4 rounded-3xl border border-[#d9e3df] bg-white p-4 shadow-card">
         <h2 className="text-[15px] font-extrabold">{editId ? 'Product edit করো' : 'নতুন USA product add করো'}</h2>

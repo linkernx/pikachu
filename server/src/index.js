@@ -1147,6 +1147,16 @@ app.get('/go/usa/:id', (req, res) => {
   } catch (e) { console.error('usa click failed:', e.message); }
   res.redirect(302, row.affiliate_url);
 });
+/* Islamic books bounty lane (Huzaif 2026-12-31): Audible + Kindle
+   Unlimited free trials promoted only with Islamic books. Prime
+   bounty deliberately excluded. Homepage URLs from the Amazon
+   Associates Standard Commission Income Statement; tag appended. */
+app.get('/go/audible', (_req, res) => {
+  res.redirect(302, 'https://www.amazon.com/hz/audible/arya/mlp?tag=ribhlife26-20');
+});
+app.get('/go/kindle-unlimited', (_req, res) => {
+  res.redirect(302, 'https://www.amazon.com/kindle-dbs/hz/signup?tag=ribhlife26-20');
+});
 
 function usaValidate(b) {
   const name = String(b.name || '').trim().slice(0, 200);

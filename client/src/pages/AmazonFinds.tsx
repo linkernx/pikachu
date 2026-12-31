@@ -241,7 +241,7 @@ export default function AmazonFinds() {
       <div className="container-app">
         <p className="usa-in usa-glass mt-4 rounded-[20px] px-4 py-3 text-center text-[11.5px] font-semibold leading-relaxed text-[#52666a]">Reader-supported: As an Amazon Associate I earn from qualifying purchases, at no extra cost to you. #ad</p>
         <nav aria-label="Jump to sections" className="usa-in mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {[['#gifts','Gift Ideas'],['#top-picks','Top Picks']].map(([href,label])=>(
+          {[['#islamic-books','Islamic Books'],['#gifts','Gift Ideas'],['#top-picks','Top Picks']].map(([href,label])=>(
             <a key={href} href={href} className="usa-glass shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold text-[#0b3436] transition hover:text-[#087f72]">{label}</a>
           ))}
         </nav>
@@ -277,6 +277,38 @@ export default function AmazonFinds() {
           ); })}
         </div>
 
+
+        {/* Islamic books free-trial lane (Huzaif 2026-12-31): Audible +
+            Kindle Unlimited, Islamic titles only, no hand-written price */}
+        <section id="islamic-books" className="mt-12 scroll-mt-24">
+          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#087f72]">Islamic Books · Free Trial · #ad</p>
+          <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">Listen &amp; Read <span className="bg-gradient-to-r from-[#0b3436] to-[#087f72] bg-clip-text text-transparent">Islamic Books</span></h2>
+          <p className="mt-1 text-[12.5px] font-semibold text-[#52666a]">Start a free trial and begin with the Seerah. As an Amazon Associate I earn from qualifying purchases and free-trial sign-ups, at no extra cost to you. #ad</p>
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <article className="usa-card usa-in rounded-[28px] border border-[#d9e3df] bg-[linear-gradient(150deg,#0b3436,#087f72)] p-5 text-white shadow-[0_18px_44px_-18px_rgba(11,52,54,.55)]">
+              <p aria-hidden="true" className="text-[26px] leading-none">☪</p>
+              <h3 className="mt-2 text-[19px] font-extrabold leading-snug">Audible — Islamic Audiobooks</h3>
+              <ul className="mt-2 space-y-1 text-[13px] font-semibold text-white/85">
+                <li>· The Sealed Nectar — the Seerah</li>
+                <li>· The Simple Seerah — easy English</li>
+                <li>· Secrets of Divine Love</li>
+              </ul>
+              <a href="/go/audible" target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mt-4 flex h-11 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-extrabold text-[#0b3436]">Start Audible Free Trial <span aria-hidden="true" className="usa-arrow">→</span></a>
+              <p className="mt-2 text-center text-[10px] font-semibold text-white/60">Paid link · free trial on Amazon</p>
+            </article>
+            <article className="usa-card usa-in rounded-[28px] border border-[#d9e3df] bg-white p-5 shadow-[0_10px_36px_rgba(33,17,51,.06)]">
+              <p aria-hidden="true" className="text-[26px] leading-none text-[#087f72]">☪</p>
+              <h3 className="mt-2 text-[19px] font-extrabold leading-snug">Kindle Unlimited — Islamic Ebooks</h3>
+              <ul className="mt-2 space-y-1 text-[13px] font-semibold text-[#52666a]">
+                <li>· Islamic history &amp; Seerah ebooks</li>
+                <li>· Halal business &amp; family reads</li>
+                <li>· Read on phone, tablet or Kindle</li>
+              </ul>
+              <a href="/go/kindle-unlimited" target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mt-4 flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#087f72] px-4 text-[13px] font-extrabold text-white">Start Kindle Unlimited Free Trial <span aria-hidden="true" className="usa-arrow">→</span></a>
+              <p className="mt-2 text-center text-[10px] font-semibold text-[#6b7f83]">Paid link · free trial on Amazon</p>
+            </article>
+          </div>
+        </section>
 
         <section id="idea-lists" className="mt-12 scroll-mt-24">
           <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#087f72]">Idea Lists</p>

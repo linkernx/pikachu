@@ -942,7 +942,7 @@ app.post('/api/analytics/pageview', (req, res) => {
 /* /amazon-finds). No price is ever stored or shown.                   */
 /* ================================================================== */
 const USA_SECTIONS = ['amazon'];
-const USA_BLOCKED_BRAND = new RegExp(['ali'+'express','et'+'sy','aw'+'in'].join('|'),'i');
+const USA_BLOCKED_BRAND = new RegExp('\\b(' + ['ali'+'express','et'+'sy','aw'+'in'].join('|') + ')\\b','i');
 /* Huzaif 2026-12-29: USA is Amazon-only. Remove any legacy
    non-Amazon USA affiliate rows at startup (idempotent), including
    their anonymous click rows so no orphan clicks remain. */

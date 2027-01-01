@@ -1,14 +1,19 @@
 import React, { useEffect, useState } from 'react';
-import { ArrowRight, ChevronLeft, ChevronRight, BadgeCheck, Check, ChefHat, ExternalLink, Gift, Heart, Home, Leaf, PackageCheck, RotateCcw, ShieldCheck, ShoppingBag, Sparkles, Truck } from 'lucide-react';
+import { ChevronDown, ChevronLeft, ChevronRight, Gift, MapPin, Menu, Search, ShoppingCart } from 'lucide-react';
+import { useAuth, useCart } from '../lib/store';
 
-/* Reference: Pinterest design-4 tall green storefront — light hero with
-   copy + visual, category icon row, Top Picks grid, promo tiles, trust
-   strip, dark-green closing band. Adapted to the RibhLife purple/orange palette.
-   No invented/copied Amazon price, rating, review or product photo. */
+/* Amazon homepage hubhuo copy (Huzaif 2027-01-01 v2: "Design ta to
+   copy hoi nai" — v1 was only Amazon-coloured). Layout/proportions/
+   colours match Amazon's homepage: 60px #131921 header (logo,
+   Deliver to, All-dropdown search with #febd69 button, EN, Account &
+   Lists, Returns & Orders, cart with orange count), 39px #232f3e
+   sub-nav with hamburger All, full-bleed hero fading into #eaeded
+   with white cards overlapping it, sharp white cards (21px bold
+   title, #007185 link), Back-to-top footer with link columns.
+   SCOUTfinds branding instead of Amazon logo/name; every header
+   block maps to a real RibhLife function. No invented price, rating,
+   review or product photo. Disclosure + #ad under the sub-nav. */
 
-/* Products come from Admin -> USA Affiliate (owner-managed, click-tracked
-   via /go/usa/:id). These hardcoded picks are only the fallback if the
-   API is unreachable or returns nothing, so the page never goes blank. */
 type UsaProduct = { id?: number; name: string; category: string; section: string; image_url: string; description: string; href: string };
 type UsaBanner = { id: number; title: string; subtitle: string; image_url: string; link_url: string };
 type UsaSettings = { announcement?: string; gifts_title?: string; category_images?: Record<string, string> };
@@ -18,166 +23,142 @@ const FALLBACK: UsaProduct[] = [
   { name: 'Queen Comforter Set Black 7 Piece', category: 'Home Finds', section: 'amazon', image_url: '/amazon-finds-img/amazon-queen-comforter-set-black.webp', description: 'A black queen comforter set with sheets and shams for a cozy bed in a bag.', href: 'https://link.amazon/B0g3Me83P' },
   { name: 'Wearable Blanket Hoodie Black', category: 'Fashion Finds', section: 'amazon', image_url: '/amazon-finds-img/amazon-wearable-blanket-hoodie-black.webp', description: 'A warm oversized flannel hooded blanket with sleeves and a giant front pocket for cozy days at home.', href: 'https://link.amazon/B0a9QF5XF' },
 ];
-const PICKS = [
-  { rank: 1, icon: Heart, category: 'Fashion Finds', title: 'Yeokou Women Zip Up Hoodie Sherpa Lined Fleece Jacket Thermal Sweatshirt', text: 'Soft sherpa lining for warmth, a kangaroo pocket for cold hands, and a drawstring hood that fits snugly — an easy layer for fall and winter days.', href: 'https://link.amazon/B06ISNFNp', img: '/amazon-finds-img/hoodie.webp', tone: 'bg-[#f4f7f7]' },
-  { rank: 2, icon: Heart, category: 'Fashion Finds', title: "EverFoams Women's Soft Curly Slippers Memory Foam Lightweight House Shoes", text: 'Memory foam insole for all-day comfort, a durable non-slip sole, and warm polar fleece lining — cozy house slippers for relaxing at home.', href: 'https://link.amazon/B03kcuKXj', img: '/amazon-finds-img/slippers.webp', tone: 'bg-[#f4f7f7]' },
-];
-const CATS = [
-  { icon: ChefHat, label: 'Kitchen', note: 'Daily helpers' },
-  { icon: Home, label: 'Home', note: 'Every corner' },
-  { icon: Sparkles, label: 'Beauty', note: 'Essentials' },
-  { icon: Gift, label: 'Gifts', note: 'For her' },
-  { icon: Leaf, label: 'Organize', note: 'Small spaces' },
-  { icon: Heart, label: 'Favorites', note: 'Most pinned' },
-];
-const PROMOS = [
-  { icon: ChefHat, title: 'Small Kitchen, Big Help', text: 'Practical picks that earn their counter space.', tone: 'bg-[#f4f7f7]' },
-  { icon: Home, title: 'Make Your Space Better', text: 'Simple home finds for calmer everyday routines.', tone: 'bg-[#f4f7f7]' },
-  { icon: Gift, title: 'Gifts She Will Use', text: 'Thoughtful ideas, rounded up in one place.', tone: 'bg-[#eef4f3]' },
-];
 
-/* Colour + light motion (Huzaif 2026-12-17: "color koro, animation
-   deo halka") — purple/orange with soft category tints, gentle
-   fade-up stagger, hover lift. Scoped to the USA page only. */
 const USA_STYLE = `
-@keyframes usaFadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
-@keyframes usaFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
-@keyframes usaShine{0%{background-position:0% 50%}50%{background-position:100% 50%}100%{background-position:0% 50%}}
-.usa-in{animation:usaFadeUp .6s cubic-bezier(.22,1,.36,1) both}
-.usa-card{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease,border-color .45s ease}
-.usa-glass{background:rgba(255,255,255,.72);backdrop-filter:blur(20px) saturate(1.6);-webkit-backdrop-filter:blur(20px) saturate(1.6);border:1px solid rgba(33,17,51,.06);box-shadow:0 8px 32px rgba(33,17,51,.06)}
-.usa-card img{transition:transform .7s cubic-bezier(.22,1,.36,1)}
-@media(hover:hover){.usa-card:hover{transform:translateY(-5px);box-shadow:0 18px 44px -18px rgba(33,17,51,.18)}.usa-card:hover img{transform:scale(1.05)}}
-.usa-card:active{transform:scale(.98)}
-.usa-cat{transition:transform .45s cubic-bezier(.22,1,.36,1),box-shadow .45s ease}
-.usa-cat img{transition:transform .7s cubic-bezier(.22,1,.36,1)}
-@media(hover:hover){.usa-cat:hover{transform:translateY(-4px);box-shadow:0 16px 40px -18px rgba(33,17,51,.16)}.usa-cat:hover img{transform:scale(1.06)}}
-.usa-cat:active{transform:scale(.97)}
-.usa-float{animation:usaFloat 4.5s ease-in-out infinite}
-.usa-topbar{background:linear-gradient(90deg,#0b3436,#0b3436,#087f72,#0b3436,#0b3436);background-size:220% 100%;animation:usaShine 9s ease-in-out infinite}
-.usa-view{transition:transform .35s cubic-bezier(.22,1,.36,1),box-shadow .35s ease,filter .35s ease}
-.usa-view:hover{filter:brightness(1.12);box-shadow:0 10px 22px -8px rgba(91,33,182,.5)}
-.usa-view .usa-arrow{transition:transform .35s cubic-bezier(.22,1,.36,1)}
-.usa-view:hover .usa-arrow{transform:translateX(3px)}
-@keyframes usaPulse{0%,100%{box-shadow:0 0 0 3px rgba(249,99,2,.95),0 18px 44px -18px rgba(33,17,51,.28)}50%{box-shadow:0 0 0 8px rgba(249,99,2,.30),0 18px 44px -18px rgba(33,17,51,.28)}}
-.usa-highlight{animation:usaPulse 1.1s ease-in-out 4;border-color:rgba(249,99,2,.95)!important;scroll-margin-top:110px}
-@media(prefers-reduced-motion:reduce){.usa-in,.usa-float,.usa-topbar,.usa-highlight{animation:none}.usa-highlight{box-shadow:0 0 0 3px rgba(249,99,2,.95)}.usa-card,.usa-cat,.usa-card img,.usa-cat img,.usa-view,.usa-view .usa-arrow{transition:none}.usa-card:hover,.usa-cat:hover,.usa-card:active,.usa-cat:active{transform:none}.usa-card:hover img,.usa-cat:hover img{transform:none}}
+@keyframes usaPulse{0%,100%{box-shadow:0 0 0 3px rgba(255,164,28,.95)}50%{box-shadow:0 0 0 8px rgba(255,164,28,.30)}}
+.usa-highlight{animation:usaPulse 1.1s ease-in-out 4;border-color:#ffa41c!important;scroll-margin-top:130px}
+.usa-navlink{border:1px solid transparent;border-radius:2px}
+.usa-navlink:hover{border-color:#fff}
+.usa-subnav::-webkit-scrollbar{display:none}
+@media(prefers-reduced-motion:reduce){.usa-highlight{animation:none;box-shadow:0 0 0 3px rgba(255,164,28,.95)}}
 `;
-const CARD_TINTS = ['bg-[#f4f7f7]','bg-[#fef8f2]','bg-[#eef4f3]','bg-[#fdeeda]','bg-[#d9e3df]','bg-[#fef8f2]'];
-/* Gemini advice (Huzaif 2026-12-17): gift/offer grouping, badges,
-   clear CTA, disclosure at top, jump links. Existing products only —
-   no invented price, discount or budget amount. */
-const badgeFor=(x:UsaProduct,i:number)=>{
-  const c=(x.category+' '+x.name).toLowerCase();
-  if(c.includes('gift')) return 'Gift Idea';
-  if(c.includes('beauty')) return 'Self-Care Pick';
-  if(c.includes('kitchen')) return 'Practical Pick';
-  if(c.includes('home')) return 'Home Upgrade';
-  if(i===0) return 'Top Pick';
+const CTA_BTN = 'mx-auto mt-2 flex h-8 w-full items-center justify-center whitespace-nowrap rounded-full border border-[#fcd200] bg-[#ffd814] px-3 text-[12px] font-medium leading-none text-[#0f1111] shadow-[0_2px_5px_rgba(213,217,217,.5)] outline-none transition hover:bg-[#f7ca00] focus-visible:ring-2 focus-visible:ring-[#007185] active:bg-[#f0b800] sm:text-[13px]';
+const badgeFor = (x: UsaProduct, i: number) => {
+  const c = (x.category + ' ' + x.name).toLowerCase();
+  if (c.includes('gift')) return 'Gift Idea';
+  if (c.includes('kitchen')) return 'Practical Pick';
+  if (c.includes('home')) return 'Home Upgrade';
+  if (i === 0) return 'Top Pick';
   return 'Cozy Pick';
 };
-const ctaFor=(_x:UsaProduct)=> 'Check Current Price on Amazon';
-/* Huzaif 2026-12-17: short one-line medium button, same on every card
-   (gift card button was too big/thin, wrapping to 3 lines). */
-const CTA_BTN='usa-view mx-auto mt-2.5 flex h-9 w-[88%] items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-[#087f72] px-3 text-[12px] font-semibold leading-none tracking-wide text-white shadow-[0_6px_18px_-6px_rgba(91,33,182,.45)] outline-none [-webkit-tap-highlight-color:transparent] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#087f72]/50 active:shadow-[0_2px_6px_rgba(91,33,182,.2)] sm:h-10 sm:text-[13px]';
-const giftGroup=(x:UsaProduct)=>{
-  const c=(x.category+' '+x.name).toLowerCase();
-  if(/gift|beauty|hoodie|slipper|fashion|women/.test(c)) return 'For Her';
+const giftGroup = (x: UsaProduct) => {
+  const c = (x.category + ' ' + x.name).toLowerCase();
+  if (/gift|beauty|hoodie|slipper|fashion|women/.test(c)) return 'For Her';
   return 'Cozy & Home';
 };
 
-/* Direct product link (Huzaif 2026-12-18): a Pinterest pin for ONE
-   product links to /usa/p/<slug> (also /usa?product=<slug>), so the
-   customer lands on that exact product — page auto-scrolls to its
-   card and highlights it orange, instead of hunting through the page.
-   Slug = product name slugified, same rule in Admin (copy button)
-   and on the server (title/OG + sitemap). Partial slug also matches
-   (e.g. ?product=hoodie), and the numeric id works too. */
-const slugifyUsa=(s:string)=>s.toLowerCase().replace(/['’]/g,'').replace(/[^a-z0-9]+/g,'-').replace(/^-+|-+$/g,'');
-const usaTargetFromUrl=()=>{
-  try{
-    const u=new URL(window.location.href);
-    const m=u.pathname.match(/^\/(?:usa|amazon-finds)\/p\/([^/]+)/);
-    const raw=m?decodeURIComponent(m[1]):(u.searchParams.get('product')||u.searchParams.get('p')||'');
+const slugifyUsa = (s: string) => s.toLowerCase().replace(/['’]/g, '').replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+const usaTargetFromUrl = () => {
+  try {
+    const u = new URL(window.location.href);
+    const m = u.pathname.match(/^\/(?:usa|amazon-finds)\/p\/([^/]+)/);
+    const raw = m ? decodeURIComponent(m[1]) : (u.searchParams.get('product') || u.searchParams.get('p') || '');
     return slugifyUsa(raw);
-  }catch{ return ''; }
+  } catch { return ''; }
 };
-const findUsaProduct=(list:UsaProduct[],target:string)=>{
-  if(!target) return undefined;
-  return list.find(x=>slugifyUsa(x.name)===target)
-    || list.find(x=>x.id!=null && String(x.id)===target)
-    || list.find(x=>slugifyUsa(x.name).includes(target))
-    || list.find(x=>slugifyUsa(x.name).length>3 && target.includes(slugifyUsa(x.name)));
+const findUsaProduct = (list: UsaProduct[], target: string) => {
+  if (!target) return undefined;
+  return list.find(x => slugifyUsa(x.name) === target)
+    || list.find(x => x.id != null && String(x.id) === target)
+    || list.find(x => slugifyUsa(x.name).includes(target))
+    || list.find(x => slugifyUsa(x.name).length > 3 && target.includes(slugifyUsa(x.name)));
 };
 
-/* Banner carousel right under the search bar — same pattern as the BD
-   RibhLife homepage banner carousel: auto-slide, dots, arrows. The
-   "Upgrade your Everyday" hero is the FIRST banner, not a separate
-   section (Huzaif 2026-12-17). Then Amazon/general. */
-function BannerCarousel({ heroImg1, heroImg2, heroAlt1, heroAlt2, dbBanners }: { heroImg1: string; heroImg2: string; heroAlt1: string; heroAlt2: string; dbBanners?: UsaBanner[] }) {
+/* Full-bleed hero like Amazon's homepage banner: image fills the
+   width, bottom fades into the #eaeded page background, tall white
+   arrow buttons at the sides, content cards overlap the fade. */
+function HeroCarousel({ dbBanners }: { dbBanners?: UsaBanner[] }) {
   const fallbackSlides = [
-    { line1: 'Find it here.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/kitchen.webp', banner: '/amazon-finds-img/banner-amazon.webp', alt: 'Kitchen finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#0b3436,#0b3436_55%,#087f72)]', accent: 'text-[#fbd8b4]' },
-    { line1: 'Gift finds.', line2: 'Buy it on Amazon.', img: '/amazon-finds-img/beauty-gift.webp', banner: '/amazon-finds-img/banner-gifts.webp', alt: 'Gift finds on Amazon', href: '#gifts', bg: 'bg-[linear-gradient(115deg,#0b3436,#0b3436_55%,#087f72)]', accent: 'text-[#d9e3df]' },
-    { line1: 'New finds every week.', line2: 'Shop smarter, USA.', img: '/amazon-finds-img/home.webp', banner: '/amazon-finds-img/banner-new.webp', alt: 'Home finds', href: '#top-picks', bg: 'bg-[linear-gradient(115deg,#0b3436,#087f72_55%,#087f72)]', accent: 'text-[#d9e3df]' },
+    { line1: 'Cozy finds for every home', line2: 'Shop kitchen, home & fashion picks', img: '/amazon-finds-img/hero.webp', href: '#top-picks' },
+    { line1: 'Kitchen finds that save space', line2: 'Organization picks for small kitchens', img: '/amazon-finds-img/kitchen.webp', href: '#top-picks' },
+    { line1: 'Gift finds people actually use', line2: 'Curated ideas, ready to choose', img: '/amazon-finds-img/beauty-gift.webp', href: '#gifts' },
   ];
-  /* Owner banners from Admin -> USA Affiliate replace the built-in
-     slides (hero stays first); none added yet = current banners. */
-  const slides = dbBanners && dbBanners.length ? dbBanners.map((b, i) => ({
-    line1: b.title, line2: b.subtitle || '', img: b.image_url || '/amazon-finds-img/home.webp',
-    alt: b.title, href: b.link_url || '#top-picks', banner: undefined as string | undefined,
-    bg: fallbackSlides[i % fallbackSlides.length].bg, accent: fallbackSlides[i % fallbackSlides.length].accent
+  const slides = dbBanners && dbBanners.length ? dbBanners.map(b => ({
+    line1: b.title, line2: b.subtitle || '', img: b.image_url || '/amazon-finds-img/hero.webp',
+    href: b.link_url || '#top-picks',
   })) : fallbackSlides;
   const [idx, setIdx] = useState(0);
   const [paused, setPaused] = useState(false);
   useEffect(() => {
-    if (paused) return;
-    const t = setInterval(() => setIdx(i => (i + 1) % (slides.length + 1)), 4500);
+    if (paused || slides.length < 2) return;
+    const t = setInterval(() => setIdx(i => (i + 1) % slides.length), 5000);
     return () => clearInterval(t);
   }, [paused, slides.length]);
-  useEffect(() => { if (idx > slides.length) setIdx(0); }, [slides.length, idx]);
+  useEffect(() => { if (idx >= slides.length) setIdx(0); }, [slides.length, idx]);
   let touchX = 0;
+  const sl = slides[Math.min(idx, slides.length - 1)];
   return (
-    <section className="usa-in relative mt-5 overflow-hidden rounded-[32px] bg-[#0b3436] text-white shadow-[0_24px_60px_-28px_rgba(33,17,51,.35)]" aria-roledescription="carousel" aria-label="Ribhly banners"
+    <section className="relative w-full overflow-hidden" aria-roledescription="carousel" aria-label="SCOUTfinds banners"
       onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}
       onTouchStart={e => { touchX = e.touches[0].clientX; setPaused(true); }}
-      onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) setIdx(i => (i + (dx < 0 ? 1 : slides.length)) % (slides.length + 1)); setPaused(false); }}>
-      {/* Banner images are 1600x640 = 2.5:1, so the carousel keeps the
-          exact 5/2 ratio on every screen too — a taller mobile ratio
-          (2/1) made object-cover crop the left/right text off
-          (Huzaif 2026-12-18: "Purota ase nai"). object-contain below
-          is the safety net for owner banners of any other ratio:
-          whole banner always visible, text never cut. */}
-      <div className="flex aspect-[5/2] transition-transform duration-700 ease-out" style={{ transform: `translateX(-${idx * 100}%)` }}>
-        {/* First banner: designed professional brand banner (Huzaif) */}
-        <a href="#top-picks" className="relative block h-full w-full shrink-0 overflow-hidden" aria-label="Discover Better Finds. Shop Smarter, Every Day.">
-          <h1 className="sr-only">Discover Better Finds. Shop Smarter, Every Day.</h1>
-          <img src="/amazon-finds-img/banner-hero.webp" alt="Ribhly — Discover Better Finds" className="h-full w-full object-contain" loading="eager" />
+      onTouchEnd={e => { const dx = e.changedTouches[0].clientX - touchX; if (Math.abs(dx) > 40) setIdx(i => (i + (dx < 0 ? 1 : slides.length - 1)) % slides.length); setPaused(false); }}>
+      <div className="relative h-[300px] w-full sm:h-[420px] lg:h-[600px]">
+        <a href={sl.href} {...(/^https:\/\//.test(sl.href) ? { target: '_blank', rel: 'nofollow sponsored noopener noreferrer' } : {})}
+          className="block h-full w-full" aria-label={`${sl.line1} ${sl.line2}`}>
+          <img key={sl.img} src={sl.img} alt={sl.line1} className="h-full w-full object-cover object-[72%_center] lg:object-top" loading="eager" />
+          <span className="absolute inset-y-0 left-0 flex w-[78%] flex-col justify-start bg-gradient-to-r from-white/85 via-white/45 to-transparent px-4 pt-6 sm:w-[55%] sm:px-10 sm:pt-12 lg:px-14">
+            <h1 className="max-w-[520px] text-[24px] font-bold leading-[1.15] text-[#0f1111] sm:text-[40px] lg:text-[48px]">{sl.line1}</h1>
+            {sl.line2 && <span className="mt-2 max-w-[440px] text-[14px] leading-snug text-[#0f1111] sm:text-[18px]">{sl.line2}</span>}
+          </span>
         </a>
-        {slides.map((sl, i) => (
-          <a key={i + sl.line1 + sl.line2} href={sl.href} {...(/^https:\/\//.test(sl.href) ? { target: '_blank', rel: 'nofollow sponsored noopener noreferrer' } : {})} className={`relative flex h-full w-full shrink-0 items-center gap-3 overflow-hidden p-4 pb-6 sm:gap-4 sm:p-8 sm:pb-12 ${sl.bg}`} aria-label={`${sl.line1} ${sl.line2}`}>
-            {sl.banner ? <img src={sl.banner} alt={sl.alt} className="absolute inset-0 h-full w-full object-contain" loading="lazy" /> : null}
-            <span aria-hidden="true" className="usa-float pointer-events-none absolute -left-8 -top-10 h-28 w-28 rounded-full bg-white/15 blur-2xl" />
-            {!sl.banner && <h2 className="relative flex-1 text-[19px] font-semibold leading-tight tracking-[-0.02em] drop-shadow sm:text-4xl">{sl.line1}<br/><span className={sl.accent}>{sl.line2}</span></h2>}
-            {!sl.banner && <img src={sl.img} alt={sl.alt} className="relative h-full w-[38%] shrink-0 rounded-2xl object-cover shadow-[0_16px_32px_-16px_rgba(33,17,51,.55)] ring-1 ring-white/30" loading="lazy" />}
-          </a>
-        ))}
+        {/* fade into page background, Amazon style */}
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[55%] bg-gradient-to-t from-[#eaeded] via-[#eaeded]/55 to-transparent" />
       </div>
-      <button onClick={() => setIdx((idx + slides.length) % (slides.length + 1))} aria-label="Previous banner"
-        className="absolute left-2 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-black/25 p-2 text-white backdrop-blur transition hover:bg-black/40 sm:block"><ChevronLeft size={16} /></button>
-      <button onClick={() => setIdx((idx + 1) % (slides.length + 1))} aria-label="Next banner"
-        className="absolute right-2 top-1/2 z-20 hidden -translate-y-1/2 rounded-full bg-black/25 p-2 text-white backdrop-blur transition hover:bg-black/40 sm:block"><ChevronRight size={16} /></button>
-      <div className="absolute bottom-3 left-1/2 z-20 flex -translate-x-1/2 gap-1.5">
-        {Array.from({ length: slides.length + 1 }).map((_, i) => (
-          <button key={i} onClick={() => setIdx(i)} aria-label={`Banner ${i + 1}`}
-            className={`h-1.5 rounded-full transition-all ${i === idx ? `w-6 ${idx === 0 ? 'bg-[#0b3436]' : 'bg-white'}` : `w-1.5 ${idx === 0 ? 'bg-[#0b3436]/30' : 'bg-white/50'}`}`} />
-        ))}
-      </div>
+      <button onClick={() => setIdx((idx + slides.length - 1) % slides.length)} aria-label="Previous banner"
+        className="absolute left-0 top-0 z-20 hidden h-[250px] w-[84px] items-start justify-center rounded-[3px] border-2 border-transparent pt-4 text-[#0f1111] outline-none transition hover:border-[#007185] focus-visible:border-[#007185] sm:flex lg:h-[300px]">
+        <span className="rounded-[3px] bg-white/90 px-1.5 py-4 shadow"><ChevronLeft size={26} /></span>
+      </button>
+      <button onClick={() => setIdx((idx + 1) % slides.length)} aria-label="Next banner"
+        className="absolute right-0 top-0 z-20 hidden h-[250px] w-[84px] items-start justify-center rounded-[3px] border-2 border-transparent pt-4 text-[#0f1111] outline-none transition hover:border-[#007185] focus-visible:border-[#007185] sm:flex lg:h-[300px]">
+        <span className="rounded-[3px] bg-white/90 px-1.5 py-4 shadow"><ChevronRight size={26} /></span>
+      </button>
+    </section>
+  );
+}
+
+function ProductCard({ x, i, highlighted, main }: { x: UsaProduct; i: number; highlighted: boolean; main?: boolean }) {
+  return (
+    <article
+      {...(main ? { 'data-usa-main': slugifyUsa(x.name) } : {})}
+      data-usa-product={slugifyUsa(x.name)}
+      className={`flex h-full flex-col border border-[#d5d9d9] bg-white p-3 ${highlighted ? 'usa-highlight' : ''}`}>
+      <span className="relative block bg-white">
+        {x.image_url
+          ? <img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" />
+          : <span className="grid aspect-square w-full place-items-center bg-[#f7f7f7] px-3 text-center text-[12px] font-bold leading-snug text-[#565959]">{x.name}</span>}
+        {highlighted && <span className="absolute left-0 top-0 rounded-[3px] bg-[#cc0c39] px-2 py-0.5 text-[10px] font-bold text-white">You selected this</span>}
+      </span>
+      <p className="mt-2 text-[11px] leading-tight text-[#565959]">{x.category} · {badgeFor(x, i)}</p>
+      <h3 className="mt-0.5 line-clamp-2 min-h-[40px] text-[14px] font-normal leading-snug text-[#0f1111] sm:text-[16px]">{x.name}</h3>
+      <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer"
+        aria-label={`See on Amazon: ${x.name}`} className={CTA_BTN}>See on Amazon</a>
+      <p className="mt-1.5 text-center text-[10px] text-[#565959]">Paid link · price on Amazon</p>
+    </article>
+  );
+}
+
+/* Amazon homepage content card: sharp white card, 21px bold title,
+   image area, #007185 link pinned bottom-left. */
+function HomeCard({ title, linkLabel, onLink, href, children }: {
+  title: string; linkLabel: string; onLink?: () => void; href?: string; children: React.ReactNode;
+}) {
+  const linkCls = 'mt-auto inline-block pt-3 text-[13px] text-[#007185] hover:text-[#c7511f] hover:underline';
+  return (
+    <section className="flex h-full flex-col bg-white px-5 pb-4 pt-5">
+      <h2 className="mb-2.5 text-[21px] font-bold leading-[27px] text-[#0f1111]">{title}</h2>
+      {children}
+      {href
+        ? <a href={href} className={linkCls}>{linkLabel}</a>
+        : <button onClick={onLink} className={`${linkCls} text-left`}>{linkLabel}</button>}
     </section>
   );
 }
 
 export default function AmazonFinds() {
   const goBd = () => { try { localStorage.setItem('ribhlife_region', 'bd'); } catch {} };
+  const { user } = useAuth();
+  const { count: cartCount } = useCart();
+  const firstName = user?.full_name?.trim().split(/\s+/)[0];
   const [dbProducts, setDbProducts] = useState<UsaProduct[] | null>(null);
   const [dbBanners, setDbBanners] = useState<UsaBanner[]>([]);
   const [usaSettings, setUsaSettings] = useState<UsaSettings>({});
@@ -191,206 +172,383 @@ export default function AmazonFinds() {
       })
       .catch(() => { /* keep hardcoded fallback */ });
   }, []);
-  const blockedBrand = new RegExp(['ali'+'express','et'+'sy','aw'+'in'].join('|'),'i');
+  const blockedBrand = new RegExp(['ali' + 'express', 'et' + 'sy', 'aw' + 'in'].join('|'), 'i');
   const all = (dbProducts || FALLBACK).filter(x => x.section === 'amazon' && !blockedBrand.test(`${x.name} ${x.description} ${x.href} ${x.image_url}`));
-  const amazon = all;
   const cleanBanners = dbBanners.filter(b => !blockedBrand.test(`${b.title} ${b.subtitle} ${b.image_url} ${b.link_url}`));
   const cleanAnnouncement = blockedBrand.test(usaSettings.announcement || '') ? '' : usaSettings.announcement;
   const cleanGiftsTitle = blockedBrand.test(usaSettings.gifts_title || '') ? '' : usaSettings.gifts_title;
-  /* Direct-link target: highlight + scroll to that product's card.
-     Runs on first paint (fallback list) and again when the live DB
-     list arrives, so the customer always ends up on the product. */
-  const [target]=useState(usaTargetFromUrl);
-  const [query,setQuery]=useState('');
-  const visible=all.filter(x=>!query || (x.name+' '+x.category+' '+x.description).toLowerCase().includes(query.toLowerCase()));
-  const ideaLists=[['January Home Reset',/pantry|storage|organizer|comforter|towel|slipper|hoodie/i],['Kitchen Organization',/kitchen|pantry|chopper|egg|frother|skillet|scale|organizer/i],['Cozy Winter',/hoodie|slipper|comforter|robe|blanket|towel/i],['Small Apartment Finds',/storage|organizer|lamp|pantry|kitchen|comforter/i]].map(([title,re]:any)=>({title,items:visible.filter(x=>re.test(x.name+' '+x.category+' '+x.description)).slice(0,6)})).filter(x=>x.items.length);
-  const targetProduct=findUsaProduct(all,target);
-  const targetSlug=targetProduct?slugifyUsa(targetProduct.name):'';
-  const hl=(x:UsaProduct)=>!!targetSlug && slugifyUsa(x.name)===targetSlug;
-  useEffect(()=>{
-    if(!targetSlug) return;
-    document.title=targetProduct?`${targetProduct.name} | Ribhly`:'Ribhly — Amazon finds';
-    const scroll=()=>{
-      const el=document.querySelector(`[data-usa-main="${targetSlug}"]`)||document.querySelector(`[data-usa-product="${targetSlug}"]`);
-      el?.scrollIntoView({behavior:'smooth',block:'center'});
+  const [target] = useState(usaTargetFromUrl);
+  const [query, setQuery] = useState('');
+  const [cat, setCat] = useState('All');
+  const categories = ['All', ...Array.from(new Set(all.map(x => x.category))).filter(Boolean)];
+  const visible = all.filter(x =>
+    (cat === 'All' || x.category === cat) &&
+    (!query || (x.name + ' ' + x.category + ' ' + x.description).toLowerCase().includes(query.toLowerCase())));
+  const ideaLists = [['January Home Reset', /pantry|storage|organizer|comforter|towel|slipper|hoodie/i], ['Kitchen Organization', /kitchen|pantry|chopper|egg|frother|skillet|scale|organizer/i], ['Cozy Winter', /hoodie|slipper|comforter|robe|blanket|towel/i], ['Small Apartment Finds', /storage|organizer|lamp|pantry|kitchen|comforter/i]].map(([title, re]: any) => ({ title, items: visible.filter(x => re.test(x.name + ' ' + x.category + ' ' + x.description)).slice(0, 6) })).filter(x => x.items.length);
+  const targetProduct = findUsaProduct(all, target);
+  const targetSlug = targetProduct ? slugifyUsa(targetProduct.name) : '';
+  const hl = (x: UsaProduct) => !!targetSlug && slugifyUsa(x.name) === targetSlug;
+  useEffect(() => {
+    if (!targetSlug) return;
+    document.title = targetProduct ? `${targetProduct.name} | SCOUTfinds` : 'SCOUTfinds — Amazon finds';
+    const scroll = () => {
+      const el = document.querySelector(`[data-usa-main="${targetSlug}"]`) || document.querySelector(`[data-usa-product="${targetSlug}"]`);
+      el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
     };
-    const timers=[350,1000,1800].map(ms=>setTimeout(scroll,ms));
-    return ()=>timers.forEach(clearTimeout);
+    const timers = [350, 1000, 1800].map(ms => setTimeout(scroll, ms));
+    return () => timers.forEach(clearTimeout);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  },[targetSlug,dbProducts]);
+  }, [targetSlug, dbProducts]);
+
+  const jumpToPicks = () => document.getElementById('top-picks')?.scrollIntoView({ behavior: 'smooth' });
+  const pickCat = (c: string) => { setCat(c); jumpToPicks(); };
+  const catImg = (label: string, fallback: string) => usaSettings.category_images?.[label] || fallback;
+  const withImg = all.filter(x => x.image_url);
+  const quad = (re: RegExp) => withImg.filter(x => re.test(x.name + ' ' + x.category)).slice(0, 4);
+
+  const searchForm = (mobile: boolean) => (
+    <form className={`flex h-10 min-w-0 overflow-hidden rounded-[4px] bg-white focus-within:ring-[3px] focus-within:ring-[#ff9900] ${mobile ? 'w-full' : 'flex-1'}`}
+      onSubmit={e => { e.preventDefault(); jumpToPicks(); }}>
+      {!mobile && (
+        <label className="relative flex shrink-0 items-center border-r border-[#d5d9d9] bg-[#f3f3f3] pl-2 pr-1 text-[12px] text-[#555] hover:bg-[#dadada]">
+          <select aria-label="Search category" value={cat} onChange={e => setCat(e.target.value)}
+            className="max-w-[118px] cursor-pointer appearance-none bg-transparent pr-4 outline-none">
+            {categories.map(c => <option key={c} value={c}>{c}</option>)}
+          </select>
+          <ChevronDown size={13} className="pointer-events-none absolute right-1 text-[#555]" />
+        </label>
+      )}
+      <input value={query} onChange={e => setQuery(e.target.value)} aria-label="Search finds"
+        placeholder="Search SCOUTfinds" className="min-w-0 flex-1 px-2.5 text-[15px] text-[#0f1111] outline-none placeholder:text-[#767676]" />
+      <button type="submit" aria-label="Search" className="grid w-[45px] shrink-0 place-items-center bg-[#febd69] text-[#131921] transition hover:bg-[#f3a847]">
+        <Search size={22} strokeWidth={2.2} />
+      </button>
+    </form>
+  );
+
+  const logo = (small?: boolean) => (
+    <a href="/usa" aria-label="SCOUTfinds home" className="usa-navlink flex shrink-0 flex-col justify-center px-1.5 py-1 leading-none">
+      <span className={`${small ? 'text-[19px]' : 'text-[22px]'} font-bold tracking-tight text-white`}>
+        SCOUT<span className="text-[#febd69]">finds</span><span className="text-[12px] font-normal text-[#ccc]">.com</span>
+      </span>
+      <span className="mt-0.5 block h-[3px] w-[86%] rounded-full bg-[#f90]" aria-hidden="true" />
+    </a>
+  );
+
+  const cartLink = (
+    <a href="/cart" aria-label={`Cart, ${cartCount} items`} className="usa-navlink relative flex shrink-0 items-end px-1.5 pb-1 pt-2 leading-none">
+      <span className="relative">
+        <ShoppingCart size={30} strokeWidth={1.6} className="text-white" />
+        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 text-[16px] font-bold text-[#f08804]">{cartCount}</span>
+      </span>
+      <span className="hidden pb-0.5 text-[14px] font-bold text-white sm:block">Cart</span>
+    </a>
+  );
+
   return (
-    <div className="overflow-x-hidden bg-[#eef4f3] text-[#0b3436] antialiased" style={{fontFamily:"-apple-system,BlinkMacSystemFont,'SF Pro Display','SF Pro Text',Inter,'Helvetica Neue',Arial,sans-serif"}}>
+    <div className="min-h-screen overflow-x-hidden bg-[#eaeded] text-[#0f1111] antialiased"
+      style={{ fontFamily: "'Amazon Ember',Arial,'Helvetica Neue',Helvetica,sans-serif" }}>
       <style>{USA_STYLE}</style>
-      {/* USA storefront chrome — standalone, no BD shop nav/products.
-          BD visitors switch back explicitly; choice is remembered. */}
-      <div className="bg-[#0b3436] px-4 py-2 text-center text-[11px] font-semibold uppercase tracking-[.18em] text-[#fdeeda]">
-        {(cleanAnnouncement || 'Ribhly Picks · USA').replace(/RibhLife/g,'Ribhly')}
-      </div>
-      <header className="sticky top-0 z-40 border-b border-[#d9e3df] bg-white/70 shadow-[0_8px_32px_rgba(33,17,51,.05)] backdrop-blur-xl backdrop-saturate-150">
-        <div className="container-app flex h-[56px] items-center gap-1.5 sm:h-[62px] sm:gap-3">
-          <a href="/usa" aria-label="Ribhly home" className="flex min-w-0 shrink items-center gap-1.5 sm:gap-2">
-            <span className="text-[24px] font-extrabold leading-none tracking-[-0.03em] text-[#0b3436] sm:text-[30px]">Ribh<span className="text-[#087f72]">ly</span></span>
+
+      {/* ===== Amazon header ===== */}
+      <header className="sticky top-0 z-40 bg-[#131921] text-white">
+        {/* Desktop / tablet: 60px bar, blocks with hover border */}
+        <div className="hidden h-[60px] items-stretch gap-0.5 px-2 py-[5px] md:flex lg:px-3">
+          {logo()}
+          <a href="/" onClick={goBd} className="usa-navlink hidden shrink-0 items-end gap-0.5 px-1.5 pb-1.5 pt-2 leading-tight lg:flex">
+            <MapPin size={17} className="mb-0.5 text-white" />
+            <span>
+              <span className="block text-[12px] text-[#ccc]">Deliver to</span>
+              <span className="block text-[14px] font-bold">Bangladesh</span>
+            </span>
           </a>
-          <nav aria-label="USA finds" className="ml-auto flex shrink-0 items-center gap-0.5 whitespace-nowrap rounded-full bg-[#f4f7f7] p-1 text-[11px] font-semibold min-[430px]:text-[12px] sm:text-[13px]">
-            <a href="/usa/blog" className="rounded-full px-2.5 py-1.5 text-[#087f72] transition sm:px-3.5">Blog</a>
-            <a href="#top-picks" className="rounded-full bg-white px-2.5 py-1.5 text-[#0b3436] shadow-[0_2px_10px_rgba(33,17,51,.10)] transition sm:px-3.5">Amazon</a>
+          <div className="mx-1.5 flex min-w-0 flex-1 items-center">{searchForm(false)}</div>
+          <span className="usa-navlink hidden shrink-0 items-end gap-0.5 px-1.5 pb-2 pt-2 leading-none xl:flex" aria-label="Language English">
+            <span className="text-[14px] font-bold">EN</span>
+            <ChevronDown size={13} className="text-[#a7acb2]" />
+          </span>
+          <a href={user ? '/dashboard' : '/login'} className="usa-navlink shrink-0 px-1.5 pb-1.5 pt-2 leading-tight">
+            <span className="block text-[12px]">Hello, {firstName || 'sign in'}</span>
+            <span className="flex items-center gap-0.5 text-[14px] font-bold">Account &amp; Lists <ChevronDown size={13} className="text-[#a7acb2]" /></span>
+          </a>
+          <a href="/orders" className="usa-navlink hidden shrink-0 px-1.5 pb-1.5 pt-2 leading-tight lg:block">
+            <span className="block text-[12px]">Returns</span>
+            <span className="block text-[14px] font-bold">&amp; Orders</span>
+          </a>
+          {cartLink}
+        </div>
+
+        {/* Mobile: Amazon app header */}
+        <div className="md:hidden">
+          <div className="flex h-[52px] items-center gap-1 px-2">
+            {logo(true)}
+            <span className="ml-auto flex items-center gap-1">
+              <a href={user ? '/dashboard' : '/login'} className="usa-navlink flex items-center gap-0.5 px-1.5 py-1.5 text-[13px]">
+                {firstName ? `Hello, ${firstName}` : 'Sign in'} <ChevronRight size={14} className="text-[#a7acb2]" />
+              </a>
+              {cartLink}
+            </span>
+          </div>
+          <div className="px-2.5 pb-2">{searchForm(true)}</div>
+        </div>
+
+        {/* Sub-nav: 39px #232f3e, hamburger All first */}
+        <div className="hidden bg-[#232f3e] md:block">
+          <nav aria-label="Categories" className="usa-subnav flex h-[39px] items-center gap-0.5 overflow-x-auto whitespace-nowrap px-2 text-[14px] text-white [scrollbar-width:none] lg:px-3">
+            <button onClick={() => pickCat('All')} className="usa-navlink flex shrink-0 items-center gap-1 px-2 py-1 font-bold">
+              <Menu size={18} strokeWidth={2.4} /> All
+            </button>
+            {categories.filter(c => c !== 'All').map(c => (
+              <button key={c} onClick={() => pickCat(c)} aria-pressed={cat === c}
+                className={`usa-navlink shrink-0 px-2 py-1 ${cat === c ? 'font-bold text-[#febd69]' : ''}`}>{c}</button>
+            ))}
+            <a href="#islamic-books" className="usa-navlink shrink-0 px-2 py-1">Islamic Books</a>
+            <a href="#idea-lists" className="usa-navlink shrink-0 px-2 py-1">Idea Lists</a>
+            <a href="#gifts" className="usa-navlink shrink-0 px-2 py-1">Gift Ideas</a>
+            <a href="/usa/blog" className="usa-navlink shrink-0 px-2 py-1">Blog</a>
+            <span className="ml-auto hidden shrink-0 pl-4 font-bold xl:block">
+              {cleanAnnouncement ? cleanAnnouncement.replace(/RibhLife|Ribhly/g, 'SCOUTfinds') : 'New finds every week'}
+            </span>
+          </nav>
+        </div>
+
+        {/* Mobile location strip + category scroll row (Amazon app) */}
+        <div className="md:hidden">
+          <a href="/" onClick={goBd} className="flex items-center gap-1 bg-[#37475a] px-3 py-2 text-[13px]">
+            <MapPin size={15} /> Deliver to Bangladesh
+          </a>
+          <nav aria-label="Categories" className="usa-subnav flex items-center gap-1 overflow-x-auto whitespace-nowrap bg-white px-2 py-1.5 text-[13px] text-[#0f1111] shadow-[0_1px_2px_rgba(15,17,17,.15)] [scrollbar-width:none]">
+            {categories.map(c => (
+              <button key={c} onClick={() => pickCat(c)} aria-pressed={cat === c}
+                className={`shrink-0 rounded-full border px-3 py-1 ${cat === c ? 'border-[#007185] bg-[#edfdff] font-bold text-[#007185]' : 'border-[#d5d9d9]'}`}>{c}</button>
+            ))}
+            <a href="#islamic-books" className="shrink-0 rounded-full border border-[#d5d9d9] px-3 py-1">Islamic Books</a>
+            <a href="/usa/blog" className="shrink-0 rounded-full border border-[#d5d9d9] px-3 py-1">Blog</a>
           </nav>
         </div>
       </header>
 
-      <div className="container-app">
-        <p className="usa-in usa-glass mt-4 rounded-[20px] px-4 py-3 text-center text-[11.5px] font-semibold leading-relaxed text-[#52666a]">Reader-supported: As an Amazon Associate I earn from qualifying purchases, at no extra cost to you. #ad</p>
-        <nav aria-label="Jump to sections" className="usa-in mt-3 flex gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {[['#islamic-books','Islamic Books'],['#gifts','Gift Ideas'],['#top-picks','Top Picks']].map(([href,label])=>(
-            <a key={href} href={href} className="usa-glass shrink-0 rounded-full px-4 py-2 text-[12px] font-semibold text-[#0b3436] transition hover:text-[#087f72]">{label}</a>
-          ))}
-        </nav>
-        <label className="usa-in usa-glass mt-2 flex items-center gap-3 rounded-full px-5 py-3.5 transition focus-within:ring-4 focus-within:ring-[#0b3436]/10">
-          <input value={query} onChange={e=>setQuery(e.target.value)} aria-label="Search finds" placeholder="Search home, kitchen, fashion finds" className="min-w-0 flex-1 bg-transparent text-[14px] outline-none placeholder:text-[#52666a]" />
-          <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-[#0b3436] text-[16px] font-semibold leading-none text-white">Q</span>
-        </label>
+      {/* Disclosure strip under sub-nav */}
+      <p className="border-b border-[#d5d9d9] bg-white px-4 py-1.5 text-center text-[12px] leading-relaxed text-[#0f1111]">
+        Reader-supported: As an Amazon Associate I earn from qualifying purchases, at no extra cost to you. <span className="font-bold">#ad</span>
+      </p>
 
-        {/* Banner carousel right under the search bar; hero is banner 1 */}
-        <BannerCarousel dbBanners={cleanBanners}
-          heroImg1={amazon[0]?.image_url || '/amazon-finds-img/hoodie.webp'} heroAlt1={amazon[0]?.name || 'Yeokou sherpa hoodie'}
-          heroImg2={amazon[1]?.image_url || '/amazon-finds-img/slippers.webp'} heroAlt2={amazon[1]?.name || 'EverFoams slippers'} />
+      <HeroCarousel dbBanners={cleanBanners} />
 
-        <div className="mt-5 grid grid-cols-4 gap-2 text-center text-[11px] font-bold text-[#52666a]">
-          {[[Check,'Curated picks','text-[#0b3436]'],[ExternalLink,'Amazon links','text-[#087f72]'],[Heart,'Loved finds','text-[#087f72]'],[Sparkles,'New weekly','text-[#087f72]']].map(([Icon,label,tone]:any,i:number)=>(
-            <div key={label} className="usa-in" style={{animationDelay:`${i*90}ms`}}><span className={`usa-float usa-glass mx-auto grid h-11 w-11 place-items-center rounded-full ${tone}`} style={{animationDelay:`${i*0.7}s`}}><Icon size={18} /></span><p className="mt-1.5">{label}</p></div>
-          ))}
-        </div>
+      {/* Cards overlapping the hero fade, Amazon homepage grid */}
+      <div className="relative z-10 mx-auto w-full max-w-[1500px] px-2.5 sm:px-5">
+        <div className="-mt-[120px] grid grid-cols-2 gap-2.5 sm:-mt-[190px] sm:gap-5 lg:-mt-[320px] lg:grid-cols-4">
+          <HomeCard title="Shop by category" linkLabel="See all finds" onLink={() => pickCat('All')}>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+              {[['Kitchen Organization', '/amazon-finds-img/icon-kitchen.webp'], ['Home Finds', '/amazon-finds-img/icon-home.webp'], ['Fashion Finds', '/amazon-finds-img/icon-fashion.webp'], ['Islamic Books', '']].map(([label, img]) => {
+                const src = catImg(label, img);
+                const inner = (<>
+                  {src
+                    ? <span className="block aspect-[4/3] w-full overflow-hidden bg-white"><img src={src} alt={label} className="h-full w-full object-cover" loading="lazy" /></span>
+                    : <span className="grid aspect-[4/3] w-full place-items-center bg-[#131921] px-1 text-center text-[13px] font-bold leading-snug text-[#febd69]">Islamic Books</span>}
+                  <span className="block pt-1 text-[12px] leading-tight">{label}</span>
+                </>);
+                return label === 'Islamic Books'
+                  ? <a key={label} href="#islamic-books" className="block">{inner}</a>
+                  : <button key={label} onClick={() => pickCat(label)} className="block text-left">{inner}</button>;
+              })}
+            </div>
+          </HomeCard>
 
-        <div className="usa-in mt-10 flex items-end justify-between"><h2 className="text-3xl font-semibold tracking-[-0.025em]">Shop by <span className="bg-gradient-to-r from-[#0b3436] to-[#087f72] bg-clip-text text-transparent">Category</span></h2><a href="#top-picks" className="text-[13px] font-extrabold text-[#087f72]">See all →</a></div>
-        {/* Category icons like other professional brands (Huzaif 2026-12-17):
-            one consistent 3D brand-style icon set — same purple/orange palette,
-            same cream background, same size/angle in every tile
-            (Kitchen kettle, Home lamp+plant, Beauty lipstick+brush,
-            Fashion folded hoodie). White rounded tile, label below.
-            Admin category image override still wins when the owner sets one. */}
-        <div className="mt-3 grid grid-cols-4 gap-2.5 sm:gap-4">
-          {[['Kitchen','/amazon-finds-img/icon-kitchen.webp'],['Home','/amazon-finds-img/icon-home.webp'],['Beauty','/amazon-finds-img/icon-beauty.webp'],['Fashion','/amazon-finds-img/icon-fashion.webp']].map(([label,img],i)=>{ const catImg = usaSettings.category_images?.[label] || img; return (
-            <a key={label} href="#top-picks" className="usa-cat usa-in rounded-[22px] bg-white p-1.5 pb-2.5 text-center shadow-[0_10px_30px_-10px_rgba(33,17,51,.14)] ring-1 ring-[#d9e3df] sm:rounded-[26px] sm:p-2 sm:pb-3" style={{animationDelay:`${i*90}ms`}}>
-              <span className="block aspect-square w-full overflow-hidden rounded-[16px] sm:rounded-[20px]"><img src={catImg} alt={label} className="h-full w-full object-cover" loading="lazy" /></span>
-              <p className="pt-2 text-[13px] font-bold tracking-[-0.01em] text-[#0b3436] sm:text-sm">{label}</p>
+          <HomeCard title="Islamic books, free trial" linkLabel="See Islamic books" href="#islamic-books">
+            <a href="#islamic-books" className="block">
+              <span className="grid aspect-[4/3] w-full place-items-center bg-[#131921] px-3 text-center">
+                <span>
+                  <span className="block text-[19px] font-bold leading-snug text-[#febd69] sm:text-[23px]">The Sealed Nectar</span>
+                  <span className="mt-1 block text-[12.5px] text-[#eaeded]">Listen on Audible · Read on Kindle Unlimited</span>
+                  <span className="mt-2 inline-block rounded-full bg-[#ffd814] px-3 py-1 text-[12px] font-medium text-[#0f1111]">Start free trial</span>
+                </span>
+              </span>
+              <span className="block pt-1.5 text-[12px] text-[#565959]">Seerah &amp; Islamic titles · #ad</span>
             </a>
-          ); })}
+          </HomeCard>
+
+          <HomeCard title="Kitchen favorites" linkLabel="Shop kitchen finds" onLink={() => pickCat(categories.includes('Kitchen Organization') ? 'Kitchen Organization' : 'All')}>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+              {(quad(/kitchen|pantry|organizer/i).length ? quad(/kitchen|pantry|organizer/i) : withImg.slice(0, 4)).map(x => (
+                <a key={x.href + x.name} href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="block" aria-label={x.name}>
+                  <span className="block aspect-[4/3] w-full overflow-hidden bg-white"><img src={x.image_url} alt={x.name} className="h-full w-full object-contain" loading="lazy" /></span>
+                  <span className="line-clamp-1 block pt-1 text-[12px] leading-tight">{x.name}</span>
+                </a>
+              ))}
+            </div>
+          </HomeCard>
+
+          <HomeCard title="Gift ideas" linkLabel="See gift ideas" href="#gifts">
+            <a href="#gifts" className="block">
+              <span className="block aspect-[4/3] w-full overflow-hidden bg-white">
+                <img src="/amazon-finds-img/gift.webp" alt="Gift ideas" className="h-full w-full object-cover" loading="lazy" />
+              </span>
+              <span className="block pt-1.5 text-[12px] leading-tight">Curated gifts people actually use</span>
+            </a>
+          </HomeCard>
         </div>
 
+        {/* Second card row */}
+        <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:mt-5 sm:gap-5 lg:grid-cols-4">
+          <HomeCard title="Cozy home picks" linkLabel="Shop home finds" onLink={() => pickCat(categories.includes('Home Finds') ? 'Home Finds' : 'All')}>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-3">
+              {(quad(/home|comforter|blanket|robe|towel/i).length ? quad(/home|comforter|blanket|robe|towel/i) : withImg.slice(4, 8)).map(x => (
+                <a key={x.href + x.name} href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className="block" aria-label={x.name}>
+                  <span className="block aspect-[4/3] w-full overflow-hidden bg-white"><img src={x.image_url} alt={x.name} className="h-full w-full object-contain" loading="lazy" /></span>
+                  <span className="line-clamp-1 block pt-1 text-[12px] leading-tight">{x.name}</span>
+                </a>
+              ))}
+            </div>
+          </HomeCard>
 
-        {/* Islamic books free-trial lane (Huzaif 2026-12-31): Audible +
-            Kindle Unlimited, Islamic titles only, no hand-written price */}
-        <section id="islamic-books" className="mt-12 scroll-mt-24">
-          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#087f72]">Islamic Books · Free Trial · #ad</p>
-          <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">Listen &amp; Read <span className="bg-gradient-to-r from-[#0b3436] to-[#087f72] bg-clip-text text-transparent">Islamic Books</span></h2>
-          <p className="mt-1 text-[12.5px] font-semibold text-[#52666a]">Start a free trial and begin with the Seerah. As an Amazon Associate I earn from qualifying purchases and free-trial sign-ups, at no extra cost to you. #ad</p>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <article className="usa-card usa-in rounded-[28px] border border-[#d9e3df] bg-[linear-gradient(150deg,#0b3436,#087f72)] p-5 text-white shadow-[0_18px_44px_-18px_rgba(11,52,54,.55)]">
-              <p aria-hidden="true" className="text-[26px] leading-none">☪</p>
-              <h3 className="mt-2 text-[19px] font-extrabold leading-snug">Audible — Islamic Audiobooks</h3>
-              <ul className="mt-2 space-y-1 text-[13px] font-semibold text-white/85">
+          <HomeCard title="Fashion finds" linkLabel="Shop fashion finds" onLink={() => pickCat(categories.includes('Fashion Finds') ? 'Fashion Finds' : 'All')}>
+            <a href="#top-picks" onClick={e => { e.preventDefault(); pickCat(categories.includes('Fashion Finds') ? 'Fashion Finds' : 'All'); }} className="block">
+              <span className="block aspect-[4/3] w-full overflow-hidden bg-white">
+                <img src="/amazon-finds-img/hoodie.webp" alt="Fashion finds" className="h-full w-full object-cover" loading="lazy" />
+              </span>
+              <span className="block pt-1.5 text-[12px] leading-tight">Cozy layers &amp; everyday comfort</span>
+            </a>
+          </HomeCard>
+
+          <HomeCard title="Idea Lists" linkLabel="See idea lists" href="#idea-lists">
+            <a href="#idea-lists" className="block">
+              <span className="block aspect-[4/3] w-full overflow-hidden bg-white">
+                <img src="/amazon-finds-img/home.webp" alt="Idea Lists" className="h-full w-full object-cover" loading="lazy" />
+              </span>
+              <span className="block pt-1.5 text-[12px] leading-tight">January reset · Small apartment · Cozy winter</span>
+            </a>
+          </HomeCard>
+
+          <HomeCard title="From the blog" linkLabel="Read the blog" href="/usa/blog">
+            <a href="/usa/blog" className="block">
+              <span className="block aspect-[4/3] w-full overflow-hidden bg-white">
+                <img src="/amazon-finds-img/kitchen.webp" alt="SCOUTfinds blog" className="h-full w-full object-cover" loading="lazy" />
+              </span>
+              <span className="block pt-1.5 text-[12px] leading-tight">Guides, recipes &amp; small-space ideas</span>
+            </a>
+          </HomeCard>
+        </div>
+
+        {/* Islamic books free-trial lane */}
+        <section id="islamic-books" className="mt-2.5 scroll-mt-32 bg-white px-5 pb-5 pt-5 sm:mt-5">
+          <p className="text-[12px] font-bold uppercase tracking-wide text-[#007185]">Islamic Books · Free Trial · #ad</p>
+          <h2 className="mt-0.5 text-[21px] font-bold leading-[27px]">Listen &amp; Read Islamic Books</h2>
+          <p className="mt-1 text-[13px] text-[#565959]">Start a free trial and begin with the Seerah. As an Amazon Associate I earn from qualifying purchases and free-trial sign-ups, at no extra cost to you. #ad</p>
+          <div className="mt-3 grid gap-3 sm:grid-cols-2">
+            <article className="border border-[#d5d9d9] bg-[#131921] p-4 text-white">
+              <h3 className="text-[17px] font-bold leading-snug">Audible — Islamic Audiobooks</h3>
+              <ul className="mt-2 space-y-1 text-[13px] text-[#eaeded]">
                 <li>· The Sealed Nectar — the Seerah</li>
                 <li>· The Simple Seerah — easy English</li>
                 <li>· Secrets of Divine Love</li>
               </ul>
-              <a href="/go/audible" target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mt-4 flex h-11 items-center justify-center gap-1.5 rounded-full bg-white px-4 text-[13px] font-extrabold text-[#0b3436]">Start Audible Free Trial <span aria-hidden="true" className="usa-arrow">→</span></a>
-              <p className="mt-2 text-center text-[10px] font-semibold text-white/60">Paid link · free trial on Amazon</p>
+              <a href="/go/audible" target="_blank" rel="nofollow sponsored noopener noreferrer" className={`${CTA_BTN} mt-3 h-9`}>Start Audible Free Trial</a>
+              <p className="mt-1.5 text-center text-[10px] text-[#ccc]">Paid link · free trial on Amazon</p>
             </article>
-            <article className="usa-card usa-in rounded-[28px] border border-[#d9e3df] bg-white p-5 shadow-[0_10px_36px_rgba(33,17,51,.06)]">
-              <p aria-hidden="true" className="text-[26px] leading-none text-[#087f72]">☪</p>
-              <h3 className="mt-2 text-[19px] font-extrabold leading-snug">Kindle Unlimited — Islamic Ebooks</h3>
-              <ul className="mt-2 space-y-1 text-[13px] font-semibold text-[#52666a]">
+            <article className="border border-[#d5d9d9] bg-white p-4">
+              <h3 className="text-[17px] font-bold leading-snug">Kindle Unlimited — Islamic Ebooks</h3>
+              <ul className="mt-2 space-y-1 text-[13px] text-[#565959]">
                 <li>· Islamic history &amp; Seerah ebooks</li>
                 <li>· Halal business &amp; family reads</li>
                 <li>· Read on phone, tablet or Kindle</li>
               </ul>
-              <a href="/go/kindle-unlimited" target="_blank" rel="nofollow sponsored noopener noreferrer" className="usa-view mt-4 flex h-11 items-center justify-center gap-1.5 rounded-full bg-[#087f72] px-4 text-[13px] font-extrabold text-white">Start Kindle Unlimited Free Trial <span aria-hidden="true" className="usa-arrow">→</span></a>
-              <p className="mt-2 text-center text-[10px] font-semibold text-[#6b7f83]">Paid link · free trial on Amazon</p>
+              <a href="/go/kindle-unlimited" target="_blank" rel="nofollow sponsored noopener noreferrer" className={`${CTA_BTN} mt-3 h-9`}>Start Kindle Unlimited Free Trial</a>
+              <p className="mt-1.5 text-center text-[10px] text-[#565959]">Paid link · free trial on Amazon</p>
             </article>
           </div>
         </section>
 
-        <section id="idea-lists" className="mt-12 scroll-mt-24">
-          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#087f72]">Idea Lists</p>
-          <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">Shop by <span className="bg-gradient-to-r from-[#0b3436] to-[#087f72] bg-clip-text text-transparent">List</span></h2>
-          {ideaLists.map(list=>(
-            <div key={list.title} className="mt-6">
-              <h3 className="text-[17px] font-extrabold">{list.title}</h3>
-              <div className="mt-2.5 flex gap-2.5 overflow-x-auto pb-2 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-                {list.items.map(x=>(
-                  <article key={list.title+x.name} className="usa-card w-[150px] shrink-0 rounded-[24px] border border-[#d9e3df] bg-white p-2.5 shadow-sm sm:w-[190px]">
-                    <img src={x.image_url} alt={x.name} className="aspect-square w-full rounded-[18px] object-contain bg-[#fef8f2]" loading="lazy" />
-                    <h4 className="mt-2 line-clamp-2 min-h-[36px] text-[13px] font-semibold leading-snug">{x.name}</h4>
-                    <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className={CTA_BTN}>Check Price <span aria-hidden="true" className="usa-arrow">→</span></a>
-                  </article>
+        <section id="idea-lists" className="mt-2.5 scroll-mt-32 bg-white px-5 pb-5 pt-5 sm:mt-5">
+          <h2 className="text-[21px] font-bold leading-[27px]">Idea Lists</h2>
+          {ideaLists.map(list => (
+            <div key={list.title} className="mt-4">
+              <h3 className="text-[16px] font-bold">{list.title}</h3>
+              <div className="usa-subnav mt-2 flex gap-2.5 overflow-x-auto pb-1 [scrollbar-width:none]">
+                {list.items.map((x, i) => (
+                  <div key={list.title + x.name} className="w-[150px] shrink-0 sm:w-[190px]">
+                    <ProductCard x={x} i={i} highlighted={hl(x)} />
+                  </div>
                 ))}
               </div>
             </div>
           ))}
+          {!ideaLists.length && <p className="mt-2 text-[13px] text-[#565959]">No lists match your search.</p>}
         </section>
 
-        {/* Gift / Offer section — grouped by recipient & budget style,
-            existing products only, no fake price/discount */}
-        <section id="gifts" className="mt-12 scroll-mt-24">
-          <p className="text-[11px] font-extrabold uppercase tracking-[.2em] text-[#087f72]">Offers &amp; Gifts</p>
-          {cleanGiftsTitle
-            ? <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">{cleanGiftsTitle.replace(/RibhLife/g,'Ribhly')}</h2>
-            : <h2 className="mt-1 text-3xl font-semibold tracking-[-0.025em]">Curated Gifts <span className="bg-gradient-to-r from-[#0b3436] to-[#087f72] bg-clip-text text-transparent">People Actually Use</span></h2>}
-          <p className="mt-1 text-[12.5px] font-semibold text-[#52666a]">Grouped for easy choosing — check the current price on the store page before you buy.</p>
-          {['For Her','Cozy & Home'].map(group=>{
-            const items=visible.filter(x=>giftGroup(x)===group);
-            if(!items.length) return null;
+        <section id="gifts" className="mt-2.5 scroll-mt-32 bg-white px-5 pb-5 pt-5 sm:mt-5">
+          <h2 className="text-[21px] font-bold leading-[27px]">{cleanGiftsTitle ? cleanGiftsTitle.replace(/RibhLife|Ribhly/g, 'SCOUTfinds') : 'Curated Gifts People Actually Use'}</h2>
+          <p className="mt-1 text-[13px] text-[#565959]">Grouped for easy choosing — check the current price on Amazon before you buy.</p>
+          {['For Her', 'Cozy & Home'].map(group => {
+            const items = visible.filter(x => giftGroup(x) === group);
+            if (!items.length) return null;
             return (
-            <div key={group} className="mt-5">
-              <h3 className="flex items-center gap-2 text-[15px] font-extrabold"><Gift size={16} className="text-[#087f72]" />{group}</h3>
-              <div className="mt-2.5 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-4">
-                {items.map((x,i)=>(
-                <article key={'gift-'+x.href+x.name} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col rounded-[28px] border border-[#d9e3df] bg-white p-2.5 shadow-[0_10px_36px_rgba(33,17,51,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
-                  <span className="relative block overflow-hidden rounded-[20px] bg-[#fef8f2]">
-                    <img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" />
-                    <span className={`absolute left-1.5 top-1.5 rounded-full px-2 py-0.5 backdrop-blur-md text-[8.5px] font-extrabold uppercase tracking-wide text-white shadow sm:text-[10px] ${hl(x)?'bg-[#087f72]':'bg-black/55'}`}>{hl(x)?'You selected this':badgeFor(x,i)}</span>
-                  </span>
-                  <p className="mt-2 text-[9px] font-extrabold uppercase tracking-wide text-[#087f72] sm:text-[10.5px]">{x.category}</p>
-                  <h4 className="mt-0.5 line-clamp-2 min-h-[38px] text-[13px] font-semibold leading-snug tracking-[-0.01em] sm:text-[16px]">{x.name}</h4>
-                  <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" aria-label={`${ctaFor(x)}: ${x.name}`} className={CTA_BTN}>Check Price <span aria-hidden="true" className="usa-arrow shrink-0">→</span></a>
-                  <p className="mt-1.5 text-center text-[9px] font-semibold text-[#6b7f83] sm:text-[10.5px]">Paid link · price checked on Amazon</p>
-                </article>
-                ))}
-              </div>
-            </div>);
+              <div key={group} className="mt-4">
+                <h3 className="flex items-center gap-1.5 text-[16px] font-bold"><Gift size={16} className="text-[#e77600]" />{group}</h3>
+                <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
+                  {items.map((x, i) => <ProductCard key={'gift-' + x.href + x.name} x={x} i={i} highlighted={hl(x)} />)}
+                </div>
+              </div>);
           })}
         </section>
 
-        <>{/* Top Picks grid — exact sample: 3 columns, big picture, short title, View pill */}
-        <div id="top-picks" className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-2.5 scroll-mt-24 sm:gap-4">
-          {visible.map((x,i)=>(
-            <article key={x.href+x.name} data-usa-main={slugifyUsa(x.name)} data-usa-product={slugifyUsa(x.name)} className={`usa-card usa-in flex h-full flex-col rounded-[28px] border border-[#d9e3df] bg-white p-2.5 shadow-[0_10px_36px_rgba(33,17,51,.06)] sm:p-4 ${hl(x)?'usa-highlight':''}`} style={{animationDelay:`${(i%6)*80}ms`}}>
-              <span className={`relative block overflow-hidden rounded-[20px] ${CARD_TINTS[i%CARD_TINTS.length]}`}><img src={x.image_url} alt={x.name} className="aspect-square w-full object-contain" loading="lazy" />{hl(x)&&<span className="absolute left-1.5 top-1.5 rounded-full bg-[#087f72] px-2 py-0.5 text-[8.5px] font-extrabold uppercase tracking-wide text-white shadow sm:text-[10px]">You selected this</span>}</span>
-              <h3 className="mt-2 line-clamp-2 min-h-[38px] text-[13px] font-semibold leading-snug tracking-[-0.01em] sm:text-[16px]">{x.name}</h3>
-              <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer" className={CTA_BTN}>Check Price <span aria-hidden="true" className="usa-arrow">→</span></a>
-            </article>
-          ))}
-        </div></>
-
-        <p className="mt-5 text-[11.5px] leading-relaxed text-[#52666a]">
-          Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. Ribhly may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned
-        </p>
+        <section className="mb-5 mt-2.5 bg-white px-5 pb-5 pt-5 sm:mt-5">
+          <div className="flex flex-wrap items-baseline gap-x-3">
+            <h2 className="text-[21px] font-bold leading-[27px]">Top Picks{cat !== 'All' ? `: ${cat}` : ''}</h2>
+            <span className="text-[13px] text-[#565959]">{visible.length} result{visible.length === 1 ? '' : 's'}{query ? ` for "${query}"` : ''}</span>
+            {(cat !== 'All' || query) && <button onClick={() => { setCat('All'); setQuery(''); }} className="text-[13px] text-[#007185] hover:text-[#c7511f] hover:underline">Clear search</button>}
+          </div>
+          <div id="top-picks" className="mt-3 grid scroll-mt-36 grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
+            {visible.map((x, i) => <ProductCard key={x.href + x.name} x={x} i={i} highlighted={hl(x)} main />)}
+          </div>
+          {!visible.length && <p className="mt-3 text-[14px]">No results. <button onClick={() => { setCat('All'); setQuery(''); }} className="text-[#007185] hover:text-[#c7511f] hover:underline">See all finds</button></p>}
+          <p className="mt-4 border-t border-[#d5d9d9] pt-3 text-[12px] leading-relaxed text-[#565959]">
+            Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. SCOUTfinds may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned
+          </p>
+        </section>
       </div>
 
-      <footer className="mt-16 rounded-t-[32px] bg-[linear-gradient(135deg,#0b3436,#0b3436_60%,#0b3436)] px-4 py-10 text-white">
-        <div className="container-app">
-          <p className="flex items-center gap-2">
-            <span className="text-[28px] font-extrabold leading-none tracking-[-0.03em] text-white">Ribh<span className="text-[#f4c542]">ly</span></span>
+      {/* ===== Amazon footer ===== */}
+      <footer className="text-white">
+        <button onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+          className="block w-full bg-[#37475a] py-[15px] text-center text-[13px] transition hover:bg-[#485769]">Back to top</button>
+        <div className="bg-[#232f3e]">
+          <div className="mx-auto grid w-full max-w-[1000px] grid-cols-2 gap-x-6 gap-y-8 px-6 py-10 sm:grid-cols-4">
+            {[
+              ['Get to Know Us', [['Blog', '/usa/blog'], ['Idea Lists', '#idea-lists'], ['Islamic Books', '#islamic-books'], ['Bangladesh Shop', '/']]],
+              ['Shop Finds', [['All Finds', '#top-picks'], ['Kitchen Organization', '#top-picks'], ['Home Finds', '#top-picks'], ['Fashion Finds', '#top-picks']]],
+              ['Your Account', [['Your Account', user ? '/dashboard' : '/login'], ['Your Orders', '/orders'], ['Your Cart', '/cart'], ['Your Wishlist', '/wishlist']]],
+              ['Let Us Help You', [['Gift Ideas', '#gifts'], ['Audible Free Trial', '/go/audible'], ['Kindle Unlimited', '/go/kindle-unlimited'], ['ribhlife@gmail.com', 'mailto:ribhlife@gmail.com']]],
+            ].map(([heading, links]: any) => (
+              <nav key={heading} aria-label={heading}>
+                <h3 className="mb-2.5 text-[16px] font-bold">{heading}</h3>
+                <ul className="space-y-2 text-[14px]">
+                  {links.map(([label, href]: any) => (
+                    <li key={label}><a href={href} {...(href === '/' ? { onClick: goBd } : {})}
+                      {...(/^\/go\//.test(href) ? { target: '_blank', rel: 'nofollow sponsored noopener noreferrer' } : {})}
+                      className="text-[#ddd] hover:underline">{label}</a></li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </div>
+          <div className="border-t border-[#3a4553]">
+            <div className="mx-auto flex w-full max-w-[1000px] flex-wrap items-center justify-center gap-x-8 gap-y-3 px-6 py-6">
+              <span className="text-[20px] font-bold leading-none">SCOUT<span className="text-[#febd69]">finds</span><span className="text-[11px] font-normal text-[#ccc]">.com</span></span>
+              <span className="rounded-[3px] border border-[#848688] px-2.5 py-1.5 text-[13px] text-[#ccc]">English</span>
+              <span className="rounded-[3px] border border-[#848688] px-2.5 py-1.5 text-[13px] text-[#ccc]">Bangladesh</span>
+            </div>
+          </div>
+        </div>
+        <div className="bg-[#131a22] px-4 py-6 text-center text-[12px] leading-relaxed text-[#ddd]">
+          <p className="flex flex-wrap justify-center gap-x-5 gap-y-1">
+            <a href="/usa/blog" className="hover:underline">Blog</a>
+            <a href="#islamic-books" className="hover:underline">Islamic Books</a>
+            <a href="/" onClick={goBd} className="hover:underline">Bangladesh Shop</a>
+            <a href="mailto:ribhlife@gmail.com" className="hover:underline">Contact</a>
           </p>
-          <p className="mt-1 max-w-lg text-[12.5px] leading-relaxed text-white/70">
-            Curated Amazon finds for shoppers in the USA. As an Amazon Associate I earn from qualifying purchases, at no extra cost to you.
-          </p>
-          <nav aria-label="USA footer" className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-[12.5px] font-bold">
-            <a href="#top-picks" className="hover:text-[#f4c542]">Amazon Finds</a>
-            <a href="/" onClick={goBd} className="text-[11px] text-white/50 hover:text-[#f4c542]">Bangladesh Shop</a>
-            <a href="mailto:ribhlife@gmail.com" className="hover:text-[#f4c542]">ribhlife@gmail.com</a>
-          </nav>
-          <p className="mt-4 text-[11px] text-white/50">© Ribhly · USA affiliate storefront · #ad</p>
+          <p className="mt-2">As an Amazon Associate I earn from qualifying purchases. #ad</p>
+          <p>© SCOUTfinds · USA affiliate storefront</p>
         </div>
       </footer>
     </div>

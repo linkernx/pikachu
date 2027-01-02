@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Gift, MapPin, Menu, Search } from 'lucide-react';
-import { useAuth } from '../lib/store';
+import { Bookmark, ChevronDown, ChevronLeft, ChevronRight, Gift, MapPin, Menu, Search } from 'lucide-react';
 
 /* Amazon homepage hubhuo copy (Huzaif 2027-01-01 v2: "Design ta to
    copy hoi nai" — v1 was only Amazon-coloured). Layout/proportions/
@@ -116,7 +115,7 @@ function HeroCarousel({ dbBanners }: { dbBanners?: UsaBanner[] }) {
   );
 }
 
-function ProductCard({ x, i, highlighted, main }: { x: UsaProduct; i: number; highlighted: boolean; main?: boolean }) {
+function ProductCard({ x, i, highlighted, main, saved, onToggleSave }: { x: UsaProduct; i: number; highlighted: boolean; main?: boolean; saved?: boolean; onToggleSave?: (x: UsaProduct) => void }) {
   return (
     <article
       {...(main ? { 'data-usa-main': slugifyUsa(x.name) } : {})}
@@ -132,6 +131,12 @@ function ProductCard({ x, i, highlighted, main }: { x: UsaProduct; i: number; hi
       <h3 className="mt-0.5 line-clamp-2 min-h-[40px] text-[14px] font-normal leading-snug text-[#0f1111] sm:text-[16px]">{x.name}</h3>
       <a href={x.href} target="_blank" rel="nofollow sponsored noopener noreferrer"
         aria-label={`See on Amazon: ${x.name}`} className={CTA_BTN}>See on Amazon</a>
+      {onToggleSave && (
+        <button onClick={() => onToggleSave(x)} aria-pressed={!!saved}
+          className={`mt-1.5 flex items-center justify-center gap-1 rounded-full border py-1 text-[12px] transition ${saved ? 'border-[#e77600] bg-[#fef8f2] font-bold text-[#c7511f]' : 'border-[#d5d9d9] text-[#007185] hover:bg-[#f7f7f7]'}`}>
+          <Bookmark size={13} fill={saved ? 'currentColor' : 'none'} /> {saved ? 'Saved to My Finds' : 'Save to My Finds'}
+        </button>
+      )}
       <p className="mt-1.5 text-center text-[10px] text-[#565959]">Paid link · price on Amazon</p>
     </article>
   );
@@ -156,8 +161,25 @@ function HomeCard({ title, linkLabel, onLink, href, children }: {
 
 export default function AmazonFinds() {
   const goBd = () => { try { localStorage.setItem('ribhlife_region', 'bd'); } catch {} };
-  const { user } = useAuth();
-  const firstName = user?.full_name?.trim().split(/\s+/)[0];
+  const [savedHrefs, setSavedHrefs] = useState<string[]>(() => {
+    try { return JSON.parse(localStorage.getItem('scoutfinds_my_finds') || '[]'); } catch { return []; }
+  });
+  const toggleSave = (x: UsaProduct) => setSavedHrefs(prev => {
+    const next = prev.includes(x.href) ? prev.filter(h => h !== x.href) : [...prev, x.href];
+    try { localStorage.setItem('scoutfinds_my_finds', JSON.stringify(next)); } catch {}
+    return next;
+  });
+  const [email, setEmail] = useState('');
+  const [emailMsg, setEmailMsg] = useState('');
+  const subscribe = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      const r = await fetch('/api/newsletter', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email }) });
+      if (!r.ok) throw new Error();
+      setEmailMsg('You are in. Weekly finds coming to your inbox.');
+      setEmail('');
+    } catch { setEmailMsg('Please enter a valid email address.'); }
+  };
   const [dbProducts, setDbProducts] = useState<UsaProduct[] | null>(null);
   const [dbBanners, setDbBanners] = useState<UsaBanner[]>([]);
   const [usaSettings, setUsaSettings] = useState<UsaSettings>({});
@@ -257,13 +279,9 @@ export default function AmazonFinds() {
             <span className="text-[14px] font-bold">EN</span>
             <ChevronDown size={13} className="text-[#a7acb2]" />
           </span>
-          <a href={user ? '/dashboard' : '/login'} className="usa-navlink shrink-0 px-1.5 pb-1.5 pt-2 leading-tight">
-            <span className="block text-[12px]">Hello, {firstName || 'sign in'}</span>
-            <span className="flex items-center gap-0.5 text-[14px] font-bold">Account &amp; Lists <ChevronDown size={13} className="text-[#a7acb2]" /></span>
-          </a>
-          <a href="/orders" className="usa-navlink hidden shrink-0 px-1.5 pb-1.5 pt-2 leading-tight lg:block">
-            <span className="block text-[12px]">Returns</span>
-            <span className="block text-[14px] font-bold">&amp; Orders</span>
+          <a href="#my-finds" className="usa-navlink shrink-0 px-1.5 pb-1.5 pt-2 leading-tight">
+            <span className="block text-[12px]">Saved items</span>
+            <span className="flex items-center gap-0.5 text-[14px] font-bold">My Finds{savedHrefs.length ? ` (${savedHrefs.length})` : ''}</span>
           </a>
         </div>
 
@@ -272,8 +290,8 @@ export default function AmazonFinds() {
           <div className="flex h-[52px] items-center gap-1 px-2">
             {logo(true)}
             <span className="ml-auto flex items-center gap-1">
-              <a href={user ? '/dashboard' : '/login'} className="usa-navlink flex items-center gap-0.5 px-1.5 py-1.5 text-[13px]">
-                {firstName ? `Hello, ${firstName}` : 'Sign in'} <ChevronRight size={14} className="text-[#a7acb2]" />
+              <a href="#my-finds" className="usa-navlink flex items-center gap-1 px-1.5 py-1.5 text-[13px]">
+                <Bookmark size={15} /> My Finds{savedHrefs.length ? ` (${savedHrefs.length})` : ''}
               </a>
               </span>
           </div>
@@ -474,7 +492,7 @@ export default function AmazonFinds() {
               <div key={group} className="mt-4">
                 <h3 className="flex items-center gap-1.5 text-[16px] font-bold"><Gift size={16} className="text-[#e77600]" />{group}</h3>
                 <div className="mt-2 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4">
-                  {items.map((x, i) => <ProductCard key={'gift-' + x.href + x.name} x={x} i={i} highlighted={hl(x)} />)}
+                  {items.map((x, i) => <ProductCard key={'gift-' + x.href + x.name} x={x} i={i} highlighted={hl(x)} saved={savedHrefs.includes(x.href)} onToggleSave={toggleSave} />)}
                 </div>
               </div>);
           })}
@@ -487,12 +505,37 @@ export default function AmazonFinds() {
             {(cat !== 'All' || query) && <button onClick={() => { setCat('All'); setQuery(''); }} className="text-[13px] text-[#007185] hover:text-[#c7511f] hover:underline">Clear search</button>}
           </div>
           <div id="top-picks" className="mt-3 grid scroll-mt-36 grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
-            {visible.map((x, i) => <ProductCard key={x.href + x.name} x={x} i={i} highlighted={hl(x)} main />)}
+            {visible.map((x, i) => <ProductCard key={x.href + x.name} x={x} i={i} highlighted={hl(x)} main saved={savedHrefs.includes(x.href)} onToggleSave={toggleSave} />)}
           </div>
           {!visible.length && <p className="mt-3 text-[14px]">No results. <button onClick={() => { setCat('All'); setQuery(''); }} className="text-[#007185] hover:text-[#c7511f] hover:underline">See all finds</button></p>}
           <p className="mt-4 border-t border-[#d5d9d9] pt-3 text-[12px] leading-relaxed text-[#565959]">
             Prices and availability on Amazon can change at any time — always check the Amazon page before you buy. SCOUTfinds may earn a commission from qualifying purchases made through links on this page, at no extra cost to you. #ad #CommissionsEarned
           </p>
+        </section>
+      </div>
+
+      <div className="mx-auto w-full max-w-[1500px] px-2.5 sm:px-4">
+        <section id="my-finds" className="mb-5 scroll-mt-36 bg-white px-5 pb-5 pt-5">
+          <h2 className="flex items-center gap-2 text-[21px] font-bold leading-[27px]"><Bookmark size={20} className="text-[#e77600]" /> My Finds</h2>
+          {all.filter(x => savedHrefs.includes(x.href)).length ? (
+            <div className="mt-3 grid grid-cols-2 gap-2.5 sm:grid-cols-3 sm:gap-3 lg:grid-cols-4 xl:grid-cols-5">
+              {all.filter(x => savedHrefs.includes(x.href)).map((x, i) => (
+                <ProductCard key={'saved-' + x.href + x.name} x={x} i={i} highlighted={false} saved onToggleSave={toggleSave} />
+              ))}
+            </div>
+          ) : (
+            <p className="mt-2 text-[14px] text-[#565959]">Nothing saved yet. Tap “Save to My Finds” on any product and it will wait for you here — no account needed.</p>
+          )}
+          <div className="mt-6 border-t border-[#d5d9d9] pt-5">
+            <h3 className="text-[18px] font-bold">Get weekly finds</h3>
+            <p className="mt-1 text-[13px] text-[#565959]">One short email a week with new kitchen and small-space finds. No spam.</p>
+            <form onSubmit={subscribe} className="mt-3 flex max-w-[520px] gap-2">
+              <input type="email" required value={email} onChange={e => setEmail(e.target.value)} placeholder="Your email address"
+                aria-label="Email address" className="min-w-0 flex-1 rounded-[4px] border border-[#888c8c] px-3 py-2 text-[14px] outline-none focus:border-[#e77600] focus:ring-[3px] focus:ring-[#fbd8b4]" />
+              <button type="submit" className="shrink-0 rounded-full bg-[#ffd814] px-5 py-2 text-[14px] font-bold text-[#0f1111] transition hover:bg-[#f7ca00]">Sign up</button>
+            </form>
+            {emailMsg && <p className="mt-2 text-[13px] font-bold text-[#067d62]">{emailMsg}</p>}
+          </div>
         </section>
       </div>
 
@@ -505,7 +548,7 @@ export default function AmazonFinds() {
             {[
               ['Get to Know Us', [['Blog', '/usa/blog'], ['Idea Lists', '#idea-lists'], ['Islamic Books', '#islamic-books'], ['Bangladesh Shop', '/']]],
               ['Shop Finds', [['All Finds', '#top-picks'], ['Kitchen Organization', '#top-picks'], ['Home Finds', '#top-picks'], ['Fashion Finds', '#top-picks']]],
-              ['Your Account', [['Your Account', user ? '/dashboard' : '/login'], ['Your Orders', '/orders'], ['Your Wishlist', '/wishlist']]],
+              ['Your Finds', [['My Finds', '#my-finds'], ['Weekly Finds Email', '#my-finds'], ['Blog', '/usa/blog']]],
               ['Let Us Help You', [['Gift Ideas', '#gifts'], ['Audible Free Trial', '/go/audible'], ['Kindle Unlimited', '/go/kindle-unlimited'], ['ribhlife@gmail.com', 'mailto:ribhlife@gmail.com']]],
             ].map(([heading, links]: any) => (
               <nav key={heading} aria-label={heading}>

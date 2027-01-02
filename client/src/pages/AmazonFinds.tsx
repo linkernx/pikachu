@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { ChevronDown, ChevronLeft, ChevronRight, Gift, MapPin, Menu, Search, ShoppingCart } from 'lucide-react';
-import { useAuth, useCart } from '../lib/store';
+import { ChevronDown, ChevronLeft, ChevronRight, Gift, MapPin, Menu, Search } from 'lucide-react';
+import { useAuth } from '../lib/store';
 
 /* Amazon homepage hubhuo copy (Huzaif 2027-01-01 v2: "Design ta to
    copy hoi nai" — v1 was only Amazon-coloured). Layout/proportions/
@@ -157,7 +157,6 @@ function HomeCard({ title, linkLabel, onLink, href, children }: {
 export default function AmazonFinds() {
   const goBd = () => { try { localStorage.setItem('ribhlife_region', 'bd'); } catch {} };
   const { user } = useAuth();
-  const { count: cartCount } = useCart();
   const firstName = user?.full_name?.trim().split(/\s+/)[0];
   const [dbProducts, setDbProducts] = useState<UsaProduct[] | null>(null);
   const [dbBanners, setDbBanners] = useState<UsaBanner[]>([]);
@@ -235,15 +234,6 @@ export default function AmazonFinds() {
     </a>
   );
 
-  const cartLink = (
-    <a href="/cart" aria-label={`Cart, ${cartCount} items`} className="usa-navlink relative flex shrink-0 items-end px-1.5 pb-1 pt-2 leading-none">
-      <span className="relative">
-        <ShoppingCart size={30} strokeWidth={1.6} className="text-white" />
-        <span className="absolute -top-1.5 left-1/2 -translate-x-1/2 text-[16px] font-bold text-[#f08804]">{cartCount}</span>
-      </span>
-      <span className="hidden pb-0.5 text-[14px] font-bold text-white sm:block">Cart</span>
-    </a>
-  );
 
   return (
     <div className="min-h-screen overflow-x-hidden bg-[#eaeded] text-[#0f1111] antialiased"
@@ -275,7 +265,6 @@ export default function AmazonFinds() {
             <span className="block text-[12px]">Returns</span>
             <span className="block text-[14px] font-bold">&amp; Orders</span>
           </a>
-          {cartLink}
         </div>
 
         {/* Mobile: Amazon app header */}
@@ -286,8 +275,7 @@ export default function AmazonFinds() {
               <a href={user ? '/dashboard' : '/login'} className="usa-navlink flex items-center gap-0.5 px-1.5 py-1.5 text-[13px]">
                 {firstName ? `Hello, ${firstName}` : 'Sign in'} <ChevronRight size={14} className="text-[#a7acb2]" />
               </a>
-              {cartLink}
-            </span>
+              </span>
           </div>
           <div className="px-2.5 pb-2">{searchForm(true)}</div>
         </div>
@@ -362,7 +350,7 @@ export default function AmazonFinds() {
                   <span className="block text-[19px] font-bold leading-snug text-[#febd69] sm:text-[23px]">The Sealed Nectar</span>
                   <span className="mt-1 block text-[12.5px] text-[#eaeded]">Listen on Audible · Read on Kindle Unlimited</span>
                   <span className="mt-2 inline-block rounded-full bg-[#ffd814] px-3 py-1 text-[12px] font-medium text-[#0f1111]">Start free trial</span>
-                </span>
+              </span>
               </span>
               <span className="block pt-1.5 text-[12px] text-[#565959]">Seerah &amp; Islamic titles · #ad</span>
             </a>
@@ -517,7 +505,7 @@ export default function AmazonFinds() {
             {[
               ['Get to Know Us', [['Blog', '/usa/blog'], ['Idea Lists', '#idea-lists'], ['Islamic Books', '#islamic-books'], ['Bangladesh Shop', '/']]],
               ['Shop Finds', [['All Finds', '#top-picks'], ['Kitchen Organization', '#top-picks'], ['Home Finds', '#top-picks'], ['Fashion Finds', '#top-picks']]],
-              ['Your Account', [['Your Account', user ? '/dashboard' : '/login'], ['Your Orders', '/orders'], ['Your Cart', '/cart'], ['Your Wishlist', '/wishlist']]],
+              ['Your Account', [['Your Account', user ? '/dashboard' : '/login'], ['Your Orders', '/orders'], ['Your Wishlist', '/wishlist']]],
               ['Let Us Help You', [['Gift Ideas', '#gifts'], ['Audible Free Trial', '/go/audible'], ['Kindle Unlimited', '/go/kindle-unlimited'], ['ribhlife@gmail.com', 'mailto:ribhlife@gmail.com']]],
             ].map(([heading, links]: any) => (
               <nav key={heading} aria-label={heading}>
